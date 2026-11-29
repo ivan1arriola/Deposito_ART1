@@ -53,7 +53,7 @@ StateMessage se reutiliza para errores de carga y guardado de asignaciones y par
 
 ## Diálogos
 
-ModalFrame utiliza el componente Dialog basado en Radix para aportar semántica modal, aislamiento del foco, restauración del foco al cerrar y una capa visual coherente con la superficie militar. Cada instancia debe incluir DialogTitle visible y accesible. Se conserva el bloqueo de Escape por defecto de las instancias heredadas; puede habilitarse explícitamente con closeOnEscape. closeOnBackdrop conserva su comportamiento previo. Los diálogos operativos nuevos deben preferir OperationalDialog cuando necesiten estado busy, descripción y control explícito de cierre.
+ModalFrame utiliza el componente Dialog basado en Radix para aportar semántica modal, aislamiento del foco, restauración del foco al cerrar y una capa visual coherente con la superficie militar. Cada instancia debe incluir ModalFrame.Title visible y accesible. Se conserva el bloqueo de Escape por defecto de las instancias heredadas; puede habilitarse explícitamente con closeOnEscape. closeOnBackdrop conserva su comportamiento previo. Los diálogos operativos nuevos deben preferir OperationalDialog cuando necesiten estado busy, descripción y control explícito de cierre.
 
 ## Verificación
 

@@ -80,6 +80,8 @@ describe("ModalFrame", () => {
       // Radix registra el listener exterior en el siguiente turno del event loop.
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
       fireEvent.pointerDown(overlay, { button: 0, pointerType: "mouse" });
+      fireEvent.pointerUp(overlay, { button: 0, pointerType: "mouse" });
+      fireEvent.click(overlay);
       if (closeOnBackdrop) {
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
       } else {
