@@ -18,5 +18,7 @@ export function visibleNavigation(
 
 export function containsActiveView(node: NavigationNode, activeView: MainView): boolean {
   if (node.kind === "view") return node.view === activeView;
-  return node.kind === "group" && node.children.some((child) => containsActiveView(child, activeView));
+  return (
+    node.kind === "group" && node.children.some((child) => containsActiveView(child, activeView))
+  );
 }
