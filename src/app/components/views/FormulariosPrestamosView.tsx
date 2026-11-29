@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
+import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
@@ -65,17 +66,15 @@ export function FormulariosPrestamosView({
     StockDashboardData["prestamos"][number] | null
   >(null);
   const [prestamoIdFilter, setPrestamoIdFilter] = useState("");
-  const [returnDateByPrestamo, setReturnDateByPrestamo] = useState<Record<string, string>>({});
-  const [returnItemsByPrestamo, setReturnItemsByPrestamo] = useState<
-    Record<
-      string,
-      Record<string, { estadoDevolucion: PrestamoEstadoEquipo; comentarioDevolucion: string }>
-    >
-  >({});
-  const [returnDialog, setReturnDialog] = useState<{
-    prestamo: StockDashboardData["prestamos"][number];
-    fechaDevolucion: string;
-  } | null>(null);
+  const {
+    returnDialog,
+    openReturnDialog,
+    closeReturnDialog,
+    changeReturnDate,
+    getReturnItemData,
+    changeReturnItem,
+    submitReturnDialog,
+  } = usePrestamoReturn(maxDate, onReturnPrestamo);
   const [editDialogError, setEditDialogError] = useState<string | null>(null);
   const [editDialog, setEditDialog] = useState<{
     prestamo: StockDashboardData["prestamos"][number];
@@ -104,52 +103,6 @@ export function FormulariosPrestamosView({
   } | null>(null);
   const prestamos = useMemo(() => data?.prestamos ?? [], [data]);
   const normalizedPrestamoIdFilter = prestamoIdFilter.trim();
-
-  const getReturnDate = (prestamoId: string) => {
-    const saved = returnDateByPrestamo[prestamoId];
-    return saved !== undefined ? saved : maxDate;
-  };
-
-  function openReturnDialog(prestamo: StockDashboardData["prestamos"][number]) {
-    setReturnDialog({
-      prestamo,
-      fechaDevolucion: getReturnDate(prestamo.prestamoId) || getTodayDateInput(),
-    });
-  }
-
-  function submitReturnDialog() {
-    if (!returnDialog) return;
-    const fechaDevolucion = returnDialog.fechaDevolucion.trim() || getTodayDateInput();
-    setReturnDateByPrestamo((prev) => ({
-      ...prev,
-      [returnDialog.prestamo.prestamoId]: fechaDevolucion,
-    }));
-    onReturnPrestamo(
-      returnDialog.prestamo.prestamoId,
-      fechaDevolucion,
-      returnDialog.prestamo.equipos.map((equipo) => {
-        const itemData = getReturnItemData(returnDialog.prestamo.prestamoId, equipo);
-        return {
-          equipoId: equipo.equipoId,
-          estadoDevolucion: itemData.estadoDevolucion,
-          comentarioDevolucion: itemData.comentarioDevolucion.trim() || undefined,
-        };
-      })
-    );
-    setReturnDialog(null);
-  }
-
-  const getReturnItemData = (
-    prestamoId: string,
-    equipo: StockDashboardData["prestamos"][number]["equipos"][number]
-  ) => {
-    const byPrestamo = returnItemsByPrestamo[prestamoId];
-    if (byPrestamo && byPrestamo[equipo.equipoId]) return byPrestamo[equipo.equipoId];
-    return {
-      estadoDevolucion: equipo.estadoEntrega,
-      comentarioDevolucion: "",
-    };
-  };
 
   function openEditDialog(prestamo: StockDashboardData["prestamos"][number]) {
     const externalName = splitExternalDraftName(prestamo.destinatarioNombre);
@@ -1012,16 +965,9 @@ export function FormulariosPrestamosView({
                           }
                           disabled={returningPrestamoId === selectedPrestamo.prestamoId}
                           onChange={(event) =>
-                            setReturnItemsByPrestamo((prev) => ({
-                              ...prev,
-                              [selectedPrestamo.prestamoId]: {
-                                ...(prev[selectedPrestamo.prestamoId] ?? {}),
-                                [equipo.equipoId]: {
-                                  ...getReturnItemData(selectedPrestamo.prestamoId, equipo),
-                                  estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
-                                },
-                              },
-                            }))
+                            changeReturnItem(selectedPrestamo.prestamoId, equipo, {
+                              estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
+                            })
                           }
                           className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
                         >
@@ -1041,16 +987,9 @@ export function FormulariosPrestamosView({
                           }
                           disabled={returningPrestamoId === selectedPrestamo.prestamoId}
                           onChange={(event) =>
-                            setReturnItemsByPrestamo((prev) => ({
-                              ...prev,
-                              [selectedPrestamo.prestamoId]: {
-                                ...(prev[selectedPrestamo.prestamoId] ?? {}),
-                                [equipo.equipoId]: {
-                                  ...getReturnItemData(selectedPrestamo.prestamoId, equipo),
-                                  comentarioDevolucion: event.target.value,
-                                },
-                              },
-                            }))
+                            changeReturnItem(selectedPrestamo.prestamoId, equipo, {
+                              comentarioDevolucion: event.target.value,
+                            })
                           }
                           placeholder="Comentario devolución (opcional)"
                           className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
@@ -1127,12 +1066,8 @@ export function FormulariosPrestamosView({
           fechaDevolucion={returnDialog.fechaDevolucion}
           maxDate={maxDate}
           saving={returningPrestamoId === returnDialog.prestamo.prestamoId}
-          onDateChange={(value) =>
-            setReturnDialog((current) =>
-              current ? { ...current, fechaDevolucion: value } : current
-            )
-          }
-          onClose={() => setReturnDialog(null)}
+          onDateChange={changeReturnDate}
+          onClose={closeReturnDialog}
           onSubmit={submitReturnDialog}
         />
       ) : null}
