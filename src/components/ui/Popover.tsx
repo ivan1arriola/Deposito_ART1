@@ -9,7 +9,9 @@ export const PopoverTrigger = PopoverPrimitive.Trigger;
 
 export const PopoverContent = forwardRef<
   ElementRef<typeof PopoverPrimitive.Content>,
-  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
+  ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    variant?: "default" | "navigation";
+  }
 >(function PopoverContent(
   {
     className = "",
