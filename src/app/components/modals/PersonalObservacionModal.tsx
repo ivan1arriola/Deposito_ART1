@@ -2,6 +2,7 @@
 
 import { FormField } from "@/components/ui/FormField";
 import { Textarea } from "@/components/ui/Textarea";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { formatUruguayanCi } from "@/lib/ci";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
@@ -67,9 +68,9 @@ export function PersonalObservacionModal({
       ) : null}
 
       {draft.error ? (
-        <p className="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+        <StateMessage kind="error" className="mt-2">
           {draft.error}
-        </p>
+        </StateMessage>
       ) : null}
 
       <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -91,9 +92,7 @@ export function PersonalObservacionModal({
           </div>
           <div className="max-h-[320px] space-y-2 overflow-y-auto pr-1">
             {!draft.loading && draft.observaciones.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 px-3 py-4 text-sm text-stone-500">
-                Sin observaciones registradas.
-              </div>
+              <StateMessage>Sin observaciones registradas.</StateMessage>
             ) : null}
             {draft.observaciones.map((observacion) => (
               <article

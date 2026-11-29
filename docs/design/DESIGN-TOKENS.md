@@ -35,6 +35,10 @@ Textarea reutiliza los estilos de Input y Select, permite redimensionar vertical
 
 Checkbox conserva el input nativo, el evento de cambio y las propiedades checked y disabled. Usa el acento militar y foco visible. Las etiquetas de los primeros consumidores ofrecen un área de activación de al menos 44 px de altura. No se reemplazan interruptores ni se introduce Radio sin un consumidor real.
 
+## Estados de operación
+
+StateMessage presenta mensajes vacíos informativos y errores con los tokens institucionales. Solo los errores usan role alert; las vistas conservan las decisiones de carga, reintento y recuperación. LoadingInline mantiene su región de estado y el indicador existente respeta la preferencia de movimiento reducido. La migración piloto no altera los estados de impresión ni el bloqueo de los diálogos.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

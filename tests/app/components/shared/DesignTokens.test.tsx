@@ -7,6 +7,8 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { LoadingInline } from "@/app/components/shared/LoadingSpinner";
 
 afterEach(cleanup);
 
@@ -98,6 +100,28 @@ describe("Tokens de controles compartidos", () => {
     fireEvent.click(control);
     expect(control.checked).toBe(true);
     expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("distingue un error urgente de un estado vacío informativo", () => {
+    render(
+      <>
+        <StateMessage>Sin resultados.</StateMessage>
+        <StateMessage kind="error">No se pudo cargar.</StateMessage>
+      </>
+    );
+    expect(screen.getByText("Sin resultados.").getAttribute("role")).toBeNull();
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("No se pudo cargar.");
+    expect(error.classList.contains("bg-status-error-soft")).toBe(true);
+  });
+
+  it("mantiene el estado de carga accesible y respeta movimiento reducido", () => {
+    render(<LoadingInline label="Cargando..." showSpinner />);
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Cargando...");
+    const spinner = status.querySelector("svg");
+    expect(spinner?.getAttribute("aria-hidden")).toBe("true");
+    expect(spinner?.classList.contains("motion-reduce:animate-none")).toBe(true);
   });
 
   it("comparte borde interactivo y tamaño entre campos", () => {

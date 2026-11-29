@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { formatUruguayanCi } from "@/lib/ci";
 import { useRegistroPersonalOptions } from "./useRegistroPersonalOptions";
 import type { RegistroPersonalSelectorProps } from "./RegistroPersonalSelectorProps";
@@ -42,9 +43,7 @@ export function RegistroPersonalSelector({
       />
       <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-2">
         {visible.length === 0 ? (
-          <p className="px-2 py-2 text-sm text-military-deep">
-            No hay personal para el filtro actual.
-          </p>
+          <StateMessage>No hay personal para el filtro actual.</StateMessage>
         ) : (
           visible.map((persona) => {
             const checked = selected.has(persona.ci);
