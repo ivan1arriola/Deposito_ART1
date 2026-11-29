@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { formatUruguayanCi } from "@/lib/ci";
-import type { Equipo, OficialSuboficial, Personal } from "@/types/entities";
 import type { RegistroDraft } from "@/types/forms";
 import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
@@ -11,40 +10,9 @@ import { RegistroEquipoFields } from "./RegistroEquipoFields";
 import { RegistroRecintoFields } from "./RegistroRecintoFields";
 import { RegistroExternoFields } from "./RegistroExternoFields";
 import { RegistroPersonalSelector } from "./RegistroPersonalSelector";
-
-type RegistroEditorModalProps = {
-  draft: RegistroDraft | null;
-  personaLabel: string | null;
-  personalFiltrado: Personal[];
-  oficialesSuboficiales: OficialSuboficial[];
-  equiposOrdenados: Equipo[];
-  maxFechaIngreso: string;
-  saving: boolean;
-  onClose: () => void;
-  onDateChange: (value: string) => void;
-  onComentariosChange: (value: string) => void;
-  onDestinatarioTipoChange: (value: RegistroDraft["destinatarioTipo"]) => void;
-  onRecintoClaseChange: (value: RegistroDraft["recintoClase"]) => void;
-  onRecintoNombreChange: (value: string) => void;
-  onRecintoResponsableGradoChange: (value: string) => void;
-  onRecintoResponsableNombreChange: (value: string) => void;
-  onRecintoResponsableApellidoChange: (value: string) => void;
-  onRecintoResponsableCiChange: (value: string) => void;
-  onDestinatarioExternoGradoChange: (value: string) => void;
-  onDestinatarioExternoNombreChange: (value: string) => void;
-  onDestinatarioExternoApellidoChange: (value: string) => void;
-  onDestinatarioExternoCiChange: (value: string) => void;
-  onDestinatarioExternoUnidadDestinoChange: (value: string) => void;
-  onToggleIncluirFueraDeHoja: () => void;
-  onToggleDestinatario: (ci: string) => void;
-  onSelectAllDestinatarios: () => void;
-  onClearDestinatarios: () => void;
-  onItemChange: (index: number, field: "equipoId" | "cantidad", value: string) => void;
-  onAddItem: () => void;
-  onRemoveEquipo: (index: number) => void;
-  onSubmit: () => void;
-  onSubmitAndPrint: () => void;
-};
+import { RegistroEditorActions } from "./RegistroEditorActions";
+import { deriveRegistroEditorState } from "./deriveRegistroEditorState";
+import type { RegistroEditorModalProps } from "./RegistroEditorModalProps";
 
 export function RegistroEditorModal({
   draft,
@@ -82,33 +50,17 @@ export function RegistroEditorModal({
   const [destinatarioSearch, setDestinatarioSearch] = useState("");
 
   if (!draft) return null;
-  const isRectificacion = draft.modo === "rectificar";
-  const movementLabel =
-    draft.tipo === "ENTREGA"
-      ? "Entrega"
-      : draft.tipo === "DEVOLUCION"
-        ? "Devolución"
-        : "Asignación";
-  const selectedCis =
-    draft.ciList.length > 0
-      ? Array.from(new Set(draft.ciList))
-      : draft.ci.trim() !== ""
-        ? [draft.ci.trim()]
-        : [];
-  const canIncludeFueraDeHoja =
-    draft.tipo === "ASIGNACION" || (draft.modo === "crear" && draft.tipo === "ENTREGA");
-  const includeInactiveItems =
-    draft.tipo === "ASIGNACION" || (canIncludeFueraDeHoja && draft.incluirFueraDeHoja);
-  const showPersonalDestinatarios = !isRectificacion && draft.destinatarioTipo === "PERSONAL";
-  const showRecintoFields = draft.destinatarioTipo === "RECINTO";
-  const showExternoFields = draft.destinatarioTipo === "EXTERNO";
-  const canPrintReceipt =
-    draft.destinatarioTipo === "RECINTO" ||
-    draft.destinatarioTipo === "EXTERNO" ||
-    (draft.modo === "crear" &&
-      draft.tipo === "ASIGNACION" &&
-      draft.destinatarioTipo === "PERSONAL" &&
-      selectedCis.length === 1);
+  const {
+    isRectificacion,
+    movementLabel,
+    selectedCis,
+    canIncludeFueraDeHoja,
+    includeInactiveItems,
+    showPersonalDestinatarios,
+    showRecintoFields,
+    showExternoFields,
+    canPrintReceipt,
+  } = deriveRegistroEditorState(draft);
 
   return (
     <OperationalDialog
@@ -260,47 +212,14 @@ export function RegistroEditorModal({
         onRemoveEquipo={onRemoveEquipo}
       />
 
-      <div className="mt-3 flex flex-wrap justify-between gap-2">
-        <div>
-          <button
-            type="button"
-            onClick={onAddItem}
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-stone-800 text-xs font-bold text-white">
-              +
-            </span>
-            Equipo
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {canPrintReceipt ? (
-            <button
-              type="button"
-              onClick={onSubmitAndPrint}
-              disabled={saving}
-              className="rounded border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? "Preparando..." : "Guardar e imprimir recibo"}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={saving}
-            className="rounded bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {saving
-              ? draft.modo === "rectificar"
-                ? "Guardando rectificación..."
-                : "Guardando movimiento..."
-              : draft.modo === "rectificar"
-                ? "Guardar rectificación"
-                : "Guardar movimiento"}
-          </button>
-        </div>
-      </div>
+      <RegistroEditorActions
+        saving={saving}
+        isRectificacion={isRectificacion}
+        canPrintReceipt={canPrintReceipt}
+        onAddItem={onAddItem}
+        onSubmit={onSubmit}
+        onSubmitAndPrint={onSubmitAndPrint}
+      />
     </OperationalDialog>
   );
 }
