@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { DialogTitle } from "@/components/ui/Dialog";
 import {
   formatAuditEntityId,
   resolveAuditEntityName,
@@ -2500,7 +2501,7 @@ export function ConfigViews(props: ConfigViewsProps) {
             size="lg"
           >
             <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
-              <h3 className="text-sm font-bold text-stone-900 flex items-center gap-1.5">
+              <DialogTitle className="flex items-center gap-1.5 text-sm font-bold text-military-deep">
                 {trashModalAction === "restore" ? (
                   <RotateCcw className="h-4.5 w-4.5 text-emerald-600" aria-hidden="true" />
                 ) : (
@@ -2509,7 +2510,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 {trashModalAction === "restore"
                   ? "Confirmar Restauración de Registro"
                   : "Confirmar Eliminación Permanente"}
-              </h3>
+              </DialogTitle>
               <span
                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wide border ${
                   selectedTrashRecord.tipo === "EQUIPO"
