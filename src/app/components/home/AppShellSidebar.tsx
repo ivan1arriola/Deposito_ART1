@@ -51,6 +51,14 @@ export function AppShellSidebar({
 }: AppShellSidebarProps) {
   const renderSidebarContent = (isMobileDrawer: boolean) => {
     const isCollapsedSidebar = !isMobileDrawer && sidebarCollapsed;
+    const sessionTitle = isCollapsedSidebar
+      ? `${currentUser?.username ?? "—"} · ${roleLabel}`
+      : undefined;
+    const toggleLabel = isMobileDrawer
+      ? "Cerrar menú"
+      : isCollapsedSidebar
+        ? "Expandir menú"
+        : "Colapsar menú";
 
     return (
       <>
@@ -60,9 +68,7 @@ export function AppShellSidebar({
           <AppShellBrand collapsed={isCollapsedSidebar} />
           <NavigationIconButton
             onClick={isMobileDrawer ? onCloseMobileMenu : onToggleCollapsed}
-            aria-label={
-              isMobileDrawer ? "Cerrar menú" : isCollapsedSidebar ? "Expandir menú" : "Colapsar menú"
-            }
+            aria-label={toggleLabel}
             aria-expanded={isMobileDrawer ? undefined : !isCollapsedSidebar}
           >
             {isMobileDrawer ? (
@@ -101,11 +107,13 @@ export function AppShellSidebar({
           <div className={isCollapsedSidebar ? "flex flex-col" : "flex items-center gap-1"}>
             <div
               className={`flex min-w-0 flex-1 items-center gap-2 p-1 ${isCollapsedSidebar ? "justify-center" : ""}`}
-              title={isCollapsedSidebar ? `${currentUser?.username ?? "—"} · ${roleLabel}` : undefined}
+              title={sessionTitle}
             >
               <UserCircle className="h-6 w-6 shrink-0 text-military-border" aria-hidden="true" />
               <div className={isCollapsedSidebar ? "sr-only" : "min-w-0 break-words"}>
-                <p className="text-[1rem] font-semibold text-white">{currentUser?.username || "—"}</p>
+                <p className="text-[1rem] font-semibold text-white">
+                  {currentUser?.username || "—"}
+                </p>
                 <p className="text-[0.8rem] text-military-border">{roleLabel}</p>
               </div>
             </div>
