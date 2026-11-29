@@ -1,12 +1,14 @@
 # Deposito ART1
 
+Documentación técnica y normativa: [Manual de ingeniería](./docs/README.md).
+
 Sistema web para la gestion del Deposito General del Grupo de Artilleria 105mm No. 1.
 Construido con Next.js, Prisma y PostgreSQL.
 
 ## Estado del Proyecto
 
 - Nombre del paquete: `deposito-art1`
-- Version actual: `2.0.0`
+- Versión: consultar `package.json` (fuente de verdad).
 - Licencia del proyecto: `Apache-2.0`
 
 ## Stack Tecnologico
@@ -21,7 +23,7 @@ Construido con Next.js, Prisma y PostgreSQL.
 
 ## Requisitos
 
-- Node.js 20+
+- Node.js 24 (versión utilizada en CI)
 - npm 10+
 - Base de datos PostgreSQL
 
@@ -30,7 +32,7 @@ Construido con Next.js, Prisma y PostgreSQL.
 1. Instalar dependencias:
 
 ```bash
-npm install
+npm ci
 ```
 
 2. Crear archivo `.env` con al menos:
@@ -55,11 +57,13 @@ Para generar claves VAPID:
 npm run webpush:generate
 ```
 
-3. Generar esquema y cliente Prisma:
+3. Generar el cliente Prisma:
 
 ```bash
-npm run db:rebuild
+npm run prisma:generate
 ```
+
+Para preparar el esquema, seguir el [estándar de datos](./docs/data/STANDARD.md). `db:rebuild` es destructivo y solo debe utilizarse en una base desechable expresamente autorizada.
 
 4. Levantar entorno de desarrollo:
 
