@@ -251,8 +251,10 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
-          (cd "$RUNNER_TEMP/quality-base" && node node_modules/next/dist/bin/next build)
+          (cd "$RUNNER_TEMP/quality-base" && npm run --if-present build:sie-worker && node node_modules/next/dist/bin/next build && npm run --if-present check:sie-worker-trace)
+          npm run build:sie-worker
           node node_modules/next/dist/bin/next build
+          npm run check:sie-worker-trace
       - name: Compare compressed client JavaScript budget
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/quality-bundle.mjs "$RUNNER_TEMP/quality-base" "$PWD"

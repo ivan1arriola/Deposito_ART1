@@ -47,6 +47,10 @@ SummaryRefreshButton combina Button y LoadingInline para las vistas de equipos y
 
 ScreenHeader comparte el encabezado de nivel 2, descripción y acciones opcionales de las altas de catálogo y los resúmenes de equipos y talles. El encabezado se adapta de columna a fila y mantiene el orden del DOM. El contenedor de pantalla conserva la responsabilidad de definir bordes y espacios; las reglas de negocio y los datos permanecen en cada vista.
 
+## Errores en operaciones
+
+StateMessage se reutiliza para errores de carga y guardado de asignaciones y para la edición de préstamos. Se conserva la región de alerta existente y se aplican tokens semánticos. Los estados de anulación, el reintento del dashboard y las notificaciones toast mantienen sus contratos hasta una revisión específica.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.
