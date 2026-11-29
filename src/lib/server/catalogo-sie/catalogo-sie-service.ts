@@ -90,11 +90,8 @@ export async function getCatalogoSieBinary(expectedRevision?: number | null): Pr
     return { status: "not_found" };
   }
 
-  if (
-    expectedRevision !== undefined &&
-    expectedRevision !== null &&
-    row.revision !== expectedRevision
-  ) {
+  const hasExpectedRevision = expectedRevision !== undefined && expectedRevision !== null;
+  if (hasExpectedRevision && row.revision !== expectedRevision) {
     return { status: "conflict", currentRevision: row.revision };
   }
 

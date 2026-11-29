@@ -1,4 +1,5 @@
 import mammoth from "mammoth";
+import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
 import type {
   CatalogoSieExcelSheet,
@@ -205,7 +206,8 @@ export function sanitizeCatalogoHtml(rawHtml: string): string {
     .replace(/<(script|style|iframe|object|embed|svg|math|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<(script|style|iframe|object|embed|svg|math|noscript)\b[^>]*\/?>/gi, "");
 
-  html = html.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (fullMatch, rawTag: string, attrs: string) => {
+  const tagPattern = /<\/?([a-zA-Z0-9-]+)([^>]*)>/g;
+  html = html.replace(tagPattern, (fullMatch, rawTag: string, attrs: string) => {
     const tag = rawTag.toLowerCase();
     if (!ALLOWED_HTML_TAGS.has(tag)) {
       return "";
@@ -303,7 +305,10 @@ export async function probeCatalogoSieParsable(
   extension: CatalogoSieExtension,
   bytes: Buffer
 ): Promise<void> {
-  if (extension === "pdf") return;
+  if (extension === "pdf") {
+    await PDFDocument.load(bytes);
+    return;
+  }
   if (extension === "xls" || extension === "xlsx") {
     parseExcelWorkbook(bytes);
     return;

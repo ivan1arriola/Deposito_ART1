@@ -1,18 +1,10 @@
 import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/auth";
+import { parseOptionalRevision } from "@/lib/server/catalogo-sie/parseOptionalRevision";
 import { getCatalogoSieBinary } from "@/lib/server/catalogo-sie/catalogo-sie-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function parseOptionalRevision(urlString: string): number | null | "invalid" {
-  const { searchParams } = new URL(urlString);
-  const raw = searchParams.get("revision");
-  if (!raw || raw.trim().length === 0) return null;
-  const parsed = Number(raw.trim());
-  if (!Number.isInteger(parsed) || parsed < 1) return "invalid";
-  return parsed;
-}
 
 export async function GET(request: Request) {
   const auth = await authorizeRequest(request, "read_data");
@@ -42,7 +34,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const asciiFallback = binary.metadata.nombreArchivo.replace(/[^\x20-\x7E]+/g, "_").replace(/"/g, "");
+  const asciiFallback = binary.metadata.nombreArchivo
+    .replace(/[^\x20-\x7E]+/g, "_")
+    .replace(/"/g, "");
   const encodedFilename = encodeURIComponent(binary.metadata.nombreArchivo);
 
   return new NextResponse(new Uint8Array(binary.bytes), {
