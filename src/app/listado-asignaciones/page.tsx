@@ -6,6 +6,7 @@ import {
 } from "@/app/components/print/InstitutionalPrintHeader";
 import { FirmaLineasHtml } from "@/app/components/shared/FirmaLineasHtml";
 import { formatDateOnlyFromDate, formatDateTimeForDisplay } from "@/lib/date-helpers";
+import { extractEntidadLabelFromUnidadDestino } from "@/lib/entidades-beneficiarias";
 import { TEXTO_ENCARGADO, TEXTO_OFICIAL, getFirmaConfig } from "@/lib/firma-config";
 import { buildFirmasInstitucionalesLineas } from "@/lib/firma-lineas";
 import { prisma } from "@/lib/prisma";
@@ -217,10 +218,19 @@ export default async function ListadoAsignacionesPage({
         clase = movimiento.destinatarioRecinto.clase;
         nombre = movimiento.destinatarioRecinto.nombre;
       } else if (movimiento.destinatarioExterno) {
-        clase = "EXTERNO";
-        nombre = movimiento.destinatarioExterno.personaExterna
-          ? `${movimiento.destinatarioExterno.personaExterna.apellido} ${movimiento.destinatarioExterno.personaExterna.nombre}`.trim()
-          : "Persona Externa";
+        const personaExterna = movimiento.destinatarioExterno.personaExterna;
+        const entidad = personaExterna
+          ? extractEntidadLabelFromUnidadDestino(personaExterna.unidadDestino)
+          : null;
+        if (entidad) {
+          clase = entidad.clase;
+          nombre = entidad.nombre;
+        } else {
+          clase = "EXTERNO";
+          nombre = personaExterna
+            ? `${personaExterna.apellido} ${personaExterna.nombre}`.trim()
+            : "Persona Externa";
+        }
       }
 
       return {

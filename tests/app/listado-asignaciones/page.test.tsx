@@ -47,8 +47,8 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     render(await ListadoAsignacionesPage({}));
     const row = screen.getAllByRole("row")[1];
     const cells = within(row).getAllByRole("cell");
-    expect(cells[1]).toHaveTextContent(clase);
-    expect(cells[2]).toHaveTextContent(destino);
+    expect(cells[1].textContent).toContain(clase);
+    expect(cells[2].textContent).toContain(destino);
   });
 
   it("conserva recintos explícitos y destinos internos históricos en el mismo listado", async () => {
@@ -59,9 +59,9 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     render(await ListadoAsignacionesPage({}));
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    expect(within(rows[0]).getAllByRole("cell")[1]).toHaveTextContent("INTERNO");
-    expect(within(rows[1]).getAllByRole("cell")[1]).toHaveTextContent("INTERNO");
-    expect(within(rows[1]).getAllByRole("cell")[2]).toHaveTextContent("Recinto histórico");
+    expect(within(rows[0]).getAllByRole("cell")[1].textContent).toContain("INTERNO");
+    expect(within(rows[1]).getAllByRole("cell")[1].textContent).toContain("INTERNO");
+    expect(within(rows[1]).getAllByRole("cell")[2].textContent).toContain("Recinto histórico");
     expect(screen.getByText(/Movimientos listados: 2/)).toBeTruthy();
   });
 });
