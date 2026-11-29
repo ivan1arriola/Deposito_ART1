@@ -3,7 +3,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
 
-export function ModalFrameTitle({
+function ModalFrameTitle({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof DialogTitle>) {
@@ -29,7 +29,7 @@ const sizeVariantMap = {
   xl: "operational-extra-wide",
 } as const;
 
-export function ModalFrame({
+function ModalFrameRoot({
   children,
   onClose,
   closeOnBackdrop = true,
@@ -58,3 +58,5 @@ export function ModalFrame({
     </Dialog>
   );
 }
+
+export const ModalFrame = Object.assign(ModalFrameRoot, { Title: ModalFrameTitle });

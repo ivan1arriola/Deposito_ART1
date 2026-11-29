@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
-import { ModalFrame, ModalFrameTitle } from "@/app/components/modals/ModalFrame";
+import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import {
   applyMovimientosEquipoTipoFilters,
@@ -723,9 +723,9 @@ export function MovimientosPorEquipoView({
                 {originDialog.kind === "PRESTAMO" ? (
                   <>
                     <header>
-                      <ModalFrameTitle className="text-lg font-semibold text-military-deep">
+                      <ModalFrame.Title className="text-lg font-semibold text-military-deep">
                         Detalle del préstamo #{originDialog.prestamo.prestamoId}
-                      </ModalFrameTitle>
+                      </ModalFrame.Title>
                       <p className="text-sm text-stone-600">{originDialog.prestamo.reciboNumero}</p>
                     </header>
                     <div className="grid grid-cols-1 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700 md:grid-cols-2">
@@ -840,9 +840,9 @@ export function MovimientosPorEquipoView({
                 ) : (
                   <>
                     <header>
-                      <ModalFrameTitle className="text-lg font-semibold text-military-deep">
+                      <ModalFrame.Title className="text-lg font-semibold text-military-deep">
                         Detalle del movimiento #{originDialog.registro.registroId}
-                      </ModalFrameTitle>
+                      </ModalFrame.Title>
                       <p className="text-sm text-stone-600">
                         {originDialog.registro.tipo} | {originDialog.registro.fecha}
                       </p>

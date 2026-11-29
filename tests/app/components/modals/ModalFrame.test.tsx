@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DialogTitle } from "@/components/ui/Dialog";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 
 afterEach(cleanup);
@@ -27,9 +26,9 @@ function Harness({
           closeOnBackdrop={closeOnBackdrop}
           closeOnEscape={closeOnEscape}
         >
-          <DialogTitle className="text-lg font-semibold text-military-deep">
+          <ModalFrame.Title>
             Detalle del movimiento
-          </DialogTitle>
+          </ModalFrame.Title>
           <p>Contenido del detalle</p>
           <button type="button" onClick={() => setOpen(false)}>
             Cerrar

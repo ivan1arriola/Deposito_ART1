@@ -27,7 +27,7 @@ import {
 } from "@/types/entities";
 import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
-import { ModalFrame, ModalFrameTitle } from "../modals/ModalFrame";
+import { ModalFrame } from "../modals/ModalFrame";
 
 import {
   AlertTriangle,
@@ -2500,7 +2500,7 @@ export function ConfigViews(props: ConfigViewsProps) {
             size="lg"
           >
             <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
-              <ModalFrameTitle className="flex items-center gap-1.5 text-sm font-bold text-military-deep">
+              <ModalFrame.Title className="flex items-center gap-1.5 text-sm font-bold text-military-deep">
                 {trashModalAction === "restore" ? (
                   <RotateCcw className="h-4.5 w-4.5 text-emerald-600" aria-hidden="true" />
                 ) : (
@@ -2509,7 +2509,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 {trashModalAction === "restore"
                   ? "Confirmar Restauración de Registro"
                   : "Confirmar Eliminación Permanente"}
-              </ModalFrameTitle>
+              </ModalFrame.Title>
               <span
                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wide border ${
                   selectedTrashRecord.tipo === "EQUIPO"
