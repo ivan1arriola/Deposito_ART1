@@ -432,9 +432,7 @@ function ExpandedMenuGroup({
             }}
           >
             <div onKeyDown={handleGroupKeyDown} role="region" aria-label={title}>
-              <p className="mb-1 px-2.5 py-1 text-[1rem] font-semibold text-white">
-                {title}
-              </p>
+              <p className="mb-1 px-2.5 py-1 text-[1rem] font-semibold text-white">{title}</p>
               <div className="flex flex-col gap-1" onClick={() => closePopover(false)}>
                 {children}
               </div>
@@ -700,7 +698,6 @@ export function MainNavigation({
             </button>
           ))}
         </ExpandedMenuGroup>
-
 
 
         <ExpandedMenuGroup
