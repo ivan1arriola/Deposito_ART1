@@ -24,4 +24,4 @@ Los diagnósticos producen artefactos; errores de ejecución no se consideran un
 
 La consistencia entre PostgreSQL real, SQL histórico y Prisma y los planes EXPLAIN ANALYZE quedan pendientes de una base desechable representativa, consultas parametrizadas y aprobación. No ejecutar migraciones ni EXPLAIN ANALYZE en producción. Los indicadores de Lighthouse no son Core Web Vitals de usuarios reales.
 
-Stryker utiliza su runner command incorporado en core, no un paquete @stryker-mutator/command-runner. Su configuración explícita está en tools/quality/mutation.json; el workflow instala TypeScript 5.9.3 junto a Stryker y SonarJS en sus entornos aislados.
+Stryker utiliza su runner command incorporado en core, no un paquete @stryker-mutator/command-runner. Su configuración explícita está en tools/quality/mutation.json; el workflow instala TypeScript 5.9.3 junto a Stryker y SonarJS en sus entornos aislados. Se registra una excepción de Knip exclusivamente para el nombre de paquete que su plugin infiere del runner interno; no se deshabilita el análisis de dependencias.

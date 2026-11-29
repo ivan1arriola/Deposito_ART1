@@ -6,6 +6,6 @@
   ],
   "project": ["src/**/*.{ts,tsx,css,prisma}", "tests/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}"],
   "ignore": ["src/lib/server-only-mock.ts"],
-  "ignoreDependencies": ["@prisma/client"],
+  "ignoreDependencies": ["@prisma/client", "@stryker-mutator/command-runner"],
   "ignoreExportsUsedInFile": true
 }

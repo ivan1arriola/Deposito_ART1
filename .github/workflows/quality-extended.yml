@@ -127,7 +127,11 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate
       - name: Mutate identity validation and measure surviving mutants
-        run: npx --yes --package=@stryker-mutator/core@9.6.1 --package=typescript@5.9.3 stryker run tools/quality/mutation.json
+        run: |
+          TOOL_DIR="$RUNNER_TEMP/quality-stryker"
+          npm install --prefix "$TOOL_DIR" --no-save --package-lock=false --ignore-scripts --no-audit @stryker-mutator/core@9.6.1 typescript@5.9.3
+          test -f "$TOOL_DIR/node_modules/typescript/package.json"
+          "$TOOL_DIR/node_modules/.bin/stryker" run tools/quality/mutation.json
       - name: Upload mutation report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
