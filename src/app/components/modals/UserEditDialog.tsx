@@ -11,6 +11,7 @@ export function UserEditDialog({
   saving,
   canSubmit,
   submitLabel,
+  savingLabel = "Guardando...",
   onClose,
   onSubmit,
   children,
@@ -41,7 +42,7 @@ export function UserEditDialog({
             Cancelar
           </Button>
           <Button onClick={onSubmit} disabled={saving || !canSubmit}>
-            {saving ? <LoadingInline label="Guardando..." size="xs" tone="light" /> : submitLabel}
+            {saving ? <LoadingInline label={savingLabel} size="xs" tone="light" /> : submitLabel}
           </Button>
         </div>
       </DialogContent>

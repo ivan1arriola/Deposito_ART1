@@ -6,6 +6,7 @@ export interface UserEditDialogProps {
   saving: boolean;
   canSubmit: boolean;
   submitLabel: string;
+  savingLabel?: string;
   onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
