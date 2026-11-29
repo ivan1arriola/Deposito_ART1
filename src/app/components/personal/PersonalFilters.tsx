@@ -18,8 +18,8 @@ type PersonalFiltersProps = {
 };
 
 const fieldClass =
-  "min-h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800";
-const labelClass = "mb-1 block text-sm font-medium text-stone-700";
+  "min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] text-military-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
+const labelClass = "mb-1 block text-[1rem] font-semibold text-military-deep";
 
 export function PersonalFilters({
   searchCedula,
@@ -42,7 +42,7 @@ export function PersonalFilters({
   return (
     <section
       aria-label="Filtros de subalternos"
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-t border-stone-200 px-4 py-3 @min-[44rem]:grid-cols-[1.2fr_1fr_.8fr_1fr_auto]"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-b border-military-border px-4 py-3 @min-[44rem]:grid-cols-[1.2fr_1fr_.8fr_1fr_auto]"
     >
       <label className="min-w-0">
         <span className={labelClass}>Apellidos</span>
@@ -59,7 +59,7 @@ export function PersonalFilters({
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={() => setExpanded((current) => !current)}
-        className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 @min-[44rem]:hidden"
+        className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] font-semibold text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep @min-[44rem]:hidden"
       >
         Filtros
       </button>
@@ -111,7 +111,7 @@ export function PersonalFilters({
         disabled={!hasFilters}
         className={
           (hasFilters ? "block" : "hidden") +
-          " col-span-full min-h-11 w-fit rounded-lg px-2 text-sm font-semibold whitespace-nowrap text-[var(--color-ejercito-blue)] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 disabled:text-stone-500 @min-[44rem]:col-span-1 @min-[44rem]:block"
+          " col-span-full min-h-11 w-fit rounded-[var(--radius-sm)] px-2 text-[1rem] font-semibold whitespace-nowrap text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep disabled:text-stone-500 @min-[44rem]:col-span-1 @min-[44rem]:block"
         }
       >
         Limpiar filtros
