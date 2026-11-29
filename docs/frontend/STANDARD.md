@@ -1,0 +1,21 @@
+# Arquitectura frontend
+
+Next.js App Router y React. Tailwind CSS 4 es el motor de estilos vigente; las primitivas existentes se reutilizan. El Design System es obligatorio.
+
+## Composición
+
+page.tsx y layouts deben componer rutas, sesión y estructura común, no poseer estados de negocio. Cada feature posee sus formularios, consultas, mutaciones y componentes. El AppShell mantiene navegación, menú, búsqueda global y servicios de UI comunes. Mantener los ítems visibles del menú.
+
+Migrar vistas actuales a rutas reales solo con pruebas de enlaces, historial, acceso directo, permisos y retorno desde perfiles. Conservar rutas y reportes existentes durante la transición. Usar Server Components donde aporten valor y Client Components para interactividad, evitando serializar datos innecesarios.
+
+## Estado
+
+Estado remoto: consulta con cancelación, deduplicación y manejo de obsolescencia; invalidar datos afectados después de mutación confirmada. Estado de formulario: local a la feature. Estado derivado: calcular en render o función pura, no duplicarlo mediante efectos. Flujos mutuamente excluyentes: reducer o unión discriminada. Filtros navegables: URL cuando sea compatible. No añadir un contexto global con todos los setters.
+
+TanStack Query, Zod o bibliotecas de formularios son opciones evaluables, no requisitos ni dependencias instaladas por esta norma. Evitar reintentos de mutaciones sin idempotencia.
+
+## Experiencia
+
+Distinguir carga, error, vacío, datos obsoletos, sin permiso y éxito. No sustituir error por cero. Preservar borradores ante fallos y advertir salida si hay cambios sin guardar. Formularios con etiquetas, errores accesibles, teclado y foco. Mantener guardar explícito para SIE y operaciones relevantes. Los modales deben gestionar foco y cierre accidental.
+
+No mover un God Component a un God Hook. Medir cohesión, dependencias y comportamiento, no solo líneas. Pruebas de caracterización antes de extracción; E2E para navegación y flujos críticos.
