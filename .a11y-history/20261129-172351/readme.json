@@ -1,0 +1,18 @@
+{
+  "skill": "markdown-scanner",
+  "scope": [
+    "README.md"
+  ],
+  "findings": [],
+  "passed": [
+    "Domain 1: Descriptive links",
+    "Domain 2: Image alt text",
+    "Domain 3: Heading hierarchy",
+    "Domain 4: Table accessibility",
+    "Domain 5: Emoji",
+    "Domain 6: Mermaid and ASCII diagrams",
+    "Domain 7: Em-dash and en-dash normalization",
+    "Domain 8: Anchor link validation",
+    "Domain 9: Plain language and list structure"
+  ]
+}

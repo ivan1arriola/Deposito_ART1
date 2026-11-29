@@ -1,0 +1,18 @@
+{
+  "skill": "markdown-scanner",
+  "scope": [
+    "public/docs/manual-usuario-final.md"
+  ],
+  "findings": [],
+  "passed": [
+    "link-text",
+    "alt-text",
+    "heading-order",
+    "tables",
+    "emoji",
+    "ascii-diagrams",
+    "mermaid-diagrams",
+    "em-dashes",
+    "anchors"
+  ]
+}
