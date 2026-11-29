@@ -18,27 +18,16 @@ import type {
   Rango,
   UsuarioAdmin,
 } from "@/types/entities";
-import type {
-  EquipoResumenData,
-  HojaMatrixData,
-  MainView,
-  StockDashboardData,
-} from "@/types/views";
+import type { EquipoResumenData, HojaMatrixData, MainView } from "@/types/views";
 
 type UseHomeDataOptions = {
   onStatusChange: (message: string) => void;
   activeView: MainView;
 };
 
-type LoadStockDataOptions = {
-  includeHistorial?: boolean;
-  includePrestamos?: boolean;
-  limit?: number;
-};
+type RequestKey = "core" | "admin" | "hojaMatrix" | "equipoResumen";
 
-type RequestKey = "core" | "admin" | "hojaMatrix" | "equipoResumen" | "stock";
-
-const REQUEST_KEYS: RequestKey[] = ["core", "admin", "hojaMatrix", "equipoResumen", "stock"];
+const REQUEST_KEYS: RequestKey[] = ["core", "admin", "hojaMatrix", "equipoResumen"];
 const ADMIN_VIEWS = new Set<MainView>([
   "firmas",
   "usuarios",
@@ -47,20 +36,6 @@ const ADMIN_VIEWS = new Set<MainView>([
   "recordatorios",
   "papelera",
 ]);
-const STOCK_VIEWS = new Set<MainView>([
-  "stock",
-  "stock_total",
-  "stock_actual",
-  "stock_alta",
-  "stock_baja",
-  "stock_historial",
-  "stock_prestamos",
-  "formularios",
-  "prestamos_registrar",
-  "prestamos_vigentes",
-  "prestamos_historial",
-]);
-
 function isAbortError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   if (error instanceof DOMException && error.name === "AbortError") return true;
@@ -113,20 +88,18 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   const [equipoResumenData, setEquipoResumenData] = useState<EquipoResumenData | null>(null);
   const [equipoResumenLoading, setEquipoResumenLoading] = useState(false);
   const [equipoResumenError, setEquipoResumenError] = useState<string | null>(null);
-  const [stockData, setStockData] = useState<StockDashboardData | null>(null);
-  const [stockLoading, setStockLoading] = useState(false);
-  const [stockError, setStockError] = useState<string | null>(null);
   const [coreDataLoaded, setCoreDataLoaded] = useState(false);
   const [coreDataError, setCoreDataError] = useState<string | null>(null);
+  const [specializedDataInvalidationVersion, setSpecializedDataInvalidationVersion] = useState(0);
 
   const activeViewRef = useRef(activeView);
+  const coreDataLoadedRef = useRef(false);
   const requestControllersRef = useRef<Partial<Record<RequestKey, AbortController>>>({});
   const requestIdsRef = useRef<Record<RequestKey, number>>({
     core: 0,
     admin: 0,
     hojaMatrix: 0,
     equipoResumen: 0,
-    stock: 0,
   });
 
   const beginRequest = useCallback((key: RequestKey) => {
@@ -146,6 +119,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     for (const key of REQUEST_KEYS) {
       requestControllersRef.current[key]?.abort();
       requestControllersRef.current[key] = undefined;
+      requestIdsRef.current[key] += 1;
     }
   }, []);
 
@@ -166,6 +140,8 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
 
   const clearLoadedData = useCallback(() => {
     abortAllRequests();
+    setLoading(false);
+    coreDataLoadedRef.current = false;
     setCoreDataLoaded(false);
     setCoreDataError(null);
     setRangos([]);
@@ -185,13 +161,11 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setEquipoResumenData(null);
     setEquipoResumenLoading(false);
     setEquipoResumenError(null);
-    setStockData(null);
-    setStockLoading(false);
-    setStockError(null);
   }, [abortAllRequests, resetAdminData]);
 
   const loadData = useCallback(
     async (showSpinner = false, includeCoreData = true) => {
+      const refreshesExistingData = includeCoreData && coreDataLoadedRef.current;
       if (showSpinner) setLoading(true);
       if (includeCoreData) setCoreDataError(null);
       const { requestId, signal } = beginRequest("core");
@@ -254,18 +228,20 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setPersonal(personalData);
         setOficialesSuboficiales(oficialesSuboficialesData);
         setMovimientosTotal(movimientosSummary.total);
+        coreDataLoadedRef.current = true;
         setCoreDataLoaded(true);
 
         if (!ADMIN_VIEWS.has(activeViewRef.current)) {
           resetAdminData();
         }
 
-        setHojaMatrixData(null);
-        setHojaMatrixError(null);
-        setEquipoResumenData(null);
-        setEquipoResumenError(null);
-        setStockData(null);
-        setStockError(null);
+        if (refreshesExistingData) {
+          setSpecializedDataInvalidationVersion((version) => version + 1);
+          setHojaMatrixData(null);
+          setHojaMatrixError(null);
+          setEquipoResumenData(null);
+          setEquipoResumenError(null);
+        }
         onStatusChange("Datos actualizados.");
       } catch (error: unknown) {
         if (isAbortError(error)) return;
@@ -390,53 +366,6 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     }
   }, [beginRequest, isCurrentRequest]);
 
-  const loadStockData = useCallback(
-    async (options: LoadStockDataOptions = {}) => {
-      setStockLoading(true);
-      setStockError(null);
-      const { requestId, signal } = beginRequest("stock");
-      const requestInit: RequestInit = { signal };
-
-      try {
-        const params = new URLSearchParams();
-        if (options.includeHistorial === false) params.set("includeHistorial", "0");
-        if (options.includePrestamos === false) params.set("includePrestamos", "0");
-
-        const fallbackLimit =
-          typeof options.limit === "number"
-            ? options.limit
-            : options.includeHistorial
-              ? 300
-              : options.includePrestamos
-                ? 250
-                : undefined;
-
-        if (
-          typeof fallbackLimit === "number" &&
-          Number.isInteger(fallbackLimit) &&
-          fallbackLimit > 0
-        ) {
-          params.set("limit", String(fallbackLimit));
-        }
-
-        const query = params.toString();
-        const url = query ? `/api/stock?${query}` : "/api/stock";
-        const data = await api<StockDashboardData>(url, requestInit);
-        if (!isCurrentRequest("stock", requestId)) return;
-        setStockData(data);
-      } catch (error: unknown) {
-        if (isAbortError(error)) return;
-        if (!isCurrentRequest("stock", requestId)) return;
-        setStockError(error instanceof Error ? error.message : "No se pudo cargar el stock.");
-      } finally {
-        if (isCurrentRequest("stock", requestId)) {
-          setStockLoading(false);
-        }
-      }
-    },
-    [beginRequest, isCurrentRequest]
-  );
-
   useEffect(() => {
     const initDb = async () => {
       try {
@@ -484,21 +413,22 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     if (activeView !== "hoja_matrix") {
       requestControllersRef.current.hojaMatrix?.abort();
       requestControllersRef.current.hojaMatrix = undefined;
+      requestIdsRef.current.hojaMatrix += 1;
+      setHojaMatrixLoading(false);
     }
 
     if (activeView !== "equipo_resumen") {
       requestControllersRef.current.equipoResumen?.abort();
       requestControllersRef.current.equipoResumen = undefined;
-    }
-
-    if (!STOCK_VIEWS.has(activeView)) {
-      requestControllersRef.current.stock?.abort();
-      requestControllersRef.current.stock = undefined;
+      requestIdsRef.current.equipoResumen += 1;
+      setEquipoResumenLoading(false);
     }
 
     if (!ADMIN_VIEWS.has(activeView)) {
       requestControllersRef.current.admin?.abort();
       requestControllersRef.current.admin = undefined;
+      requestIdsRef.current.admin += 1;
+      setFirmaConfigLoading(false);
     }
   }, [activeView]);
 
@@ -547,18 +477,13 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     equipoResumenLoading,
     equipoResumenError,
     setEquipoResumenError,
-    stockData,
-    setStockData,
-    stockLoading,
     coreDataLoaded,
     coreDataError,
-    stockError,
-    setStockError,
+    specializedDataInvalidationVersion,
     loadData,
     loadAdminData,
     loadHojaMatrix,
     loadEquipoResumen,
-    loadStockData,
     clearLoadedData,
     setRangos,
     setRangosOficiales,

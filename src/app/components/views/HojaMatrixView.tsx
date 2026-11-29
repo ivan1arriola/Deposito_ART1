@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Building2, Eye, FileSpreadsheet, FileText, Users } from "lucide-react";
 import { compareOptionalOrder } from "@/lib/catalog-order";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
@@ -24,12 +24,6 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
     viewMode === "all"
       ? "Vista unificada de toda la unidad"
       : "Vista filtrada por subunidad operativa";
-
-  useEffect(() => {
-    if (!data && !loading) {
-      onReload();
-    }
-  }, [data, loading, onReload]);
 
   const bateriaOptions = useMemo(() => {
     if (!data) return [] as string[];
@@ -221,8 +215,16 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
         </div>
 
         {error && (
-          <div className="mx-6 mb-6 mt-4 rounded-lg border border-[rgb(207_15_33/20%)] bg-[rgb(207_15_33/8%)] p-4">
+          <div className="mx-6 mb-6 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[rgb(207_15_33/20%)] bg-[rgb(207_15_33/8%)] p-4">
             <p className="text-sm font-semibold text-[var(--color-ejercito-red)]">{error}</p>
+            <button
+              type="button"
+              onClick={() => void onReload()}
+              disabled={loading}
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--color-ejercito-red)] px-4 text-sm font-bold text-[var(--color-ejercito-red)] transition-colors hover:bg-[rgb(207_15_33/8%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] disabled:pointer-events-none disabled:opacity-50"
+            >
+              Reintentar
+            </button>
           </div>
         )}
 

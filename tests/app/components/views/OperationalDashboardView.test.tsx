@@ -1,7 +1,46 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { OperationalDashboardView } from "@/app/components/views/OperationalDashboardView";
+import { useOperationalDashboardData } from "@/app/hooks/home/useOperationalDashboardData";
+import type { MainView } from "@/types/views";
+
+function DashboardHarness({
+  canWrite,
+  isAdmin,
+  onNavigateView,
+  onOpenEntrega,
+  onOpenAsignacion,
+  onOpenPrestamo,
+}: {
+  canWrite: boolean;
+  isAdmin: boolean;
+  onNavigateView: (view: MainView) => void;
+  onOpenEntrega: () => void;
+  onOpenAsignacion: () => void;
+  onOpenPrestamo: () => void;
+}) {
+  const dashboardData = useOperationalDashboardData("user-1");
+  return (
+    <OperationalDashboardView
+      {...dashboardData}
+      canWrite={canWrite}
+      isAdmin={isAdmin}
+      onNavigateView={onNavigateView}
+      onOpenEntrega={onOpenEntrega}
+      onOpenAsignacion={onOpenAsignacion}
+      onOpenPrestamo={onOpenPrestamo}
+    />
+  );
+}
 
 afterEach(() => {
   cleanup();
@@ -17,6 +56,40 @@ function jsonResponse(payload: unknown, ok = true, status = 200) {
 }
 
 describe("OperationalDashboardView (#31)", () => {
+  it("deduplica recargas simultáneas del resumen", async () => {
+    globalThis.fetch = vi.fn(() =>
+      jsonResponse({ resumen: [], historial: [], prestamos: [], rows: [] })
+    ) as unknown as typeof fetch;
+
+    const { result } = renderHook(() => useOperationalDashboardData("user-1"));
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      await Promise.all([result.current.reloadSummary(), result.current.reloadSummary()]);
+    });
+
+    expect(globalThis.fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it("no entrega datos del dashboard de una sesión a otra", async () => {
+    globalThis.fetch = vi.fn(() =>
+      jsonResponse({ resumen: [], historial: [], prestamos: [], rows: [] })
+    ) as unknown as typeof fetch;
+
+    const { result, rerender } = renderHook(
+      ({ sessionKey }: { sessionKey: string | null }) => useOperationalDashboardData(sessionKey),
+      { initialProps: { sessionKey: "user-1" } }
+    );
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.stockData).not.toBeNull());
+
+    rerender({ sessionKey: "user-2" });
+    expect(result.current.stockData).toBeNull();
+    expect(result.current.recintosRows).toEqual([]);
+    expect(result.current.loading).toBe(true);
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(4));
+  });
+
   it("renderiza métricas operativas, acciones según permisos y actividad reciente", async () => {
     globalThis.fetch = vi.fn((url: string) => {
       if (url === "/api/stock") {
@@ -104,7 +177,7 @@ describe("OperationalDashboardView (#31)", () => {
     const onNavigateView = vi.fn();
 
     render(
-      <OperationalDashboardView
+      <DashboardHarness
         canWrite={true}
         isAdmin={true}
         onNavigateView={onNavigateView}
@@ -113,8 +186,6 @@ describe("OperationalDashboardView (#31)", () => {
         onOpenPrestamo={vi.fn()}
       />
     );
-
-    expect(screen.getByText("Cargando resumen operativo...")).toBeTruthy();
 
     await waitFor(() => {
       expect(screen.getByText("Asignaciones vigentes")).toBeTruthy();
@@ -142,7 +213,7 @@ describe("OperationalDashboardView (#31)", () => {
     }) as unknown as typeof fetch;
 
     render(
-      <OperationalDashboardView
+      <DashboardHarness
         canWrite={false}
         isAdmin={false}
         onNavigateView={vi.fn()}

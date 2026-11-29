@@ -37,7 +37,14 @@ function buildPersonalList(count: number) {
   });
 }
 
-async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole }) {
+async function installSyntheticAppMocks(
+  page: Page,
+  options?: {
+    role?: MockRole;
+    onHojaMatrix?: (route: Route) => Promise<void>;
+    onPersonal?: (fulfillDefault: () => Promise<void>) => Promise<void>;
+  }
+) {
   const role: MockRole = options?.role ?? "ADMIN";
   const personalList = buildPersonalList(27);
   const tareas: Array<{
@@ -158,7 +165,10 @@ async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole 
       ]);
     }
 
-    if (pathname === "/api/personal") return json(route, personalList);
+    if (pathname === "/api/personal") {
+      if (options?.onPersonal) return options.onPersonal(() => json(route, personalList));
+      return json(route, personalList);
+    }
     if (pathname === "/api/oficiales-suboficiales") {
       return json(route, [
         {
@@ -219,6 +229,7 @@ async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole 
     }
 
     if (pathname === "/api/hoja-matrix") {
+      if (options?.onHojaMatrix) return options.onHojaMatrix(route);
       return json(route, {
         generatedAt: "2026-11-27T12:00:00.000Z",
         equipos: [
@@ -537,5 +548,83 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       (v) => v.impact === "critical" || v.impact === "serious"
     );
     expect(seriousMatrix).toEqual([]);
+  });
+
+  test("Hoja Matriz muestra el fallo y solo reintenta bajo pedido", async ({ page }) => {
+    let matrixRequests = 0;
+    await installSyntheticAppMocks(page, {
+      onHojaMatrix: async (route) => {
+        matrixRequests += 1;
+        if (matrixRequests === 1) {
+          await route.fulfill({
+            status: 500,
+            contentType: "application/json; charset=utf-8",
+            body: JSON.stringify({ error: "Fallo de prueba de Hoja Matriz." }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json; charset=utf-8",
+          body: JSON.stringify({ generatedAt: "2026-11-27T12:00:00.000Z", equipos: [], rows: [] }),
+        });
+      },
+    });
+
+    await page.goto("/#hoja_matrix");
+    await expect(page.getByText("Fallo de prueba de Hoja Matriz.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await expect.poll(() => matrixRequests).toBe(1);
+    await page.waitForTimeout(500);
+    expect(matrixRequests).toBe(1);
+
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByText(/Última actualización:/)).toBeVisible();
+    expect(matrixRequests).toBe(2);
+  });
+
+  test("la carga inicial de catálogos conserva una Hoja Matriz que ya llegó", async ({ page }) => {
+    let releasePersonal: (() => void) | undefined;
+    await installSyntheticAppMocks(page, {
+      onPersonal: async (fulfillDefault) => {
+        await new Promise<void>((resolve) => {
+          releasePersonal = resolve;
+        });
+        await fulfillDefault();
+      },
+    });
+
+    await page.goto("/#hoja_matrix");
+    await expect(
+      page.getByRole("heading", { name: "Hoja Matriz General de Entrega" })
+    ).toBeVisible();
+    await expect(page.getByText("Unidad Completa")).toBeVisible();
+    expect(releasePersonal).toBeDefined();
+
+    releasePersonal?.();
+    await expect(page.getByText("Unidad Completa")).toBeVisible();
+  });
+
+  test("Dashboard en frío difiere catálogos y comparte la recarga del resumen", async ({
+    page,
+  }) => {
+    const requestPaths: string[] = [];
+    page.on("request", (request) => {
+      requestPaths.push(new URL(request.url()).pathname);
+    });
+    await installSyntheticAppMocks(page);
+
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Panel Operativo Principal" })).toBeVisible();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/stock").length).toBe(1);
+    expect(requestPaths.filter((path) => path === "/api/personal")).toHaveLength(0);
+
+    await page.getByRole("button", { name: "Recargar", exact: true }).click();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/stock").length).toBe(2);
+    expect(requestPaths.filter((path) => path === "/api/personal")).toHaveLength(0);
+
+    await page.goto("/#personal");
+    await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
   });
 });
