@@ -13,7 +13,12 @@ export function SummaryRefreshButton({
   return (
     <Button busy={loading} onClick={() => void onReload()}>
       {loading ? (
-        <LoadingInline label="Actualizando..." size="xs" tone="light" textClassName="text-ui-base" />
+        <LoadingInline
+          label="Actualizando..."
+          size="xs"
+          tone="light"
+          textClassName="text-ui-base"
+        />
       ) : (
         label
       )}

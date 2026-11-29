@@ -13,10 +13,7 @@ export function ScreenHeader({
 }) {
   return (
     <header
-      className={[
-        "flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between",
-        className,
-      ]
+      className={["flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between", className]
         .filter(Boolean)
         .join(" ")}
     >
