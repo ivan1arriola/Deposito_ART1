@@ -69,7 +69,10 @@ export function PersonalActions({
     <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
-        className={actionClass + " border border-[var(--military-600)] text-military-action hover:bg-military-subtle"}
+        className={
+          actionClass +
+          " border border-[var(--military-600)] text-military-action hover:bg-military-subtle"
+        }
         onClick={onOpenProfile}
         aria-label={personLabel ? "Ver ficha de " + personLabel : undefined}
       >
