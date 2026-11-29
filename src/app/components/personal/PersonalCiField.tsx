@@ -45,9 +45,7 @@ export function PersonalCiField({
       <p
         id={`${ciId}-help`}
         className={
-          duplicateMessage
-            ? "mt-1 text-sm text-status-error"
-            : "mt-1 text-sm text-military-muted"
+          duplicateMessage ? "mt-1 text-sm text-status-error" : "mt-1 text-sm text-military-muted"
         }
       >
         {duplicateMessage || "Sin puntos ni guion."}
