@@ -12,6 +12,7 @@ App Next.js 16 / React 19 / TypeScript / Prisma 7. Tratar personal, inventario, 
 - Preservar autorización, trazabilidad de auditoría, registros históricos y borrado lógico.
 - Nunca modificar datos de base de datos productiva ni ejecutar migraciones sin autorización explícita.
 - En reportes de personal activo, excluir registros con `baja: true`, manteniendo accesibles las transacciones históricas.
+- En todo cambio frontend, leer [Modern Web Guidance](./docs/frontend/MODERN-WEB-GUIDANCE.md), consultar las guías upstream pertinentes y documentar compatibilidad, fallback y evidencia. Esta norma complementa —no sustituye— el estándar frontend y el Design System.
 
 ### Verificación y dependencias
 

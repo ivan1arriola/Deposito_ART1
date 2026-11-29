@@ -92,3 +92,18 @@ Para auditorías exigentes o cierre de hitos se recomienda además evaluar cober
 - Prohibido ejecutar `npm run db:rebuild`, `DROP` o `TRUNCATE` sin confirmación explícita del usuario.
 - Prohibido leer, exponer o commitear secretos de `.env` o claves VAPID.
 - Prohibido introducir `any` explícito, `@ts-ignore` o `eslint-disable` sin justificación técnica documentada.
+
+---
+
+## 7. Modern Web Guidance (obligatorio para frontend)
+
+Antes de implementar o modificar componentes, estilos, formularios, navegación o interacciones de navegador, seguir [`docs/frontend/MODERN-WEB-GUIDANCE.md`](./docs/frontend/MODERN-WEB-GUIDANCE.md).
+
+- Consultar y recuperar las guías upstream pertinentes al problema; no inventar IDs ni declarar consultas que no se realizaron.
+- Verificar compatibilidad con los navegadores objetivo y definir progressive enhancement o fallback cuando corresponda.
+- Preferir HTML, CSS y APIs nativas cuando sean apropiadas, sin introducir características recientes por moda ni dependencias innecesarias.
+- Respetar Next.js App Router, los límites Server/Client, el estándar frontend, Tailwind CSS 4 y el Design System militar v1.1.
+- Incluir en el PR la guía consultada, la decisión técnica, compatibilidad, fallback y pruebas/evidencia pertinentes.
+- El escaneo de legado es diagnóstico inicialmente; no convertirlo en gate bloqueante sin baseline, validación de falsos positivos y aprobación.
+
+MWG complementa las normas de arquitectura, seguridad, calidad y diseño; no las reemplaza.
