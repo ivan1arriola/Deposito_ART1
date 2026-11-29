@@ -17,6 +17,16 @@ Los tokens military-control-border, military-focus y military-on-action represen
 
 El foco sobre superficies oscuras conserva el dorado en navegación. No se cambia el CSS base de controles legados, la paleta del escudo, los formatos imprimibles ni la navegación. Los alias heredados se migrarán por consumidor y solo se retirarán después de verificar sus referencias, contraste y comportamiento.
 
+## Estado de carga de Button
+
+La propiedad `busy` comunica la operación mediante `aria-busy` y deshabilita el botón nativo mientras la operación está en curso. El consumidor conserva la etiqueta de progreso y su validación mediante `disabled`. No modifica el tipo de botón ni la semántica de envío; no sustituye la protección de concurrencia del servidor.
+
+## Validación de campos
+
+Input y Select comparten los tokens de error cuando `aria-invalid` es verdadero. FormField puede presentar un mensaje fuera de la etiqueta para preservar el nombre accesible del control. El consumidor asigna el mismo identificador del mensaje a `aria-describedby` y establece `aria-invalid` según su validación. Se preserva la responsabilidad de negocio en cada vista.
+
+La cédula conserva el validador uruguayo existente y la comprobación de duplicados. El campo distingue la ayuda de formato, el error de validez y el mensaje de duplicado sin recalcular la validación en la capa visual.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

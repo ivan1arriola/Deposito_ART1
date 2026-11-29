@@ -6,8 +6,6 @@ import { Input } from "@/components/ui/Input";
 import { PersonalCiField } from "./PersonalCiField";
 import type { PersonalIdentityFieldsProps } from "./PersonalIdentityFieldsProps";
 
-const invalidClass = "aria-invalid:border-status-error aria-invalid:bg-status-error-soft";
-
 export function PersonalIdentityFields({
   values,
   ciPlaceholder,
@@ -66,29 +64,26 @@ export function PersonalIdentityFields({
         </FormField>
 
         <div className="sm:col-span-2 xl:col-span-4">
-          <label htmlFor={phoneId} className="block text-base font-semibold text-military-deep">
-            Celular de contacto
-          </label>
-          <Input
-            id={phoneId}
-            value={values.telefonoContacto}
-            onChange={(event) => onChange("telefonoContacto", event.target.value)}
-            placeholder="099123456 o +59899123456"
-            inputMode="tel"
-            aria-invalid={!phoneValid}
-            aria-describedby={`${phoneId}-help`}
-            className={invalidClass}
-          />
-          <p
-            id={`${phoneId}-help`}
-            className={
-              phoneValid ? "mt-1 text-sm text-military-muted" : "mt-1 text-sm text-status-error"
-            }
+          <FormField
+            label="Celular de contacto"
+            message={{
+              id: `${phoneId}-help`,
+              text: phoneValid
+                ? "Opcional. Se guarda normalizado como celular uruguayo."
+                : "Ingresa un celular uruguayo válido.",
+              invalid: !phoneValid,
+            }}
           >
-            {phoneValid
-              ? "Opcional. Se guarda normalizado como celular uruguayo."
-              : "Ingresa un celular uruguayo válido."}
-          </p>
+            <Input
+              id={phoneId}
+              value={values.telefonoContacto}
+              onChange={(event) => onChange("telefonoContacto", event.target.value)}
+              placeholder="099123456 o +59899123456"
+              inputMode="tel"
+              aria-invalid={!phoneValid}
+              aria-describedby={`${phoneId}-help`}
+            />
+          </FormField>
         </div>
       </div>
     </fieldset>

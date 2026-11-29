@@ -40,7 +40,8 @@ export function RangoCreateView({
       action={
         <Button
           onClick={onCreate}
-          disabled={saving || abreviacion.trim() === "" || nombreCompleto.trim() === ""}
+          busy={saving}
+          disabled={abreviacion.trim() === "" || nombreCompleto.trim() === ""}
           className="w-full"
         >
           {saving ? "Creando..." : "Registrar grado"}

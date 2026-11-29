@@ -53,6 +53,22 @@ describe("PersonalIdentityFields", () => {
     });
   });
 
+  it("explica la cédula inválida sin confundirla con una repetida", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <PersonalIdentityFields {...defaults} onChange={onChange} ciHasError />
+    );
+    const ci = screen.getByLabelText("Cédula de identidad *");
+    const help = document.getElementById(ci.getAttribute("aria-describedby") || "");
+    expect(ci.getAttribute("aria-invalid")).toBe("true");
+    expect(help?.textContent).toBe("La cédula ingresada no es válida.");
+    expect(help?.classList.contains("text-status-error")).toBe(true);
+
+    rerender(<PersonalIdentityFields {...defaults} onChange={onChange} />);
+    expect(ci.getAttribute("aria-invalid")).toBe("false");
+    expect(help?.textContent).toBe("Sin puntos ni guion.");
+  });
+
   it("conserva el bloqueo de cédula y vincula mensajes accesibles", () => {
     render(
       <PersonalIdentityFields

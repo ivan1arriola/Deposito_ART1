@@ -40,7 +40,7 @@ export function ArticuloCreateView({
       onBack={onBack}
       actionDescription="El artículo queda disponible enseguida dentro del catálogo administrativo."
       action={
-        <Button onClick={onCreate} disabled={saving || nombre.trim() === ""} className="w-full">
+        <Button onClick={onCreate} busy={saving} disabled={nombre.trim() === ""} className="w-full">
           {saving ? "Creando..." : "Registrar artículo"}
         </Button>
       }

@@ -40,7 +40,7 @@ export function EquipoCreateView({
       onSubmit={onSubmit}
       actionDescription="El equipo quedará disponible enseguida para configuración, stock y movimientos."
       action={
-        <Button type="submit" disabled={saving || form.nombre.trim() === ""} className="w-full">
+        <Button type="submit" busy={saving} disabled={form.nombre.trim() === ""} className="w-full">
           {saving ? (
             <LoadingInline label="Creando..." size="xs" tone="light" />
           ) : (
