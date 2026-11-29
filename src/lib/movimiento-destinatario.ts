@@ -6,7 +6,7 @@ import type { PersonalDestinatarioShape } from "./movimiento-destinatario/Person
 import type { PersonaExternaShape } from "./movimiento-destinatario/PersonaExternaShape";
 import type { RecintoDestinatarioShape } from "./movimiento-destinatario/RecintoDestinatarioShape";
 
-export type { DestinatarioMovimientoResumen } from "./movimiento-destinatario/DestinatarioMovimientoResumen";
+export type { DestinatarioMovimientoResumen };
 
 function joinNames(...values: Array<string | null | undefined>) {
   return values
