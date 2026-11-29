@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { runSieDocumentWorker } from "../../scripts/runSieDocumentWorker";
+import {
+  runSieDocumentWorker,
+  SieWorkerCapacityError,
+} from "../../scripts/runSieDocumentWorker";
 
 const directory = mkdtempSync(join(tmpdir(), "sie-worker-"));
 const bundle = join(directory, "worker.cjs");
@@ -48,5 +51,45 @@ describe("Procesamiento documental aislado (piloto)", () => {
     writeFileSync(stuck, "setInterval(() => {}, 1000);");
     const request = { mode: "probe", extension: "pdf", bytes: Buffer.alloc(0) } as const;
     await expect(runSieDocumentWorker(stuck, request, 100)).rejects.toThrow("Tiempo máximo");
+  });
+
+  it("rechaza trabajo excedente y libera capacidad tras el timeout", async () => {
+    const stuck = join(directory, "capacity-stuck.cjs");
+    writeFileSync(stuck, "setInterval(() => {}, 1000);");
+    const request = { mode: "probe", extension: "pdf", bytes: Buffer.alloc(0) } as const;
+    const first = runSieDocumentWorker(stuck, request, 500);
+    const second = runSieDocumentWorker(stuck, request, 500);
+    const settled = Promise.allSettled([first, second]);
+
+    await expect(runSieDocumentWorker(stuck, request)).rejects.toBeInstanceOf(
+      SieWorkerCapacityError
+    );
+    expect(await settled).toMatchObject([{ status: "rejected" }, { status: "rejected" }]);
+
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const bytes = await pdf.save();
+    await expect(runSieDocumentWorker(bundle, { ...request, bytes })).resolves.toEqual({
+      ok: true,
+      preview: null,
+    });
+  });
+
+  it("libera capacidad cuando el worker termina con error", async () => {
+    const broken = join(directory, "broken.cjs");
+    writeFileSync(broken, 'throw new Error("worker failure");');
+    const request = { mode: "probe", extension: "pdf", bytes: Buffer.alloc(0) } as const;
+    const results = await Promise.allSettled([
+      runSieDocumentWorker(broken, request),
+      runSieDocumentWorker(broken, request),
+    ]);
+    expect(results).toMatchObject([{ status: "rejected" }, { status: "rejected" }]);
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const bytes = await pdf.save();
+    await expect(runSieDocumentWorker(bundle, { ...request, bytes })).resolves.toEqual({
+      ok: true,
+      preview: null,
+    });
   });
 });
