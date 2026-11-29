@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/auth";
 import { parseOptionalRevision } from "@/lib/server/catalogo-sie/parseOptionalRevision";
-import { renderCatalogoSieVista } from "@/lib/server/catalogo-sie/catalogo-sie-parser";
-import { getCatalogoSieBinary } from "@/lib/server/catalogo-sie/catalogo-sie-service";
+import { describeCatalogoSieProcessingFailure } from "@/lib/server/catalogo-sie/describeCatalogoSieProcessingFailure";
+import {
+  getCatalogoSieBinary,
+  renderPublishedCatalogoSie,
+} from "@/lib/server/catalogo-sie/catalogo-sie-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,15 +36,21 @@ export async function GET(request: Request) {
     );
   }
 
-  const vista = await renderCatalogoSieVista({
-    extension: binary.metadata.extension,
-    bytes: binary.bytes,
-    metadata: binary.metadata,
-  });
+  try {
+    const vista = await renderPublishedCatalogoSie({
+      extension: binary.metadata.extension,
+      bytes: binary.bytes,
+      metadata: binary.metadata,
+    });
 
-  return NextResponse.json(vista, {
-    headers: {
-      "Cache-Control": "private, no-store",
-    },
-  });
+    return NextResponse.json(vista, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    const failure = describeCatalogoSieProcessingFailure(error);
+    return NextResponse.json(
+      { error: failure.error },
+      { status: failure.status, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
 }

@@ -21,3 +21,9 @@ La referencia es relativa a cada manifiesto, no al directorio de ejecución. No 
 `createSieWorkerProcessor` ofrece dos operaciones, `probe` y `preview`, sin exponer Worker Threads al caso de uso. Traduce la capacidad agotada y el timeout mediante clases de error específicas. El rechazo documental durante la publicación se traduce a `invalid`. Un rechazo al visualizar un documento ya publicado o un fallo inesperado del transporte se traduce a `internal`; no se propagan mensajes internos del worker. Una respuesta incompatible con el modo o el formato solicitado también se considera interna.
 
 El adaptador permanece en el piloto: las rutas de producción aún no lo consumen. Las pruebas verifican el bundle real con PDF y la traducción de fallos mediante transporte inyectado. Antes de activar el adaptador se debe comprobar el bundle desplegado, el límite de concurrencia efectivo y la política de errores de vista previa para documentos ya almacenados.
+
+## Integración HTTP controlada
+
+La publicación y la vista previa pueden utilizar el adaptador aislado mediante la variable de servidor `CATALOGO_SIE_ISOLATED_PROCESSING=1`. Si no está definida o tiene otro valor, se conserva el procesador local. No hay fallback automático tras un fallo del worker. El bundle se resuelve desde `process.cwd()` y su ubicación debe verificarse en Vercel Preview antes de activar la configuración en producción.
+
+La vista previa mantiene autorización, revisión y respuestas privadas sin caché. La capacidad agotada devuelve 503, el timeout 504 y un fallo inesperado 500. No se modifica la descarga del original, la persistencia, el esquema o el inventario. Los límites de concurrencia son por instancia del proceso, no globales.
