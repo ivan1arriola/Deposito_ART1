@@ -82,3 +82,18 @@ export type NavOption<T extends MainView> = {
   adminOnly?: boolean;
   writeOnly?: boolean;
 };
+
+type NavigationBase = {
+  id: string;
+  label: string;
+  icon: JSX.Element;
+  adminOnly?: boolean;
+  writeOnly?: boolean;
+};
+
+export type NavigationNode = NavigationBase &
+  (
+    | { kind: "view"; view: MainView }
+    | { kind: "document"; href: string }
+    | { kind: "group"; children: readonly NavigationNode[]; highlighted?: boolean }
+  );
