@@ -11,7 +11,9 @@ const handlers = [];
 
 function classify(calls) {
   const permissions = calls.filter((name) => /(?:^|\.)authorizeRequest$/.test(name));
-  const sessions = calls.filter((name) => /(?:^|\.)(getUserFromRequest|getServerSession)$/.test(name));
+  const sessions = calls.filter((name) =>
+    /(?:^|\.)(getUserFromRequest|getServerSession)$/.test(name)
+  );
   const candidates = calls.filter((name) => /auth|permission|role|session/i.test(name));
   return { permissions, sessions, candidates };
 }
