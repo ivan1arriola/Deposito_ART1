@@ -99,9 +99,11 @@ export function PersonalTableDesktop({
             return (
               <tr
                 key={persona.ci}
-                className={ciValida
+                className={
+                  ciValida
                     ? "even:bg-military-subtle hover:bg-military-canvas focus-within:bg-military-canvas"
-                    : "bg-status-error-soft"}
+                    : "bg-status-error-soft"
+                }
               >
                 <th
                   scope="row"
