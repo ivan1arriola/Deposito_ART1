@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import type { EquipoResumenData } from "@/types/views";
 import { LoadingInline } from "@/app/components/shared";
+import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
 import { StateMessage } from "@/components/ui/StateMessage";
 
 type EquipoResumenViewProps = {
@@ -55,25 +56,11 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
               columnas por batería, con una última columna para el total de la unidad.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void onReload()}
-            disabled={loading}
-            className="rounded bg-stone-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
-          >
-            {loading ? (
-              <LoadingInline
-                label="Actualizando..."
-                size="xs"
-                tone="light"
-                textClassName="text-xs font-semibold text-white"
-              />
-            ) : data ? (
-              "Actualizar resumen"
-            ) : (
-              "Cargar resumen"
-            )}
-          </button>
+          <SummaryRefreshButton
+            loading={loading}
+            onReload={onReload}
+            label={data ? "Actualizar resumen" : "Cargar resumen"}
+          />
         </div>
         {error ? (
           <StateMessage kind="error" className="mt-3">
