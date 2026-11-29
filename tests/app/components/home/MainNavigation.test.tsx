@@ -53,7 +53,8 @@ describe("MainNavigation (#13, #21, #22)", () => {
     fireEvent.click(stockTrigger);
     expect(stockTrigger.getAttribute("aria-expanded")).toBe("true");
     const panelId = stockTrigger.getAttribute("aria-controls");
-    expect(panelId).toBe("submenu-stock");
+    expect(panelId).toBeTruthy();
+    expect(document.getElementById(panelId ?? "")).toBeTruthy();
 
     const stockTotalBtn = await screen.findByRole("button", { name: "Stock de Equipos" });
     expect(stockTotalBtn.getAttribute("aria-current")).toBe("page");
@@ -93,7 +94,44 @@ describe("MainNavigation (#13, #21, #22)", () => {
     expect(onToggleCollapsed).not.toHaveBeenCalled();
     const homeButton = screen.getByRole("button", { name: "Página Principal" });
     expect(homeButton.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: "Personal", exact: true }));
     expect(screen.getByRole("button", { name: "Personal subalterno" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Préstamos", exact: true }));
     expect(screen.getByRole("button", { name: "Asignaciones a Recintos" })).toBeTruthy();
+  });
+});
+
+describe("Alta de personal destacada", () => {
+  it.each([true, false])("conserva permisos de escritura (%s)", (canWrite) => {
+    setViewportMatch(false);
+    const onSelectView = vi.fn();
+    render(
+      <MainNavigation
+        activeView="personal"
+        canWrite={canWrite}
+        isAdmin={false}
+        showConfigViews={false}
+        isConfigView={false}
+        configMenuRef={createRef<HTMLDivElement>()}
+        onSelectView={onSelectView}
+        onSetConfigViews={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: "Personal subalterno" }).getAttribute("aria-current")
+    ).toBe("page");
+    const alta = screen.queryByRole("button", { name: "Alta de personal", exact: true });
+    if (canWrite) {
+      expect(alta).toBeTruthy();
+      expect(alta?.className).toContain("border-military-accent");
+      if (!alta) throw new Error("Falta Alta de personal");
+      fireEvent.click(alta);
+      fireEvent.click(screen.getByRole("button", { name: "Alta de subalterno" }));
+      expect(onSelectView).toHaveBeenCalledWith("personal_nuevo");
+      expect(screen.getByRole("button", { name: "Alta de oficial" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Alta de suboficial" })).toBeTruthy();
+    } else {
+      expect(alta).toBeNull();
+    }
   });
 });
