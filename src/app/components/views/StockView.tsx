@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
-import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
 import { api } from "@/lib/api";
 import {
@@ -16,6 +15,7 @@ import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
+import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
 import { ArrowDownAZ, Printer, RefreshCw } from "lucide-react";
 import type { StockDashboardData, StockEquipoTraceData } from "@/types/views";
 import type { PrestamoEstadoEquipo } from "@/types/forms";
@@ -585,125 +585,13 @@ export function StockView({
             <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
               <h3 className="text-sm font-semibold text-stone-900">Registrar prestamo</h3>
               <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
-                <label className="text-xs text-stone-700 md:col-span-2">
-                  Clase de préstamo
-                  <select
-                    value={prestamoDraft.clasePrestamo}
-                    disabled={prestamoSaving}
-                    onChange={(event) => onPrestamoDraftChange("clasePrestamo", event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  >
-                    <option value="INTERNO">Interno</option>
-                    <option value="EXTERNO">Externo</option>
-                    <option value="PENDIENTE">Completar después</option>
-                  </select>
-                </label>
-                {prestamoDraft.clasePrestamo === "INTERNO" ? (
-                  <>
-                    <label className="text-xs text-stone-700">
-                      Tipo destinatario
-                      <select
-                        value={prestamoDraft.destinatarioTipo}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioTipo", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      >
-                        <option value="PERSONAL">Subalternos</option>
-                        <option value="OFICIAL">Oficiales</option>
-                        <option value="SUBOFICIAL">Suboficiales</option>
-                      </select>
-                    </label>
-                    <div className="text-xs text-stone-700">
-                      Destinatario interno
-                      <DestinatarioSearchSelect
-                        key={prestamoDraft.destinatarioTipo}
-                        options={destinatarioOptions}
-                        value={prestamoDraft.destinatarioCi}
-                        disabled={prestamoSaving}
-                        onChange={(ci) => onPrestamoDraftChange("destinatarioCi", ci)}
-                      />
-                    </div>
-                  </>
-                ) : null}
-                {prestamoDraft.clasePrestamo === "EXTERNO" ? (
-                  <>
-                    <label className="text-xs text-stone-700">
-                      Grado
-                      <input
-                        value={prestamoDraft.destinatarioExternoGrado}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoGrado", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Cédula de identidad
-                      <input
-                        value={prestamoDraft.destinatarioExternoCi}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoCi", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Nombre
-                      <input
-                        value={prestamoDraft.destinatarioExternoNombre}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoNombre", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Apellido
-                      <input
-                        value={prestamoDraft.destinatarioExternoApellido}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoApellido", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700 md:col-span-2">
-                      Unidad de destino
-                      <input
-                        value={prestamoDraft.destinatarioExternoUnidadDestino}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange(
-                            "destinatarioExternoUnidadDestino",
-                            event.target.value
-                          )
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                  </>
-                ) : null}
-                {prestamoDraft.clasePrestamo === "PENDIENTE" ? (
-                  <p className="rounded-lg border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 md:col-span-2">
-                    Este préstamo se guardará sin destinatario hasta completarlo después.
-                  </p>
-                ) : null}
-                <div className="text-xs text-stone-700">
-                  Por oden de
-                  <DestinatarioSearchSelect
-                    key="stock-prestamo-actuante"
-                    options={actuanteOptions}
-                    value={prestamoDraft.actuanteCi}
-                    disabled={prestamoSaving}
-                    onChange={(ci) => onPrestamoDraftChange("actuanteCi", ci)}
-                  />
-                </div>
+                <PrestamoRecipientFields
+                  draft={prestamoDraft}
+                  destinatarioOptions={destinatarioOptions}
+                  actuanteOptions={actuanteOptions}
+                  saving={prestamoSaving}
+                  onChange={onPrestamoDraftChange}
+                />
                 <PrestamoGeneralFields
                   fechaPrestamo={prestamoDraft.fechaPrestamo}
                   fechaEstimadaDevolucionTexto={prestamoDraft.fechaEstimadaDevolucionTexto}
