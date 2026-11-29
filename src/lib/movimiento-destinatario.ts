@@ -1,55 +1,12 @@
 import type { TipoPersonal } from "@/generated/prisma/client";
+import type { DestinatarioMovimientoResumen } from "./movimiento-destinatario/DestinatarioMovimientoResumen";
+import type { DestinatarioResolver } from "./movimiento-destinatario/DestinatarioResolver";
+import type { DestinatarioSource } from "./movimiento-destinatario/DestinatarioSource";
+import type { PersonalDestinatarioShape } from "./movimiento-destinatario/PersonalDestinatarioShape";
+import type { PersonaExternaShape } from "./movimiento-destinatario/PersonaExternaShape";
+import type { RecintoDestinatarioShape } from "./movimiento-destinatario/RecintoDestinatarioShape";
 
-type PersonalDestinatarioShape = {
-  ci: string;
-  apellido1: string;
-  apellido2: string | null;
-  nombre1: string;
-  nombre2: string | null;
-  rango: {
-    abreviacion: string;
-    nombreCompleto?: string | null;
-    tipo?: TipoPersonal;
-    orden?: number | null;
-  };
-  bateria?: {
-    nombre: string;
-    orden?: number | null;
-  } | null;
-};
-
-type PersonaExternaShape = {
-  ci: string;
-  grado: string;
-  nombre: string;
-  apellido: string;
-  unidadDestino: string;
-};
-
-type RecintoDestinatarioShape = {
-  clase: string;
-  nombre: string;
-};
-
-type DestinatarioSource = {
-  destinatarioPersonal?: { personal: PersonalDestinatarioShape } | null;
-  destinatarioExterno?: { personaExterna: PersonaExternaShape } | null;
-  destinatarioRecinto?: RecintoDestinatarioShape | null;
-};
-
-export type DestinatarioMovimientoResumen = {
-  clase: "INTERNO" | "EXTERNO";
-  tipo: "PERSONAL" | "OFICIAL" | "SUBOFICIAL" | "EXTERNO" | "RECINTO";
-  ci: string;
-  perfilCi: string | null;
-  nombre: string;
-  etiqueta: string;
-  grado: string;
-  gradoAbreviacion: string | null;
-  gradoOrden: number | null;
-  unidadDestino: string | null;
-  bateria: string | null;
-};
+export type { DestinatarioMovimientoResumen };
 
 function joinNames(...values: Array<string | null | undefined>) {
   return values
@@ -98,9 +55,7 @@ export function buildRecintoDestinatarioEtiqueta(recinto: RecintoDestinatarioSha
   return joinNames(recinto.nombre);
 }
 
-export function resolveDestinatarioMovimiento(
-  source: DestinatarioSource
-): DestinatarioMovimientoResumen | null {
+const resolvePersonal: DestinatarioResolver = (source) => {
   if (source.destinatarioPersonal?.personal) {
     const personal = source.destinatarioPersonal.personal;
     return {
@@ -117,7 +72,10 @@ export function resolveDestinatarioMovimiento(
       bateria: personal.bateria?.nombre ?? null,
     };
   }
+  return null;
+};
 
+const resolveExterno: DestinatarioResolver = (source) => {
   if (source.destinatarioExterno?.personaExterna) {
     const personaExterna = source.destinatarioExterno.personaExterna;
     return {
@@ -134,7 +92,10 @@ export function resolveDestinatarioMovimiento(
       bateria: null,
     };
   }
+  return null;
+};
 
+const resolveRecinto: DestinatarioResolver = (source) => {
   if (source.destinatarioRecinto) {
     const recinto = source.destinatarioRecinto;
     const clase = normalizeRecintoClase(recinto.clase);
@@ -153,6 +114,22 @@ export function resolveDestinatarioMovimiento(
       bateria: null,
     };
   }
+  return null;
+};
 
+// El orden conserva la prioridad histórica de las relaciones de destinatario.
+const resolvers: readonly DestinatarioResolver[] = [
+  resolvePersonal,
+  resolveExterno,
+  resolveRecinto,
+];
+
+export function resolveDestinatarioMovimiento(
+  source: DestinatarioSource
+): DestinatarioMovimientoResumen | null {
+  for (const resolve of resolvers) {
+    const result = resolve(source);
+    if (result !== null) return result;
+  }
   return null;
 }
