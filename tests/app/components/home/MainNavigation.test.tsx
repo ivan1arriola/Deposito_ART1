@@ -123,7 +123,10 @@ describe("Alta de personal destacada", () => {
     const alta = screen.queryByRole("button", { name: /^Alta de personal$/ });
     if (canWrite) {
       expect(alta).toBeTruthy();
-      expect(alta?.className).toContain("border-military-accent");
+      expect(alta?.className).toContain("bg-military-action");
+      expect(alta?.className).not.toContain("border-military-accent");
+      const manuales = screen.getByRole("button", { name: "Manuales" });
+      expect(manuales.compareDocumentPosition(alta!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       if (!alta) throw new Error("Falta Alta de personal");
       fireEvent.click(alta);
       fireEvent.click(screen.getByRole("button", { name: "Alta de subalterno" }));
