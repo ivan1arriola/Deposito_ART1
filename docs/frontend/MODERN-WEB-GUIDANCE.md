@@ -15,22 +15,22 @@ La adopción es **selectiva y basada en el caso de uso**: no se debe introducir 
 
 1. **Delimitar el cambio.** Identificar rutas, componentes, estados, límites Server/Client, navegadores objetivo y comportamiento que debe preservarse.
 2. **Consultar la guía pertinente.** Buscar guías para el problema concreto y recuperar las que sean relevantes:
-   \`\`\`bash
+   ```bash
    npx modern-web-guidance@latest search "<descripción del problema>"
    npx modern-web-guidance@latest retrieve "<guide-id>"
-   \`\`\`
+   ```
    No inventar identificadores. Si la CLI o el plugin no están disponibles en el entorno, consultar la documentación oficial y dejar constancia de esa limitación; no afirmar que se consultó una guía que no se pudo recuperar.
 3. **Verificar compatibilidad.** Comprobar disponibilidad y comportamiento en la matriz de navegadores soportados por el producto. Si el repositorio no define esa matriz, señalarlo como una decisión pendiente; no asumir que todos los navegadores soportan la API.
 4. **Diseñar degradación segura.** Preferir progressive enhancement, detección de capacidades y fallbacks ligeros cuando sean necesarios. La ausencia de una mejora debe conservar una experiencia funcional y accesible.
 5. **Implementar dentro de la arquitectura existente.** Respetar Next.js App Router, React 19, TypeScript estricto, Tailwind CSS 4, las fronteras Server/Client, los componentes compartidos y los tokens semánticos. No eludir el Design System ni duplicar primitivas existentes.
-6. **Verificar el resultado.** Añadir o actualizar pruebas de comportamiento, teclado, estados y compatibilidad según el alcance. Ejecutar los gates definidos en \`AGENTS.md\` y registrar evidencia real en el PR.
+6. **Verificar el resultado.** Añadir o actualizar pruebas de comportamiento, teclado, estados y compatibilidad según el alcance. Ejecutar los gates definidos en `AGENTS.md` y registrar evidencia real en el PR.
 
 ## Criterios técnicos
 
 ### Plataforma web primero
 
 - Preferir HTML semántico y APIs nativas cuando cubran el requisito de forma segura, accesible y compatible.
-- Evaluar primitivas nativas como \`<dialog>\`, Popover API, Constraint Validation, eventos y observadores del navegador antes de incorporar una dependencia que replique esas capacidades.
+- Evaluar primitivas nativas como `<dialog>`, Popover API, Constraint Validation, eventos y observadores del navegador antes de incorporar una dependencia que replique esas capacidades.
 - No reemplazar automáticamente componentes existentes de Radix UI: comparar accesibilidad, comportamiento, compatibilidad, consistencia y coste de migración antes de proponerlo.
 - Evitar JavaScript para resolver comportamientos que CSS o HTML pueden expresar de forma más simple y robusta.
 - No agregar polyfills, paquetes ni dependencias sin justificar necesidad, compatibilidad, mantenimiento, licencia y coste.
@@ -41,7 +41,7 @@ La adopción es **selectiva y basada en el caso de uso**: no se debe introducir 
 - Mantener Tailwind CSS 4 como motor de estilos del proyecto y reutilizar sus componentes, utilidades y tokens existentes.
 - Los ejemplos de MWG no autorizan colores, tipografías, tamaños, radios, sombras o animaciones que contradigan el Design System militar v1.1.
 - Diseñar para los anchos y condiciones definidos por el Design System; evitar desbordamientos y conservar el funcionamiento con zoom y texto ampliado.
-- Respetar \`prefers-reduced-motion\`; no introducir movimiento persistente ni transiciones que oculten información.
+- Respetar `prefers-reduced-motion`; no introducir movimiento persistente ni transiciones que oculten información.
 
 ### Accesibilidad e interacción
 
@@ -67,7 +67,7 @@ La adopción es **selectiva y basada en el caso de uso**: no se debe introducir 
 
 ### Seguridad y lógica de negocio
 
-- MWG no sustituye \`docs/security/STANDARD.md\`, la autorización en servidor ni la validación de entradas en el backend.
+- MWG no sustituye `docs/security/STANDARD.md`, la autorización en servidor ni la validación de entradas en el backend.
 - La visibilidad de controles en frontend nunca concede permisos.
 - No trasladar validaciones críticas, reglas de stock, préstamos, asignaciones ni auditoría exclusivamente al cliente.
 - Preservar contratos existentes, datos históricos, trazabilidad y comportamiento funcional.
@@ -78,16 +78,16 @@ La adopción es **selectiva y basada en el caso de uso**: no se debe introducir 
 
 La instalación del plugin en Codex se realiza en el entorno del agente, no como una dependencia de producción del proyecto:
 
-\`\`\`bash
+```bash
 codex plugin marketplace add GoogleChrome/modern-web-guidance
 codex plugin add modern-web-guidance@googlechrome
-\`\`\`
+```
 
 Como alternativa, la CLI ofrece un asistente de instalación:
 
-\`\`\`bash
+```bash
 npx modern-web-guidance@latest install
-\`\`\`
+```
 
 La instalación es una acción del entorno de desarrollo. No se debe declarar que el plugin está instalado para todos los colaboradores por el solo hecho de documentarlo aquí. Cada entorno debe verificar su propia instalación y actualización.
 
@@ -95,9 +95,9 @@ La instalación es una acción del entorno de desarrollo. No se debe declarar qu
 
 La herramienta permite explorar patrones heredados:
 
-\`\`\`bash
+```bash
 npx modern-web-guidance@latest legacy-scan .
-\`\`\`
+```
 
 El escaneo se utilizará inicialmente como **diagnóstico**, no como gate bloqueante. Cada hallazgo debe revisarse en su contexto: compatibilidad, alcance, falsos positivos, riesgo funcional, accesibilidad y coste de migración. No ejecutar una migración masiva ni convertir automáticamente cada hallazgo en deuda prioritaria.
 
@@ -118,7 +118,7 @@ No es necesario consultar MWG para cambios exclusivamente backend, SQL, infraest
 ## Gobernanza y evolución
 
 - Esta norma es obligatoria para frontend nuevo o modificado, pero no exige refactorizar todo el legado.
-- No añadir un gate CI de MWG ni hacer fallar builds por el resultado de \`legacy-scan\` hasta disponer de una baseline revisada, reglas reproducibles, pruebas del analizador y una política explícita de excepciones.
+- No añadir un gate CI de MWG ni hacer fallar builds por el resultado de `legacy-scan` hasta disponer de una baseline revisada, reglas reproducibles, pruebas del analizador y una política explícita de excepciones.
 - Cualquier automatización futura debe detectar regresiones nuevas sin penalizar indiscriminadamente la deuda histórica.
 - Las excepciones deben registrar motivo, alcance, riesgo, responsable y criterio de retirada.
 - Consultar la versión vigente de la documentación upstream; no copiar guías completas ni fijar indefinidamente ejemplos que puedan quedar obsoletos.
