@@ -50,6 +50,51 @@ function trackedFiles() {
     .sort();
 }
 
+// Keep the diagnostic inventory broad; enforce regressions only in interactive UI.
+function isInteractiveUi(path) {
+  return (
+    /^src\/(?:app\/)?components\/.*\.tsx?$/.test(path) &&
+    !path.startsWith("src/app/components/print/")
+  );
+}
+
+function regressions(previous, current) {
+  const key = ({ path, rule, token }) => JSON.stringify([path, rule, token]);
+  const allowance = new Map();
+  for (const item of previous) {
+    const id = key(item);
+    allowance.set(id, (allowance.get(id) ?? 0) + 1);
+  }
+  return current.filter((item) => {
+    const id = key(item);
+    const remaining = allowance.get(id) ?? 0;
+    if (remaining === 0) return true;
+    allowance.set(id, remaining - 1);
+    return false;
+  });
+}
+
+function gate(base) {
+  if (!/^[0-9a-f]{40}$/i.test(base ?? "")) throw new Error("Se requiere el SHA base.");
+  const previousPaths = new Set(
+    execFileSync("git", ["ls-tree", "-r", "--name-only", "-z", base], { encoding: "utf8" })
+      .split("\0")
+      .filter(isInteractiveUi)
+  );
+  const currentPaths = trackedFiles().filter(isInteractiveUi);
+  const failures = currentPaths.flatMap((path) => {
+    const previous = previousPaths.has(path)
+      ? inspect(path, execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8" }))
+      : [];
+    return regressions(previous, inspect(path, readFileSync(path, "utf8")));
+  });
+  for (const item of failures) {
+    console.error(`${item.path}:${item.line}: ${item.rule}: ${item.token}`);
+  }
+  console.log(`Regresiones de diseño: ${failures.length}`);
+  if (failures.length) process.exitCode = 1;
+}
+
 function report() {
   const paths = trackedFiles();
   const findings = paths.flatMap((path) => inspect(path, readFileSync(path, "utf8")));
@@ -78,11 +123,25 @@ function selfTest() {
     ["weight", "gradient", "shadow", "radius", "smallText", "weight", "weight"]
   );
   assert.equal(inspect("src/test.tsx", 'const x = "font-normal text-base";').length, 0);
+  const original = inspect("src/components/A.tsx", 'const x = "font-bold";');
+  assert.equal(regressions(original, original).length, 0);
+  assert.equal(regressions(original, []).length, 0);
+  assert.equal(regressions(original, [...original, ...original]).length, 1);
+  assert.equal(
+    regressions(original, inspect("src/components/A.tsx", 'const x = "font-black";')).length,
+    1
+  );
+  assert.equal(regressions([], original).length, 1);
+  assert.equal(isInteractiveUi("src/components/ui/Button.tsx"), true);
+  assert.equal(isInteractiveUi("src/app/components/print/Report.tsx"), false);
+  assert.equal(isInteractiveUi("src/app/api/route.ts"), false);
   console.log("Pruebas del diagnóstico de diseño: OK.");
 }
 
 if (process.argv.includes("--self-test")) {
   selfTest();
+} else if (process.argv.includes("--gate")) {
+  gate(process.argv[process.argv.indexOf("--gate") + 1]);
 } else {
   const result = report();
   const index = process.argv.indexOf("--out");

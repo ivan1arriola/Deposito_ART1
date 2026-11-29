@@ -4,7 +4,16 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
-const testNames = new Set(["test", "it", "describe", "suite", "fit", "fdescribe", "xit", "xdescribe"]);
+const testNames = new Set([
+  "test",
+  "it",
+  "describe",
+  "suite",
+  "fit",
+  "fdescribe",
+  "xit",
+  "xdescribe",
+]);
 const disabledNames = new Set(["skip", "todo", "fixme", "skipIf", "runIf"]);
 const focusedNames = new Set(["fit", "fdescribe"]);
 const skippedNames = new Set(["xit", "xdescribe"]);
@@ -90,14 +99,18 @@ function compare(current, previous) {
 }
 
 function selfTest() {
-  const sample = 'import { test as prueba } from "vitest"; prueba.only("a", fn); test.skip("b", fn);';
+  const sample =
+    'import { test as prueba } from "vitest"; prueba.only("a", fn); test.skip("b", fn);';
   assert.deepEqual(
     inspect("tests/a.test.ts", sample, "tests").map(({ rule }) => rule),
     ["focused-test", "disabled-test"]
   );
   const modifiers = 'test.describe.only("a", fn); it["skip"]("b", fn); test.skipIf(true)("c", fn);';
   assert.equal(inspect("tests/a.test.ts", modifiers, "tests").length, 3);
-  assert.equal(inspect("tests/a.test.ts", '// test.only("a", fn)\nit("ok", fn);', "tests").length, 0);
+  assert.equal(
+    inspect("tests/a.test.ts", '// test.only("a", fn)\nit("ok", fn);', "tests").length,
+    0
+  );
   const types = "const x = value as unknown as string; const y = value!;";
   assert.deepEqual(
     inspect("src/a.ts", types, "types").map(({ rule }) => rule),
@@ -121,7 +134,9 @@ function run(mode, base) {
   let failures = 0;
   for (const path of files("HEAD", mode)) {
     const current = inspect(path, readFileSync(path, "utf8"), mode);
-    const previous = previousFiles.has(path) ? inspect(path, git("show", base + ":" + path), mode) : [];
+    const previous = previousFiles.has(path)
+      ? inspect(path, git("show", base + ":" + path), mode)
+      : [];
     debt += current.length;
     for (const item of compare(current, previous)) {
       console.error(path + ":" + item.line + " [" + item.rule + "]");
