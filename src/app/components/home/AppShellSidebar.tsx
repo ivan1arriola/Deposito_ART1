@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { ChevronLeft, ChevronRight, LogOut, RefreshCw, UserCircle, X } from "lucide-react";
 import type { RefObject } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
 import type { MainView } from "@/types/views";
 import { MainNavigation } from "./MainNavigation";
+import { AppShellBrand } from "./AppShellBrand";
 
 type AppShellSidebarProps = {
   appVersion: string;
@@ -56,25 +56,7 @@ export function AppShellSidebar({
         <header
           className={`flex shrink-0 gap-2 bg-military-deep p-2 ${isCollapsedSidebar ? "flex-col" : "items-center"}`}
         >
-          <div
-            className={`flex min-w-0 flex-1 items-center gap-2 ${isCollapsedSidebar ? "justify-center" : ""}`}
-          >
-            <Image
-              src="/assets/logo-deposito.png"
-              alt="Logo Depósito"
-              width={40}
-              height={48}
-              className="h-auto w-8 shrink-0"
-            />
-            {!isCollapsedSidebar ? (
-              <div className="min-w-0 flex-1">
-                <p className="text-[1rem] leading-tight font-semibold text-white">Depósito General</p>
-                <p className="mt-1 text-[0.8rem] leading-normal text-military-border">
-                  Grupo de Artillería N.º 1
-                </p>
-              </div>
-            ) : null}
-          </div>
+          <AppShellBrand collapsed={isCollapsedSidebar} />
           <button
             type="button"
             onClick={isMobileDrawer ? onCloseMobileMenu : onToggleCollapsed}
