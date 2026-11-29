@@ -31,18 +31,23 @@ jobs:
         run: npm ci
 
       - name: Generate Prisma client
+        id: prisma
         run: npm run prisma:generate
 
       - name: TypeScript strict check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run typecheck
 
       - name: ESLint (zero warnings)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run lint
 
       - name: Prettier format check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run format:check
 
       - name: Architecture anti-pattern regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -52,16 +57,29 @@ jobs:
           node scripts/check-antipatterns.mjs "$BASE_SHA"
 
       - name: Dependency Cruiser architecture check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run dep:check
 
       - name: Knip dead code check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run knip
 
-      - name: UTF-8 and Spanish integrity
-        run: npm run check:encoding && npm run check:spanish
+      - name: UTF-8 integrity
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:encoding
 
-      - name: Refactor risk and security hygiene gates
-        run: npm run refactor:gate && npm run check:security
+      - name: Spanish integrity
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:spanish
+
+      - name: Refactor risk gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run refactor:gate
+
+      - name: Security hygiene gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:security
 
       - name: Vitest suite with 90% coverage threshold
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npx vitest run --coverage
