@@ -40,7 +40,7 @@ export function PersonalCardsMobile({
   onOpenSheet,
 }: PersonalCardsMobileProps) {
   return (
-    <div className="divide-y divide-stone-200 border-t border-stone-200 @min-[53rem]:hidden">
+    <div className="grid gap-3 bg-military-canvas p-3 @min-[53rem]:hidden">
       {personas.map((persona) => {
         const personLabel = [apellidosLabel(persona), nombresLabel(persona)]
           .filter(Boolean)
@@ -48,17 +48,17 @@ export function PersonalCardsMobile({
         const tallasOpen = expandedTallasByCi[persona.ci] === true;
 
         return (
-          <article key={persona.ci} className="px-4 py-3">
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <article key={persona.ci} className="min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
+            <div className="grid gap-3">
               <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
-                <h3 className="text-base font-semibold text-stone-900">{personLabel}</h3>
-                <p className="mt-0.5 text-sm text-stone-700">
+                <h3 className="text-[1rem] font-semibold text-military-deep">{personLabel}</h3>
+                <p className="mt-0.5 text-[1rem] text-military-muted">
                   {persona.rango.nombreCompleto} · {persona.bateria?.nombre ?? "Sin batería"}
                 </p>
-                <p className="mt-0.5 text-xs text-stone-600">
+                <p className="mt-0.5 text-[0.8rem] text-military-muted">
                   CI {formatUruguayanCi(persona.ci)}
                   {!isValidUruguayanCi(persona.ci) ? (
-                    <span className="ml-2 font-semibold text-red-800">CI con error</span>
+                    <span className="ml-2 font-semibold text-status-error">CI con error</span>
                   ) : null}
                   {persona.telefonoContacto ? (
                     <span className="ml-2 whitespace-nowrap">
@@ -84,7 +84,7 @@ export function PersonalCardsMobile({
               />
             </div>
             {tallasOpen ? (
-              <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+              <div className="mt-2 rounded-[var(--radius-md)] border border-military-border bg-military-subtle p-3">
                 <PersonalTallasPanel entries={tallasEntries(tallasMap(persona.tallas))} />
               </div>
             ) : null}

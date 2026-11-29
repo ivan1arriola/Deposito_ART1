@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonalActions } from "@/app/components/personal/PersonalActions";
+import { PersonalHeader } from "@/app/components/personal/PersonalHeader";
 import { PersonalFilters } from "@/app/components/personal/PersonalFilters";
 
 afterEach(cleanup);
@@ -71,5 +72,57 @@ describe("Directorio de personal subalterno", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.change(screen.getByRole("combobox", { name: "Batería" }), { target: { value: "1" } });
     expect(onBateriaFilterChange).toHaveBeenCalledWith("1");
+  });
+});
+
+describe("Encabezado de personal", () => {
+  function header(canWrite: boolean, emailBusy = false) {
+    const handlers = {
+      onCreate: vi.fn(),
+      onMassDelivery: vi.fn(),
+      onPrintSheets: vi.fn(),
+      onEmailSheets: vi.fn(),
+      onCancelEmail: vi.fn(),
+      onPrintList: vi.fn(),
+    };
+    render(
+      <PersonalHeader
+        canWrite={canWrite}
+        loading={false}
+        total={2}
+        totalPersonal={3}
+        hasFilters
+        emailBusy={emailBusy}
+        emailDisabledReason={null}
+        {...handlers}
+      />
+    );
+    return handlers;
+  }
+
+  it("mantiene un único título y las operaciones frecuentes", () => {
+    const handlers = header(true);
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Personal subalterno" })).toBeTruthy();
+    expect(screen.queryByText("Directorio")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar subalterno" }));
+    fireEvent.click(screen.getByRole("button", { name: "Entrega masiva" }));
+    expect(handlers.onCreate).toHaveBeenCalledOnce();
+    expect(handlers.onMassDelivery).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Documentos" })).toBeTruthy();
+  });
+
+  it("conserva la consulta sin ofrecer escrituras a usuarios de solo lectura", () => {
+    header(false);
+    expect(screen.queryByRole("button", { name: "Registrar subalterno" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Entrega masiva" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Documentos" })).toBeTruthy();
+  });
+
+  it("permite cancelar un envío activo sin abrir el menú", () => {
+    const handlers = header(true, true);
+    expect(screen.getByText("Envío de hojas en curso.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar envío de hojas" }));
+    expect(handlers.onCancelEmail).toHaveBeenCalledOnce();
   });
 });

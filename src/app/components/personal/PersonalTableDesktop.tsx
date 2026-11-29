@@ -43,8 +43,8 @@ export function PersonalTableDesktop({
   onOpenSheet,
 }: PersonalTableDesktopProps) {
   return (
-    <div className="hidden @min-[53rem]:block">
-      <table aria-label="Personal subalterno" className="w-full table-fixed text-left text-sm">
+    <div className="hidden overflow-x-auto @min-[53rem]:block">
+      <table aria-label="Personal subalterno" className="w-full min-w-[53rem] table-fixed text-left text-[1rem]">
         <colgroup>
           <col className="w-[22%]" />
           <col className="w-[12%]" />
@@ -55,7 +55,7 @@ export function PersonalTableDesktop({
           ))}
           <col className={canWrite ? "w-52" : "w-36"} />
         </colgroup>
-        <thead className="border-y border-stone-200 bg-stone-100 text-xs font-semibold text-stone-700">
+        <thead className="border-y border-military-border bg-military-nav text-[0.8rem] font-semibold text-white">
           <tr>
             <th scope="col" className="py-2.5 pl-4 pr-2">
               Apellidos y nombres
@@ -88,7 +88,7 @@ export function PersonalTableDesktop({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-200">
+        <tbody className="divide-y divide-military-border">
           {personas.map((persona) => {
             const tallas = tallasMap(persona.tallas);
             const ciValida = isValidUruguayanCi(persona.ci);
@@ -99,35 +99,37 @@ export function PersonalTableDesktop({
             return (
               <tr
                 key={persona.ci}
-                className={ciValida ? "hover:bg-stone-50 focus-within:bg-stone-50" : "bg-red-50"}
+                className={ciValida
+                    ? "even:bg-military-subtle hover:bg-military-canvas focus-within:bg-military-canvas"
+                    : "bg-status-error-soft"}
               >
                 <th
                   scope="row"
-                  className="py-2 pl-4 pr-2 font-semibold text-stone-900 [overflow-wrap:anywhere]"
+                  className="py-2 pl-4 pr-2 font-semibold text-military-deep [overflow-wrap:anywhere]"
                 >
                   {personLabel}
                   {persona.telefonoContacto ? (
-                    <span className="mt-0.5 block text-xs font-normal text-stone-600">
+                    <span className="mt-0.5 block text-[0.8rem] font-normal text-military-muted">
                       Cel. {formatUruguayanMobileNumber(persona.telefonoContacto)}
                     </span>
                   ) : null}
                 </th>
-                <td className="px-2 py-2 text-xs tabular-nums text-stone-700">
+                <td className="px-2 py-2 text-[0.8rem] tabular-nums text-military-deep">
                   <span className="whitespace-nowrap">{formatUruguayanCi(persona.ci)}</span>
                   {!ciValida ? (
-                    <span className="block font-semibold text-red-800">CI con error</span>
+                    <span className="block font-semibold text-status-error">CI con error</span>
                   ) : null}
                 </td>
-                <td className="px-2 py-2 text-stone-700 [overflow-wrap:anywhere]">
+                <td className="px-2 py-2 text-military-deep [overflow-wrap:anywhere]">
                   {persona.rango.nombreCompleto}
                 </td>
-                <td className="px-2 py-2 text-stone-700 [overflow-wrap:anywhere]">
+                <td className="px-2 py-2 text-military-deep [overflow-wrap:anywhere]">
                   {persona.bateria?.nombre ?? "Sin batería"}
                 </td>
                 {measures.map(({ key }) => (
                   <td
                     key={key}
-                    className="px-0.5 py-2 text-center text-xs tabular-nums text-stone-700 [overflow-wrap:anywhere]"
+                    className="px-0.5 py-2 text-center text-[0.8rem] tabular-nums text-military-deep [overflow-wrap:anywhere]"
                   >
                     {tallas[key] || "—"}
                   </td>

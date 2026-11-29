@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ClipboardCheck, Mail, Plus, Printer, Rows3 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Pagination } from "@/components/ui/Pagination";
 import { LoadingInline } from "@/app/components/shared";
@@ -10,6 +10,7 @@ import type { Bateria, Personal, Rango } from "@/types/entities";
 import type { PersonalForm } from "@/types/forms";
 import { PersonalCardsMobile } from "./PersonalCardsMobile";
 import { PersonalFilters } from "./PersonalFilters";
+import { PersonalHeader } from "./PersonalHeader";
 import { PersonalInlineEditForm } from "./PersonalInlineEditForm";
 import { PersonalTableDesktop } from "./PersonalTableDesktop";
 
@@ -224,105 +225,26 @@ export function PersonalSection({
   const page = Math.min(Math.max(1, personalPage), pages);
   const from = (page - 1) * personalPageSize + 1;
   const to = Math.min(page * personalPageSize, total);
-  const documentsDisabled = loading || personal.length === 0;
-  const emailDisabledReason = emailAllDeliverySheetsBusy
-    ? null
-    : emailAllDeliverySheetsDisabledReason;
-  const operations = [
-    ...(canWrite
-      ? [
-          {
-            id: "mass-delivery",
-            label: "Registrar entrega masiva",
-            icon: <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />,
-            onClick: onOpenMassEntrega,
-            disabled: loading || total === 0,
-          },
-        ]
-      : []),
-    {
-      id: "print-sheets",
-      label: "Imprimir hojas de entrega",
-      icon: <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      onClick: onPrintAllDeliverySheets,
-      disabled: documentsDisabled,
-    },
-    {
-      id: "email-sheets",
-      label: emailAllDeliverySheetsBusy ? "Cancelar envío de hojas" : "Enviar hojas por correo",
-      icon: <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      onClick: emailAllDeliverySheetsBusy
-        ? onCancelEmailAllDeliverySheets
-        : onEmailAllDeliverySheets,
-      disabled: documentsDisabled || Boolean(emailDisabledReason),
-    },
-    {
-      id: "print-list",
-      label: "Imprimir lista por batería",
-      icon: <Rows3 className="h-4 w-4 shrink-0" aria-hidden="true" />,
-      onClick: onPrintPersonnelByBattery,
-      disabled: documentsDisabled,
-    },
-    ...(canWrite
-      ? [
-          {
-            id: "register",
-            label: "Registrar subalterno",
-            icon: <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />,
-            onClick: onOpenCreate,
-            disabled: false,
-          },
-        ]
-      : []),
-  ];
-
   return (
     <section
-      aria-labelledby="personal-directory-title"
-      className="@container min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900"
+      aria-labelledby="personal-title"
+      className="@container min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface text-military-deep"
     >
-      <header className="px-4 pb-3 pt-4">
-        <div>
-          <h2 id="personal-directory-title" className="text-2xl font-bold tracking-tight">
-            Personal subalterno
-          </h2>
-          <p role="status" className="mt-0.5 text-sm text-stone-600">
-            {total} resultado{total === 1 ? "" : "s"}
-            {hasPersonalFilters ? " de " + personal.length : ""}
-          </p>
-        </div>
-        <div
-          role="group"
-          aria-label="Operaciones de personal"
-          className="mt-3 grid grid-cols-2 gap-2 @min-[38rem]:flex @min-[38rem]:flex-wrap"
-        >
-          {operations.map(({ id, label, icon, onClick, disabled }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={onClick}
-              disabled={disabled}
-              aria-describedby={
-                id === "email-sheets" && emailDisabledReason ? "personal-email-reason" : undefined
-              }
-              className={
-                "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 " +
-                (id === "register"
-                  ? "bg-[var(--color-ejercito-blue)] text-white hover:bg-blue-950"
-                  : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100 disabled:bg-stone-100 disabled:text-stone-600")
-              }
-            >
-              {icon}
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-        {emailDisabledReason ? (
-          <p id="personal-email-reason" className="mt-2 text-xs text-stone-600">
-            {emailDisabledReason}
-          </p>
-        ) : null}
-      </header>
+      <PersonalHeader
+        canWrite={canWrite}
+        loading={loading}
+        total={total}
+        totalPersonal={personal.length}
+        hasFilters={hasPersonalFilters}
+        emailBusy={emailAllDeliverySheetsBusy}
+        emailDisabledReason={emailAllDeliverySheetsBusy ? null : emailAllDeliverySheetsDisabledReason}
+        onCreate={onOpenCreate}
+        onMassDelivery={onOpenMassEntrega}
+        onPrintSheets={onPrintAllDeliverySheets}
+        onEmailSheets={onEmailAllDeliverySheets}
+        onCancelEmail={onCancelEmailAllDeliverySheets}
+        onPrintList={onPrintPersonnelByBattery}
+      />
 
       <PersonalFilters
         searchCedula={searchCedula}
@@ -340,7 +262,7 @@ export function PersonalSection({
 
       {personalConErrorReingreso.length > 0 ? (
         <details className="mx-4 mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-950">
-          <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800">
+          <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep">
             <AlertTriangle className="mx-1 inline h-4 w-4 shrink-0" aria-hidden="true" />
             Fichas de reingreso sin fecha ({personalConErrorReingreso.length})
           </summary>
@@ -357,7 +279,7 @@ export function PersonalSection({
                   <button
                     type="button"
                     onClick={() => handleToggleEdit(persona)}
-                    className="min-h-11 rounded-lg px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
+                    className="min-h-11 rounded-lg px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep"
                   >
                     Corregir
                   </button>
@@ -369,7 +291,7 @@ export function PersonalSection({
       ) : null}
 
       {loading ? (
-        <div className="border-t border-stone-200 px-4 py-3">
+        <div className="border-t border-military-border px-4 py-3">
           <LoadingInline label="Actualizando datos…" size="xs" />
         </div>
       ) : null}
@@ -404,11 +326,11 @@ export function PersonalSection({
             onOpenProfile={onOpenProfile}
             onOpenSheet={onOpenDeliverySheet}
           />
-          {pages > 1 ? (
-            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 px-4 py-3">
-              <p className="text-sm text-stone-600">
-                Mostrando {from} a {to} de {total} subalternos
-              </p>
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-military-border px-4 py-3">
+            <p className="text-[0.8rem] text-military-muted">
+              Mostrando {from} a {to} de {total} subalternos
+            </p>
+            {pages > 1 ? (
               <Pagination
                 ariaLabel="Páginas de personal subalterno"
                 count={pages}
@@ -417,11 +339,11 @@ export function PersonalSection({
                 siblingCount={0}
                 variant="compact"
               />
-            </footer>
-          ) : null}
+            ) : null}
+          </footer>
         </>
       ) : loading ? null : (
-        <p className="border-t border-stone-200 px-4 py-8 text-center text-sm text-stone-600">
+        <p className="border-t border-military-border px-4 py-8 text-center text-sm text-military-muted">
           {hasPersonalFilters
             ? "Sin resultados con los filtros actuales."
             : "No hay subalternos registrados."}
@@ -433,7 +355,7 @@ export function PersonalSection({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold text-stone-900">Editar subalterno</h3>
-              <p className="mt-1 text-sm text-stone-600">
+              <p className="mt-1 text-sm text-military-muted">
                 {editingPersona
                   ? `${editingPersona.rango.nombreCompleto} - ${editingPersona.apellido1} ${editingPersona.nombre1}`
                   : `CI ${editPersonalCi}`}
