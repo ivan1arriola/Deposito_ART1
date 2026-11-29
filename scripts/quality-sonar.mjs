@@ -68,7 +68,9 @@ function sample(...values) {
   return values.map((value) => ({
     file: "src/example.ts",
     message:
-      "Refactor this function to reduce its Cognitive Complexity from " + value + " to the 15 allowed.",
+      "Refactor this function to reduce its Cognitive Complexity from " +
+      value +
+      " to the 15 allowed.",
     fatal: false,
   }));
 }
