@@ -1,6 +1,6 @@
-# Depósito ART1 — Sistema de diseño v1.0
+# Depósito ART1 — Sistema de diseño v1.1
 
-Fecha: 2026-11-28. Norma del producto aprobada para su formalización. No constituye certificación institucional externa ni auditoría WCAG de producción.
+Fecha: 2026-11-29. Revisión de contraste y gobernanza aprobada para su formalización. No constituye certificación institucional externa ni auditoría WCAG de producción.
 
 ## Identidad visual
 Sistema logístico militar: sobriedad, disciplina, legibilidad y trazabilidad. El fondo general DEBE ser verde militar claro (#D7DDCC); la navegación verde militar oscuro (#34432C), el encabezado verde profundo (#252C21) y las superficies de trabajo opacas (#F4F5F1). Mantener el escudo y nombre existentes sin redibujarlos ni deformarlos. El dorado #FFCC00 es acento, no fondo dominante ni texto sobre superficies claras. Azul #003885 queda para información y distintivos existentes, no como color dominante. Conservar los ítems y estructura del menú lateral; su reorganización queda fuera de alcance (#33).
@@ -42,6 +42,41 @@ Camuflaje permitido en login, áreas exteriores y encabezados decorativos, con t
 | Error | #A30C1B | #FBE3E5 | #FFB4BA | #492329 |
 | Información | #003885 | #E1E9F4 | #B8D6FF | #20354F |
 | Neutral | #4B5D3A | #E8ECE2 | #D7DDCC | #34432C |
+
+### Pares de contraste aprobados
+
+Los siguientes pares se calculan con los colores sRGB opacos de esta especificación, usando la fórmula de luminancia relativa WCAG. Los ratios están redondeados a dos decimales; validar los valores completos al automatizar el control. Para texto normal se exige al menos 4,5:1; para texto grande, al menos 3:1. Límites de componentes y foco se evalúan como contraste no textual: al menos 3:1 frente al color adyacente.
+
+| Uso | Primer plano | Fondo / color adyacente | Ratio | Requisito |
+| --- | --- | --- | ---: | --- |
+| Texto principal · claro | #252C21 | Canvas #D7DDCC | 10,34:1 | Texto normal |
+| Texto principal · claro | #252C21 | Superficie #F4F5F1 | 13,13:1 | Texto normal |
+| Texto secundario · claro | #4B5D3A | Canvas #D7DDCC | 5,16:1 | Texto normal |
+| Texto secundario · claro | #4B5D3A | Superficie #F4F5F1 | 6,55:1 | Texto normal |
+| Texto de acción · reposo | #FFFFFF | Acción #4B5D3A | 7,18:1 | Texto normal |
+| Texto de acción · hover | #FFFFFF | Navegación #34432C | 10,58:1 | Texto normal |
+| Texto de acción · activo | #FFFFFF | Profundo #252C21 | 14,37:1 | Texto normal |
+| Éxito · claro | #1F6728 | #E0EFDF | 5,80:1 | Texto normal |
+| Advertencia · claro | #795400 | #FFF2C9 | 6,10:1 | Texto normal |
+| Error · claro | #A30C1B | #FBE3E5 | 6,56:1 | Texto normal |
+| Información · claro | #003885 | #E1E9F4 | 9,01:1 | Texto normal |
+| Neutral · claro | #4B5D3A | #E8ECE2 | 5,99:1 | Texto normal |
+| Éxito · oscuro | #B5E5B7 | #203C25 | 8,57:1 | Texto normal |
+| Advertencia · oscuro | #FFE08A | #443617 | 9,12:1 | Texto normal |
+| Error · oscuro | #FFB4BA | #492329 | 8,03:1 | Texto normal |
+| Información · oscuro | #B8D6FF | #20354F | 8,38:1 | Texto normal |
+| Neutral · oscuro | #D7DDCC | #34432C | 7,61:1 | Texto normal |
+| Texto principal · oscuro futuro | #F4F5F1 | Superficie #252C21 | 13,13:1 | Texto normal |
+| Texto secundario · oscuro futuro | #B7C2AC | Superficie #252C21 | 7,75:1 | Texto normal |
+| Texto de acción · oscuro futuro | #161D13 | Acción #B7C2AC | 9,29:1 | Texto normal |
+| Foco · claro | #252C21 | Superficie #F4F5F1 | 13,13:1 | No textual |
+| Foco · oscuro | #FFCC00 | Profundo #252C21 | 9,51:1 | No textual |
+| Foco · oscuro | #FFCC00 | Navegación #34432C | 7,00:1 | No textual |
+| Borde interactivo · claro | #5C6B49 | Canvas #D7DDCC | 4,13:1 | No textual |
+| Borde interactivo · claro | #5C6B49 | Superficie #F4F5F1 | 5,25:1 | No textual |
+| Borde interactivo · oscuro futuro | #99A488 | Superficie #252C21 | 5,49:1 | No textual |
+
+Los pares de texto normal de la tabla también cumplen el mínimo para texto grande. El borde decorativo #B7C2AC no comunica por sí solo límites, foco ni estado; cuando un borde sea necesario para reconocer un control, usar el token de borde interactivo o validar otro par que alcance 3:1. No se infiere el contraste de un overlay, una imagen, transparencia, sombra o fondo variable a partir de esta tabla: calcular el color compuesto efectivo y comprobar el contorno contra todos los colores adyacentes. Si una combinación no figura aquí, validar y registrar el par antes de usarlo. Los colores del tema oscuro son una especificación futura hasta que se implemente ese tema.
 
 El rojo institucional #CF0F21 se reserva para acciones destructivas y alertas de error con contraste comprobado. Los tokens semánticos son la API del diseño; no introducir hex, colores Tailwind arbitrarios ni valores locales duplicados en nuevas vistas. Tema oscuro es especificación futura, no compromiso de implementación inmediata. Validar contraste de cada combinación efectiva.
 
@@ -85,11 +120,22 @@ Guardar de forma explícita cambios relevantes (incluido SIE); no persistir por 
 A4 con orientación apropiada al reporte, fondo blanco, texto oscuro, encabezado institucional existente, fecha de generación, título y paginación cuando proceda. Sin camuflaje, sombras ni acciones de pantalla. Repetir encabezados en páginas, evitar cortes de filas y totales, verificar escala y márgenes reales. Misma fuente de datos y cálculos que la pantalla; incluir subalternos, recintos, préstamos, depósito, unidad y SIE según el reporte, sin omisiones. Respetar documentos históricos y formatos institucionales existentes; cambios de contenido requieren aprobación.
 
 ## Accesibilidad y control de calidad
-Objetivo WCAG 2.2 AA: 4,5:1 texto normal, 3:1 texto grande y componentes gráficos necesarios; objetivo interno táctil 44 x 44 px (superior al mínimo AA general de 24 px, sujeto a excepciones). Teclado completo, nombres accesibles, foco visible no oculto, lectores de pantalla, texto a 200 %, reflow a 320 CSS px salvo excepciones de contenido bidimensional. No declarar conformidad solo por axe-core.
+Objetivo WCAG 2.2 AA: 4,5:1 texto normal, 3:1 texto grande y componentes gráficos necesarios; objetivo interno táctil 44 x 44 px (superior al mínimo AA general de 24 px, sujeto a excepciones). Usar la matriz de pares aprobados de esta norma; verificar cualquier combinación nueva antes de adoptarla. Teclado completo, nombres accesibles, foco visible no oculto, lectores de pantalla, texto a 200 %, reflow a 320 CSS px salvo excepciones de contenido bidimensional. No declarar conformidad solo por axe-core.
 
 ## Gobernanza
 Esta norma se aplica a todo cambio UI nuevo o modificado. Migrar legado progresivamente sin refactorizaciones ajenas al alcance. No cambiar identidad, navegación o tokens sin aprobación explícita y actualización de esta norma. Reusar componentes antes de crear variantes. Toda excepción debe documentar razón, alcance, responsable y criterio de retirada. Versionado semántico del documento.
 
-Cada PR de UI debe identificar pantallas afectadas, tokens/componentes reutilizados, estados, pruebas de teclado, resoluciones 320/768/1024/1440, evidencia visual y pruebas de impresión si corresponde. Ejecutar qa:strict según AGENTS.md; aprovechar Playwright, Vitest y axe-core existentes. Incorporar controles de tokens, pesos, tamaños, regresión visual y accesibilidad en CI de forma incremental, con baseline explícita para deuda existente. No declarar gates activos hasta implementarlos y verificarlos. Referencias de backlog: #28, #29, #30, #31, #32, #34 y #35.
+### Estado inicial de los controles
+
+Al aprobar esta versión, se asume que no existe ningún gate, baseline visual ni automatización de conformidad del sistema de diseño. Las herramientas o pruebas generales del repositorio no cuentan como gates de diseño hasta que estén configuradas para esta norma, conectadas a CI y verificadas. No presentar ningún control como activo antes de cumplir esas condiciones.
+
+### Incorporación progresiva
+
+1. **Revisión manual inicial:** cada PR de UI identifica pantallas afectadas, tokens/componentes reutilizados, estados, pruebas de teclado, resoluciones 320/768/1024/1440, evidencia visual y pruebas de impresión si corresponde. El revisor deja constancia de excepciones y pares de contraste verificados.
+2. **Gates estáticos:** definir y probar reglas de tokens, pesos y tamaños; documentar una baseline inicial de deuda, responsables de mantenerla y proceso para reducirla. No aceptar nuevas infracciones fuera de la baseline.
+3. **Gates de interfaz:** incorporar gradualmente regresión visual, teclado y comprobaciones axe-core en CI; mantener revisión manual de contraste, lector de pantalla y uso real, pues las pruebas automáticas no certifican accesibilidad.
+4. **Impresión:** añadir revisión de impresión cuando el PR modifique una pantalla o reporte imprimible.
+
+Marcar cada control como **pendiente**, **en piloto** o **activo** en la documentación del proyecto. Solo marcarlo activo después de verificarlo en CI con criterios de aceptación explícitos. Ejecutar qa:strict según AGENTS.md para los cambios UI cuando corresponda; este gate general no sustituye los controles específicos del sistema de diseño. Referencias de backlog: #28, #29, #30, #31, #32, #34 y #35.
 
 Esta versión formaliza reglas; no modifica pantallas ni activa tema oscuro o gates nuevos.
