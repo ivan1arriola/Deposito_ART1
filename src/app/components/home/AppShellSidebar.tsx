@@ -56,7 +56,9 @@ export function AppShellSidebar({
         <header
           className={`flex shrink-0 gap-2 bg-military-deep p-2 ${isCollapsedSidebar ? "flex-col" : "items-center"}`}
         >
-          <div className={`flex min-w-0 flex-1 items-center gap-2 ${isCollapsedSidebar ? "justify-center" : ""}`}>
+          <div
+            className={`flex min-w-0 flex-1 items-center gap-2 ${isCollapsedSidebar ? "justify-center" : ""}`}
+          >
             <Image
               src="/assets/logo-deposito.png"
               alt="Logo Depósito"
@@ -66,9 +68,7 @@ export function AppShellSidebar({
             />
             {!isCollapsedSidebar ? (
               <div className="min-w-0 flex-1">
-                <p className="text-[1rem] leading-tight font-semibold text-white">
-                  Depósito General
-                </p>
+                <p className="text-[1rem] leading-tight font-semibold text-white">Depósito General</p>
                 <p className="mt-1 text-[0.8rem] leading-normal text-military-border">
                   Grupo de Artillería N.º 1
                 </p>
@@ -114,43 +114,42 @@ export function AppShellSidebar({
             onSetConfigViews={onSetConfigViews}
             embedded
           />
-
         </div>
 
         <footer className="shrink-0 border-t border-military-muted bg-military-deep p-2">
           <div className={isCollapsedSidebar ? "flex flex-col" : "flex items-center gap-1"}>
-          <div
-            className={`flex min-w-0 flex-1 items-center gap-2 p-1 ${isCollapsedSidebar ? "justify-center" : ""}`}
-            title={isCollapsedSidebar ? `${currentUser?.username ?? "—"} · ${roleLabel}` : undefined}
-          >
-            <UserCircle className="h-6 w-6 shrink-0 text-military-border" aria-hidden="true" />
-            <div className={isCollapsedSidebar ? "sr-only" : "min-w-0 break-words"}>
-              <p className="text-[1rem] font-semibold text-white">
-                {currentUser?.username || "—"}
-              </p>
-              <p className="text-[0.8rem] text-military-border">{roleLabel}</p>
+            <div
+              className={`flex min-w-0 flex-1 items-center gap-2 p-1 ${isCollapsedSidebar ? "justify-center" : ""}`}
+              title={isCollapsedSidebar ? `${currentUser?.username ?? "—"} · ${roleLabel}` : undefined}
+            >
+              <UserCircle className="h-6 w-6 shrink-0 text-military-border" aria-hidden="true" />
+              <div className={isCollapsedSidebar ? "sr-only" : "min-w-0 break-words"}>
+                <p className="text-[1rem] font-semibold text-white">
+                  {currentUser?.username || "—"}
+                </p>
+                <p className="text-[0.8rem] text-military-border">{roleLabel}</p>
+              </div>
             </div>
-          </div>
-          <div className={isCollapsedSidebar ? "grid gap-1" : "flex shrink-0 gap-1"}>
-            <button
-              type="button"
-              onClick={onReload}
-              aria-label="Recargar"
-              title="Recargar"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
-            >
-              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
-            >
-              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
-          </div>
+            <div className={isCollapsedSidebar ? "grid gap-1" : "flex shrink-0 gap-1"}>
+              <button
+                type="button"
+                onClick={onReload}
+                aria-label="Recargar"
+                title="Recargar"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
+              >
+                <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
+              >
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
           </div>
           {!isCollapsedSidebar ? (
             <p className="px-2 pt-1 text-[0.8rem] text-military-border">Versión: {appVersion}</p>
