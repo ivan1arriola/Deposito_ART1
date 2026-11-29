@@ -1,0 +1,23 @@
+import type { ButtonProps } from "./ButtonProps";
+
+const variants = {
+  primary: "border-military-action bg-military-action text-white hover:bg-military-nav",
+  secondary:
+    "border-[var(--military-600)] bg-military-surface text-military-deep hover:bg-military-subtle",
+} as const;
+
+export function Button({ variant = "primary", type = "button", className, ...props }: ButtonProps) {
+  return (
+    <button
+      {...props}
+      type={type}
+      className={[
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border px-4 py-2 text-base font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-deep motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50",
+        variants[variant],
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    />
+  );
+}
