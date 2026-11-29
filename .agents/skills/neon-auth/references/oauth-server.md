@@ -126,8 +126,8 @@ app.on(["GET", "DELETE"], "/mcp", (c) =>
       id: null,
     },
     405,
-    { Allow: "POST" },
-  ),
+    { Allow: "POST" }
+  )
 );
 
 app.post("/mcp", async (c) => {

@@ -48,12 +48,9 @@ function createServer() {
       },
     },
     async ({ name, email }) => {
-      const [row] = await db
-        .insert(contacts)
-        .values({ name, email })
-        .returning();
+      const [row] = await db.insert(contacts).values({ name, email }).returning();
       return { content: [{ type: "text", text: JSON.stringify(row) }] };
-    },
+    }
   );
 
   server.registerTool(
@@ -64,16 +61,11 @@ function createServer() {
       inputSchema: { id: z.number().int().positive() },
     },
     async ({ id }) => {
-      const [row] = await db
-        .delete(contacts)
-        .where(eq(contacts.id, id))
-        .returning();
+      const [row] = await db.delete(contacts).where(eq(contacts.id, id)).returning();
       return {
-        content: [
-          { type: "text", text: JSON.stringify(row ?? { error: "not found" }) },
-        ],
+        content: [{ type: "text", text: JSON.stringify(row ?? { error: "not found" }) }],
       };
-    },
+    }
   );
 
   return server;
@@ -91,8 +83,8 @@ app.on(["GET", "DELETE"], "/mcp", (c) =>
       id: null,
     },
     405,
-    { Allow: "POST" },
-  ),
+    { Allow: "POST" }
+  )
 );
 
 app.post("/mcp", async (c) => {
@@ -167,11 +159,9 @@ function createUserServer(userId: string) {
         .where(and(eq(contacts.id, id), eq(contacts.ownerId, userId)))
         .returning();
       return {
-        content: [
-          { type: "text", text: JSON.stringify(row ?? { error: "not found" }) },
-        ],
+        content: [{ type: "text", text: JSON.stringify(row ?? { error: "not found" }) }],
       };
-    },
+    }
   );
 
   return server;
@@ -193,8 +183,8 @@ app.on(["GET", "DELETE"], "/mcp", (c) =>
       id: null,
     },
     405,
-    { Allow: "POST" },
-  ),
+    { Allow: "POST" }
+  )
 );
 
 app.post("/mcp", async (c) => {
@@ -228,8 +218,7 @@ Either way it's one check at the top of the `/mcp` route — reject anything tha
 // GET with 404, which MCP clients report as an error.
 app.post("/mcp", async (c) => {
   const auth = c.req.header("authorization");
-  if (!(await isValidApiKey(auth)))
-    return c.json({ error: "unauthorized" }, 401);
+  if (!(await isValidApiKey(auth))) return c.json({ error: "unauthorized" }, 401);
   const server = createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
@@ -258,9 +247,7 @@ import { StreamableHTTPTransport } from "@hono/mcp";
 const transport = new StreamableHTTPTransport({
   sessionIdGenerator: undefined,
   // JSON-only clients need a JSON reply instead of an SSE stream.
-  enableJsonResponse: !(c.req.header("accept") ?? "").includes(
-    "text/event-stream",
-  ),
+  enableJsonResponse: !(c.req.header("accept") ?? "").includes("text/event-stream"),
 });
 await server.connect(transport);
 return transport.handleRequest(c); // the Hono context, not c.req.raw

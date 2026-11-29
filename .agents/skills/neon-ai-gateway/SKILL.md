@@ -253,8 +253,7 @@ const env = parseEnv(config);
 export const personalAssistant = new Agent({
   id: "personal-assistant",
   name: "personal-assistant",
-  instructions:
-    "You are a warm, concise personal assistant with long-term memory.",
+  instructions: "You are a warm, concise personal assistant with long-term memory.",
   model: "neon/claude-haiku-4-5",
   memory, // your Mastra memory store, e.g. @mastra/pg on env.postgres.databaseUrl
 });

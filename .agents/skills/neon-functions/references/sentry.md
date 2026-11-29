@@ -46,8 +46,7 @@ Sentry.init({
   ],
   release: process.env.SENTRY_RELEASE,
   environment:
-    process.env.NEON_BRANCH &&
-    process.env.NEON_BRANCH !== process.env.PRODUCTION_BRANCH
+    process.env.NEON_BRANCH && process.env.NEON_BRANCH !== process.env.PRODUCTION_BRANCH
       ? process.env.NEON_BRANCH
       : "production",
 });
@@ -115,9 +114,9 @@ app.use("*", (c, next) =>
       async (span) => {
         await next();
         span.setAttribute("http.response.status_code", c.res.status);
-      },
-    ).finally(() => Sentry.flush(2000)),
-  ),
+      }
+    ).finally(() => Sentry.flush(2000))
+  )
 );
 ```
 
@@ -206,7 +205,7 @@ const stream = result.textStream
         await new Promise((r) => setTimeout(r, 0));
         await Sentry.flush(2000);
       },
-    }),
+    })
   )
   .pipeThrough(new TextEncoderStream());
 return new Response(stream, {

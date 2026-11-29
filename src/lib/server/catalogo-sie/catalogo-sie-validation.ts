@@ -50,6 +50,10 @@ export function validateCatalogoSieFile(input: {
   fileName: string;
   bytes: Buffer;
 }): { ok: true; data: ValidatedCatalogoSieFile } | { ok: false; error: string } {
+  if (/[\\/]/.test(input.fileName)) {
+    return { ok: false, error: "El nombre debe corresponder a un archivo, no a una ruta." };
+  }
+
   const nombreArchivo = sanitizeCatalogoFileName(input.fileName);
   const extRaw = path.extname(nombreArchivo).replace(/^\./, "").toLowerCase();
 

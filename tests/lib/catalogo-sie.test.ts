@@ -38,10 +38,14 @@ describe("Catálogo del SIE", () => {
     pdf.addPage();
     const bytes = Buffer.from(await pdf.save());
     expect(validateCatalogoSieFile({ fileName: "catálogo.PDF", bytes }).ok).toBe(true);
+    for (const fileName of ["../catálogo.pdf", "carpeta\\catálogo.pdf"]) {
+      expect(validateCatalogoSieFile({ fileName, bytes }).ok).toBe(false);
+    }
     await expect(probeCatalogoSieParsable("pdf", bytes)).resolves.toBeUndefined();
     const invalid = Buffer.from("archivo de texto");
     expect(validateCatalogoSieFile({ fileName: "catálogo.pdf", bytes: invalid }).ok).toBe(false);
     expect(validateCatalogoSieFile({ fileName: "catálogo.xls", bytes: invalid }).ok).toBe(false);
+    expect(validateCatalogoSieFile({ fileName: "catálogo.xlsx", bytes: invalid }).ok).toBe(false);
     await expect(probeCatalogoSieParsable("pdf", Buffer.from("%PDF-1.7"))).rejects.toThrow();
   });
 

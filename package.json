@@ -23,6 +23,8 @@
     "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:pdf": "playwright test tests/e2e/print-a4-pdf.spec.ts",
+    "design:scan": "node scripts/design-conformance.mjs",
+    "design:scan:test": "node scripts/design-conformance.mjs --self-test",
     "components:scan": "node scripts/component-inventory.mjs",
     "components:scan:test": "node scripts/component-inventory.mjs --self-test",
     "refactor:scan": "node scripts/refactor-metrics.mjs",

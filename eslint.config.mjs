@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "next-env.d.ts",
     "src/generated/prisma/**",
+    // Distribución minificada de PDF.js (Mozilla), no código fuente propio.
     "public/pdf.worker.min.mjs",
   ]),
   {
