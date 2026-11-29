@@ -10,11 +10,7 @@ describe("HomeMobileHeader", () => {
     const onOpenMenu = vi.fn();
     const onOpenSearch = vi.fn();
     const { rerender } = render(
-      <HomeMobileHeader
-        mobileMenuOpen={false}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-      />
+      <HomeMobileHeader mobileMenuOpen={false} onOpenMenu={onOpenMenu} onOpenSearch={onOpenSearch} />
     );
 
     expect(screen.getByText("Depósito General")).toBeTruthy();
@@ -27,11 +23,7 @@ describe("HomeMobileHeader", () => {
     expect(onOpenSearch).toHaveBeenCalledOnce();
 
     rerender(
-      <HomeMobileHeader
-        mobileMenuOpen
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-      />
+      <HomeMobileHeader mobileMenuOpen onOpenMenu={onOpenMenu} onOpenSearch={onOpenSearch} />
     );
     expect(menu.getAttribute("aria-expanded")).toBe("true");
   });
