@@ -126,7 +126,9 @@ describe("Alta de personal destacada", () => {
       expect(alta?.className).toContain("bg-military-action");
       expect(alta?.className).not.toContain("border-military-accent");
       const manuales = screen.getByRole("button", { name: "Manuales" });
-      expect(manuales.compareDocumentPosition(alta!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        manuales.compareDocumentPosition(alta!) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
       if (!alta) throw new Error("Falta Alta de personal");
       fireEvent.click(alta);
       fireEvent.click(screen.getByRole("button", { name: "Alta de subalterno" }));
