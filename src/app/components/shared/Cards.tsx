@@ -55,8 +55,8 @@ export function Badge(props: {
 
   const sizeClass = {
     sm: "h-6 px-2 text-xs",
-    md: "h-7 px-3 text-[13px]",
-    lg: "h-8 px-3.5 text-[13px]",
+    md: "h-7 px-3 text-xs",
+    lg: "h-8 px-3.5 text-xs",
   };
 
   const toneClass = {

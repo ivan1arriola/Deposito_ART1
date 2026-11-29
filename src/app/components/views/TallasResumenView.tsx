@@ -62,7 +62,7 @@ function AccordionCard({
   children,
 }: AccordionCardProps) {
   return (
-    <article className="ej-card rounded-2xl p-4">
+    <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
       <button
         type="button"
         onClick={onToggle}
@@ -190,7 +190,7 @@ export function TallasResumenView({
               <p className="mt-1 text-xs text-stone-600">Cantidades absolutas por talla</p>
             </div>
             {!hasAnyData ? (
-              <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-[11px] font-semibold text-stone-500">
+              <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-500">
                 Sin datos
               </span>
             ) : null}
@@ -232,7 +232,7 @@ export function TallasResumenView({
                               key={`mobile-${bateria.key}-${tallaKey}-${label}`}
                               className="rounded-lg border border-stone-200 bg-white px-2 py-2"
                             >
-                              <p className="text-[11px] font-semibold text-stone-500">{label}</p>
+                              <p className="text-xs font-semibold text-stone-500">{label}</p>
                               <p className="text-sm font-bold text-stone-900">
                                 {value > 0 ? value : "-"}
                               </p>
@@ -248,18 +248,18 @@ export function TallasResumenView({
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="bg-stone-100">
-                      <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                      <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                         {resumen.length === 1 ? "Unidad" : "Bateria"}
                       </th>
                       {showTotal ? (
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Total
                         </th>
                       ) : null}
                       {columnLabels.map((label) => (
                         <th
                           key={`header-${tallaKey}-${label}`}
-                          className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600"
+                          className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600"
                         >
                           {label}
                         </th>
@@ -359,7 +359,7 @@ export function TallasResumenView({
                     <p className="mt-1 text-xs text-stone-600">Cantidades absolutas por talla</p>
                   </div>
                   {!hasAnyData ? (
-                    <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-[11px] font-semibold text-stone-500">
+                    <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-500">
                       Sin datos
                     </span>
                   ) : null}
@@ -373,7 +373,7 @@ export function TallasResumenView({
                           key={`mobile-${bateria.key}-${talla.key}-${value.talla}`}
                           className="rounded-lg border border-stone-200 bg-white px-2 py-2"
                         >
-                          <p className="text-[11px] font-semibold text-stone-500">{value.talla}</p>
+                          <p className="text-xs font-semibold text-stone-500">{value.talla}</p>
                           <p className="text-sm font-bold text-stone-900">{value.cantidad}</p>
                         </div>
                       ))}
@@ -382,10 +382,10 @@ export function TallasResumenView({
                       <table className="w-full border-collapse text-left text-xs">
                         <thead>
                           <tr className="bg-stone-100">
-                            <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                            <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                               Talla
                             </th>
-                            <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                            <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                               Cantidad
                             </th>
                           </tr>
@@ -423,7 +423,7 @@ export function TallasResumenView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="mb-3">
           <h2 className="text-base font-semibold text-stone-900">Impresion de talles</h2>
           <p className="mt-1 text-xs text-stone-600">
@@ -577,16 +577,16 @@ export function TallasResumenView({
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="bg-stone-100">
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Talla
                         </th>
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Oficiales
                         </th>
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Suboficiales
                         </th>
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Total
                         </th>
                       </tr>
@@ -645,7 +645,7 @@ export function TallasResumenView({
               />
             </svg>
             <span className="hidden sm:inline">Datos incompletos</span>
-            <span className="inline-flex min-w-[1.5rem] justify-center rounded-full bg-amber-700 px-1.5 py-0.5 text-[11px] font-bold text-white">
+            <span className="inline-flex min-w-[1.5rem] justify-center rounded-full bg-amber-700 px-1.5 py-0.5 text-xs font-bold text-white">
               {totalPersonalConTallesIncompletos}
             </span>
           </button>
@@ -690,7 +690,7 @@ export function TallasResumenView({
                       ))}
                     </ul>
                     {subalternosConTallesIncompletos.length > 10 ? (
-                      <p className="mt-1 text-[11px] text-stone-500">
+                      <p className="mt-1 text-xs text-stone-500">
                         ... y {subalternosConTallesIncompletos.length - 10} mas.
                       </p>
                     ) : null}
@@ -714,7 +714,7 @@ export function TallasResumenView({
                       ))}
                     </ul>
                     {oficialesSuboficialesConTallesIncompletos.length > 10 ? (
-                      <p className="mt-1 text-[11px] text-stone-500">
+                      <p className="mt-1 text-xs text-stone-500">
                         ... y {oficialesSuboficialesConTallesIncompletos.length - 10} mas.
                       </p>
                     ) : null}

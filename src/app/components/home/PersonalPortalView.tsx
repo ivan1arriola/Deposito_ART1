@@ -105,7 +105,7 @@ export function PersonalPortalView({
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-3 py-5 sm:px-6 sm:py-8">
-      <section className="ej-card rounded-2xl p-4">
+      <section className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-black tracking-tight text-[var(--color-text-primary)]">

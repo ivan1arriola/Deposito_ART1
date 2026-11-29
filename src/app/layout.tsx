@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "./ux.css";
-import "./mobile.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { AppToaster } from "@/components/AppToaster";
 import { PwaBootstrap } from "@/components/PwaBootstrap";

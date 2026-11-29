@@ -384,7 +384,7 @@ export function RegistroEditorModal({
                 type="button"
                 onClick={onSelectAllDestinatarios}
                 disabled={saving || personalDestinatarioOptions.length === 0}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Seleccionar todos
               </button>
@@ -392,7 +392,7 @@ export function RegistroEditorModal({
                 type="button"
                 onClick={onClearDestinatarios}
                 disabled={saving || selectedCis.length === 0}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Limpiar
               </button>
@@ -426,7 +426,7 @@ export function RegistroEditorModal({
                       disabled={saving}
                       onChange={() => onToggleDestinatario(persona.ci)}
                     />
-                    <span className="font-mono text-[11px] text-stone-600">
+                    <span className="font-mono text-xs text-stone-600">
                       {formatUruguayanCi(persona.ci)}
                     </span>
                     <span className="text-stone-800">{persona.label}</span>
@@ -504,7 +504,7 @@ export function RegistroEditorModal({
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-stone-800 text-[10px] font-bold text-white">
+            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-stone-800 text-xs font-bold text-white">
               +
             </span>
             Equipo

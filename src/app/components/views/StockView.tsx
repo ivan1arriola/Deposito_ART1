@@ -391,7 +391,7 @@ export function StockView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">{viewTitle}</h2>
@@ -512,7 +512,7 @@ export function StockView({
       </article>
 
       {showManualForm ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-stone-900">
             {section === "alta" ? "Alta de stock" : "Baja de stock"}
           </h3>
@@ -607,7 +607,7 @@ export function StockView({
               type="button"
               onClick={onSubmit}
               disabled={saving}
-              className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
+              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
             >
               {saving ? (
                 <LoadingInline
@@ -627,7 +627,7 @@ export function StockView({
       {showPrestamos ? (
         <>
           {canWrite ? (
-            <article className="ej-card rounded-2xl p-4">
+            <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
               <h3 className="text-sm font-semibold text-stone-900">Registrar prestamo</h3>
               <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                 <label className="text-xs text-stone-700 md:col-span-2">
@@ -886,7 +886,7 @@ export function StockView({
                   type="button"
                   onClick={onSubmitPrestamoAndPrint}
                   disabled={prestamoSaving}
-                  className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
                 >
                   {prestamoSaving ? (
                     <LoadingInline
@@ -903,7 +903,7 @@ export function StockView({
             </article>
           ) : null}
 
-          <article className="ej-card rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h3 className="text-sm font-semibold text-stone-900">Prestamos registrados</h3>
               <label className="w-full max-w-xs text-xs text-stone-700">
@@ -969,7 +969,7 @@ export function StockView({
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded-full px-2 py-1 text-[11px] font-semibold ${prestamo.estado === "PENDIENTE" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}
+                        className={`rounded-full px-2 py-1 text-xs font-semibold ${prestamo.estado === "PENDIENTE" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}
                       >
                         {prestamo.estado}
                       </span>
@@ -1080,7 +1080,7 @@ export function StockView({
       ) : null}
 
       {showStockTable ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-stone-900">{stockTableTitle}</h3>
             <div className="flex flex-wrap items-center gap-4">
@@ -1155,7 +1155,7 @@ export function StockView({
                                 >
                                   <div className="flex items-start justify-between gap-2">
                                     <div>
-                                      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                                      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                                         {tableSection.title}
                                       </p>
                                       <h5 className="text-sm font-bold text-stone-900">
@@ -1190,7 +1190,7 @@ export function StockView({
                                               : "border-stone-300 bg-stone-50 text-stone-900 hover:border-sky-400 hover:bg-sky-50"
                                           }`}
                                         >
-                                          <span className="text-[10px] font-semibold uppercase text-stone-600">
+                                          <span className="text-xs font-semibold uppercase text-stone-600">
                                             Subalternos
                                           </span>
                                           <span className="text-sm font-bold">
@@ -1212,7 +1212,7 @@ export function StockView({
                                               : "border-stone-300 bg-stone-50 text-stone-900 hover:border-sky-400 hover:bg-sky-50"
                                           }`}
                                         >
-                                          <span className="text-[10px] font-semibold uppercase text-stone-600">
+                                          <span className="text-xs font-semibold uppercase text-stone-600">
                                             Recintos
                                           </span>
                                           <span className="text-sm font-bold">
@@ -1234,7 +1234,7 @@ export function StockView({
                                               : "border-stone-300 bg-stone-50 text-stone-900 hover:border-sky-400 hover:bg-sky-50"
                                           }`}
                                         >
-                                          <span className="text-[10px] font-semibold uppercase text-stone-600">
+                                          <span className="text-xs font-semibold uppercase text-stone-600">
                                             Préstamo
                                           </span>
                                           <span className="text-sm font-bold">
@@ -1305,7 +1305,7 @@ export function StockView({
                                                   disabled={loading || sieSavingItemId !== null}
                                                   onClick={() => void persistSieValue(equipo)}
                                                   aria-label={`Guardar SIE (móvil) para ${equipo.nombre}`}
-                                                  className="min-h-[36px] rounded bg-stone-900 px-2 py-1 text-[11px] font-semibold text-white"
+                                                  className="min-h-[36px] rounded bg-stone-900 px-2 py-1 text-xs font-semibold text-white"
                                                 >
                                                   Guardar
                                                 </button>
@@ -1410,12 +1410,12 @@ export function StockView({
                                                 <>
                                                   <span
                                                     aria-hidden="true"
-                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white"
+                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-xs font-black text-white"
                                                   >
                                                     !
                                                   </span>
                                                   <span>{equipo.stockSubalternos}</span>
-                                                  <span className="text-[10px] font-bold uppercase">
+                                                  <span className="text-xs font-bold uppercase">
                                                     Negativo
                                                   </span>
                                                 </>
@@ -1442,12 +1442,12 @@ export function StockView({
                                                 <>
                                                   <span
                                                     aria-hidden="true"
-                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white"
+                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-xs font-black text-white"
                                                   >
                                                     !
                                                   </span>
                                                   <span>{equipo.stockAsignacion}</span>
-                                                  <span className="text-[10px] font-bold uppercase">
+                                                  <span className="text-xs font-bold uppercase">
                                                     Negativo
                                                   </span>
                                                 </>
@@ -1474,12 +1474,12 @@ export function StockView({
                                                 <>
                                                   <span
                                                     aria-hidden="true"
-                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-[10px] font-black text-white"
+                                                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-700 text-xs font-black text-white"
                                                   >
                                                     !
                                                   </span>
                                                   <span>{equipo.stockPrestamo}</span>
-                                                  <span className="text-[10px] font-bold uppercase">
+                                                  <span className="text-xs font-bold uppercase">
                                                     Negativo
                                                   </span>
                                                 </>
@@ -1499,7 +1499,7 @@ export function StockView({
                                               <span className="inline-flex items-center gap-1 rounded border border-rose-300 bg-rose-50 px-2 py-0.5 text-rose-800">
                                                 <span aria-hidden="true">!</span>
                                                 <span>{equipo.stockDeposito}</span>
-                                                <span className="text-[10px] font-bold uppercase">
+                                                <span className="text-xs font-bold uppercase">
                                                   Negativo
                                                 </span>
                                               </span>
@@ -1555,7 +1555,7 @@ export function StockView({
                                                           loading || sieSavingItemId !== null
                                                         }
                                                         onClick={() => void persistSieValue(equipo)}
-                                                        className="rounded bg-stone-900 px-2 py-1 text-[11px] font-semibold text-white hover:bg-stone-700 disabled:opacity-50"
+                                                        className="rounded bg-stone-900 px-2 py-1 text-xs font-semibold text-white hover:bg-stone-700 disabled:opacity-50"
                                                       >
                                                         Guardar
                                                       </button>
@@ -1565,7 +1565,7 @@ export function StockView({
                                                           loading || sieSavingItemId !== null
                                                         }
                                                         onClick={() => resetSieDraft(equipo)}
-                                                        className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+                                                        className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
                                                       >
                                                         Cancelar
                                                       </button>
@@ -1574,21 +1574,21 @@ export function StockView({
                                                 </div>
                                                 {hasSieDraftChange(equipo) ||
                                                 equipo.equipoId in sieConflictValueByItemId ? (
-                                                  <span className="text-[10px] text-stone-600">
+                                                  <span className="text-xs text-stone-600">
                                                     {`Original: ${sieConflictValueByItemId[equipo.equipoId] ?? equipo.existenciaSie ?? 0}`}
                                                   </span>
                                                 ) : null}
                                                 {sieSavingItemId === equipo.equipoId ? (
-                                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">
+                                                  <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                                                     Guardando
                                                   </span>
                                                 ) : sieSavedItemId === equipo.equipoId ? (
-                                                  <span className="text-[10px] font-semibold text-emerald-700">
+                                                  <span className="text-xs font-semibold text-emerald-700">
                                                     Guardado
                                                   </span>
                                                 ) : null}
                                                 {sieErrorByItemId[equipo.equipoId] ? (
-                                                  <span className="text-[11px] font-medium text-rose-700">
+                                                  <span className="text-xs font-medium text-rose-700">
                                                     {sieErrorByItemId[equipo.equipoId]}
                                                   </span>
                                                 ) : null}
@@ -1621,7 +1621,7 @@ export function StockView({
                                             <span className="inline-flex items-center gap-1 rounded border border-rose-300 bg-rose-50 px-2 py-0.5 text-rose-800">
                                               <span aria-hidden="true">!</span>
                                               <span>{equipo.stockDeposito}</span>
-                                              <span className="text-[10px] font-bold uppercase">
+                                              <span className="text-xs font-bold uppercase">
                                                 Negativo
                                               </span>
                                             </span>
@@ -1652,7 +1652,7 @@ export function StockView({
       ) : null}
 
       {showHistory ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-stone-900">
             Historial que impacta stock interno
           </h3>
@@ -1683,7 +1683,7 @@ export function StockView({
                   </div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${historyBadgeClass(entry.tipo)}`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${historyBadgeClass(entry.tipo)}`}
                     >
                       {entry.tipo}
                     </span>
@@ -1896,7 +1896,7 @@ export function StockView({
                               {prestamoClaseLabel(entry.clasePrestamo)}
                             </p>
                             <span
-                              className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                              className={`rounded-full px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide ${
                                 entry.clasePrestamo === "EXTERNO"
                                   ? "bg-amber-100 text-amber-800"
                                   : "bg-sky-100 text-sky-800"

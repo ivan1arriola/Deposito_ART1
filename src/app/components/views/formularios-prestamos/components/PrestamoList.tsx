@@ -46,7 +46,7 @@ export function PrestamoList({
                 <p className="text-lg font-semibold leading-tight text-stone-900">
                   {prestamo.reciboNumero}
                 </p>
-                <span className="rounded-full border border-stone-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-stone-600">
+                <span className="rounded-full border border-stone-300 bg-white px-2 py-0.5 text-xs font-semibold text-stone-600">
                   ID {prestamo.prestamoId}
                 </span>
               </div>
@@ -85,7 +85,7 @@ export function PrestamoList({
 
             <div className="flex flex-wrap items-center justify-end gap-2">
               <span
-                className={`rounded-full px-2 py-1 text-[11px] font-semibold ${estadoBadgeClass(prestamo.estado)}`}
+                className={`rounded-full px-2 py-1 text-xs font-semibold ${estadoBadgeClass(prestamo.estado)}`}
               >
                 {prestamo.estado}
               </span>

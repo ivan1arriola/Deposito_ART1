@@ -479,7 +479,7 @@ export function ConfigViews(props: ConfigViewsProps) {
           type="button"
           onClick={() => props.onCreateTipoEquipo()}
           disabled={!props.canWrite}
-          className="ej-button rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
         >
           Crear tipo
         </button>
@@ -499,7 +499,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-stone-800">{tipo.nombre}</span>
-                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
                         Categoría por defecto
                       </span>
                     </div>
@@ -551,10 +551,10 @@ export function ConfigViews(props: ConfigViewsProps) {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-stone-800">{tipo.nombre}</span>
-                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
                         {tipo.clave}
                       </span>
-                      <span className="inline-flex items-center rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-stone-700">
+                      <span className="inline-flex items-center rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-stone-700">
                         {equiposRelacionados} equipo{equiposRelacionados === 1 ? "" : "s"}
                       </span>
                     </div>
@@ -590,7 +590,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "grados") {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h2 className="text-base font-semibold text-[var(--UniformeVerdeOscuro)]">
             Grados registrados
           </h2>
@@ -662,7 +662,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                             {props.rangoLabel(rango)}
                           </span>
                           {rango.tipo ? (
-                            <span className="inline-flex items-center rounded-full border border-stone-300 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                            <span className="inline-flex items-center rounded-full border border-stone-300 bg-white px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
                               {RANGO_TIPO_LABEL[rango.tipo]}
                             </span>
                           ) : null}
@@ -702,7 +702,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "baterias") {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h2 className="text-base font-semibold text-[var(--UniformeVerdeOscuro)]">
             Baterías registradas
           </h2>
@@ -735,7 +735,7 @@ export function ConfigViews(props: ConfigViewsProps) {
               type="button"
               onClick={() => props.onCreateBateria()}
               disabled={!props.isAdmin}
-              className="ej-button rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
+              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
             >
               Crear
             </button>
@@ -975,7 +975,7 @@ export function ConfigViews(props: ConfigViewsProps) {
 
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-6">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-stone-200 pb-4">
             <div>
               <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">
@@ -1041,7 +1041,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 <button
                   type="button"
                   onClick={() => props.onNavigateView("articulo_nuevo")}
-                  className="ej-button rounded-xl px-4 py-2 text-sm font-semibold shadow-sm"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm"
                 >
                   Nuevo artículo
                 </button>
@@ -1091,7 +1091,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                       <span className="w-2 h-2 rounded-full bg-stone-400"></span>
                       {ARTICULO_TIPO_LABEL[tipo]}
                     </span>
-                    <span className="text-[10px] font-bold text-stone-500 bg-stone-200/60 px-2 py-0.5 rounded-full uppercase tracking-normal">
+                    <span className="text-xs font-bold text-stone-500 bg-stone-200/60 px-2 py-0.5 rounded-full uppercase tracking-normal">
                       {list.length} {list.length === 1 ? "artículo" : "artículos"}
                     </span>
                   </h3>
@@ -1278,7 +1278,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "tipos_equipo") {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-stone-900">Tipos de equipo</h2>
@@ -1706,7 +1706,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "firmas" && props.isAdmin) {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h2 className="text-base font-semibold text-stone-900">
             Firmas institucionales (solo administrador)
           </h2>
@@ -1812,7 +1812,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 <button
                   type="submit"
                   disabled={props.firmaConfigSaving}
-                  className="ej-button rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
                 >
                   {props.firmaConfigSaving ? (
                     <LoadingInline
@@ -1839,7 +1839,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "usuarios" && props.isAdmin) {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h2 className="text-base font-semibold text-stone-900">Usuarios registrados</h2>
           <p className="mt-1 text-xs text-stone-600">
             Desde esta vista puedes editar, activar, desactivar o eliminar usuarios existentes. Las
@@ -1921,7 +1921,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                       {props.roleDescription(role)}
                     </p>
                     <p
-                      className={`mt-2 text-[11px] font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
+                      className={`mt-2 text-xs font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
                     >
                       {props.roleScope(role)}
                     </p>
@@ -1932,7 +1932,7 @@ export function ConfigViews(props: ConfigViewsProps) {
             <button
               type="submit"
               disabled={!props.isAdmin}
-              className="ej-button rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
+              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
             >
               Crear usuario
             </button>
@@ -1956,7 +1956,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                    className={`rounded-full px-1.5 py-0.5 text-xs ${
                       isActive ? "bg-white/20 text-white" : "bg-stone-200 text-stone-700"
                     }`}
                   >
@@ -2070,7 +2070,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "auditoria" && props.isAdmin) {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h2 className="text-base font-semibold text-stone-900">
             Historial de Auditoría y Control de Cambios
           </h2>
@@ -2154,11 +2154,11 @@ export function ConfigViews(props: ConfigViewsProps) {
                 >
                   {/* Día y hora exactas + Auditoría BD # */}
                   <div className="flex flex-wrap items-center justify-between border-b border-stone-100 pb-2">
-                    <span className="text-[11px] font-bold text-stone-500 bg-stone-50 border border-stone-200/55 px-2 py-0.5 rounded flex items-center gap-1">
+                    <span className="text-xs font-bold text-stone-500 bg-stone-50 border border-stone-200/55 px-2 py-0.5 rounded flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
                       {exactTime}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-mono font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full">
                       {`Auditoría BD #${log.auditoriaId}`}
                     </span>
                   </div>
@@ -2166,7 +2166,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   {/* Quien realizó la acción (Usuario) + Qué hizo exactamente + Qué entidades afectó */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs border-b border-stone-50 pb-2">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold text-stone-400">
+                      <span className="text-xs uppercase tracking-wider font-semibold text-stone-400">
                         Quién realizó la acción
                       </span>
                       <span className="text-stone-800 text-sm">
@@ -2223,7 +2223,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                       </span>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold text-stone-400">
+                      <span className="text-xs uppercase tracking-wider font-semibold text-stone-400">
                         Qué hizo exactamente
                       </span>
                       <span className="font-medium text-stone-800 text-sm">
@@ -2231,7 +2231,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                       </span>
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold text-stone-400">
+                      <span className="text-xs uppercase tracking-wider font-semibold text-stone-400">
                         Entidades afectadas
                       </span>
                       <div className="flex flex-col gap-1 mt-0.5">
@@ -2240,7 +2240,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                             {resolvedName}
                           </span>
                         )}
-                        <span className="font-mono bg-amber-50 text-amber-800 border border-amber-100 px-1.5 py-0.5 rounded w-max text-[10px] font-semibold">
+                        <span className="font-mono bg-amber-50 text-amber-800 border border-amber-100 px-1.5 py-0.5 rounded w-max text-xs font-semibold">
                           {formatAuditEntityId(log.entidadId, log.ciReferencias)}
                         </span>
                       </div>
@@ -2257,11 +2257,11 @@ export function ConfigViews(props: ConfigViewsProps) {
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
                       <div>
                         {undoAvailable ? (
-                          <span className="text-[10px] text-green-600 bg-green-50 border border-green-200/50 px-2 py-0.5 rounded-full font-semibold">
+                          <span className="text-xs text-green-600 bg-green-50 border border-green-200/50 px-2 py-0.5 rounded-full font-semibold">
                             Deshacer disponible (dentro de los 5 días)
                           </span>
                         ) : (
-                          <span className="text-[10px] text-stone-400 bg-stone-50 border border-stone-200 px-2 py-0.5 rounded-full font-semibold">
+                          <span className="text-xs text-stone-400 bg-stone-50 border border-stone-200 px-2 py-0.5 rounded-full font-semibold">
                             Deshacer expirado (más de 5 días)
                           </span>
                         )}
@@ -2313,7 +2313,7 @@ export function ConfigViews(props: ConfigViewsProps) {
   if (props.activeView === "papelera" && props.isAdmin) {
     return (
       <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="ej-card rounded-2xl p-4 shadow-sm border border-stone-200 bg-white">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 shadow-sm border border-stone-200 bg-white">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-stone-100 pb-4">
             <div>
               <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -2349,7 +2349,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   <button
                     type="button"
                     onClick={() => setTrashTypeFilter("ALL")}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                       trashTypeFilter === "ALL"
                         ? "bg-white text-stone-900 shadow-sm"
                         : "text-stone-500 hover:text-stone-950"
@@ -2360,7 +2360,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   <button
                     type="button"
                     onClick={() => setTrashTypeFilter("EQUIPO")}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                       trashTypeFilter === "EQUIPO"
                         ? "bg-white text-blue-800 shadow-sm"
                         : "text-stone-500 hover:text-stone-950"
@@ -2371,7 +2371,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   <button
                     type="button"
                     onClick={() => setTrashTypeFilter("ARTICULO")}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                       trashTypeFilter === "ARTICULO"
                         ? "bg-white text-purple-800 shadow-sm"
                         : "text-stone-500 hover:text-stone-950"
@@ -2441,7 +2441,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                               {record.nombre}
                             </span>
                             <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide border ${
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wide border ${
                                 record.tipo === "EQUIPO"
                                   ? "bg-blue-50/70 text-blue-700 border-blue-200"
                                   : "bg-purple-50/70 text-purple-700 border-purple-200"
@@ -2449,11 +2449,11 @@ export function ConfigViews(props: ConfigViewsProps) {
                             >
                               {record.tipo === "EQUIPO" ? "Equipo" : "Artículo"}
                             </span>
-                            <span className="text-[10px] text-stone-400 font-mono">
+                            <span className="text-xs text-stone-400 font-mono">
                               ID: {record.originalId}
                             </span>
                           </div>
-                          <p className="mt-1.5 text-[11px] text-stone-500 flex items-center gap-1">
+                          <p className="mt-1.5 text-xs text-stone-500 flex items-center gap-1">
                             <Info className="h-3 w-3 inline text-stone-400" aria-hidden="true" />
                             Eliminado el:{" "}
                             <strong className="text-stone-700 font-semibold">
@@ -2511,7 +2511,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                   : "Confirmar Eliminación Permanente"}
               </h3>
               <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide border ${
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wide border ${
                   selectedTrashRecord.tipo === "EQUIPO"
                     ? "bg-blue-50 text-blue-700 border-blue-200"
                     : "bg-purple-50 text-purple-700 border-purple-200"
@@ -2526,7 +2526,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 Elemento a procesar:{" "}
                 <span className="text-stone-900 font-extrabold">{selectedTrashRecord.nombre}</span>
               </p>
-              <p className="text-[10px] text-stone-400 font-mono mt-1">
+              <p className="text-xs text-stone-400 font-mono mt-1">
                 Identificador de origen: {selectedTrashRecord.originalId}
               </p>
             </div>

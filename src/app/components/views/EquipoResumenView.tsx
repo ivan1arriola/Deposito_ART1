@@ -43,7 +43,7 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">
@@ -94,7 +94,7 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
       </article>
 
       {data ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div className="flex-1 min-w-[280px]">
               <h3 className="text-base font-semibold text-stone-900">
@@ -135,7 +135,7 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
                     {row.totalUnidad}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-stone-500">
                   Total unidad
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -144,7 +144,7 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
                       key={`mobile-${row.equipoId}-${bateria.key}`}
                       className="rounded-lg border border-stone-200 bg-white px-2 py-2"
                     >
-                      <p className="text-[11px] font-semibold text-stone-500">{bateria.nombre}</p>
+                      <p className="text-xs font-semibold text-stone-500">{bateria.nombre}</p>
                       <p className="mt-1 text-sm font-bold text-stone-900">{bateria.total}</p>
                     </div>
                   ))}
@@ -157,18 +157,18 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
             <table className="w-full min-w-max border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-stone-100">
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Equipo
                   </th>
                   {data.baterias.map((bateria) => (
                     <th
                       key={`header-${bateria.key}`}
-                      className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600"
+                      className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600"
                     >
                       {bateria.nombre}
                     </th>
                   ))}
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
                     Unidad
                   </th>
                 </tr>

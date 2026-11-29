@@ -177,7 +177,7 @@ export function RecordatoriosConfigView({
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="ej-surface relative overflow-hidden p-5">
+        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] relative overflow-hidden p-5">
           <div className="absolute right-0 top-0 -mr-4 -mt-4 opacity-5">
             <svg className="h-32 w-32" fill="currentColor" viewBox="0 0 24 24">
               <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
@@ -187,7 +187,7 @@ export function RecordatoriosConfigView({
           <p className="mt-2 text-4xl font-black text-stone-900">{tasks.length}</p>
         </div>
 
-        <div className="ej-surface relative overflow-hidden p-5 border-l-4 border-l-amber-500">
+        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] relative overflow-hidden p-5 border-l-4 border-l-amber-500">
           <div className="absolute right-0 top-0 -mr-4 -mt-4 text-amber-500 opacity-5">
             <svg className="h-32 w-32" fill="currentColor" viewBox="0 0 24 24">
               <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" />
@@ -198,7 +198,7 @@ export function RecordatoriosConfigView({
           <p className="mt-2 text-4xl font-black text-amber-600">{pendingCount}</p>
         </div>
 
-        <div className="ej-surface relative overflow-hidden p-5 border-l-4 border-l-rose-500 bg-rose-50/30">
+        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] relative overflow-hidden p-5 border-l-4 border-l-rose-500 bg-rose-50/30">
           <div className="absolute right-0 top-0 -mr-4 -mt-4 text-rose-500 opacity-5">
             <svg className="h-32 w-32" fill="currentColor" viewBox="0 0 24 24">
               <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
@@ -210,7 +210,7 @@ export function RecordatoriosConfigView({
       </div>
 
       {/* Widget Settings */}
-      <section className="ej-surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between bg-white/50 backdrop-blur-md">
+      <section className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between bg-white/50 backdrop-blur-md">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-bold uppercase tracking-wider text-stone-800">
             Widget Flotante
@@ -251,7 +251,7 @@ export function RecordatoriosConfigView({
       </section>
 
       {/* Formulario Nueva Tarea */}
-      <section className="ej-surface overflow-hidden transition-all shadow-sm">
+      <section className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] overflow-hidden transition-all shadow-sm">
         <button
           type="button"
           onClick={() => setShowCreateForm((current) => !current)}
@@ -288,7 +288,7 @@ export function RecordatoriosConfigView({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {isAdmin && (
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 ml-1">
+                  <label className="text-xs font-bold uppercase tracking-wider text-stone-500 ml-1">
                     Asignar a
                   </label>
                   <select
@@ -307,7 +307,7 @@ export function RecordatoriosConfigView({
               )}
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 ml-1">
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-500 ml-1">
                   Título
                 </label>
                 <input
@@ -320,7 +320,7 @@ export function RecordatoriosConfigView({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 ml-1">
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-500 ml-1">
                   Prioridad
                 </label>
                 <select
@@ -336,7 +336,7 @@ export function RecordatoriosConfigView({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 ml-1">
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-500 ml-1">
                   Fecha Límite
                 </label>
                 <input
@@ -348,7 +348,7 @@ export function RecordatoriosConfigView({
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-stone-500 ml-1">
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-500 ml-1">
                   Detalles (Opcional)
                 </label>
                 <textarea
@@ -415,13 +415,13 @@ export function RecordatoriosConfigView({
       {/* Task List */}
       <section className="flex flex-col gap-3">
         {loading ? (
-          <div className="ej-surface flex items-center justify-center p-8">
+          <div className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] flex items-center justify-center p-8">
             <p className="animate-pulse text-sm font-bold uppercase tracking-widest text-stone-400">
               Cargando tareas...
             </p>
           </div>
         ) : tasks.length === 0 ? (
-          <div className="ej-surface flex flex-col items-center justify-center p-10 text-center border-dashed border-2">
+          <div className="rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] flex flex-col items-center justify-center p-10 text-center border-dashed border-2">
             <div className="mb-3 rounded-full bg-stone-100 p-4">
               <svg
                 className="h-8 w-8 text-stone-300"
@@ -451,7 +451,7 @@ export function RecordatoriosConfigView({
             return (
               <article
                 key={task.tareaId}
-                className={`ej-surface relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${task.completada ? "opacity-70" : ""} ${isUrgent ? "border-rose-300 bg-rose-50/40" : ""}`}
+                className={`rounded-xl border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${task.completada ? "opacity-70" : ""} ${isUrgent ? "border-rose-300 bg-rose-50/40" : ""}`}
               >
                 {/* Indicador de urgencia */}
                 {isUrgent && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-500" />}
@@ -550,7 +550,7 @@ export function RecordatoriosConfigView({
                           {task.titulo}
                         </h4>
                         {!task.completada && task.prioridad === "URGENTE" && (
-                          <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-rose-700">
+                          <span className="rounded-md bg-rose-100 px-2 py-0.5 text-xs font-black uppercase tracking-widest text-rose-700">
                             Urgente
                           </span>
                         )}

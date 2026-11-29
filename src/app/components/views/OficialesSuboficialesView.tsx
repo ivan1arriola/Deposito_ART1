@@ -74,7 +74,7 @@ export function OficialesSuboficialesView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">{TYPE_LABEL[viewType]}</h2>
@@ -113,7 +113,7 @@ export function OficialesSuboficialesView({
         </div>
       </article>
 
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-stone-900">{TYPE_LABEL[viewType]}</h3>
           <span className="inline-flex min-w-[2.5rem] justify-center rounded-full bg-stone-100 px-2 py-1 text-xs font-bold text-stone-700">
@@ -150,7 +150,7 @@ export function OficialesSuboficialesView({
                           key={`mobile-talla-${registro.ci}-${entry.key}`}
                           className="rounded-md border border-stone-200 bg-white px-2 py-2"
                         >
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                             {entry.label}
                           </p>
                           <p className="mt-1 text-sm font-bold text-stone-900">{entry.value}</p>
@@ -184,34 +184,34 @@ export function OficialesSuboficialesView({
               <table className="w-full min-w-max border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-stone-100">
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       CI
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Apellido
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Nombre
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Grado
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Parka
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Camisaco
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Pantalon
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Kepi
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Calzado
                     </th>
-                    <th className="border-b border-stone-200 px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <th className="border-b border-stone-200 px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Acciones
                     </th>
                   </tr>
@@ -281,7 +281,7 @@ export function OficialesSuboficialesView({
         )}
       </article>
 
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-stone-900">{`Resumen de talles de ${TYPE_LABEL[viewType].toLowerCase()}`}</h3>
           <p className="mt-1 text-xs text-stone-600">{`Tabla de talles solo para ${TYPE_LABEL[viewType].toLowerCase()}.`}</p>
@@ -302,10 +302,10 @@ export function OficialesSuboficialesView({
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="bg-stone-100">
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           Talla
                         </th>
-                        <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                           {TYPE_LABEL[viewType]}
                         </th>
                       </tr>

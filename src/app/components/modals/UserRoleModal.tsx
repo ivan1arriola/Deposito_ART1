@@ -53,7 +53,7 @@ export function UserRoleModal({
                 {roleDescription(role)}
               </p>
               <p
-                className={`mt-2 text-[11px] font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
+                className={`mt-2 text-xs font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
               >
                 {roleScope(role)}
               </p>

@@ -175,14 +175,14 @@ export function GlobalSearchModal({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-[15px] font-bold leading-tight text-stone-800">
+                          <p className="truncate text-sm font-bold leading-tight text-stone-800">
                             {result.nombreCompleto}
                           </p>
-                          <span className="shrink-0 rounded border border-stone-200/50 bg-stone-100 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-stone-500">
+                          <span className="shrink-0 rounded border border-stone-200/50 bg-stone-100 px-1.5 py-0.5 text-xs font-black uppercase tracking-wider text-stone-500">
                             {result.rango}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] font-semibold text-stone-500">
+                        <p className="mt-0.5 text-xs font-semibold text-stone-500">
                           {formatUruguayanCi(result.ci)}
                         </p>
                       </div>
@@ -197,10 +197,10 @@ export function GlobalSearchModal({
               </ul>
             ) : (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <div className="text-[10px] font-black uppercase tracking-[0.25em] text-stone-400">
+                <div className="text-xs font-black uppercase tracking-[0.25em] text-stone-400">
                   Buscador Inteligente
                 </div>
-                <p className="text-[11px] font-medium text-stone-500">
+                <p className="text-xs font-medium text-stone-500">
                   Empieza a escribir para buscar personal...
                 </p>
               </div>
@@ -211,19 +211,19 @@ export function GlobalSearchModal({
           <div className="flex items-center justify-between border-t border-black/5 bg-[#fcfcfc] px-6 py-4">
             <div className="flex gap-4">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black text-stone-400">TAB</span>
-                <span className="text-[9px] font-bold uppercase tracking-tighter text-stone-500">
+                <span className="text-xs font-black text-stone-400">TAB</span>
+                <span className="text-xs font-bold uppercase tracking-tighter text-stone-500">
                   Navegar
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black text-stone-400">ESC</span>
-                <span className="text-[9px] font-bold uppercase tracking-tighter text-stone-500">
+                <span className="text-xs font-black text-stone-400">ESC</span>
+                <span className="text-xs font-bold uppercase tracking-tighter text-stone-500">
                   Cerrar
                 </span>
               </div>
             </div>
-            <div className="text-[9px] font-black uppercase tracking-widest text-stone-400">
+            <div className="text-xs font-black uppercase tracking-widest text-stone-400">
               G.A. 105mm No. 1
             </div>
           </div>

@@ -333,7 +333,7 @@ function navButtonClass(active: boolean, collapsed: boolean) {
 
 function inlineSubmenuButtonClass(active: boolean) {
   return [
-    "ml-2 inline-flex min-h-10 w-[calc(100%-8px)] min-w-0 items-center justify-start gap-2.5 rounded-lg border px-3 text-left text-[13px] transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]",
+    "ml-2 inline-flex min-h-10 w-[calc(100%-8px)] min-w-0 items-center justify-start gap-2.5 rounded-lg border px-3 text-left text-xs transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]",
     active
       ? "border-[rgba(255,204,0,0.3)] bg-[rgba(255,204,0,0.12)] font-bold text-[var(--color-ejercito-gold)]"
       : "border-transparent bg-transparent font-medium text-white/80 hover:bg-white/[0.08] hover:text-white",
@@ -433,7 +433,7 @@ function ExpandedMenuGroup({
             }}
           >
             <div onKeyDown={handleGroupKeyDown} role="region" aria-label={title}>
-              <p className="mb-1 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--color-ejercito-gold)]">
+              <p className="mb-1 px-2.5 py-1 text-xs font-extrabold uppercase tracking-[0.06em] text-[var(--color-ejercito-gold)]">
                 {title}
               </p>
               <div className="flex flex-col gap-1" onClick={() => closePopover(false)}>

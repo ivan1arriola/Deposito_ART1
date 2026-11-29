@@ -151,7 +151,7 @@ export function AdminPushNotifications({ compact = false }: { compact?: boolean 
           className={
             compact
               ? "text-sm font-semibold text-stone-900"
-              : "text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--color-ejercito-blue)]"
+              : "text-xs font-bold uppercase tracking-[0.24em] text-[var(--color-ejercito-blue)]"
           }
         >
           Notificaciones admin

@@ -24,7 +24,6 @@ export default defineConfig({
         "tests/",
         "src/generated/**",
         "src/lib/server-only-mock.ts",
-        "src/lib/mui-theme.ts",
         "src/lib/design-tokens.ts",
         "src/lib/prisma.ts",
         "src/lib/hojas-entrega-email-job.ts",

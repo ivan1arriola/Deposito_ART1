@@ -82,7 +82,7 @@ export function PersonalObservacionModal({
                 type="button"
                 onClick={onReset}
                 disabled={saving}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Nueva observación
               </button>
@@ -136,7 +136,7 @@ export function PersonalObservacionModal({
                 type="button"
                 onClick={onReset}
                 disabled={saving}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancelar edición
               </button>

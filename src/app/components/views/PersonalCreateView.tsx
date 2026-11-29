@@ -108,11 +108,11 @@ export function PersonalCreateView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card overflow-hidden rounded-3xl">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] overflow-hidden rounded-3xl">
         <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-5 sm:px-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-text-secondary)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-text-secondary)]">
                 Nueva vista
               </p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--color-text-primary)]">
@@ -164,11 +164,11 @@ export function PersonalCreateView({
                       className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${ciHasError ? "border-rose-600 bg-rose-50" : "border-stone-300 bg-white"}`}
                     />
                     {ciAlreadyExists && duplicatePersonal ? (
-                      <span className="mt-1 block text-[11px] font-medium text-rose-700">
+                      <span className="mt-1 block text-xs font-medium text-rose-700">
                         {`Cédula repetida: ${apellidosLabel(duplicatePersonal)}, ${nombresLabel(duplicatePersonal)}.`}
                       </span>
                     ) : (
-                      <span className="mt-1 block text-[11px] text-stone-500">
+                      <span className="mt-1 block text-xs text-stone-500">
                         Sin puntos ni guion.
                       </span>
                     )}
@@ -230,7 +230,7 @@ export function PersonalCreateView({
                       className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${telefonoContactoLooksValid ? "border-stone-300 bg-white" : "border-rose-600 bg-rose-50"}`}
                     />
                     <span
-                      className={`mt-1 block text-[11px] ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
+                      className={`mt-1 block text-xs ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
                     >
                       {telefonoContactoLooksValid
                         ? "Opcional. Se guarda normalizado como celular uruguayo."
@@ -296,7 +296,7 @@ export function PersonalCreateView({
                       onChange={(value) => onPersonalChange("fechaIngreso", value)}
                       className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
                     />
-                    <span className="mt-1 block text-[11px] text-stone-500">
+                    <span className="mt-1 block text-xs text-stone-500">
                       {newPersonal.esReingreso
                         ? `Obligatoria para personal que vuelve a ingresar. Formato DD/MM/AAAA. Máxima: ${maxFechaIngreso}.`
                         : "Opcional. Formato DD/MM/AAAA."}
@@ -313,7 +313,7 @@ export function PersonalCreateView({
                         onChange={(value) => onPersonalChange("fechaIngresoOriginal", value)}
                         className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
                       />
-                      <span className="mt-1 block text-[11px] text-stone-500">
+                      <span className="mt-1 block text-xs text-stone-500">
                         Opcional. Solo para casos de reingreso en formato DD/MM/AAAA.
                       </span>
                     </label>
@@ -468,7 +468,7 @@ export function PersonalCreateView({
               </article>
 
               <article className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-ejercito-blue)] p-4 text-white shadow-sm">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
                   Alta inmediata
                 </p>
                 <p className="mt-3 text-sm leading-6 text-white/85">

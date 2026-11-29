@@ -177,7 +177,7 @@ export function PersonaProfileView({
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-stone-900 leading-tight truncate">
                   {state.identity.apellido}, {state.identity.nombre}
                 </h2>
-                <span className="rounded-lg bg-stone-100 px-2 py-0.5 text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-stone-500 border border-stone-200/50">
+                <span className="rounded-lg bg-stone-100 px-2 py-0.5 text-xs sm:text-xs font-black uppercase tracking-widest text-stone-500 border border-stone-200/50">
                   {typeLabel}
                 </span>
               </div>
@@ -196,7 +196,7 @@ export function PersonaProfileView({
               <button
                 type="button"
                 onClick={() => onPrintDeliverySheet(state.identity.ci)}
-                className="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-white transition hover:bg-black active:scale-95 shadow-lg shadow-stone-900/10"
+                className="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-xs sm:text-xs font-bold text-white transition hover:bg-black active:scale-95 shadow-lg shadow-stone-900/10"
               >
                 <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Hoja de Entrega
@@ -207,7 +207,7 @@ export function PersonaProfileView({
               <button
                 type="button"
                 onClick={() => onPrintMovementsSummary(state.identity.ci)}
-                className="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-white transition hover:bg-indigo-700 active:scale-95 shadow-lg shadow-indigo-600/10"
+                className="flex-grow sm:flex-grow-0 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-xs font-bold text-white transition hover:bg-indigo-700 active:scale-95 shadow-lg shadow-indigo-600/10"
               >
                 <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Hoja Movimientos
@@ -273,7 +273,7 @@ export function PersonaProfileView({
               </div>
               <div className="flex gap-4 sm:gap-6 px-1">
                 <div className="flex flex-col sm:text-right">
-                  <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-stone-400">
+                  <p className="text-xs sm:text-xs font-black uppercase tracking-widest text-stone-400">
                     Registros
                   </p>
                   <p className="text-lg sm:text-xl font-black text-stone-900">
@@ -281,7 +281,7 @@ export function PersonaProfileView({
                   </p>
                 </div>
                 <div className="flex flex-col sm:text-right">
-                  <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-stone-400">
+                  <p className="text-xs sm:text-xs font-black uppercase tracking-widest text-stone-400">
                     Vigentes
                   </p>
                   <p className="text-lg sm:text-xl font-black text-indigo-600">
@@ -364,7 +364,7 @@ export function PersonaProfileView({
 
             {/* Tallas Section */}
             <div className="mt-8 pt-6 border-t border-stone-100">
-              <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-stone-400 mb-4">
+              <p className="text-xs sm:text-xs font-black uppercase tracking-[0.2em] text-stone-400 mb-4">
                 Dimensiones y Tallas
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -373,7 +373,7 @@ export function PersonaProfileView({
                     key={`profile-talla-${entry.key}`}
                     className="rounded-xl sm:rounded-2xl border border-stone-100 bg-stone-50/50 px-3 py-2.5 sm:px-4 sm:py-3 text-center transition hover:border-stone-200"
                   >
-                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-stone-400">
+                    <p className="text-xs sm:text-xs font-black uppercase tracking-widest text-stone-400">
                       {entry.label}
                     </p>
                     <p className="mt-0.5 sm:mt-1 text-base sm:text-lg font-black text-stone-900">
@@ -432,7 +432,7 @@ export function PersonaProfileView({
                             <p className="font-bold text-stone-800 line-clamp-1 text-sm sm:text-base">
                               {row.equipo}
                             </p>
-                            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-tighter">
+                            <p className="text-xs font-bold text-stone-400 uppercase tracking-tighter">
                               {row.fuente === "REGISTROS" ? "Suministro" : "Préstamo"}
                             </p>
                           </td>
@@ -482,7 +482,7 @@ export function PersonaProfileView({
                         key={observacion.observacionId}
                         className="group relative pl-4 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-indigo-500 before:rounded-full"
                       >
-                        <p className="text-[10px] sm:text-[11px] font-black text-indigo-500 uppercase tracking-widest">
+                        <p className="text-xs sm:text-xs font-black text-indigo-500 uppercase tracking-widest">
                           {formatDateOnlyForDisplay(observacion.fecha)}
                         </p>
                         <p className="mt-1 text-sm sm:text-base font-medium text-stone-700 leading-relaxed">
@@ -516,7 +516,7 @@ export function PersonaProfileView({
                     count > 0 && (
                       <span
                         key={tipo}
-                        className={`rounded-lg px-2 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${movementTypeStyles(tipo as PersonaProfileTimelineType)}`}
+                        className={`rounded-lg px-2 py-1 text-xs sm:text-xs font-black uppercase tracking-widest whitespace-nowrap ${movementTypeStyles(tipo as PersonaProfileTimelineType)}`}
                       >
                         {tipo.replace("_", " ")}: {count}
                       </span>
@@ -558,7 +558,7 @@ export function PersonaProfileView({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 mb-3">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`rounded-lg px-2 py-0.5 text-[10px] sm:text-[11px] font-black uppercase tracking-widest ${movementTypeStyles(entry.tipo)}`}
+                            className={`rounded-lg px-2 py-0.5 text-xs sm:text-xs font-black uppercase tracking-widest ${movementTypeStyles(entry.tipo)}`}
                           >
                             {entry.tipo.replace("_", " ")}
                           </span>
@@ -570,7 +570,7 @@ export function PersonaProfileView({
                         {entry.tipo === "PRESTAMO" && (
                           <button
                             onClick={() => onPrintPrestamos([entry.dbId || entry.id])}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-50 px-3 py-1.5 text-[10px] sm:text-[11px] font-black text-indigo-700 transition hover:bg-indigo-100 active:scale-95"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs sm:text-xs font-black text-indigo-700 transition hover:bg-indigo-100 active:scale-95"
                           >
                             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
                             REIMPRIMIR RECIBO
@@ -606,7 +606,7 @@ export function PersonaProfileView({
                             className="h-3.5 w-3.5 shrink-0 text-stone-300"
                             aria-hidden="true"
                           />
-                          <span className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-tight truncate">
+                          <span className="text-xs sm:text-xs font-bold text-stone-400 uppercase tracking-tight truncate">
                             Responsable:{" "}
                             <span className="text-stone-600">
                               {entry.responsable?.trim() || "SISTEMA"}

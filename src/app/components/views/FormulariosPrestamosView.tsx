@@ -383,7 +383,7 @@ export function FormulariosPrestamosView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">{headerTitle}</h2>
@@ -443,7 +443,7 @@ export function FormulariosPrestamosView({
       ) : null}
 
       {activeTab === "vigentes" || activeTab === "historial" ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-stone-900">Buscar prestamo por ID</h3>
           <label className="mt-3 block text-xs text-stone-700">
             ID de prestamo
@@ -461,7 +461,7 @@ export function FormulariosPrestamosView({
 
       {activeTab === "registrar" ? (
         canWrite ? (
-          <article className="ej-card rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-stone-900">Registrar prestamo</h3>
@@ -469,7 +469,7 @@ export function FormulariosPrestamosView({
                   Completa los pasos en orden para evitar errores al guardar.
                 </p>
               </div>
-              <span className="rounded-full border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700">
+              <span className="rounded-full border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700">
                 {prestamoClaseLabel(prestamoDraft.clasePrestamo)}
               </span>
             </div>
@@ -719,7 +719,7 @@ export function FormulariosPrestamosView({
                     key={`formulario-prestamo-equipo-${index}`}
                     className="grid grid-cols-1 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 md:grid-cols-[minmax(0,1fr)_120px_140px_minmax(0,1fr)_auto]"
                   >
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Equipo
                       <select
                         value={equipo.equipoId}
@@ -747,7 +747,7 @@ export function FormulariosPrestamosView({
                       </select>
                     </label>
 
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Cantidad
                       <input
                         type="number"
@@ -761,7 +761,7 @@ export function FormulariosPrestamosView({
                       />
                     </label>
 
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Estado
                       <select
                         value={equipo.estadoEntrega}
@@ -779,7 +779,7 @@ export function FormulariosPrestamosView({
                       </select>
                     </label>
 
-                    <label className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                       Comentario
                       <input
                         value={equipo.comentarioEntrega}
@@ -834,7 +834,7 @@ export function FormulariosPrestamosView({
                 type="button"
                 onClick={onSubmitPrestamoAndPrint}
                 disabled={prestamoSaving}
-                className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
+                className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 {prestamoSaving ? (
                   <LoadingInline
@@ -850,14 +850,14 @@ export function FormulariosPrestamosView({
             </div>
           </article>
         ) : (
-          <article className="ej-card rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
             <p className="text-sm text-stone-600">No tienes permisos para registrar prestamos.</p>
           </article>
         )
       ) : null}
 
       {activeTab === "vigentes" ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-stone-900">Prestamos vigentes</h3>
             <a
@@ -891,7 +891,7 @@ export function FormulariosPrestamosView({
       ) : null}
 
       {activeTab === "historial" ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-stone-900">Historial (todos los prestamos)</h3>
           <div className="mt-3">
             <PrestamoList

@@ -23,7 +23,7 @@ import {
 function renderTag(label: string, tone: "neutral" | "accent" = "neutral") {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
         tone === "accent"
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
           : "border-stone-300 bg-white text-stone-700"
@@ -431,7 +431,7 @@ export function EtiquetadoView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">{meta.title}</h2>
@@ -468,7 +468,7 @@ export function EtiquetadoView({
       </article>
 
       {loading && !data ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <LoadingInline
             label="Cargando modulo de etiquetado..."
             textClassName="text-sm font-medium text-stone-700"
@@ -484,7 +484,7 @@ export function EtiquetadoView({
 
       {section === "codigos_sie" ? (
         <div className="flex flex-col gap-4">
-          <article className="ej-card order-2 rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] order-2 rounded-2xl p-4">
             <h3 className="text-sm font-semibold text-stone-900">Registrar Equipo y Estanteria</h3>
             <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
               <form
@@ -513,7 +513,7 @@ export function EtiquetadoView({
                 <button
                   type="submit"
                   disabled={!canWrite || newItemNombre.trim() === ""}
-                  className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
                 >
                   Registrar equipo
                 </button>
@@ -560,7 +560,7 @@ export function EtiquetadoView({
                 <button
                   type="submit"
                   disabled={!canWrite || !isValidEstanteriaName(newEstanteriaCodigo)}
-                  className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
                 >
                   Registrar estantería
                 </button>
@@ -584,7 +584,7 @@ export function EtiquetadoView({
                       <button
                         type="button"
                         onClick={() => confirmDeleteEstanteria(estanteria.codigo, estanteria.piso)}
-                        className="rounded bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700 hover:bg-rose-100"
+                        className="rounded bg-rose-50 px-2 py-0.5 text-xs text-rose-700 hover:bg-rose-100"
                       >
                         Borrar
                       </button>
@@ -595,7 +595,7 @@ export function EtiquetadoView({
             </div>
           </article>
 
-          <article className="ej-card order-1 rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] order-1 rounded-2xl p-4">
             <h3 className="text-sm font-semibold text-stone-900">Registrar Codigo SIE</h3>
             <p className="mt-1 text-xs text-stone-600">
               El código SIE se registra primero. Si hubo un error de digitado, usa &quot;Editar
@@ -637,7 +637,7 @@ export function EtiquetadoView({
                 disabled={
                   !canWrite || newCodigoSIE.trim() === "" || codigoItemIdValue.trim() === ""
                 }
-                className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
               >
                 Registrar código
               </button>
@@ -780,7 +780,7 @@ export function EtiquetadoView({
       ) : null}
 
       {section === "listado_cajas" ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           {canWrite ? (
             <div className="mb-3">
               <button
@@ -789,7 +789,7 @@ export function EtiquetadoView({
                 className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition-colors sm:w-auto sm:min-w-[13rem] ${
                   showCreateCajaForm
                     ? "border border-stone-300 bg-white text-stone-700 hover:bg-stone-100"
-                    : "ej-button"
+                    : "min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60"
                 }`}
               >
                 {showCreateCajaForm ? "Ocultar registro" : "Registrar caja"}
@@ -870,7 +870,7 @@ export function EtiquetadoView({
                       <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                         Equipos de la caja
                       </p>
-                      <p className="text-[11px] text-stone-600">
+                      <p className="text-xs text-stone-600">
                         Seleccionados: {selectedCajaItemIds.length}
                       </p>
                     </div>
@@ -928,7 +928,7 @@ export function EtiquetadoView({
                   <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Códigos SIE por equipo
                   </p>
-                  <p className="text-[11px] text-stone-600">
+                  <p className="text-xs text-stone-600">
                     Para cada equipo, selecciona códigos o deja activo &quot;Sin código&quot;.
                   </p>
                   {selectedCajaItems.length === 0 ? (
@@ -954,7 +954,7 @@ export function EtiquetadoView({
                                 <p className="text-sm font-semibold text-stone-800">
                                   {equipo.nombre}
                                 </p>
-                                <label className="mt-1 block text-[11px] font-medium text-stone-600">
+                                <label className="mt-1 block text-xs font-medium text-stone-600">
                                   Cantidad del equipo
                                   <input
                                     type="number"
@@ -970,7 +970,7 @@ export function EtiquetadoView({
                               <button
                                 type="button"
                                 onClick={() => toggleItemEnCaja(equipo.equipoId)}
-                                className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-semibold text-stone-700 hover:bg-stone-100"
+                                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
                               >
                                 Quitar
                               </button>
@@ -1030,7 +1030,7 @@ export function EtiquetadoView({
                     cajaEstanteriaValue.trim() === "" ||
                     !allSelectedItemsHaveValidCantidad
                   }
-                  className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
+                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
                 >
                   Crear caja
                 </button>
@@ -1125,7 +1125,7 @@ export function EtiquetadoView({
       ) : null}
 
       {section === "imprimir_todas" ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <h3 className="text-sm font-semibold text-stone-900">Impresion masiva</h3>
           <p className="mt-1 text-xs text-stone-600">
             Se imprimiran {cajasList.length} etiqueta(s), una por hoja A4.
@@ -1138,7 +1138,7 @@ export function EtiquetadoView({
                   Orientacion de etiquetas
                 </p>
               </div>
-              <p className="mt-1 text-[11px] text-stone-600">
+              <p className="mt-1 text-xs text-stone-600">
                 Define la orientacion por caja: puedes mezclar horizontal y vertical en una misma
                 impresion.
               </p>
@@ -1222,7 +1222,7 @@ export function EtiquetadoView({
                 )
               }
               disabled={massPrintCodes.length === 0}
-              className="ej-button rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
+              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-60"
             >
               Imprimir todas las etiquetas
             </button>

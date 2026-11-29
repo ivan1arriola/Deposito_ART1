@@ -8,7 +8,7 @@ Configuración operativa inspirada en una arquitectura multi-agente por separaci
 
 ## 1. Contexto del Repositorio
 
-- **Stack:** Next.js 16 (App Router), React 19, TypeScript (`strict: true`), Prisma 7 (`@prisma/adapter-pg`), PostgreSQL, NextAuth, Tailwind CSS 4, MUI 7, Vitest.
+- **Stack:** Next.js 16 (App Router), React 19, TypeScript (`strict: true`), Prisma 7 (`@prisma/adapter-pg`), PostgreSQL, NextAuth, Tailwind CSS 4 (único motor de estilos; MUI/Emotion eliminados), Vitest.
 - **Zonas protegidas y hotspots:**
   - `src/generated/prisma/**`: código autogenerado; **nunca editar manualmente**.
   - `prisma/schema-base.sql` y `prisma/patches/**`: todo cambio de esquema exige parche SQL idempotente y `npm run prisma:generate`.
@@ -67,7 +67,7 @@ Activar únicamente cuando el incremento lo requiera, asignando el tier indicado
 
 - **Security & Auth Auditor** _(Tier 3 — Alto)_: NextAuth, control de roles (`ADMIN`/`EDITOR`), `src/lib/handlers-auth.ts`, exposición de datos personales (CI, teléfonos, emails) y validación de inputs en `src/app/api/**`.
 - **Database & Prisma Specialist** _(Tier 3 — Alto)_: esquema PostgreSQL, `prisma/patches/**`, integridad transaccional (`$transaction`) en movimientos de stock, préstamos y entregas.
-- **UX/UI & PDF Specialist** _(Tier 2 — Medio / alto)_: vistas en React 19 / Tailwind 4 / MUI 7, extracción de subcomponentes desde `page.tsx`/`ConfigViews.tsx` y plantillas PDF (`@react-pdf/renderer`, `pdfkit`, `pdf-lib`).
+- **UX/UI & PDF Specialist** _(Tier 2 — Medio / alto)_: vistas en React 19 / Tailwind 4 (sin MUI), extracción de subcomponentes desde `page.tsx`/`ConfigViews.tsx` y plantillas PDF (`@react-pdf/renderer`, `pdfkit`, `pdf-lib`).
 - **Tech Debt & Quality Analyst** _(Tier 2 — Medio / alto)_: auditoría exigente con ESLint, Prettier, Knip, Dependency Cruiser, cobertura Vitest y monitoreo de hotspots.
 - **Spanish & Docs Writer** _(Tier 1 — Bajo / medio)_: `README.md`, `CHANGELOG.md`, manuales e integridad lingüística (`check:encoding`, `check:spanish`).
 

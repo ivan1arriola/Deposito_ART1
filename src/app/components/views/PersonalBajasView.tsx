@@ -174,7 +174,7 @@ export function PersonalBajasView() {
       )}
 
       {/* SECTION 1: PENDING RETURNS */}
-      <section className="ej-card rounded-2xl p-5 border border-stone-200 bg-white shadow-sm">
+      <section className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-5 border border-stone-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h2 className="text-lg font-black text-stone-900 flex items-center gap-2">
@@ -259,7 +259,7 @@ export function PersonalBajasView() {
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide flex items-center gap-1.5 border-b border-stone-200 pb-2">
                                 👕 Vestuario & Prendas Entregadas
-                                <span className="rounded bg-stone-200 px-1.5 py-0.5 text-[10px] text-stone-700">
+                                <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs text-stone-700">
                                   {p.outstandingVestuario.length}
                                 </span>
                               </h4>
@@ -290,7 +290,7 @@ export function PersonalBajasView() {
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide flex items-center gap-1.5 border-b border-stone-200 pb-2">
                                 🛡️ Equipos en Préstamo Activo
-                                <span className="rounded bg-stone-200 px-1.5 py-0.5 text-[10px] text-stone-700">
+                                <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs text-stone-700">
                                   {p.outstandingLoans.length}
                                 </span>
                               </h4>
@@ -305,7 +305,7 @@ export function PersonalBajasView() {
                                       key={loan.movimientoId}
                                       className="rounded-lg border border-stone-200 bg-white p-2.5 shadow-xs"
                                     >
-                                      <div className="flex justify-between text-[10px] font-black text-stone-500">
+                                      <div className="flex justify-between text-xs font-black text-stone-500">
                                         <span>RECIBO: #{loan.reciboNumero || "N/A"}</span>
                                         <span>FECHA: {loan.fecha}</span>
                                       </div>
@@ -348,7 +348,7 @@ export function PersonalBajasView() {
       </section>
 
       {/* SECTION 2: ARCHIVED HISTORY */}
-      <section className="ej-card rounded-2xl p-5 border border-stone-200 bg-white shadow-sm">
+      <section className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-5 border border-stone-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h2 className="text-lg font-black text-stone-900 flex items-center gap-2">
@@ -448,7 +448,7 @@ export function PersonalBajasView() {
                                     key={idx}
                                     className="rounded-lg border border-stone-200 bg-white p-2 text-center"
                                   >
-                                    <div className="text-[9px] font-black uppercase text-stone-400">
+                                    <div className="text-xs font-black uppercase text-stone-400">
                                       {t.tipo}
                                     </div>
                                     <div className="mt-0.5 text-xs font-black text-stone-900">
@@ -481,7 +481,7 @@ export function PersonalBajasView() {
                                       className="rounded bg-white border border-stone-150 p-2 text-xs"
                                     >
                                       <p className="text-stone-700 font-medium">{o.texto}</p>
-                                      <p className="mt-1 text-[9px] font-mono text-stone-400">
+                                      <p className="mt-1 text-xs font-mono text-stone-400">
                                         {o.fecha ? new Date(o.fecha).toLocaleDateString() : ""}
                                       </p>
                                     </li>
@@ -521,7 +521,7 @@ export function PersonalBajasView() {
               <strong>{formatUruguayanCi(confirmCi)}</strong> ha devuelto la totalidad del vestuario
               y armamento/equipo entregado?
             </p>
-            <div className="mt-3 bg-stone-50 rounded-xl p-3 border border-stone-150 text-[11px] text-stone-600 leading-normal">
+            <div className="mt-3 bg-stone-50 rounded-xl p-3 border border-stone-150 text-xs text-stone-600 leading-normal">
               <strong>Efectos colaterales:</strong>
               <ul className="list-disc list-inside mt-1 space-y-1">
                 <li>Se creará una ficha digital inalterable en el Historial de Bajas.</li>
@@ -567,7 +567,7 @@ export function PersonalBajasView() {
               ¿Confirmas la reincorporación de personal con CI{" "}
               <strong>{formatUruguayanCi(reactivateCi)}</strong>?
             </p>
-            <div className="mt-3 bg-stone-50 rounded-xl p-3 border border-stone-150 text-[11px] text-stone-600 leading-normal">
+            <div className="mt-3 bg-stone-50 rounded-xl p-3 border border-stone-150 text-xs text-stone-600 leading-normal">
               <strong>Efectos colaterales:</strong>
               <ul className="list-disc list-inside mt-1 space-y-1">
                 <li>Se restaurará su perfil personal militar operativo completo.</li>

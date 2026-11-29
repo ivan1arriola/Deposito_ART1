@@ -142,7 +142,7 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
       className={
         compact
           ? "rounded-xl border border-stone-200 bg-white px-3 py-2 xl:flex-1"
-          : "ej-card mt-4 rounded-2xl border border-stone-300/70 bg-white/85 p-4 sm:p-5"
+          : "border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] mt-4 rounded-2xl border border-stone-300/70 bg-white/85 p-4 sm:p-5"
       }
       aria-live="polite"
     >
@@ -174,7 +174,7 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
             type="button"
             onClick={() => void install()}
             disabled={installing}
-            className={`${compact ? "min-h-11 rounded-lg border border-stone-300 px-2.5 text-xs text-[var(--color-ejercito-blue)] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800" : "ej-button rounded-xl px-4 py-2 text-sm"} font-semibold disabled:opacity-60`}
+            className={`${compact ? "min-h-11 rounded-lg border border-stone-300 px-2.5 text-xs text-[var(--color-ejercito-blue)] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800" : "min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-xl px-4 py-2 text-sm"} font-semibold disabled:opacity-60`}
           >
             {primaryLabel}
           </button>

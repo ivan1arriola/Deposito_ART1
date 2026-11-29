@@ -81,7 +81,7 @@ export function PersonalInlineEditForm({
           className={`w-full rounded-lg border px-3 py-2 text-sm ${telefonoContactoLooksValid ? "border-stone-300" : "border-rose-600 bg-rose-50"}`}
         />
         <p
-          className={`mt-1 text-[11px] ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
+          className={`mt-1 text-xs ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
         >
           {telefonoContactoLooksValid
             ? "Opcional. Formato uruguayo."

@@ -204,7 +204,7 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
                           setSelectedBattery(label);
                           setPreviewRequested(false);
                         }}
-                        className={`inline-flex min-h-10 items-center rounded-lg border px-5 py-2 text-[13px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
+                        className={`inline-flex min-h-10 items-center rounded-lg border px-5 py-2 text-xs font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
                           selectedBattery === label
                             ? "border-[#d4aa26] bg-[rgba(212,170,38,0.15)] text-[#d4aa26] shadow-[0_0_15px_rgba(212,170,38,0.1)]"
                             : "border-white/15 bg-transparent text-white/70 hover:border-white/40 hover:bg-white/5 hover:text-white"

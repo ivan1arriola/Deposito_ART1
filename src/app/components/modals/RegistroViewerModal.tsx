@@ -89,7 +89,7 @@ export function RegistroViewerModal({
                       <button
                         type="button"
                         onClick={() => onRectify(registro)}
-                        className="rounded bg-sky-700 px-2 py-1 text-[11px] font-semibold text-white"
+                        className="rounded bg-sky-700 px-2 py-1 text-xs font-semibold text-white"
                       >
                         Rectificar
                       </button>
@@ -98,13 +98,13 @@ export function RegistroViewerModal({
                       <button
                         type="button"
                         onClick={() => onDelete(registro)}
-                        className="rounded bg-rose-700 px-2 py-1 text-[11px] font-semibold text-white"
+                        className="rounded bg-rose-700 px-2 py-1 text-xs font-semibold text-white"
                       >
                         Eliminar
                       </button>
                     ) : null}
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
                         registro.tipo === "ENTREGA"
                           ? "bg-emerald-100 text-emerald-800"
                           : registro.tipo === "DEVOLUCION"

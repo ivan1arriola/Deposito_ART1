@@ -116,7 +116,10 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   const [stockData, setStockData] = useState<StockDashboardData | null>(null);
   const [stockLoading, setStockLoading] = useState(false);
   const [stockError, setStockError] = useState<string | null>(null);
+  const [coreDataLoaded, setCoreDataLoaded] = useState(false);
+  const [coreDataError, setCoreDataError] = useState<string | null>(null);
 
+  const activeViewRef = useRef(activeView);
   const requestControllersRef = useRef<Partial<Record<RequestKey, AbortController>>>({});
   const requestIdsRef = useRef<Record<RequestKey, number>>({
     core: 0,
@@ -163,6 +166,8 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
 
   const clearLoadedData = useCallback(() => {
     abortAllRequests();
+    setCoreDataLoaded(false);
+    setCoreDataError(null);
     setRangos([]);
     setRangosOficiales([]);
     setRangosSuboficiales([]);
@@ -186,8 +191,9 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   }, [abortAllRequests, resetAdminData]);
 
   const loadData = useCallback(
-    async (showSpinner = false) => {
+    async (showSpinner = false, includeCoreData = true) => {
       if (showSpinner) setLoading(true);
+      if (includeCoreData) setCoreDataError(null);
       const { requestId, signal } = beginRequest("core");
       const requestInit: RequestInit = { signal };
 
@@ -204,6 +210,11 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
 
         await api<DbStatus>("/api/db-status", requestInit);
         if (!isCurrentRequest("core", requestId)) return;
+
+        if (!includeCoreData) {
+          onStatusChange("Datos actualizados.");
+          return;
+        }
 
         const [
           rangosData,
@@ -243,8 +254,9 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setPersonal(personalData);
         setOficialesSuboficiales(oficialesSuboficialesData);
         setMovimientosTotal(movimientosSummary.total);
+        setCoreDataLoaded(true);
 
-        if (!ADMIN_VIEWS.has(activeView)) {
+        if (!ADMIN_VIEWS.has(activeViewRef.current)) {
           resetAdminData();
         }
 
@@ -267,9 +279,11 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         }
         if (message.toLowerCase().includes("base de datos")) {
           clearLoadedData();
+          setCoreDataError(message);
           onStatusChange(`Error de base de datos: ${message}`);
           return;
         }
+        setCoreDataError(message);
         onStatusChange(message);
       } finally {
         if (isCurrentRequest("core", requestId)) {
@@ -277,7 +291,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         }
       }
     },
-    [activeView, beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData]
+    [beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData]
   );
 
   const loadAdminData = useCallback(async () => {
@@ -456,8 +470,12 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   }, []);
 
   useEffect(() => {
+    activeViewRef.current = activeView;
+  }, [activeView]);
+
+  useEffect(() => {
     const timerId = window.setTimeout(() => {
-      void loadData(true);
+      void loadData(true, activeViewRef.current !== "dashboard");
     }, 0);
     return () => window.clearTimeout(timerId);
   }, [loadData]);
@@ -532,6 +550,8 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     stockData,
     setStockData,
     stockLoading,
+    coreDataLoaded,
+    coreDataError,
     stockError,
     setStockError,
     loadData,

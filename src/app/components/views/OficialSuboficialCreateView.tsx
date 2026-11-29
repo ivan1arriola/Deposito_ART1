@@ -88,11 +88,11 @@ export function OficialSuboficialCreateView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card overflow-hidden rounded-3xl">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] overflow-hidden rounded-3xl">
         <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-5 sm:px-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-text-secondary)]">
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-text-secondary)]">
                 Nueva vista
               </p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--color-text-primary)]">
@@ -146,9 +146,9 @@ export function OficialSuboficialCreateView({
                       }`}
                     />
                     {ciAlreadyExists && duplicateLabel ? (
-                      <span className="mt-1 block text-[11px] font-medium text-rose-700">{`Cedula repetida: ${duplicateLabel}.`}</span>
+                      <span className="mt-1 block text-xs font-medium text-rose-700">{`Cedula repetida: ${duplicateLabel}.`}</span>
                     ) : (
-                      <span className="mt-1 block text-[11px] text-stone-500">
+                      <span className="mt-1 block text-xs text-stone-500">
                         Sin puntos ni guion.
                       </span>
                     )}
@@ -214,7 +214,7 @@ export function OficialSuboficialCreateView({
                       }`}
                     />
                     <span
-                      className={`mt-1 block text-[11px] ${telefonoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
+                      className={`mt-1 block text-xs ${telefonoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
                     >
                       {telefonoLooksValid
                         ? "Opcional. Se guarda normalizado como celular uruguayo."
@@ -333,7 +333,7 @@ export function OficialSuboficialCreateView({
               </article>
 
               <article className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-ejercito-blue)] p-4 text-white shadow-sm">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
                   Alta inmediata
                 </p>
                 <p className="mt-3 text-sm leading-6 text-white/85">

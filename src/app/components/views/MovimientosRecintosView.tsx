@@ -177,7 +177,7 @@ export function MovimientosRecintosView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card rounded-2xl p-4">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-stone-900">
@@ -261,7 +261,7 @@ export function MovimientosRecintosView({
       </article>
 
       {sortedRows.length > 0 ? (
-        <article className="ej-card rounded-2xl p-4">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
           <div className="space-y-3 md:hidden" data-testid="asignaciones-mobile-list">
             {sortedRows.map((row, index) => (
               <div
@@ -276,14 +276,14 @@ export function MovimientosRecintosView({
                     <h3 className="mt-0.5 text-sm font-bold text-stone-900">{row.nombre}</h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-stone-700">
+                    <span className="inline-flex rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase text-stone-700">
                       {row.clase}
                     </span>
-                    <span className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold uppercase text-violet-800">
+                    <span className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-xs font-bold uppercase text-violet-800">
                       {row.tipo}
                     </span>
                     {row.anulado ? (
-                      <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[11px] font-bold uppercase text-rose-800">
+                      <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-xs font-bold uppercase text-rose-800">
                         Anulada
                       </span>
                     ) : null}
@@ -292,7 +292,7 @@ export function MovimientosRecintosView({
 
                 {row.equipos.length > 0 ? (
                   <div className="mt-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                       Equipos
                     </p>
                     <ul className="mt-1 space-y-1 text-sm text-stone-800">
@@ -308,7 +308,7 @@ export function MovimientosRecintosView({
 
                 {row.articulos && row.articulos.length > 0 ? (
                   <div className="mt-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                       Artículos
                     </p>
                     <ul className="mt-1 space-y-1 text-sm text-stone-800">
@@ -340,28 +340,28 @@ export function MovimientosRecintosView({
             <table className="w-full min-w-[1060px] border-collapse text-left text-xs">
               <thead>
                 <tr className="bg-stone-100">
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Fecha
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Tipo
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Clase
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Destino (Recinto/Externo)
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Equipos y Artículos
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Autor
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Observaciones
                   </th>
-                  <th className="border-b border-stone-200 px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                  <th className="border-b border-stone-200 px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Acciones
                   </th>
                 </tr>
@@ -384,7 +384,7 @@ export function MovimientosRecintosView({
                     <td className="border-b border-stone-200 px-3 py-2 align-top text-sm font-semibold text-stone-900">
                       <div className="flex flex-wrap gap-1">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${
                             row.tipo === "ENTREGA"
                               ? "bg-emerald-100 text-emerald-800"
                               : row.tipo === "DEVOLUCION"
@@ -397,7 +397,7 @@ export function MovimientosRecintosView({
                           {row.tipo}
                         </span>
                         {row.anulado ? (
-                          <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-800">
+                          <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-rose-800">
                             Anulada
                           </span>
                         ) : null}

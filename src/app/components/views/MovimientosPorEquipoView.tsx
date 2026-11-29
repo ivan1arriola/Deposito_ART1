@@ -328,7 +328,7 @@ export function MovimientosPorEquipoView({
   return (
     <section className="mt-6 space-y-4">
       {!activeItem ? (
-        <article className="ej-card min-h-[calc(100dvh-11.5rem)] rounded-2xl p-4 flex flex-col">
+        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] min-h-[calc(100dvh-11.5rem)] rounded-2xl p-4 flex flex-col">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold text-stone-900">Movimientos por equipo</h2>
@@ -446,7 +446,7 @@ export function MovimientosPorEquipoView({
 
       {activeItem ? (
         <>
-          <article className="ej-card rounded-2xl p-4">
+          <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-stone-900">
@@ -610,7 +610,7 @@ export function MovimientosPorEquipoView({
           </article>
 
           {sortedRows.length > 0 ? (
-            <article className="ej-card rounded-2xl p-4">
+            <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
               <div className="overflow-auto rounded-xl border border-stone-200">
                 <table className="w-full min-w-[1120px] border-collapse text-left text-sm">
                   <thead>

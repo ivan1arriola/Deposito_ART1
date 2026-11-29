@@ -168,7 +168,7 @@ export function EquiposUnificarView({
                       htmlFor="merge-origen"
                       className="mb-2.5 flex items-center gap-2 text-sm font-bold text-stone-700"
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-[10px] text-rose-600 ring-1 ring-rose-200">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-xs text-rose-600 ring-1 ring-rose-200">
                         1
                       </span>
                       Equipo Origen (Se eliminará)
@@ -197,7 +197,7 @@ export function EquiposUnificarView({
                       htmlFor="merge-destino"
                       className="mb-2.5 flex items-center gap-2 text-sm font-bold text-stone-700"
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-600 ring-1 ring-emerald-200">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-600 ring-1 ring-emerald-200">
                         2
                       </span>
                       Equipo Destino (Se conservará)

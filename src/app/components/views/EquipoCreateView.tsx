@@ -27,7 +27,7 @@ export function EquipoCreateView({
 }: EquipoCreateViewProps) {
   return (
     <section className="mt-6 space-y-4">
-      <article className="ej-card overflow-hidden rounded-3xl">
+      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] overflow-hidden rounded-3xl">
         <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-5 sm:px-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -91,7 +91,7 @@ export function EquipoCreateView({
           </div>
 
           <aside className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-ejercito-blue)] p-4 text-white shadow-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
               Alta inmediata
             </p>
             <p className="mt-3 text-sm leading-6 text-white/85">

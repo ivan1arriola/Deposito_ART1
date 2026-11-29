@@ -178,14 +178,14 @@ export function ArticuloEntregasHistorialView({
       {/* Tarjetas de Métricas de Historial */}
       {!loading && !error && entregas.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="ej-card rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600">
+          <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
               Total de Entregas
             </span>
             <p className="mt-1 text-2xl font-extrabold text-stone-900">{entregas.length}</p>
           </div>
-          <div className="ej-card rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600">
+          <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
               Total Artículos Entregados
             </span>
             <p className="mt-1 text-2xl font-extrabold text-stone-900">
@@ -195,8 +195,8 @@ export function ArticuloEntregasHistorialView({
               )}
             </p>
           </div>
-          <div className="ej-card rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600">
+          <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 bg-gradient-to-br from-white to-stone-50 border border-stone-200">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
               Personal Beneficiario
             </span>
             <p className="mt-1 text-2xl font-extrabold text-stone-900">
@@ -207,7 +207,7 @@ export function ArticuloEntregasHistorialView({
       )}
 
       {/* Panel de Filtros */}
-      <div className="ej-card rounded-2xl p-4 border border-stone-200 bg-white flex flex-col gap-4">
+      <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 border border-stone-200 bg-white flex flex-col gap-4">
         <h3 className="text-xs font-bold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
           <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Filtros de Búsqueda
@@ -259,7 +259,7 @@ export function ArticuloEntregasHistorialView({
 
       {/* Resultados y Carga */}
       {loading ? (
-        <div className="ej-card rounded-2xl p-8 text-center bg-white border border-stone-200">
+        <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-8 text-center bg-white border border-stone-200">
           <LoadingInline label="Cargando historial..." />
         </div>
       ) : error ? (
@@ -268,7 +268,7 @@ export function ArticuloEntregasHistorialView({
           <p className="mt-1">{error}</p>
         </div>
       ) : filteredEntregas.length === 0 ? (
-        <div className="ej-card rounded-2xl p-12 text-center bg-white border border-stone-200">
+        <div className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-12 text-center bg-white border border-stone-200">
           <p className="text-stone-600 font-medium">
             No se encontraron entregas que coincidan con los filtros.
           </p>
@@ -283,13 +283,13 @@ export function ArticuloEntregasHistorialView({
           {filteredEntregas.map((entrega) => (
             <div
               key={entrega.articuloEntregaPersonalId}
-              className="ej-card rounded-2xl p-4 border border-stone-200 bg-white transition hover:shadow-md hover:border-stone-300"
+              className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4 border border-stone-200 bg-white transition hover:shadow-md hover:border-stone-300"
             >
               {/* Encabezado de la Tarjeta */}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-stone-100 pb-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
+                    <span className="text-xs font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
                       #{entrega.articuloEntregaPersonalId}
                     </span>
                     <span className="text-xs font-semibold text-stone-600">
@@ -335,7 +335,7 @@ export function ArticuloEntregasHistorialView({
 
               {/* Contenido / Artículos entregados */}
               <div className="mt-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600 block mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-600 block mb-2">
                   Artículos Entregados
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -349,7 +349,7 @@ export function ArticuloEntregasHistorialView({
                         aria-hidden="true"
                       />
                       <span className="font-semibold text-stone-900">{equipo.nombre}</span>
-                      <span className="font-bold text-stone-600 bg-white border border-stone-200 rounded px-1 text-[10px]">
+                      <span className="font-bold text-stone-600 bg-white border border-stone-200 rounded px-1 text-xs">
                         x{equipo.cantidad}
                       </span>
                     </div>
@@ -387,7 +387,7 @@ export function ArticuloEntregasHistorialView({
           <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-scale-up">
             {/* Cabecera */}
             <header className="border-b border-stone-100 pb-3 mb-4">
-              <span className="text-[10px] font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
+              <span className="text-xs font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
                 Entrega #{selectedEntrega.articuloEntregaPersonalId}
               </span>
               <h3 className="mt-1 text-lg font-extrabold text-stone-950">
@@ -433,13 +433,13 @@ export function ArticuloEntregasHistorialView({
 
               {/* Equipos */}
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600 block mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-600 block mb-2">
                   Artículos Entregados
                 </span>
                 <div className="border border-stone-200 rounded-xl overflow-hidden">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-stone-50 text-[10px] font-bold uppercase tracking-wider text-stone-600 border-b border-stone-200">
+                      <tr className="bg-stone-50 text-xs font-bold uppercase tracking-wider text-stone-600 border-b border-stone-200">
                         <th className="px-3 py-2">Artículo</th>
                         <th className="px-3 py-2 text-center">Tipo</th>
                         <th className="px-3 py-2 text-right">Cant.</th>
@@ -451,7 +451,7 @@ export function ArticuloEntregasHistorialView({
                           <td className="px-3 py-2 font-semibold text-stone-900">
                             {equipo.nombre}
                           </td>
-                          <td className="px-3 py-2 text-center text-[10px] text-stone-600 uppercase">
+                          <td className="px-3 py-2 text-center text-xs text-stone-600 uppercase">
                             {equipo.tipo}
                           </td>
                           <td className="px-3 py-2 text-right font-bold text-stone-900">

@@ -418,7 +418,7 @@ export function SoldadoRecordatorioWidget({
     <div className="bg-[linear-gradient(180deg,rgba(250,251,247,0.98)_0%,rgba(240,244,235,0.95)_100%)] p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <span className="inline-flex h-5 items-center rounded-full border border-[rgba(15,25,18,0.35)] bg-[#2a3d2f] px-2 text-[9.5px] font-extrabold uppercase tracking-[0.42px] text-[#f0f5ed]">
+          <span className="inline-flex h-5 items-center rounded-full border border-[rgba(15,25,18,0.35)] bg-[#2a3d2f] px-2 text-xs font-extrabold uppercase tracking-[0.42px] text-[#f0f5ed]">
             Widget institucional
           </span>
           <h3 className="mt-1.5 text-base font-black leading-tight text-[#253027]">
@@ -522,7 +522,7 @@ export function SoldadoRecordatorioWidget({
                                 {task.titulo}
                               </span>
                               <span
-                                className={`inline-flex h-5 items-center rounded-full px-2 text-[10px] font-bold uppercase ${
+                                className={`inline-flex h-5 items-center rounded-full px-2 text-xs font-bold uppercase ${
                                   task.prioridad === "URGENTE"
                                     ? "bg-[var(--color-ejercito-red)] text-white"
                                     : "border border-[var(--color-neutral-300)] bg-[var(--color-neutral-100)] text-[var(--color-text-primary)]"
@@ -532,7 +532,7 @@ export function SoldadoRecordatorioWidget({
                               </span>
                               {task.fechaLimite ? (
                                 <span
-                                  className={`inline-flex h-5 items-center rounded-full border px-2 text-[10px] font-semibold ${
+                                  className={`inline-flex h-5 items-center rounded-full border px-2 text-xs font-semibold ${
                                     taskUrgent && !isDone
                                       ? "border-[var(--color-ejercito-red)] text-[var(--color-ejercito-red)]"
                                       : "border-[var(--color-neutral-400)] text-[var(--color-text-secondary)]"
@@ -927,13 +927,13 @@ export function SoldadoRecordatorioWidget({
                     : "border-b border-r border-[rgba(102,114,88,0.34)]"
                 }`}
               />
-              <p className="text-[13px] font-bold leading-[1.28]">{activeDialogue.message}</p>
+              <p className="text-xs font-bold leading-[1.28]">{activeDialogue.message}</p>
             </div>
           ) : null}
         </div>
 
         {isDragging ? (
-          <span className="inline-flex h-6 items-center rounded-full bg-[var(--color-ejercito-blue)] px-2.5 text-[11px] font-bold text-white shadow-[0_8px_20px_rgba(0,56,133,0.25)]">
+          <span className="inline-flex h-6 items-center rounded-full bg-[var(--color-ejercito-blue)] px-2.5 text-xs font-bold text-white shadow-[0_8px_20px_rgba(0,56,133,0.25)]">
             Arrastra a una esquina
           </span>
         ) : null}
@@ -945,10 +945,10 @@ export function SoldadoRecordatorioWidget({
             }`}
           >
             <div className="px-1 pb-0.5">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.8px] text-[#8a9e7f]">
+              <p className="text-xs font-extrabold uppercase tracking-[0.8px] text-[#8a9e7f]">
                 Panel Rápido
               </p>
-              <p className="text-[13px] font-extrabold leading-tight text-[#2c362a]">
+              <p className="text-xs font-extrabold leading-tight text-[#2c362a]">
                 Acciones del widget
               </p>
             </div>
@@ -964,12 +964,12 @@ export function SoldadoRecordatorioWidget({
             >
               <ListChecks className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               <span className="flex flex-col items-start gap-px text-left">
-                <span className="text-[15px] font-extrabold leading-[1.14] tracking-[0.08px]">
+                <span className="text-sm font-extrabold leading-[1.14] tracking-[0.08px]">
                   {statusHeadline}
                 </span>
                 <span
                   style={{ color: statusSurface.mutedColor }}
-                  className="text-[11px] font-semibold leading-[1.18]"
+                  className="text-xs font-semibold leading-[1.18]"
                 >
                   {statusCaption}
                 </span>

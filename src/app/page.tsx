@@ -396,6 +396,8 @@ export default function Home() {
     setShowInitCredentials,
     initCredentials,
     currentUser,
+    coreDataLoaded,
+    coreDataError,
     setCurrentUser,
     rangos,
     rangosOficiales,
@@ -495,6 +497,11 @@ export default function Home() {
   const [usernameDialog, setUsernameDialog] = useState<UserProfileDialogState | null>(null);
   const [usernameSaving, setUsernameSaving] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [pendingMassRegistro, setPendingMassRegistro] = useState<RegistroTipo | null>(null);
+  const openMassRegistroRef = useRef<((tipo: RegistroTipo) => void) | null>(null);
+  const [stockDataProfileKey, setStockDataProfileKey] = useState<StockLoadProfile["key"] | null>(
+    null
+  );
 
   const [newUserRangoId, setNewUserRangoId] = useState("");
   const [newNombre, setNewNombre] = useState("");
@@ -739,6 +746,12 @@ export default function Home() {
     activeView === "usuarios" ||
     activeView === "auditoria" ||
     activeView === "papelera";
+  useEffect(() => {
+    if (!currentUser || currentUser.accountType === "PERSONAL" || activeView === "dashboard")
+      return;
+    if (coreDataLoaded || coreDataError || loading) return;
+    void loadData(true);
+  }, [activeView, coreDataError, coreDataLoaded, currentUser, loadData, loading]);
   const inEtiquetadoView = activeEtiquetadoSection !== null;
   const ciPlaceholder = useMemo(() => generatePlaceholderUruguayanCi(), []);
   const normalizedNewCi = normalizeCi(newPersonal.ci.trim());
@@ -1438,8 +1451,22 @@ export default function Home() {
     if (activeView !== "equipo_resumen") return;
     if (equipoResumenLoading) return;
     if (equipoResumenData) return;
+    if (equipoResumenError) return;
     void loadEquipoResumen();
-  }, [activeView, equipoResumenData, equipoResumenLoading, loadEquipoResumen]);
+  }, [activeView, equipoResumenData, equipoResumenError, equipoResumenLoading, loadEquipoResumen]);
+
+  useEffect(() => {
+    if (pendingMassRegistro === null) return;
+    if (!coreDataLoaded) {
+      if (coreDataError) return;
+      if (loading) return;
+      void loadData(true);
+      return;
+    }
+    const tipo = pendingMassRegistro;
+    setPendingMassRegistro(null);
+    openMassRegistroRef.current?.(tipo);
+  }, [coreDataError, coreDataLoaded, loadData, loading, pendingMassRegistro]);
 
   const getStockLoadProfile = useCallback((view: MainView): StockLoadProfile | null => {
     if (view === "stock_historial") {
@@ -1483,6 +1510,7 @@ export default function Home() {
   const reloadActiveStockData = useCallback(async () => {
     if (!activeStockLoadProfile) return;
     await loadStockData(activeStockLoadProfile.options);
+    setStockDataProfileKey(activeStockLoadProfile.key);
   }, [activeStockLoadProfile, loadStockData]);
 
   const reloadAdminData = useCallback(
@@ -1495,10 +1523,19 @@ export default function Home() {
   useEffect(() => {
     if (!activeStockLoadProfile) return;
     if (stockLoading) return;
-    if (stockData) return;
+    if (stockData && stockDataProfileKey === activeStockLoadProfile.key) return;
     if (stockError) return;
-    void loadStockData(activeStockLoadProfile.options);
-  }, [activeStockLoadProfile, stockData, stockLoading, stockError, loadStockData]);
+    void loadStockData(activeStockLoadProfile.options).then(() =>
+      setStockDataProfileKey(activeStockLoadProfile.key)
+    );
+  }, [
+    activeStockLoadProfile,
+    stockData,
+    stockDataProfileKey,
+    stockLoading,
+    stockError,
+    loadStockData,
+  ]);
 
   useEffect(() => {
     if (activeView === "stock_alta" && stockDraft.tipo !== "INGRESO") {
@@ -1841,7 +1878,7 @@ export default function Home() {
                 </div>
 
                 <div className="rounded-xl border border-stone-200 bg-stone-50 p-2.5">
-                  <span className="text-[10px] font-black uppercase tracking-wide text-stone-500 block mb-1.5">
+                  <span className="text-xs font-black uppercase tracking-wide text-stone-500 block mb-1.5">
                     Movimientos Vinculados
                   </span>
 
@@ -1864,7 +1901,7 @@ export default function Home() {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                              className={`rounded px-1.5 py-0.5 text-xs font-black uppercase ${
                                 m.tipo === "INGRESO"
                                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                   : "bg-rose-50 text-rose-800 border border-rose-200"
@@ -1872,7 +1909,7 @@ export default function Home() {
                             >
                               {m.tipo}
                             </span>
-                            <span className="font-mono text-stone-600 text-[10px]">
+                            <span className="font-mono text-stone-600 text-xs">
                               {m.fechaEntrega || m.createdAt.split("T")[0]}
                             </span>
                           </div>
@@ -1880,9 +1917,7 @@ export default function Home() {
                             <p className="mt-1 text-stone-900 font-semibold">{m.destinatario}</p>
                           )}
                           {m.comentario && (
-                            <p className="mt-0.5 text-[10px] text-stone-500 italic">
-                              “{m.comentario}”
-                            </p>
+                            <p className="mt-0.5 text-xs text-stone-500 italic">“{m.comentario}”</p>
                           )}
                         </div>
                         <div className="text-right">
@@ -3777,6 +3812,11 @@ export default function Home() {
       setStatus("No tienes permisos para registrar movimientos.");
       return;
     }
+    if (!coreDataLoaded) {
+      setPendingMassRegistro(tipo);
+      void loadData(true);
+      return;
+    }
     const destinatariosDisponibles =
       tipo === "ASIGNACION"
         ? personal.length + oficialesSuboficiales.length
@@ -3813,6 +3853,7 @@ export default function Home() {
       equipos: [{ equipoId: "", cantidad: "1" }],
     });
   }
+  openMassRegistroRef.current = openMassRegistro;
 
   function openRecintoRegistro(tipo: RegistroTipo, options: { incluirFueraDeHoja?: boolean } = {}) {
     if (!canWrite) {
@@ -5959,7 +6000,7 @@ export default function Home() {
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <div className="col-span-1 md:col-span-2 lg:col-span-2">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-stone-500">
+                <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-stone-500">
                   Nombre del Equipo
                 </label>
                 <input
@@ -5971,7 +6012,7 @@ export default function Home() {
                 />
               </div>
               <div className="col-span-1">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-stone-500">
+                <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-stone-500">
                   Orden (PDF)
                 </label>
                 <input
@@ -5991,7 +6032,7 @@ export default function Home() {
                 />
               </div>
               <div className="col-span-1 md:col-span-2 lg:col-span-1">
-                <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-stone-500">
+                <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-stone-500">
                   Tipo
                 </label>
                 <select
@@ -6047,7 +6088,7 @@ export default function Home() {
         ) : (
           <>
             <div className="flex w-16 shrink-0 flex-col items-center justify-center border-r border-stone-100 bg-stone-50 p-2 text-stone-500">
-              <span className="text-[10px] font-bold uppercase tracking-widest mb-1">Posición</span>
+              <span className="text-xs font-bold uppercase tracking-widest mb-1">Posición</span>
               <span className="text-lg font-black text-stone-700">
                 {isReorderable
                   ? currentOrderLabel
@@ -6062,7 +6103,7 @@ export default function Home() {
                 <h3 className="text-base font-bold text-stone-800 tracking-tight mb-1">
                   {equipo.nombre}
                 </h3>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-stone-500">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-500">
                   <span className="flex items-center gap-1.5 uppercase tracking-wider">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${equipo.tipo === GENERAL_TIPO_EQUIPO_CLAVE ? "bg-sky-500" : "bg-amber-500"}`}
@@ -6652,15 +6693,18 @@ export default function Home() {
         currentUser={currentUser}
         roleLabel={currentUser ? roleLabel(currentUser.rol) : "---"}
         metrics={{
-          personalCount: personal.length,
-          oficialesSuboficialesCount: oficialesSuboficiales.length,
-          equiposCount: equipos.length,
-          movimientosTotal,
+          personalCount: coreDataLoaded ? personal.length : null,
+          oficialesSuboficialesCount: coreDataLoaded ? oficialesSuboficiales.length : null,
+          equiposCount: coreDataLoaded ? equipos.length : null,
+          movimientosTotal: coreDataLoaded ? movimientosTotal : null,
         }}
         onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onSelectView={handleSelectMainView}
-        onOpenSearch={() => setGlobalSearchOpen(true)}
+        onOpenSearch={() => {
+          if (!coreDataLoaded) void loadData(true);
+          setGlobalSearchOpen(true);
+        }}
         onSetConfigViews={setShowConfigViews}
         onReload={() => reloadCurrentViewData(true)}
         onLogout={() => void logout()}
@@ -6701,18 +6745,21 @@ export default function Home() {
                 DEPÓSITO GENERAL
               </h1>
               <div className={activeView === "personal" ? "hidden" : "flex items-center gap-1.5"}>
-                <span className="text-[11px] font-black uppercase tracking-wider text-stone-700">
+                <span className="text-xs font-black uppercase tracking-wider text-stone-700">
                   Grupo &quot;Brigadier General Manuel Oribe&quot; de Artillería 105mm No. 1
                 </span>
                 <span className="h-1 w-1 rounded-full bg-stone-400"></span>
-                <span className="text-[10px] font-bold text-stone-600">v{appVersion}</span>
+                <span className="text-xs font-bold text-stone-600">v{appVersion}</span>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setGlobalSearchOpen(true)}
+              onClick={() => {
+                if (!coreDataLoaded) void loadData(true);
+                setGlobalSearchOpen(true);
+              }}
               className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus:bg-stone-100 focus:outline-none"
             >
               <span className="sr-only">Buscar personal</span>
