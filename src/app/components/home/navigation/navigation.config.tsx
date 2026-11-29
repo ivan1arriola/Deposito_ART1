@@ -21,6 +21,7 @@ import {
   Trash2,
   Users,
   UsersRound,
+  UserPlus,
 } from "lucide-react";
 import type { MainView } from "@/types/views";
 import type {
@@ -29,6 +30,7 @@ import type {
   CreateView,
   EtiquetadoView,
   NavOption,
+  NavigationNode,
   PrestamosView,
   StockView,
   TallasResumenView,
@@ -61,7 +63,7 @@ export const icons = {
   search: <Search {...iconProps} />,
 };
 
-export const configViews: Array<NavOption<ConfigView>> = [
+const configViews: Array<NavOption<ConfigView>> = [
   { view: "grados", label: "Grados registrados", icon: icons.resumen },
   { view: "baterias", label: "Baterías registradas", icon: icons.cajas },
   { view: "firmas", label: "Firmas institucionales", icon: icons.lock, adminOnly: true },
@@ -72,7 +74,7 @@ export const configViews: Array<NavOption<ConfigView>> = [
   { view: "papelera", label: "Papelera de reciclaje", icon: icons.trash, adminOnly: true },
 ];
 
-export const articuloViews: Array<NavOption<ArticuloView>> = [
+const articuloViews: Array<NavOption<ArticuloView>> = [
   { view: "articulos", label: "Catálogo de Artículos", icon: icons.stock },
   {
     view: "articulo_entrega_personal",
@@ -85,7 +87,7 @@ export const articuloViews: Array<NavOption<ArticuloView>> = [
   { view: "articulo_nuevo", label: "Alta de artículo", icon: icons.altas, adminOnly: true },
 ];
 
-export const createViews: Array<NavOption<CreateView>> = [
+const createViews: Array<NavOption<CreateView>> = [
   {
     view: "personal_nuevo",
     label: "Alta de subalterno",
@@ -101,7 +103,7 @@ export const createViews: Array<NavOption<CreateView>> = [
   },
 ];
 
-export const stockViews: Array<NavOption<StockView>> = [
+const stockViews: Array<NavOption<StockView>> = [
   {
     view: "equipo_nuevo",
     label: "Alta de equipo",
@@ -141,7 +143,7 @@ export const stockViews: Array<NavOption<StockView>> = [
   },
 ];
 
-export const prestamosViews: Array<NavOption<PrestamosView>> = [
+const prestamosViews: Array<NavOption<PrestamosView>> = [
   {
     view: "prestamos_registrar",
     label: "Registrar préstamo",
@@ -169,7 +171,7 @@ export const prestamosViews: Array<NavOption<PrestamosView>> = [
   },
 ];
 
-export const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
+const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
   {
     view: "etiquetado_codigos_sie",
     label: "Códigos SIE",
@@ -190,7 +192,7 @@ export const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
   },
 ];
 
-export const personalViews: Array<
+const personalViews: Array<
   NavOption<
     Extract<
       MainView,
@@ -205,7 +207,7 @@ export const personalViews: Array<
   { view: "personal_bajas", label: "Bajas y devoluciones", icon: icons.trash },
 ];
 
-export const oficialesViews: Array<
+const oficialesViews: Array<
   NavOption<
     Extract<MainView, "oficiales" | "suboficiales" | "oficiales_resumen" | "suboficiales_resumen">
   >
@@ -216,7 +218,7 @@ export const oficialesViews: Array<
   { view: "suboficiales_resumen", label: "Resumen de talles (suboficiales)", icon: icons.resumen },
 ];
 
-export const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
+const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
   { view: "tallas_resumen", label: "Panel general", icon: icons.resumen },
   { view: "tallas_resumen_subalternos_unidad", label: "Subalternos (unidad)", icon: icons.resumen },
   {
@@ -230,3 +232,47 @@ export const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
     icon: icons.resumen,
   },
 ];
+
+function viewNodes(options: readonly NavOption<MainView>[]): NavigationNode[] {
+  return options.map(({ view, label, icon, adminOnly, writeOnly }) => ({
+    kind: "view",
+    id: view,
+    view,
+    label,
+    icon,
+    adminOnly,
+    writeOnly,
+  }));
+}
+
+export const navigationTree: readonly NavigationNode[] = [
+  { kind: "view", id: "dashboard", view: "dashboard", label: "Página Principal", icon: icons.dashboard },
+  { kind: "group", id: "personal", label: "Personal", icon: icons.personal, children: viewNodes(personalViews) },
+  { kind: "group", id: "oficiales", label: "Oficiales", icon: icons.oficiales, children: viewNodes(oficialesViews) },
+  { kind: "group", id: "stock", label: "Stock", icon: icons.stock, children: viewNodes(stockViews) },
+  { kind: "group", id: "etiquetado", label: "Etiquetado", icon: icons.etiquetado, children: viewNodes(etiquetadoViews) },
+  { kind: "group", id: "tallas", label: "Resumen de tallas", icon: icons.resumen, children: viewNodes(tallasResumenViews) },
+  { kind: "group", id: "prestamos", label: "Préstamos", icon: icons.prestamos, children: viewNodes(prestamosViews) },
+  { kind: "group", id: "articulos", label: "Artículos", icon: icons.stock, children: viewNodes(articuloViews) },
+  { kind: "group", id: "configuracion", label: "Configuración", icon: icons.config, children: viewNodes(configViews) },
+  {
+    kind: "group",
+    id: "manuales",
+    label: "Manuales",
+    icon: icons.prestamos,
+    children: [
+      { kind: "document", id: "manual", label: "Manual de Usuario Final", icon: icons.prestamos, href: "/docs/manual-usuario-final.pdf" },
+      { kind: "document", id: "presentacion", label: "Presentación del Producto", icon: icons.prestamos, href: "/docs/presentacion-producto-deposito-art1.pdf" },
+    ],
+  },
+];
+
+export const highlightedNavigation: NavigationNode = {
+  kind: "group",
+  id: "alta-personal",
+  label: "Alta de personal",
+  icon: <UserPlus {...iconProps} />,
+  highlighted: true,
+  writeOnly: true,
+  children: viewNodes(createViews),
+};
