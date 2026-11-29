@@ -16,6 +16,10 @@ export function PrestamoGeneralFields({
   returnDate,
   onChange,
 }: PrestamoGeneralFieldsProps) {
+  const estimatedPlaceholder = showEstimatedPlaceholder
+    ? "Ej: 10 dias, fin de campana, 2 semanas"
+    : undefined;
+
   return (
     <>
       <FormField label="Fecha préstamo">
@@ -43,7 +47,7 @@ export function PrestamoGeneralFields({
           value={fechaEstimadaDevolucionTexto}
           disabled={saving}
           onChange={(event) => onChange("fechaEstimadaDevolucionTexto", event.target.value)}
-          placeholder={showEstimatedPlaceholder ? "Ej: 10 dias, fin de campana, 2 semanas" : undefined}
+          placeholder={estimatedPlaceholder}
         />
       </FormField>
       <div className={fullWidthComments ? "md:col-span-2" : undefined}>
