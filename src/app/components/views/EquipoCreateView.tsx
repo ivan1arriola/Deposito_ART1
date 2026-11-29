@@ -41,7 +41,11 @@ export function EquipoCreateView({
       actionDescription="El equipo quedará disponible enseguida para configuración, stock y movimientos."
       action={
         <Button type="submit" disabled={saving || form.nombre.trim() === ""} className="w-full">
-          {saving ? <LoadingInline label="Creando..." size="xs" tone="light" /> : "Registrar equipo"}
+          {saving ? (
+            <LoadingInline label="Creando..." size="xs" tone="light" />
+          ) : (
+            "Registrar equipo"
+          )}
         </Button>
       }
     >

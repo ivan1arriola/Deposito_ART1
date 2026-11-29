@@ -2,7 +2,8 @@ import type { ButtonProps } from "./ButtonProps";
 
 const variants = {
   primary: "border-military-action bg-military-action text-white hover:bg-military-nav",
-  secondary: "border-[var(--military-600)] bg-military-surface text-military-deep hover:bg-military-subtle",
+  secondary:
+    "border-[var(--military-600)] bg-military-surface text-military-deep hover:bg-military-subtle",
 } as const;
 
 export function Button({ variant = "primary", type = "button", className, ...props }: ButtonProps) {
