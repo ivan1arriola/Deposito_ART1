@@ -3,6 +3,7 @@ import { OperationalDialogHeader } from "@/app/components/modals/OperationalDial
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { PrestamoEditRecipientFields } from "./PrestamoEditRecipientFields";
 import { PrestamoGeneralFields } from "./PrestamoGeneralFields";
 import { PrestamoEditEquipmentFields } from "./PrestamoEditEquipmentFields";
@@ -85,11 +86,7 @@ export function PrestamoEditDialog({
             onChange={(event) => patchDraft({ motivo: event.target.value })}
           />
         </FormField>
-        {error ? (
-          <p role="alert" className="text-sm font-semibold text-status-error">
-            {error}
-          </p>
-        ) : null}
+        {error ? <StateMessage kind="error">{error}</StateMessage> : null}
         <footer className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar

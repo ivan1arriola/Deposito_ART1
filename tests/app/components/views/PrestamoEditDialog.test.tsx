@@ -32,7 +32,7 @@ const draft: PrestamoEditDraft = {
   equipos: [],
 };
 
-function Harness({ saving = false }: { saving?: boolean }) {
+function Harness({ saving = false, error = null }: { saving?: boolean; error?: string | null }) {
   const [detail, setDetail] = useState(true);
   const [edit, setEdit] = useState<PrestamoEditDraft | null>(null);
   return (
@@ -49,7 +49,7 @@ function Harness({ saving = false }: { saving?: boolean }) {
           destinatarioOptions={[]}
           maxDate="29/11/2026"
           saving={saving}
-          error={null}
+          error={error}
           setDraft={setEdit}
           onClose={() => setEdit(null)}
           onSubmit={vi.fn()}
@@ -84,6 +84,15 @@ describe("PrestamoEditDialog", () => {
     expect(screen.queryByRole("dialog", { name: "Editar préstamo (admin)" })).toBeNull();
     expect(await screen.findByRole("dialog", { name: "Detalle del préstamo" })).toBeTruthy();
     await waitFor(() => expect(document.activeElement).toBe(edit));
+  });
+
+  it("comunica el error de guardado mediante el estado compartido", () => {
+    render(<Harness error="No se pudo guardar." />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("No se pudo guardar.");
+    expect(alert.classList.contains("bg-status-error-soft")).toBe(true);
+    expect(alert.classList.contains("text-ui-base")).toBe(true);
   });
 
   it("bloquea cierre y envío durante guardado", () => {

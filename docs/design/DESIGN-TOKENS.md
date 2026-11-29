@@ -47,6 +47,10 @@ SummaryRefreshButton combina Button y LoadingInline para las vistas de equipos y
 
 ScreenHeader comparte el encabezado de nivel 2, descripción y acciones opcionales de las altas de catálogo y los resúmenes de equipos y talles. El encabezado se adapta de columna a fila y mantiene el orden del DOM. El contenedor de pantalla conserva la responsabilidad de definir bordes y espacios; las reglas de negocio y los datos permanecen en cada vista.
 
+## Errores en operaciones
+
+StateMessage se reutiliza para errores de carga y guardado de asignaciones y para la edición de préstamos. Se conserva la región de alerta existente y se aplican tokens semánticos. Los estados de anulación, el reintento del dashboard y las notificaciones toast mantienen sus contratos hasta una revisión específica.
+
 ## Diálogos
 
 ModalFrame utiliza el componente Dialog basado en Radix para aportar semántica modal, aislamiento del foco, restauración del foco al cerrar y una capa visual coherente con la superficie militar. Cada instancia debe incluir DialogTitle visible y accesible. Se conserva el bloqueo de Escape por defecto de las instancias heredadas; puede habilitarse explícitamente con closeOnEscape. closeOnBackdrop conserva su comportamiento previo. Los diálogos operativos nuevos deben preferir OperationalDialog cuando necesiten estado busy, descripción y control explícito de cierre.
