@@ -1,6 +1,7 @@
 "use client";
 
-import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
+import type { FormEvent } from "react";
+import { PersonalIdentityFields } from "@/app/components/personal/PersonalIdentityFields";
 import { PersonalTallasFields } from "@/app/components/personal/PersonalTallasFields";
 import type { TallaKey } from "@/lib/tallas";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
@@ -55,24 +56,6 @@ export function OficialSuboficialCreateView({
   onSubmit,
   onChange,
 }: OficialSuboficialCreateViewProps) {
-  const sanitizeCi = (value: string) => value.replace(/\D+/g, "");
-
-  const handleCiChange = (value: string) => {
-    onChange("ci", sanitizeCi(value));
-  };
-
-  const handleCiPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    const pasted = event.clipboardData.getData("text");
-    onChange("ci", sanitizeCi(pasted));
-  };
-
-  const handleCiKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "." || event.key === "-") {
-      event.preventDefault();
-    }
-  };
-
   const telefonoLooksValid =
     form.telefonoContacto.trim() === "" || isValidUruguayanMobileNumber(form.telefonoContacto);
 
@@ -123,107 +106,19 @@ export function OficialSuboficialCreateView({
         <form onSubmit={onSubmit} className="px-4 py-4 sm:px-6 sm:py-6">
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="space-y-4">
-              <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
-                  Identidad
-                </legend>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  <label className="sm:col-span-2 xl:col-span-4">
-                    <span className="block text-xs font-medium text-stone-700">
-                      Cedula de identidad *
-                    </span>
-                    <input
-                      value={form.ci}
-                      onChange={(event) => handleCiChange(event.target.value)}
-                      onPaste={handleCiPaste}
-                      onKeyDown={handleCiKeyDown}
-                      placeholder={ciPlaceholder}
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={8}
-                      disabled={disableCi}
-                      className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${
-                        ciHasError ? "border-rose-600 bg-rose-50" : "border-stone-300 bg-white"
-                      }`}
-                    />
-                    {ciAlreadyExists && duplicateLabel ? (
-                      <span className="mt-1 block text-xs font-medium text-rose-700">{`Cedula repetida: ${duplicateLabel}.`}</span>
-                    ) : (
-                      <span className="mt-1 block text-xs text-stone-500">
-                        Sin puntos ni guion.
-                      </span>
-                    )}
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">
-                      Primer apellido *
-                    </span>
-                    <input
-                      value={form.apellido1}
-                      onChange={(event) => onChange("apellido1", event.target.value)}
-                      placeholder="Primer apellido"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">
-                      Segundo apellido
-                    </span>
-                    <input
-                      value={form.apellido2}
-                      onChange={(event) => onChange("apellido2", event.target.value)}
-                      placeholder="Segundo apellido"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">Nombre 1 *</span>
-                    <input
-                      value={form.nombre1}
-                      onChange={(event) => onChange("nombre1", event.target.value)}
-                      placeholder="Primer nombre"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">Nombre 2</span>
-                    <input
-                      value={form.nombre2}
-                      onChange={(event) => onChange("nombre2", event.target.value)}
-                      placeholder="Segundo nombre"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label className="sm:col-span-2 xl:col-span-4">
-                    <span className="block text-xs font-medium text-stone-700">
-                      Celular de contacto
-                    </span>
-                    <input
-                      value={form.telefonoContacto}
-                      onChange={(event) => onChange("telefonoContacto", event.target.value)}
-                      placeholder="099123456 o +59899123456"
-                      inputMode="tel"
-                      className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${
-                        telefonoLooksValid
-                          ? "border-stone-300 bg-white"
-                          : "border-rose-600 bg-rose-50"
-                      }`}
-                    />
-                    <span
-                      className={`mt-1 block text-xs ${telefonoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
-                    >
-                      {telefonoLooksValid
-                        ? "Opcional. Se guarda normalizado como celular uruguayo."
-                        : "Ingresa un celular uruguayo valido."}
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
+              <PersonalIdentityFields
+                values={form}
+                ciPlaceholder={ciPlaceholder}
+                ciHasError={ciHasError}
+                phoneValid={telefonoLooksValid}
+                duplicateMessage={
+                  ciAlreadyExists && duplicateLabel
+                    ? `Cedula repetida: ${duplicateLabel}.`
+                    : undefined
+                }
+                disableCi={disableCi}
+                onChange={onChange}
+              />
 
               <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
                 <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">

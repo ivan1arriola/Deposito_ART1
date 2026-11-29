@@ -1,6 +1,7 @@
 "use client";
 
-import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
+import type { FormEvent } from "react";
+import { PersonalIdentityFields } from "@/app/components/personal/PersonalIdentityFields";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { apellidosLabel, nombresLabel } from "@/lib/formatters";
@@ -84,24 +85,6 @@ export function PersonalCreateView({
   onAddMovimientoDraftItem,
   onRemoveMovimientoDraftItem,
 }: PersonalCreateViewProps) {
-  const sanitizeCi = (value: string) => value.replace(/\D+/g, "");
-
-  const handleCiChange = (value: string) => {
-    onPersonalChange("ci", sanitizeCi(value));
-  };
-
-  const handleCiPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    const pasted = event.clipboardData.getData("text");
-    onPersonalChange("ci", sanitizeCi(pasted));
-  };
-
-  const handleCiKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "." || event.key === "-") {
-      event.preventDefault();
-    }
-  };
-
   const telefonoContactoLooksValid =
     newPersonal.telefonoContacto.trim() === "" ||
     isValidUruguayanMobileNumber(newPersonal.telefonoContacto);
@@ -144,102 +127,18 @@ export function PersonalCreateView({
         <form onSubmit={onSubmit} className="px-4 py-4 sm:px-6 sm:py-6">
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="space-y-4">
-              <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
-                  Identidad
-                </legend>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  <label className="sm:col-span-2 xl:col-span-4">
-                    <span className="block text-xs font-medium text-stone-700">
-                      Cédula de identidad *
-                    </span>
-                    <input
-                      value={newPersonal.ci}
-                      onChange={(event) => handleCiChange(event.target.value)}
-                      onPaste={handleCiPaste}
-                      onKeyDown={handleCiKeyDown}
-                      placeholder={ciPlaceholder}
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={8}
-                      className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${ciHasError ? "border-rose-600 bg-rose-50" : "border-stone-300 bg-white"}`}
-                    />
-                    {ciAlreadyExists && duplicatePersonal ? (
-                      <span className="mt-1 block text-xs font-medium text-rose-700">
-                        {`Cédula repetida: ${apellidosLabel(duplicatePersonal)}, ${nombresLabel(duplicatePersonal)}.`}
-                      </span>
-                    ) : (
-                      <span className="mt-1 block text-xs text-stone-500">
-                        Sin puntos ni guion.
-                      </span>
-                    )}
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">
-                      Primer apellido *
-                    </span>
-                    <input
-                      value={newPersonal.apellido1}
-                      onChange={(event) => onPersonalChange("apellido1", event.target.value)}
-                      placeholder="Primer apellido"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">
-                      Segundo apellido
-                    </span>
-                    <input
-                      value={newPersonal.apellido2}
-                      onChange={(event) => onPersonalChange("apellido2", event.target.value)}
-                      placeholder="Segundo apellido"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">Nombre 1 *</span>
-                    <input
-                      value={newPersonal.nombre1}
-                      onChange={(event) => onPersonalChange("nombre1", event.target.value)}
-                      placeholder="Primer nombre"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label>
-                    <span className="block text-xs font-medium text-stone-700">Nombre 2</span>
-                    <input
-                      value={newPersonal.nombre2}
-                      onChange={(event) => onPersonalChange("nombre2", event.target.value)}
-                      placeholder="Segundo nombre"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </label>
-
-                  <label className="sm:col-span-2 xl:col-span-4">
-                    <span className="block text-xs font-medium text-stone-700">
-                      Celular de contacto
-                    </span>
-                    <input
-                      value={newPersonal.telefonoContacto}
-                      onChange={(event) => onPersonalChange("telefonoContacto", event.target.value)}
-                      placeholder="099123456 o +59899123456"
-                      inputMode="tel"
-                      className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm ${telefonoContactoLooksValid ? "border-stone-300 bg-white" : "border-rose-600 bg-rose-50"}`}
-                    />
-                    <span
-                      className={`mt-1 block text-xs ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
-                    >
-                      {telefonoContactoLooksValid
-                        ? "Opcional. Se guarda normalizado como celular uruguayo."
-                        : "Ingresa un celular uruguayo válido."}
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
+              <PersonalIdentityFields
+                values={newPersonal}
+                ciPlaceholder={ciPlaceholder}
+                ciHasError={ciHasError}
+                phoneValid={telefonoContactoLooksValid}
+                duplicateMessage={
+                  ciAlreadyExists && duplicatePersonal
+                    ? `Cédula repetida: ${apellidosLabel(duplicatePersonal)}, ${nombresLabel(duplicatePersonal)}.`
+                    : undefined
+                }
+                onChange={onPersonalChange}
+              />
 
               <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
                 <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
