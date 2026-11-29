@@ -74,6 +74,24 @@ jobs:
           path: reports/components.json
           if-no-files-found: error
 
+      - name: Design conformance self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run design:scan:test
+
+      - name: Design conformance inventory (pilot)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        id: design_inventory
+        run: |
+          node scripts/design-conformance.mjs --out reports/design-conformance.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload design conformance inventory
+        if: ${{ !cancelled() && steps.design_inventory.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-conformance
+          path: reports/design-conformance.json
+          if-no-files-found: error
+
       - name: Dependency Cruiser architecture check
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run dep:check
