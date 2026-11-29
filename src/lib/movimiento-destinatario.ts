@@ -118,7 +118,11 @@ const resolveRecinto: DestinatarioResolver = (source) => {
 };
 
 // El orden conserva la prioridad histórica de las relaciones de destinatario.
-const resolvers: readonly DestinatarioResolver[] = [resolvePersonal, resolveExterno, resolveRecinto];
+const resolvers: readonly DestinatarioResolver[] = [
+  resolvePersonal,
+  resolveExterno,
+  resolveRecinto,
+];
 
 export function resolveDestinatarioMovimiento(
   source: DestinatarioSource
