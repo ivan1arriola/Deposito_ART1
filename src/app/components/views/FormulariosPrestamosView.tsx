@@ -7,14 +7,14 @@ import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
 import { PrestamoExternalFields } from "./prestamos/PrestamoExternalFields";
 import { PrestamoEditEquipmentFields } from "./prestamos/PrestamoEditEquipmentFields";
-import type { PrestamoEditDraft } from "./prestamos/PrestamoEditDraft";
+import { usePrestamoEdit } from "./prestamos/usePrestamoEdit";
 import { PrestamoEquipmentRows } from "./prestamos/PrestamoEquipmentRows";
 import { PrestamoSubmitActions } from "./prestamos/PrestamoSubmitActions";
 import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
-import { formatUruguayanCi, isValidUruguayanCi } from "@/lib/ci";
-import { formatDateOnlyForDisplay, getTodayDateInput } from "@/lib/date-helpers";
+import { formatUruguayanCi } from "@/lib/ci";
+import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import type { PrestamoClase, PrestamoEstadoEquipo } from "@/types/forms";
 import type { StockDashboardData } from "@/types/views";
 import { PrestamoList } from "./formularios-prestamos/components/PrestamoList";
@@ -29,14 +29,6 @@ import {
 } from "./formularios-prestamos/utils";
 
 export type { PrestamoEditPayload } from "./formularios-prestamos/types";
-
-function splitExternalDraftName(value: string) {
-  const [apellido = "", nombre = ""] = value.split(",");
-  return {
-    apellido: apellido.trim(),
-    nombre: nombre.trim(),
-  };
-}
 
 export function FormulariosPrestamosView({
   viewMode = "integrado",
@@ -81,131 +73,12 @@ export function FormulariosPrestamosView({
     changeReturnItem,
     submitReturnDialog,
   } = usePrestamoReturn(maxDate, onReturnPrestamo);
-  const [editDialogError, setEditDialogError] = useState<string | null>(null);
-  const [editDialog, setEditDialog] = useState<PrestamoEditDraft | null>(null);
+  const { editDialog, editDialogError, setEditDialog, openEditDialog, submitEditDialog } =
+    usePrestamoEdit(onEditPrestamo, (prestamoId) => {
+      if (selectedPrestamo?.prestamoId === prestamoId) setSelectedPrestamo(null);
+    });
   const prestamos = useMemo(() => data?.prestamos ?? [], [data]);
   const normalizedPrestamoIdFilter = prestamoIdFilter.trim();
-
-  function openEditDialog(prestamo: StockDashboardData["prestamos"][number]) {
-    const externalName = splitExternalDraftName(prestamo.destinatarioNombre);
-    setEditDialogError(null);
-    setEditDialog({
-      prestamo,
-      clasePrestamo: prestamo.clasePrestamo,
-      destinatarioTipo:
-        prestamo.destinatarioTipo && prestamo.destinatarioTipo !== "EXTERNO"
-          ? prestamo.destinatarioTipo
-          : "PERSONAL",
-      destinatarioCi: prestamo.clasePrestamo === "INTERNO" ? (prestamo.destinatarioCi ?? "") : "",
-      destinatarioExternoGrado:
-        prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioGrado ?? "") : "",
-      destinatarioExternoNombre: prestamo.clasePrestamo === "EXTERNO" ? externalName.nombre : "",
-      destinatarioExternoApellido:
-        prestamo.clasePrestamo === "EXTERNO" ? externalName.apellido : "",
-      destinatarioExternoCi:
-        prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioCi ?? "") : "",
-      destinatarioExternoUnidadDestino:
-        prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioUnidadDestino ?? "") : "",
-      fechaPrestamo: prestamo.fechaPrestamo || getTodayDateInput(),
-      fechaEstimadaDevolucionTexto: prestamo.fechaEstimadaDevolucionTexto ?? "",
-      fechaDevolucion: prestamo.fechaDevolucion || getTodayDateInput(),
-      comentarios: prestamo.comentarios ?? "",
-      motivo: "",
-      equipos: prestamo.equipos.map((equipo) => ({
-        equipoId: equipo.equipoId,
-        nombre: equipo.nombre,
-        cantidad: String(equipo.cantidad),
-        estadoEntrega: equipo.estadoEntrega,
-        comentarioEntrega: equipo.comentarioEntrega ?? "",
-        estadoDevolucion: equipo.estadoDevolucion ?? equipo.estadoEntrega,
-        comentarioDevolucion: equipo.comentarioDevolucion ?? "",
-      })),
-    });
-  }
-
-  async function submitEditDialog() {
-    if (!editDialog) return;
-    const motivo = editDialog.motivo.trim();
-    if (!motivo) {
-      setEditDialogError("Debes indicar el motivo de la correccion.");
-      return;
-    }
-
-    const payloadItems = editDialog.equipos.map((equipo) => ({
-      equipoId: equipo.equipoId,
-      cantidad: Number(equipo.cantidad),
-      estadoEntrega: equipo.estadoEntrega,
-      comentarioEntrega: equipo.comentarioEntrega.trim() || undefined,
-      estadoDevolucion:
-        editDialog.prestamo.estado === "DEVUELTO" ? equipo.estadoDevolucion : undefined,
-      comentarioDevolucion:
-        editDialog.prestamo.estado === "DEVUELTO"
-          ? equipo.comentarioDevolucion.trim() || undefined
-          : undefined,
-    }));
-
-    if (payloadItems.some((equipo) => !Number.isInteger(equipo.cantidad) || equipo.cantidad <= 0)) {
-      setEditDialogError("Todas las cantidades deben ser enteros mayores a 0.");
-      return;
-    }
-
-    if (editDialog.clasePrestamo === "INTERNO" && editDialog.destinatarioCi.trim() === "") {
-      setEditDialogError("Debes seleccionar un destinatario interno.");
-      return;
-    }
-
-    if (editDialog.clasePrestamo === "EXTERNO") {
-      if (
-        !editDialog.destinatarioExternoGrado.trim() ||
-        !editDialog.destinatarioExternoNombre.trim() ||
-        !editDialog.destinatarioExternoApellido.trim() ||
-        !editDialog.destinatarioExternoUnidadDestino.trim()
-      ) {
-        setEditDialogError(
-          "Completa grado, nombre, apellido y unidad de destino del destinatario externo."
-        );
-        return;
-      }
-      if (!isValidUruguayanCi(editDialog.destinatarioExternoCi.trim())) {
-        setEditDialogError("La CI del destinatario externo no es válida.");
-        return;
-      }
-    }
-
-    setEditDialogError(null);
-    try {
-      await onEditPrestamo(editDialog.prestamo.prestamoId, {
-        clasePrestamo: editDialog.clasePrestamo,
-        destinatarioTipo:
-          editDialog.clasePrestamo === "INTERNO" ? editDialog.destinatarioTipo : undefined,
-        destinatarioCi:
-          editDialog.clasePrestamo === "INTERNO" ? editDialog.destinatarioCi.trim() : undefined,
-        destinatarioExterno:
-          editDialog.clasePrestamo === "EXTERNO"
-            ? {
-                grado: editDialog.destinatarioExternoGrado.trim(),
-                nombre: editDialog.destinatarioExternoNombre.trim(),
-                apellido: editDialog.destinatarioExternoApellido.trim(),
-                ci: editDialog.destinatarioExternoCi.trim(),
-                unidadDestino: editDialog.destinatarioExternoUnidadDestino.trim(),
-              }
-            : undefined,
-        fechaPrestamo: editDialog.fechaPrestamo.trim(),
-        fechaEstimadaDevolucionTexto: editDialog.fechaEstimadaDevolucionTexto.trim() || undefined,
-        fechaDevolucion:
-          editDialog.prestamo.estado === "DEVUELTO" ? editDialog.fechaDevolucion.trim() : undefined,
-        comentarios: editDialog.comentarios.trim() || undefined,
-        motivo,
-        equipos: payloadItems,
-      });
-      setEditDialog(null);
-      if (selectedPrestamo?.prestamoId === editDialog.prestamo.prestamoId) {
-        setSelectedPrestamo(null);
-      }
-    } catch (error) {
-      setEditDialogError(error instanceof Error ? error.message : "No se pudo editar el préstamo.");
-    }
-  }
 
   const equiposOrdenados = useMemo(
     () =>
