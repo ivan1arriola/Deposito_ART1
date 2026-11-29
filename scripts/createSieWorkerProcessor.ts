@@ -31,7 +31,9 @@ export function createSieWorkerProcessor(
     if (!response || typeof response.ok !== "boolean") {
       throw new CatalogoSieProcessingError("internal");
     }
-    if (!response.ok) throw new CatalogoSieProcessingError("invalid");
+    if (!response.ok) {
+      throw new CatalogoSieProcessingError(request.mode === "probe" ? "invalid" : "internal");
+    }
     return response.preview;
   }
 

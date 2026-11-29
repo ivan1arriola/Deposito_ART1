@@ -167,4 +167,40 @@ describe("Adaptador de procesamiento documental SIE", () => {
       })
     ).rejects.toMatchObject({ kind: "internal" });
   });
+
+  it("clasifica como interno el rechazo de una vista de un documento ya publicado", async () => {
+    const run = vi.fn<typeof runSieDocumentWorker>().mockResolvedValue({
+      ok: false,
+      error: "detalle privado",
+    });
+    const processor = createSieWorkerProcessor(bundle, run);
+    await expect(
+      processor.preview({ extension: "pdf", bytes: Buffer.alloc(0), metadata })
+    ).rejects.toMatchObject({ kind: "internal" });
+  });
+
+  it("rechaza mensajes inválidos del transporte real", async () => {
+    const malformed = join(directory, "malformed.cjs");
+    writeFileSync(malformed, 'require("node:worker_threads").parentPort.postMessage(null);');
+    const processor = createSieWorkerProcessor(malformed);
+    await expect(processor.probe("pdf", Buffer.alloc(0))).rejects.toMatchObject({
+      kind: "internal",
+    });
+  });
+
+  it("genera la vista Excel mediante el worker real", async () => {
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Dato"]]), "Catálogo");
+    const bytes: Buffer = XLSX.write(book, { type: "buffer", bookType: "xlsx" });
+    const processor = createSieWorkerProcessor(bundle);
+    const vista = await processor.preview({
+      extension: "xlsx",
+      bytes,
+      metadata: { ...metadata, extension: "xlsx", tamanoBytes: bytes.length },
+    });
+    expect(vista).toMatchObject({
+      kind: "excel",
+      sheets: [{ name: "Catálogo", rows: [["Dato"]] }],
+    });
+  });
 });

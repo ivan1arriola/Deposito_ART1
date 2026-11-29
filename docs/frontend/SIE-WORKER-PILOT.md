@@ -18,6 +18,6 @@ La referencia es relativa a cada manifiesto, no al directorio de ejecución. No 
 
 ## Adaptador de procesamiento aislado
 
-`createSieWorkerProcessor` ofrece dos operaciones, `probe` y `preview`, sin exponer Worker Threads al caso de uso. Traduce la capacidad agotada y el timeout mediante clases de error específicas. El rechazo documental se traduce a `invalid` y los fallos inesperados del transporte a `internal`; no se propagan mensajes internos del worker. Una respuesta incompatible con el modo o el formato solicitado también se considera interna.
+`createSieWorkerProcessor` ofrece dos operaciones, `probe` y `preview`, sin exponer Worker Threads al caso de uso. Traduce la capacidad agotada y el timeout mediante clases de error específicas. El rechazo documental durante la publicación se traduce a `invalid`. Un rechazo al visualizar un documento ya publicado o un fallo inesperado del transporte se traduce a `internal`; no se propagan mensajes internos del worker. Una respuesta incompatible con el modo o el formato solicitado también se considera interna.
 
 El adaptador permanece en el piloto: las rutas de producción aún no lo consumen. Las pruebas verifican el bundle real con PDF y la traducción de fallos mediante transporte inyectado. Antes de activar el adaptador se debe comprobar el bundle desplegado, el límite de concurrencia efectivo y la política de errores de vista previa para documentos ya almacenados.
