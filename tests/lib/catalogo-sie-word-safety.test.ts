@@ -33,4 +33,13 @@ describe("Seguridad de HTML del catálogo SIE", () => {
     expect(limited.endsWith("</td></tr></table>")).toBe(true);
     expect(sanitizeCatalogoHtml(limited)).toBe(limited);
   });
+
+  it("conserva un documento que ya cumple el límite", () => {
+    const html = "<p>Dato</p>";
+    expect(truncateCatalogoHtml(html, html.length)).toBe(html);
+  });
+
+  it("devuelve contenido vacío si el presupuesto es cero", () => {
+    expect(truncateCatalogoHtml("<p>Dato</p>", 0)).toBe("");
+  });
 });
