@@ -35,6 +35,7 @@ import {
   Trash2,
   Users,
   UsersRound,
+  UserPlus,
 } from "lucide-react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
@@ -322,10 +323,10 @@ const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
 
 function navButtonClass(active: boolean, collapsed: boolean) {
   return [
-    "relative inline-flex min-h-11 w-full min-w-0 shrink-0 items-center rounded-[var(--radius-sm)] border-l-[3px] text-[1rem] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none",
+    "relative inline-flex min-h-12 w-full min-w-0 shrink-0 items-center rounded-[var(--radius-sm)] border-l-[3px] text-[1rem] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none",
     collapsed ? "justify-center px-0" : "justify-start gap-3 px-3 text-left",
     active
-      ? "border-military-accent bg-military-deep font-semibold text-military-accent"
+      ? "border-military-accent bg-military-deep font-semibold text-white"
       : "border-transparent font-normal text-white hover:bg-military-action",
   ].join(" ");
 }
@@ -334,7 +335,7 @@ function inlineSubmenuButtonClass(active: boolean) {
   return [
     "ml-2 inline-flex min-h-11 w-[calc(100%-8px)] min-w-0 items-center justify-start gap-2 rounded-[var(--radius-sm)] border-l-[3px] px-2 py-2 text-left text-[1rem] leading-normal transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none",
     active
-      ? "border-military-accent bg-military-deep font-semibold text-military-accent"
+      ? "border-military-accent bg-military-deep font-semibold text-white"
       : "border-transparent font-normal text-white hover:bg-military-action",
   ].join(" ");
 }
@@ -384,7 +385,7 @@ function ExpandedMenuGroup({
 
   if (collapsed) {
     return (
-      <div className="mb-2 flex justify-center">
+      <div className="flex justify-center">
         <Popover
           open={popoverOpen}
           onOpenChange={(nextOpen) => {
@@ -407,7 +408,7 @@ function ExpandedMenuGroup({
                   aria-haspopup="true"
                   className={`inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none ${
                     highlighted
-                      ? "border border-military-accent bg-military-action text-military-accent"
+                      ? "bg-military-action text-white"
                       : popoverOpen || hasActiveChild
                         ? "bg-military-deep text-military-accent"
                         : "text-white hover:bg-military-action"
@@ -444,16 +445,16 @@ function ExpandedMenuGroup({
   }
 
   return (
-    <div className="mb-3" onKeyDown={handleGroupKeyDown}>
+    <div className="min-w-0" onKeyDown={handleGroupKeyDown}>
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
         onClick={() => setOpenOverride(!isOpen)}
-        className={`flex min-h-11 w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-left text-[1rem] font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none ${
+        className={`flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-left text-[1rem] font-normal text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none ${
           highlighted
-            ? "border border-military-accent bg-military-action [&>svg]:text-military-accent"
+            ? "bg-military-action font-semibold"
             : hasActiveChild
               ? "bg-military-action"
               : "hover:bg-military-action"
@@ -513,11 +514,12 @@ export function MainNavigation({
   return (
     <TooltipProvider delayDuration={400}>
       <div
-        className="flex w-full flex-col gap-2"
+        className="flex min-h-0 w-full flex-1 flex-col"
         style={{
           fontFamily: 'var(--fuentePrincipal, "Helvetica Neue", Helvetica, Arial, sans-serif)',
         }}
       >
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:var(--military-600)_transparent]">
         {onToggleCollapsed && !isMobileViewport && (
           <div className={`mb-2 flex ${effectiveCollapsed ? "justify-center" : "justify-end"}`}>
             <Tooltip>
@@ -550,7 +552,7 @@ export function MainNavigation({
                 type="button"
                 aria-label="Buscar personal"
                 onClick={onOpenSearch}
-                className={`${navButtonClass(false, effectiveCollapsed)} mb-2 border border-[var(--military-400)] bg-military-nav`}
+                className={`${navButtonClass(false, effectiveCollapsed)} border border-[var(--military-400)] bg-military-nav`}
               >
                 {icons.search}
                 {!effectiveCollapsed && <span>Buscar personal</span>}
@@ -576,28 +578,6 @@ export function MainNavigation({
           <TooltipContent side="right">Página Principal</TooltipContent>
         </Tooltip>
 
-        {canWrite ? (
-          <ExpandedMenuGroup
-            title="Alta de personal"
-            highlighted
-            icon={icons.altas}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={filteredCreateViews.some((equipo) => equipo.view === activeView)}
-          >
-            {filteredCreateViews.map((equipo) => (
-              <button
-                key={equipo.view}
-                type="button"
-                aria-current={activeView === equipo.view ? "page" : undefined}
-                onClick={() => handleSelectView(equipo.view)}
-                className={inlineSubmenuButtonClass(activeView === equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </button>
-            ))}
-          </ExpandedMenuGroup>
-        ) : null}
 
         <ExpandedMenuGroup
           title="Personal"
@@ -786,6 +766,31 @@ export function MainNavigation({
             <span className="min-w-0 break-words">Presentación del Producto</span>
           </button>
         </ExpandedMenuGroup>
+        </div>
+        {canWrite ? (
+          <div className="shrink-0 border-t border-military-muted p-2 max-h-[40dvh] overflow-y-auto">
+          <ExpandedMenuGroup
+            title="Alta de personal"
+            highlighted
+            icon={<UserPlus {...iconProps} />}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={filteredCreateViews.some((equipo) => equipo.view === activeView)}
+          >
+            {filteredCreateViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+          </div>
+        ) : null}
       </div>
     </TooltipProvider>
   );
