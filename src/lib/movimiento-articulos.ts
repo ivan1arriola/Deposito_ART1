@@ -66,9 +66,7 @@ export async function applyMovimientoArticulosDelta(
   }
 
   const allIds = Array.from(new Set([...prevMap.keys(), ...nextMap.keys()])).sort((a, b) => a - b);
-  if (allIds.length === 0) {
-    return [];
-  }
+  if (allIds.length === 0) return [];
 
   const stock = createArticuloStockRepository(tx);
   await stock.bloquear(allIds);
