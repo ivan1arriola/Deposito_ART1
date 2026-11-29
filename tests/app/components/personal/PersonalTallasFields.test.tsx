@@ -22,10 +22,12 @@ describe("PersonalTallasFields", () => {
     const selects = within(group).getAllByRole("combobox");
     expect(selects).toHaveLength(TALLA_KEYS.length);
     TALLA_KEYS.forEach((key, index) => {
-      const select = within(group).getByLabelText(`Talla ${TALLA_LABELS[key]}`) as HTMLSelectElement;
+      const label = `Talla ${TALLA_LABELS[key]}`;
+      const select = within(group).getByLabelText(label) as HTMLSelectElement;
       expect(selects[index]).toBe(select);
       expect(select.value).toBe(values[key]);
-      expect(Array.from(select.options, (option) => option.value)).toEqual(["", ...options[key]]);
+      const optionValues = Array.from(select.options, (option) => option.value);
+      expect(optionValues).toEqual(["", ...options[key]]);
     });
   });
 

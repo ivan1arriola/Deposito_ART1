@@ -266,11 +266,7 @@ export function OficialSuboficialCreateView({
                 </div>
               </fieldset>
 
-              <PersonalTallasFields
-                values={form}
-                options={tallaOptionsByKey}
-                onChange={onChange}
-              />
+              <PersonalTallasFields values={form} options={tallaOptionsByKey} onChange={onChange} />
             </div>
 
             <aside className="space-y-4">
