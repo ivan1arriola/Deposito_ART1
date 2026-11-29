@@ -119,8 +119,7 @@ type PublishInput = {
 };
 
 type PublishResult =
-  | { ok: true; metadata: CatalogoSieMetadata }
-  | { ok: false; status: 400 | 409; error: string };
+  { ok: true; metadata: CatalogoSieMetadata } | { ok: false; status: 400 | 409; error: string };
 
 export async function publishCatalogoSie(input: PublishInput): Promise<PublishResult> {
   const validated = validateCatalogoSieFile({
