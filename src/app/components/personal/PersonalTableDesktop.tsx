@@ -129,9 +129,7 @@ function PersonalTableRow({
 }: Omit<PersonalTableDesktopProps, "personas"> & { persona: Personal }) {
   const tallas = tallasMap(persona.tallas);
   const ciValida = isValidUruguayanCi(persona.ci);
-  const personLabel = [apellidosLabel(persona), nombresLabel(persona)]
-    .filter(Boolean)
-    .join(", ");
+  const personLabel = [apellidosLabel(persona), nombresLabel(persona)].filter(Boolean).join(", ");
 
   return (
     <tr
