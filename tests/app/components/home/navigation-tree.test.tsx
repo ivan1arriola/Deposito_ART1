@@ -28,7 +28,6 @@ describe("Composite de navegación", () => {
       "prestamos",
       "articulos",
       "configuracion",
-      "manuales",
     ]);
   });
 
@@ -47,7 +46,9 @@ describe("Composite de navegación", () => {
     expect(ids.includes("usuarios")).toBe(permissions.isAdmin);
     expect(ids.includes("articulo_nuevo")).toBe(permissions.isAdmin);
     expect(ids).toContain("movimientos_recintos");
-    expect(ids).toContain("manual");
+    expect(ids).not.toContain("manuales");
+    expect(ids).not.toContain("manual");
+    expect(ids).not.toContain("presentacion");
     expect(ids).toContain("stock_total");
   });
 
