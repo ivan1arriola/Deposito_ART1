@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
+import { CatalogoSieProcessingError } from "@/lib/server/catalogo-sie/CatalogoSieProcessingError";
 import { createPublishCatalogoSie } from "@/lib/server/catalogo-sie/createPublishCatalogoSie";
 import type { CatalogoSieRepository } from "@/lib/server/catalogo-sie/CatalogoSieRepository";
 
@@ -36,8 +37,30 @@ describe("Publicación del catálogo SIE", () => {
 
   it("no persiste documentos que no se pueden interpretar", async () => {
     const { repository, probe, publish } = setup();
-    probe.mockRejectedValueOnce(new Error("PDF dañado"));
+    probe.mockRejectedValueOnce(new CatalogoSieProcessingError("invalid"));
     expect(await publish(await validInput())).toMatchObject({ ok: false, status: 400 });
+    expect(repository.publish).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["capacity", 503],
+    ["timeout", 504],
+    ["internal", 500],
+  ] as const)("no persiste tras un fallo %s y conserva el estado %i", async (kind, status) => {
+    const { repository, probe, publish } = setup();
+    probe.mockRejectedValueOnce(new CatalogoSieProcessingError(kind));
+    expect(await publish(await validInput())).toMatchObject({ ok: false, status });
+    expect(repository.publish).not.toHaveBeenCalled();
+  });
+
+  it("no expone detalles internos de errores inesperados ni persiste el documento", async () => {
+    const { repository, probe, publish } = setup();
+    probe.mockRejectedValueOnce(new Error("detalle privado del servidor"));
+    expect(await publish(await validInput())).toEqual({
+      ok: false,
+      status: 500,
+      error: "No se pudo completar el procesamiento documental.",
+    });
     expect(repository.publish).not.toHaveBeenCalled();
   });
 

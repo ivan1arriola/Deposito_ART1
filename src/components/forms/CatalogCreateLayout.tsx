@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import type { CatalogCreateLayoutProps } from "./CatalogCreateLayoutProps";
 
 export function CatalogCreateLayout({
@@ -27,15 +28,16 @@ export function CatalogCreateLayout({
   return (
     <section className="mt-6">
       <article className="overflow-hidden rounded-[var(--radius-md)] border border-military-border bg-military-surface">
-        <header className="flex flex-col gap-3 border-b border-military-border p-4 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <h2 className="text-ui-h2 font-semibold text-military-deep">{title}</h2>
-            <p className="mt-2 max-w-2xl text-ui-base text-military-muted">{description}</p>
-          </div>
-          <Button variant="secondary" onClick={onBack} disabled={saving}>
-            Volver
-          </Button>
-        </header>
+        <ScreenHeader
+          title={title}
+          description={description}
+          className="border-b border-military-border p-4 sm:p-6"
+          actions={
+            <Button variant="secondary" onClick={onBack} disabled={saving}>
+              Volver
+            </Button>
+          }
+        />
         {onSubmit ? (
           <form className={gridClass} onSubmit={onSubmit}>
             {content}
