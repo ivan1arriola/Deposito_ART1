@@ -19,3 +19,7 @@ TanStack Query, Zod o bibliotecas de formularios son opciones evaluables, no req
 Distinguir carga, error, vacío, datos obsoletos, sin permiso y éxito. No sustituir error por cero. Preservar borradores ante fallos y advertir salida si hay cambios sin guardar. Formularios con etiquetas, errores accesibles, teclado y foco. Mantener guardar explícito para SIE y operaciones relevantes. Los modales deben gestionar foco y cierre accidental.
 
 No mover un God Component a un God Hook. Medir cohesión, dependencias y comportamiento, no solo líneas. Pruebas de caracterización antes de extracción; E2E para navegación y flujos críticos.
+
+## Navegación del AppShell
+
+HomeMobileHeader y AppShellSidebar comparten AppShellBrand y NavigationIconButton. MainNavigation compone los destinos de navigation.config.tsx y los contratos de navigation.types.ts. NavigationButton gestiona el estado activo; NavigationGroup gestiona expansión y foco; NavigationPopover selecciona la variante opaca de Radix. navigation.styles.ts reutiliza tokens globales sin crear otra paleta. La autorización real sigue en servidor. Las pruebas de conformidad de clases son controles estáticos; no sustituyen mediciones de contraste, reflow ni revisión visual.
