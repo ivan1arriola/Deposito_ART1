@@ -26,9 +26,7 @@ function Harness({
           closeOnBackdrop={closeOnBackdrop}
           closeOnEscape={closeOnEscape}
         >
-          <ModalFrame.Title>
-            Detalle del movimiento
-          </ModalFrame.Title>
+          <ModalFrame.Title>Detalle del movimiento</ModalFrame.Title>
           <p>Contenido del detalle</p>
           <button type="button" onClick={() => setOpen(false)}>
             Cerrar

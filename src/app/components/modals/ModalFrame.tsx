@@ -3,15 +3,9 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
 
-function ModalFrameTitle({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<typeof DialogTitle>) {
+function ModalFrameTitle({ className, ...props }: ComponentPropsWithoutRef<typeof DialogTitle>) {
   return (
-    <DialogTitle
-      className={className ?? "text-lg font-semibold text-military-deep"}
-      {...props}
-    />
+    <DialogTitle className={className ?? "text-lg font-semibold text-military-deep"} {...props} />
   );
 }
 
