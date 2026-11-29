@@ -69,10 +69,12 @@ describe("ModalFrame", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("conserva el bloqueo de cierre al hacer clic fuera cuando se solicita", () => {
+  it("conserva el bloqueo de cierre al hacer clic en el overlay cuando se solicita", () => {
     render(<Harness closeOnBackdrop={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Abrir detalle" }));
-    fireEvent.pointerDown(document.body);
+    const overlay = document.querySelector("[data-radix-dialog-overlay]");
+    expect(overlay).toBeTruthy();
+    fireEvent.pointerDown(overlay as HTMLElement, { button: 0 });
     expect(screen.getByRole("dialog", { name: "Detalle del movimiento" })).toBeTruthy();
   });
 });
