@@ -94,9 +94,9 @@ describe("MainNavigation (#13, #21, #22)", () => {
     expect(onToggleCollapsed).not.toHaveBeenCalled();
     const homeButton = screen.getByRole("button", { name: "Página Principal" });
     expect(homeButton.getAttribute("aria-current")).toBe("page");
-    fireEvent.click(screen.getByRole("button", { name: "Personal", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Personal$/ }));
     expect(screen.getByRole("button", { name: "Personal subalterno" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Préstamos", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Préstamos$/ }));
     expect(screen.getByRole("button", { name: "Asignaciones a Recintos" })).toBeTruthy();
   });
 });
@@ -120,7 +120,7 @@ describe("Alta de personal destacada", () => {
     expect(
       screen.getByRole("button", { name: "Personal subalterno" }).getAttribute("aria-current")
     ).toBe("page");
-    const alta = screen.queryByRole("button", { name: "Alta de personal", exact: true });
+    const alta = screen.queryByRole("button", { name: /^Alta de personal$/ });
     if (canWrite) {
       expect(alta).toBeTruthy();
       expect(alta?.className).toContain("border-military-accent");
