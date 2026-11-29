@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { CatalogCreateLayout } from "@/components/forms/CatalogCreateLayout";
@@ -65,12 +66,10 @@ export function EquipoCreateView({
           ))}
         </Select>
       </FormField>
-      <label className="flex min-h-11 items-center gap-2 text-base text-military-deep">
-        <input
-          type="checkbox"
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ui-base text-military-deep">
+        <Checkbox
           checked={form.activo}
           onChange={(event) => onChange("activo", event.target.checked)}
-          className="h-5 w-5 accent-military-action"
         />
         <span>Aparece en Hoja de Entrega</span>
       </label>

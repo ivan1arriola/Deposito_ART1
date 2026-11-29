@@ -117,6 +117,30 @@ jobs:
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run design:contract
 
+      - name: Quality regression self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: node scripts/check-quality-regressions.mjs --self-test
+
+      - name: Test integrity regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          node scripts/check-quality-regressions.mjs tests "$BASE_SHA"
+
+      - name: Type safety regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          node scripts/check-quality-regressions.mjs types "$BASE_SHA"
+
       - name: Dependency Cruiser architecture check
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run dep:check

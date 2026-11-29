@@ -1,0 +1,23 @@
+{
+  "mutate": ["src/lib/ci.ts"],
+  "commandRunner": {
+    "command": "node node_modules/vitest/vitest.mjs run tests/lib/branch-boosters.test.ts"
+  },
+  "coverageAnalysis": "off",
+  "reporters": ["clear-text", "json", "html"],
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 0
+  },
+  "concurrency": 2,
+  "timeoutMS": 20000,
+  "timeoutFactor": 2,
+  "symlinkNodeModules": true,
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  }
+}

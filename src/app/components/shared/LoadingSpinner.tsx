@@ -42,7 +42,7 @@ export function LoadingSpinner({
       aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
-      className={`animate-spin shrink-0 ${SIZE_CLASS[size]} ${TONE_CLASS[tone]} ${className}`}
+      className={`animate-spin shrink-0 motion-reduce:animate-none ${SIZE_CLASS[size]} ${TONE_CLASS[tone]} ${className}`}
     >
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3.5" />
       <path
