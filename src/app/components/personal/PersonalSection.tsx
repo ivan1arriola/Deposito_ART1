@@ -237,7 +237,9 @@ export function PersonalSection({
         totalPersonal={personal.length}
         hasFilters={hasPersonalFilters}
         emailBusy={emailAllDeliverySheetsBusy}
-        emailDisabledReason={emailAllDeliverySheetsBusy ? null : emailAllDeliverySheetsDisabledReason}
+        emailDisabledReason={
+          emailAllDeliverySheetsBusy ? null : emailAllDeliverySheetsDisabledReason
+        }
         onCreate={onOpenCreate}
         onMassDelivery={onOpenMassEntrega}
         onPrintSheets={onPrintAllDeliverySheets}
