@@ -20,9 +20,8 @@ type CatalogoRowMetadata = {
 };
 
 function mapMetadata(row: CatalogoRowMetadata): CatalogoSieMetadata {
-  const subidoPorNombre = row.subidoPor
-    ? `${row.subidoPor.nombre} ${row.subidoPor.apellido}`.trim() || row.subidoPor.username
-    : null;
+  const user = row.subidoPor;
+  const subidoPorNombre = user ? `${user.nombre} ${user.apellido}`.trim() || user.username : null;
 
   return {
     revision: row.revision,
@@ -60,16 +59,14 @@ export async function getCatalogoSieMetadata(): Promise<CatalogoSieMetadata | nu
   return row ? mapMetadata(row) : null;
 }
 
-type CatalogoBinaryResult =
+type BinaryResult =
   | { status: "not_found" }
   | { status: "conflict"; currentRevision: number }
   | { status: "ok"; metadata: CatalogoSieMetadata; bytes: Buffer };
 
 type Revision = number | null;
 
-export async function getCatalogoSieBinary(
-  expectedRevision?: Revision
-): Promise<CatalogoBinaryResult> {
+export async function getCatalogoSieBinary(expectedRevision?: Revision): Promise<BinaryResult> {
   const row = await prisma.catalogoSie.findUnique({
     where: { catalogoId: 1 },
     select: {
@@ -149,6 +146,8 @@ export async function publishCatalogoSie(input: PublishInput): Promise<PublishRe
 
   const now = new Date();
   const payloadBytes = Uint8Array.from(input.bytes);
+  const revision = input.expectedRevision;
+  const hasRevision = revision !== undefined && revision !== null;
 
   try {
     const updatedRow = await prisma.$transaction(async (tx) => {
@@ -163,11 +162,7 @@ export async function publishCatalogoSie(input: PublishInput): Promise<PublishRe
       });
 
       if (!existing) {
-        if (
-          input.expectedRevision !== undefined &&
-          input.expectedRevision !== null &&
-          input.expectedRevision !== 0
-        ) {
+        if (hasRevision && revision !== 0) {
           throw new RevisionConflictError(
             "El estado del catálogo cambió. Actualiza la pantalla antes de continuar."
           );
@@ -223,11 +218,7 @@ export async function publishCatalogoSie(input: PublishInput): Promise<PublishRe
         return created;
       }
 
-      if (
-        input.expectedRevision === undefined ||
-        input.expectedRevision === null ||
-        input.expectedRevision !== existing.revision
-      ) {
+      if (!hasRevision || revision !== existing.revision) {
         throw new RevisionConflictError(
           "Otro administrador publicó una nueva revisión del catálogo. Actualiza la pantalla antes de reemplazarlo."
         );
