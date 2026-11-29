@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import type { MainView } from "@/types/views";
 import { MainNavigation } from "./MainNavigation";
 import { AppShellBrand } from "./AppShellBrand";
+import { NavigationIconButton } from "./navigation/NavigationIconButton";
 
 type AppShellSidebarProps = {
   appVersion: string;
@@ -57,14 +58,12 @@ export function AppShellSidebar({
           className={`flex shrink-0 gap-2 bg-military-deep p-2 ${isCollapsedSidebar ? "flex-col" : "items-center"}`}
         >
           <AppShellBrand collapsed={isCollapsedSidebar} />
-          <button
-            type="button"
+          <NavigationIconButton
             onClick={isMobileDrawer ? onCloseMobileMenu : onToggleCollapsed}
             aria-label={
               isMobileDrawer ? "Cerrar menú" : isCollapsedSidebar ? "Expandir menú" : "Colapsar menú"
             }
             aria-expanded={isMobileDrawer ? undefined : !isCollapsedSidebar}
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
           >
             {isMobileDrawer ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -73,7 +72,7 @@ export function AppShellSidebar({
             ) : (
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             )}
-          </button>
+          </NavigationIconButton>
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col">
@@ -113,24 +112,20 @@ export function AppShellSidebar({
               </div>
             </div>
             <div className={isCollapsedSidebar ? "grid gap-1" : "flex shrink-0 gap-1"}>
-              <button
-                type="button"
+              <NavigationIconButton
                 onClick={onReload}
                 aria-label="Recargar"
                 title="Recargar"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
               >
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
+              </NavigationIconButton>
+              <NavigationIconButton
                 onClick={onLogout}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[var(--radius-sm)] px-1 text-[0.8rem] text-white hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
+              </NavigationIconButton>
             </div>
           </div>
           {!isCollapsedSidebar ? (
@@ -162,9 +157,8 @@ export function AppShellSidebar({
         }}
       >
         <DialogContent
-          variant="drawer-left"
+          variant="navigation"
           aria-label="Menú principal móvil"
-          className="!w-[min(88vw,320px)] !overflow-hidden !bg-military-nav !p-0 !pb-[env(safe-area-inset-bottom)] !backdrop-blur-none"
         >
           <DialogTitle className="sr-only">Menú principal móvil</DialogTitle>
           <DialogDescription className="sr-only">
