@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { formatUruguayanCi } from "@/lib/ci";
-import { apellidosLabel, nombresLabel } from "@/lib/formatters";
-import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { Equipo, OficialSuboficial, Personal } from "@/types/entities";
 import type { RegistroDraft } from "@/types/forms";
 import { OperationalDialogHeader } from "./OperationalDialogHeader";
@@ -12,6 +10,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { RegistroEquipoFields } from "./RegistroEquipoFields";
 import { RegistroRecintoFields } from "./RegistroRecintoFields";
 import { RegistroExternoFields } from "./RegistroExternoFields";
+import { RegistroPersonalSelector } from "./RegistroPersonalSelector";
 
 type RegistroEditorModalProps = {
   draft: RegistroDraft | null;
@@ -82,37 +81,6 @@ export function RegistroEditorModal({
 }: RegistroEditorModalProps) {
   const [destinatarioSearch, setDestinatarioSearch] = useState("");
 
-  const personalDestinatarioOptions = useMemo(() => {
-    const subalternos = personalFiltrado.map((persona) => ({
-      ci: persona.ci,
-      label: `${persona.rango.abreviacion} ${apellidosLabel(persona)}, ${nombresLabel(persona)}`
-        .replace(/\s+/g, " ")
-        .trim(),
-      batteryLabel: persona.bateria?.nombre ?? null,
-    }));
-    const mandos = oficialesSuboficiales.map((registro) => ({
-      ci: registro.ci,
-      label: `${registro.gradoMando.abreviacion} ${registro.apellido}, ${registro.nombre}`
-        .replace(/\s+/g, " ")
-        .trim(),
-      batteryLabel: null,
-    }));
-    return [...subalternos, ...mandos].sort((a, b) =>
-      a.label.localeCompare(b.label, "es", { sensitivity: "base" })
-    );
-  }, [oficialesSuboficiales, personalFiltrado]);
-  const personalSearchIndex = useMemo(
-    () =>
-      buildSearchIndex(personalDestinatarioOptions, {
-        text: (persona) => `${persona.label} ${persona.batteryLabel ?? ""}`,
-        digits: (persona) => `${persona.ci} ${formatUruguayanCi(persona.ci)}`,
-      }),
-    [personalDestinatarioOptions]
-  );
-  const personalVisible = useMemo(
-    () => filterSearchIndex(personalSearchIndex, destinatarioSearch),
-    [destinatarioSearch, personalSearchIndex]
-  );
   if (!draft) return null;
   const isRectificacion = draft.modo === "rectificar";
   const movementLabel =
@@ -127,7 +95,6 @@ export function RegistroEditorModal({
       : draft.ci.trim() !== ""
         ? [draft.ci.trim()]
         : [];
-  const selectedCiSet = new Set(selectedCis);
   const canIncludeFueraDeHoja =
     draft.tipo === "ASIGNACION" || (draft.modo === "crear" && draft.tipo === "ENTREGA");
   const includeInactiveItems =
@@ -271,68 +238,17 @@ export function RegistroEditorModal({
       ) : null}
 
       {showPersonalDestinatarios ? (
-        <div className="mt-3 rounded-lg border border-stone-200 bg-stone-50 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-              Destinatarios
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={onSelectAllDestinatarios}
-                disabled={saving || personalDestinatarioOptions.length === 0}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Seleccionar todos
-              </button>
-              <button
-                type="button"
-                onClick={onClearDestinatarios}
-                disabled={saving || selectedCis.length === 0}
-                className="rounded border border-stone-300 bg-white px-2 py-1 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Limpiar
-              </button>
-            </div>
-          </div>
-          <input
-            value={destinatarioSearch}
-            disabled={saving}
-            onChange={(event) => setDestinatarioSearch(event.target.value)}
-            placeholder="Buscar por CI, apellidos o nombres"
-            className="mt-2 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-          />
-          <div className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-stone-200 bg-white p-2">
-            {personalVisible.length === 0 ? (
-              <p className="px-2 py-2 text-xs text-stone-500">
-                No hay personal para el filtro actual.
-              </p>
-            ) : (
-              personalVisible.map((persona) => {
-                const checked = selectedCiSet.has(persona.ci);
-                return (
-                  <label
-                    key={persona.ci}
-                    className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs ${
-                      checked ? "bg-emerald-50 text-emerald-900" : "hover:bg-stone-50"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={saving}
-                      onChange={() => onToggleDestinatario(persona.ci)}
-                    />
-                    <span className="font-mono text-xs text-stone-600">
-                      {formatUruguayanCi(persona.ci)}
-                    </span>
-                    <span className="text-stone-800">{persona.label}</span>
-                  </label>
-                );
-              })
-            )}
-          </div>
-        </div>
+        <RegistroPersonalSelector
+          personal={personalFiltrado}
+          mandos={oficialesSuboficiales}
+          selectedCis={selectedCis}
+          query={destinatarioSearch}
+          saving={saving}
+          onQueryChange={setDestinatarioSearch}
+          onToggle={onToggleDestinatario}
+          onSelectAll={onSelectAllDestinatarios}
+          onClear={onClearDestinatarios}
+        />
       ) : null}
 
       <RegistroEquipoFields
