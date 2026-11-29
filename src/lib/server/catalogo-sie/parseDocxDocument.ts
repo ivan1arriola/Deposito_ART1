@@ -1,5 +1,6 @@
 import mammoth from "mammoth";
 import { sanitizeCatalogoHtml } from "./sanitizeCatalogoHtml";
+import { truncateCatalogoHtml } from "./truncateCatalogoHtml";
 
 const WORD_MAX_HTML_CHARS = 350_000;
 
@@ -19,9 +20,7 @@ export async function parseDocxDocument(bytes: Buffer): Promise<{
     };
   }
 
-  const sliced = sanitized.slice(0, WORD_MAX_HTML_CHARS);
-  const lastClose = Math.max(sliced.lastIndexOf("</p>"), sliced.lastIndexOf("</table>"));
-  const safeSlice = lastClose > 0 ? sliced.slice(0, lastClose + 4) : sliced;
+  const safeSlice = truncateCatalogoHtml(sanitized, WORD_MAX_HTML_CHARS);
 
   return {
     html: safeSlice,

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import mammoth from "mammoth";
 import { PDFDocument } from "pdf-lib";
 import { parseDocxDocument } from "@/lib/server/catalogo-sie/parseDocxDocument";
+import { sanitizeCatalogoHtml } from "@/lib/server/catalogo-sie/sanitizeCatalogoHtml";
 import { validateCatalogoPdf } from "@/lib/server/catalogo-sie/validateCatalogoPdf";
 
 vi.mock("mammoth", () => ({
@@ -21,13 +22,15 @@ describe("Documentos del catálogo SIE", () => {
     });
   });
 
-  it("recorta el documento Word extenso al último párrafo completo", async () => {
+  it("recorta el documento Word extenso conservando HTML equilibrado", async () => {
     vi.mocked(mammoth.convertToHtml).mockResolvedValue({
       value: "<p>Inicio</p><p>" + "a".repeat(350_000) + "</p>",
       messages: [],
     });
     const result = await parseDocxDocument(Buffer.from("documento"));
-    expect(result.html).toBe("<p>Inicio</p>");
+    expect(result.html).toMatch(/^<p>Inicio<\/p><p>a+<\/p>$/);
+    expect(result.html.length).toBeLessThanOrEqual(350_000);
+    expect(sanitizeCatalogoHtml(result.html)).toBe(result.html);
     expect(result.printTruncated).toBe(true);
     expect(result.printLimitReason).toContain("Descargar original");
   });
