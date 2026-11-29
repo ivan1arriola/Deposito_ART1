@@ -5,6 +5,7 @@ import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
+import { PrestamoEquipmentRows } from "./prestamos/PrestamoEquipmentRows";
 import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
@@ -524,96 +525,13 @@ export function FormulariosPrestamosView({
               ) : null}
 
               <div className="mt-3 space-y-2">
-                {prestamoDraft.equipos.map((equipo, index) => (
-                  <div
-                    key={`formulario-prestamo-equipo-${index}`}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 md:grid-cols-[minmax(0,1fr)_120px_140px_minmax(0,1fr)_auto]"
-                  >
-                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-                      Equipo
-                      <select
-                        value={equipo.equipoId}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoItemChange(index, "equipoId", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-normal text-stone-900"
-                      >
-                        <option value="">Seleccionar equipo</option>
-                        {equiposOrdenados
-                          .filter((equipoOption) => {
-                            if (equipoOption.equipoId === equipo.equipoId) return true;
-                            return !prestamoDraft.equipos.some(
-                              (selectedItem, selectedIndex) =>
-                                selectedIndex !== index &&
-                                selectedItem.equipoId === equipoOption.equipoId
-                            );
-                          })
-                          .map((equipoOption) => (
-                            <option key={equipoOption.equipoId} value={equipoOption.equipoId}>
-                              {equipoOption.nombre}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-
-                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-                      Cantidad
-                      <input
-                        type="number"
-                        min={1}
-                        value={equipo.cantidad}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoItemChange(index, "cantidad", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-normal text-stone-900"
-                      />
-                    </label>
-
-                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-                      Estado
-                      <select
-                        value={equipo.estadoEntrega}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoItemChange(index, "estadoEntrega", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-normal text-stone-900"
-                      >
-                        {ESTADO_OPTIONS.map((estado) => (
-                          <option key={estado} value={estado}>
-                            {estado}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-                      Comentario
-                      <input
-                        value={equipo.comentarioEntrega}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoItemChange(index, "comentarioEntrega", event.target.value)
-                        }
-                        placeholder="Comentario del equipo (opcional)"
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-normal text-stone-900"
-                      />
-                    </label>
-
-                    <div className="flex items-end">
-                      <button
-                        type="button"
-                        onClick={() => onRemovePrestamoItem(index)}
-                        disabled={prestamoSaving || prestamoDraft.equipos.length <= 1}
-                        className="w-full rounded bg-rose-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50 md:w-auto"
-                      >
-                        Quitar
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                <PrestamoEquipmentRows
+                  items={prestamoDraft.equipos}
+                  catalog={equiposOrdenados}
+                  saving={prestamoSaving}
+                  onItemChange={onPrestamoItemChange}
+                  onRemove={onRemovePrestamoItem}
+                />
               </div>
 
               <div className="mt-3">
