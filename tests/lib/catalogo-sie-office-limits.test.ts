@@ -15,22 +15,26 @@ function emptyZip(entries: { name: string; flags?: number }[]): Buffer {
   let offset = 0;
   for (const entry of entries) {
     const name = Buffer.from(entry.name);
+    // Una entrada ZipCrypto almacenada incluye una cabecera de cifrado de 12 bytes.
+    const payload = Buffer.alloc((entry.flags ?? 0) & 1 ? 12 : 0);
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50);
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(entry.flags ?? 0, 6);
+    local.writeUInt32LE(payload.length, 18);
     local.writeUInt16LE(name.length, 26);
-    locals.push(local, name);
+    locals.push(local, name, payload);
 
     const record = Buffer.alloc(46);
     record.writeUInt32LE(0x02014b50);
     record.writeUInt16LE(20, 4);
     record.writeUInt16LE(20, 6);
     record.writeUInt16LE(entry.flags ?? 0, 8);
+    record.writeUInt32LE(payload.length, 20);
     record.writeUInt16LE(name.length, 28);
     record.writeUInt32LE(offset, 42);
     central.push(record, name);
-    offset += local.length + name.length;
+    offset += local.length + name.length + payload.length;
   }
 
   const directory = Buffer.concat(central);
