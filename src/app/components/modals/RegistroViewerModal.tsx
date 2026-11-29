@@ -5,8 +5,7 @@ import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { LoadingInline, PaginationControls } from "@/app/components/shared";
 import type { Role } from "@/types/entities";
 import type { RegistroView, RegistroViewerState } from "@/types/views";
-import { DialogTitle } from "@/components/ui/Dialog";
-import { Button } from "@/components/ui/Button";
+import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
 
 type RegistroViewerModalProps = {
@@ -49,18 +48,10 @@ export function RegistroViewerModal({
       size="xl"
       closeOnBackdrop={false}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <DialogTitle className="text-xl font-semibold text-military-deep">
-            Visualizador de movimientos
-          </DialogTitle>
-          <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(viewer.ci)}`}</p>
-          <p className="text-xs font-medium text-stone-700">{`Subalterno: ${viewer.nombre}`}</p>
-        </div>
-        <Button variant="secondary" onClick={onClose}>
-          Cerrar
-        </Button>
-      </div>
+      <OperationalDialogHeader title="Visualizador de movimientos" onClose={onClose}>
+        <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(viewer.ci)}`}</p>
+        <p className="text-xs font-medium text-stone-700">{`Subalterno: ${viewer.nombre}`}</p>
+      </OperationalDialogHeader>
 
       <div className="mt-3 max-h-[60vh] space-y-2 overflow-auto pr-1">
         {viewer.loading ? (

@@ -7,8 +7,7 @@ import { apellidosLabel, nombresLabel } from "@/lib/formatters";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { Equipo, OficialSuboficial, Personal } from "@/types/entities";
 import type { RegistroDraft } from "@/types/forms";
-import { DialogTitle } from "@/components/ui/Dialog";
-import { Button } from "@/components/ui/Button";
+import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
 
 type RegistroEditorModalProps = {
@@ -153,36 +152,30 @@ export function RegistroEditorModal({
       closeOnBackdrop={false}
       closeOnEscape={false}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <DialogTitle className="text-xl font-semibold text-military-deep">
-            {draft.modo === "rectificar"
-              ? `Rectificar ${movementLabel}`
-              : `Registrar ${movementLabel}`}
-          </DialogTitle>
-          {isRectificacion ? (
-            <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
-          ) : null}
-          {!isRectificacion && draft.destinatarioTipo === "PERSONAL" ? (
-            <p className="text-xs text-stone-600">{`Destinatarios seleccionados: ${selectedCis.length}`}</p>
-          ) : null}
-          {!isRectificacion && draft.destinatarioTipo === "RECINTO" ? (
-            <p className="text-xs text-stone-600">Destino: recinto</p>
-          ) : null}
-          {!isRectificacion && draft.destinatarioTipo === "EXTERNO" ? (
-            <p className="text-xs text-stone-600">Destino: externo</p>
-          ) : null}
-          {draft.modo === "rectificar" && draft.registroId ? (
-            <p className="text-xs text-stone-600">{`Registro #${draft.registroId}`}</p>
-          ) : null}
-          {personaLabel ? (
-            <p className="text-xs font-medium text-stone-700">{`Subalterno: ${personaLabel}`}</p>
-          ) : null}
-        </div>
-        <Button variant="secondary" onClick={onClose} disabled={saving}>
-          Cerrar
-        </Button>
-      </div>
+      <OperationalDialogHeader
+        title={`${isRectificacion ? "Rectificar" : "Registrar"} ${movementLabel}`}
+        onClose={onClose}
+        busy={saving}
+      >
+        {isRectificacion ? (
+          <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
+        ) : null}
+        {!isRectificacion && draft.destinatarioTipo === "PERSONAL" ? (
+          <p className="text-xs text-stone-600">{`Destinatarios seleccionados: ${selectedCis.length}`}</p>
+        ) : null}
+        {!isRectificacion && draft.destinatarioTipo === "RECINTO" ? (
+          <p className="text-xs text-stone-600">Destino: recinto</p>
+        ) : null}
+        {!isRectificacion && draft.destinatarioTipo === "EXTERNO" ? (
+          <p className="text-xs text-stone-600">Destino: externo</p>
+        ) : null}
+        {draft.modo === "rectificar" && draft.registroId ? (
+          <p className="text-xs text-stone-600">{`Registro #${draft.registroId}`}</p>
+        ) : null}
+        {personaLabel ? (
+          <p className="text-xs font-medium text-stone-700">{`Subalterno: ${personaLabel}`}</p>
+        ) : null}
+      </OperationalDialogHeader>
 
       {saving ? (
         <p className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800">

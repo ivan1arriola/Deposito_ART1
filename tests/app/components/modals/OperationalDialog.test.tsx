@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DialogTitle } from "@/components/ui/Dialog";
 import { OperationalDialog } from "@/app/components/modals/OperationalDialog";
+import { OperationalDialogHeader } from "@/app/components/modals/OperationalDialogHeader";
 
 afterEach(cleanup);
 
@@ -62,6 +63,21 @@ describe("OperationalDialog", () => {
     });
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Visualizador" })).toBeNull();
+  });
+
+  it("expone un encabezado accesible y bloquea el cierre explícito cuando está ocupado", () => {
+    const onClose = vi.fn();
+    render(
+      <OperationalDialog description="Prueba" onClose={onClose} busy>
+        <OperationalDialogHeader title="Movimiento" onClose={onClose} busy>
+          <p>Detalle</p>
+        </OperationalDialogHeader>
+      </OperationalDialog>
+    );
+    expect(screen.getByRole("dialog", { name: "Movimiento" })).toBeTruthy();
+    expect(screen.getByText("Detalle")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("bloquea Escape durante una operación en curso", () => {
