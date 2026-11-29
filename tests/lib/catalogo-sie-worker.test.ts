@@ -4,10 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createSieWorkerProcessor } from "../../scripts/createSieWorkerProcessor";
+import type { CatalogoSieMetadata } from "@/types/catalogo-sie";
 import {
   runSieDocumentWorker,
   SieWorkerCapacityError,
+  SieWorkerTimeoutError,
 } from "../../scripts/runSieDocumentWorker";
 
 const directory = mkdtempSync(join(tmpdir(), "sie-worker-"));
@@ -91,5 +94,76 @@ describe("Procesamiento documental aislado (piloto)", () => {
       ok: true,
       preview: null,
     });
+  });
+});
+
+describe("Adaptador de procesamiento documental SIE", () => {
+  const metadata: CatalogoSieMetadata = {
+    revision: 1,
+    nombreArchivo: "catalogo.pdf",
+    extension: "pdf",
+    mimeType: "application/pdf",
+    tamanoBytes: 0,
+    sha256: "hash",
+    subidoAt: "2026-11-29T00:00:00Z",
+    subidoPor: null,
+  };
+
+  it("valida y obtiene la vista de un PDF mediante el worker real", async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    const bytes = Buffer.from(await pdf.save());
+    const processor = createSieWorkerProcessor(bundle);
+    await expect(processor.probe("pdf", bytes)).resolves.toBeUndefined();
+    await expect(processor.preview({ extension: "pdf", bytes, metadata })).resolves.toEqual({
+      kind: "pdf",
+      metadata,
+    });
+  });
+
+  it("clasifica un documento rechazado por el worker real", async () => {
+    const processor = createSieWorkerProcessor(bundle);
+    await expect(processor.probe("pdf", Buffer.from("%PDF-1.7"))).rejects.toMatchObject({
+      kind: "invalid",
+    });
+  });
+
+  it.each([
+    [new SieWorkerCapacityError(), "capacity"],
+    [new SieWorkerTimeoutError(), "timeout"],
+    [new Error("ruta privada"), "internal"],
+  ] as const)("traduce un fallo del worker a %s", async (failure, kind) => {
+    const run = vi.fn<typeof runSieDocumentWorker>().mockRejectedValue(failure);
+    const processor = createSieWorkerProcessor(bundle, run);
+    await expect(processor.probe("pdf", Buffer.alloc(0))).rejects.toMatchObject({ kind });
+  });
+
+  it("rechaza una respuesta incompatible con el modo de solicitud", async () => {
+    const run = vi.fn<typeof runSieDocumentWorker>();
+    run.mockResolvedValueOnce({ ok: true, preview: { kind: "pdf", metadata } });
+    run.mockResolvedValueOnce({ ok: true, preview: null });
+    const processor = createSieWorkerProcessor(bundle, run);
+
+    await expect(processor.probe("pdf", Buffer.alloc(0))).rejects.toMatchObject({
+      kind: "internal",
+    });
+    await expect(
+      processor.preview({ extension: "pdf", bytes: Buffer.alloc(0), metadata })
+    ).rejects.toMatchObject({ kind: "internal" });
+  });
+
+  it("rechaza una vista de un formato distinto al solicitado", async () => {
+    const run = vi.fn<typeof runSieDocumentWorker>().mockResolvedValue({
+      ok: true,
+      preview: { kind: "pdf", metadata },
+    });
+    const processor = createSieWorkerProcessor(bundle, run);
+    await expect(
+      processor.preview({
+        extension: "docx",
+        bytes: Buffer.alloc(0),
+        metadata: { ...metadata, extension: "docx" },
+      })
+    ).rejects.toMatchObject({ kind: "internal" });
   });
 });
