@@ -22,14 +22,20 @@ afterEach(() => {
   findMany.mockReset();
 });
 
-function movimiento(id: number, unidadDestino: string, recinto: { clase: string; nombre: string } | null = null) {
+function movimiento(
+  id: number,
+  unidadDestino: string,
+  recinto: { clase: string; nombre: string } | null = null
+) {
   return {
     movimientoId: BigInt(id),
     fecha: new Date("2026-11-27T12:00:00Z"),
     destinatarioRecinto: recinto,
-    destinatarioExterno: recinto ? null : {
-      personaExterna: { apellido: "Apellido", nombre: "Responsable", unidadDestino },
-    },
+    destinatarioExterno: recinto
+      ? null
+      : {
+          personaExterna: { apellido: "Apellido", nombre: "Responsable", unidadDestino },
+        },
     equipos: [{ equipo: { nombre: "Equipo de prueba" }, cantidad: 2 }],
     articulos: [],
     anulado: false,
@@ -42,14 +48,17 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     ["Interno a la Unidad - Recinto de prueba A", "INTERNO", "Recinto de prueba A"],
     ["Externo a la Unidad - Entidad de prueba B", "EXTERNO", "Entidad de prueba B"],
     ["Entidad histórica", "EXTERNO", "Entidad histórica"],
-  ])("interpreta %s según el destino y no según la relación técnica", async (unidad, clase, destino) => {
-    findMany.mockResolvedValue([movimiento(1, unidad)]);
-    render(await ListadoAsignacionesPage({}));
-    const row = screen.getAllByRole("row")[1];
-    const cells = within(row).getAllByRole("cell");
-    expect(cells[1].textContent).toContain(clase);
-    expect(cells[2].textContent).toContain(destino);
-  });
+  ])(
+    "interpreta %s según el destino y no según la relación técnica",
+    async (unidad, clase, destino) => {
+      findMany.mockResolvedValue([movimiento(1, unidad)]);
+      render(await ListadoAsignacionesPage({}));
+      const row = screen.getAllByRole("row")[1];
+      const cells = within(row).getAllByRole("cell");
+      expect(cells[1].textContent).toContain(clase);
+      expect(cells[2].textContent).toContain(destino);
+    }
+  );
 
   it("conserva recintos explícitos y destinos internos históricos en el mismo listado", async () => {
     findMany.mockResolvedValue([
