@@ -13,6 +13,7 @@ import {
 import { formatDateOnlyForDisplay, getTodayDateInput } from "@/lib/date-helpers";
 import { formatUruguayanCi } from "@/lib/ci";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { ArrowDownAZ, Printer, RefreshCw } from "lucide-react";
 import type { StockDashboardData, StockEquipoTraceData } from "@/types/views";
 import type { PrestamoEstadoEquipo } from "@/types/forms";
@@ -1948,77 +1949,22 @@ export function StockView({
       ) : null}
 
       {returnDialog ? (
-        <ModalFrame onClose={() => setReturnDialog(null)} size="md">
-          <div className="space-y-4">
-            <header>
-              <h3 className="text-lg font-semibold text-stone-900">Confirmar devolucion</h3>
-              <p className="text-sm text-stone-600">
-                {returnDialog.prestamo.reciboNumero} | {returnDialog.prestamo.destinatarioEtiqueta}
-              </p>
-            </header>
-
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-xs text-stone-600">
-                Fecha prestamo: {formatDateOnlyForDisplay(returnDialog.prestamo.fechaPrestamo)}
-              </p>
-              <p className="mt-1 text-xs text-stone-600">
-                Por oden de: {returnDialog.prestamo.actuanteNombre ?? "No registrado"}
-              </p>
-              <label className="mt-3 block text-xs text-stone-700">
-                Fecha devolucion
-                <DateTextInput
-                  value={returnDialog.fechaDevolucion}
-                  disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                  onChange={(value) =>
-                    setReturnDialog((current) =>
-                      current ? { ...current, fechaDevolucion: value } : current
-                    )
-                  }
-                  ariaLabel={`Fecha de devolución. Maximo ${maxDate}`}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <button
-                type="button"
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                onClick={() =>
-                  setReturnDialog((current) =>
-                    current
-                      ? {
-                          ...current,
-                          fechaDevolucion: getTodayDateInput(),
-                        }
-                      : current
-                  )
-                }
-                className="mt-2 rounded border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
-              >
-                Hoy
-              </button>
-            </div>
-
-            <footer className="flex justify-end gap-2 border-t border-stone-200 pt-3">
-              <button
-                type="button"
-                onClick={() => setReturnDialog(null)}
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={submitReturnDialog}
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {returningPrestamoId === returnDialog.prestamo.prestamoId
-                  ? "Guardando..."
-                  : "Confirmar devolución"}
-              </button>
-            </footer>
-          </div>
-        </ModalFrame>
+        <PrestamoReturnDialog
+          reciboNumero={returnDialog.prestamo.reciboNumero}
+          destinatarioEtiqueta={returnDialog.prestamo.destinatarioEtiqueta}
+          fechaPrestamo={returnDialog.prestamo.fechaPrestamo}
+          fechaDevolucion={returnDialog.fechaDevolucion}
+          actuanteLabel={returnDialog.prestamo.actuanteNombre ?? "No registrado"}
+          maxDate={maxDate}
+          saving={returningPrestamoId === returnDialog.prestamo.prestamoId}
+          onDateChange={(value) =>
+            setReturnDialog((current) =>
+              current ? { ...current, fechaDevolucion: value } : current
+            )
+          }
+          onClose={() => setReturnDialog(null)}
+          onSubmit={submitReturnDialog}
+        />
       ) : null}
     </section>
   );
