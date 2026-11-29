@@ -23,35 +23,27 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
 
   if (!isAdminRole(auth.user.rol)) {
-    return NextResponse.json(
-      { error: "Solo los administradores pueden publicar o reemplazar el catálogo del SIE." },
-      { status: 403 }
-    );
+    const error = "Solo los administradores pueden publicar o reemplazar el catálogo del SIE.";
+    return NextResponse.json({ error }, { status: 403 });
   }
 
   let formData: FormData;
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.json(
-      { error: "Solicitud inválida. Envía el archivo mediante multipart/form-data." },
-      { status: 400 }
-    );
+    const error = "Solicitud inválida. Envía el archivo mediante multipart/form-data.";
+    return NextResponse.json({ error }, { status: 400 });
   }
 
   const fileEntry = formData.get("file");
   if (!(fileEntry instanceof File)) {
-    return NextResponse.json(
-      { error: "Debes seleccionar un archivo válido para publicar." },
-      { status: 400 }
-    );
+    const error = "Debes seleccionar un archivo válido para publicar.";
+    return NextResponse.json({ error }, { status: 400 });
   }
 
   if (fileEntry.size > CATALOGO_SIE_MAX_BYTES) {
-    return NextResponse.json(
-      { error: "El archivo supera el límite permitido de 4 MB." },
-      { status: 413 }
-    );
+    const error = "El archivo supera el límite permitido de 4 MB.";
+    return NextResponse.json({ error }, { status: 413 });
   }
 
   const revisionRaw = formData.get("expectedRevision");
@@ -59,10 +51,8 @@ export async function POST(request: Request) {
   if (typeof revisionRaw === "string" && revisionRaw.trim().length > 0) {
     const parsed = Number(revisionRaw.trim());
     if (!Number.isInteger(parsed) || parsed < 0) {
-      return NextResponse.json(
-        { error: "El parámetro de revisión es inválido." },
-        { status: 400 }
-      );
+      const error = "El parámetro de revisión es inválido.";
+      return NextResponse.json({ error }, { status: 400 });
     }
     expectedRevision = parsed;
   }

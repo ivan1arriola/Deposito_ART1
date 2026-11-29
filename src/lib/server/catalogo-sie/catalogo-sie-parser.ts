@@ -1,4 +1,5 @@
 import mammoth from "mammoth";
+import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
 import type {
   CatalogoSieExcelSheet,
@@ -205,7 +206,8 @@ export function sanitizeCatalogoHtml(rawHtml: string): string {
     .replace(/<(script|style|iframe|object|embed|svg|math|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<(script|style|iframe|object|embed|svg|math|noscript)\b[^>]*\/?>/gi, "");
 
-  html = html.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (fullMatch, rawTag: string, attrs: string) => {
+  const tagPattern = /<\/?([a-zA-Z0-9-]+)([^>]*)>/g;
+  html = html.replace(tagPattern, (fullMatch, rawTag: string, attrs: string) => {
     const tag = rawTag.toLowerCase();
     if (!ALLOWED_HTML_TAGS.has(tag)) {
       return "";
@@ -303,7 +305,17 @@ export async function probeCatalogoSieParsable(
   extension: CatalogoSieExtension,
   bytes: Buffer
 ): Promise<void> {
-  if (extension === "pdf") return;
+  if (extension === "pdf") {
+    const tail = bytes.subarray(Math.max(0, bytes.length - 1024)).toString("latin1");
+    if (!tail.includes("%%EOF")) {
+      throw new Error("El PDF está incompleto.");
+    }
+    const pdf = await PDFDocument.load(bytes);
+    if (pdf.getPageCount() === 0) {
+      throw new Error("El PDF no contiene páginas.");
+    }
+    return;
+  }
   if (extension === "xls" || extension === "xlsx") {
     parseExcelWorkbook(bytes);
     return;

@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "next-env.d.ts",
     "src/generated/prisma/**",
+    "public/pdf.worker.min.mjs",
   ]),
   {
     rules: {
