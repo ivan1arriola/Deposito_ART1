@@ -1,5 +1,7 @@
 "use client";
 
+import { FormField } from "@/components/ui/FormField";
+import { Textarea } from "@/components/ui/Textarea";
 import type { Articulo } from "@/types/entities";
 
 type ArticuloStockIngresoViewProps = {
@@ -113,16 +115,16 @@ export function ArticuloStockIngresoView({
                   />
                 </label>
 
-                <label className="mt-4 block">
-                  <span className="block text-xs font-medium text-stone-700">Comentarios</span>
-                  <textarea
-                    value={comentarios}
-                    onChange={(event) => onComentariosChange(event.target.value)}
-                    rows={4}
-                    placeholder="Opcional. Ej: Compra de reposición mensual."
-                    className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                  />
-                </label>
+                <div className="mt-4">
+                  <FormField label="Comentarios">
+                    <Textarea
+                      value={comentarios}
+                      onChange={(event) => onComentariosChange(event.target.value)}
+                      rows={4}
+                      placeholder="Opcional. Ej: Compra de reposición mensual."
+                    />
+                  </FormField>
+                </div>
               </>
             )}
           </div>

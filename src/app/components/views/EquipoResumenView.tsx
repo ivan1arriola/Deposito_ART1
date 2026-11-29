@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import type { EquipoResumenData } from "@/types/views";
 import { LoadingInline } from "@/app/components/shared";
+import { StateMessage } from "@/components/ui/StateMessage";
 
 type EquipoResumenViewProps = {
   data: EquipoResumenData | null;
@@ -75,9 +76,9 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
           </button>
         </div>
         {error ? (
-          <p className="mt-3 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+          <StateMessage kind="error" className="mt-3">
             {error}
-          </p>
+          </StateMessage>
         ) : null}
         {!data && !loading ? (
           <p className="mt-3 text-xs text-stone-600">
