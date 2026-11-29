@@ -27,6 +27,10 @@ Input y Select comparten los tokens de error cuando `aria-invalid` es verdadero.
 
 La cédula conserva el validador uruguayo existente y la comprobación de duplicados. El campo distingue la ayuda de formato, el error de validez y el mensaje de duplicado sin recalcular la validación en la capa visual.
 
+## Texto multilínea
+
+Textarea reutiliza los estilos de Input y Select, permite redimensionar verticalmente y conserva las propiedades nativas, incluyendo rows, disabled y aria-invalid. La migración inicial abarca observaciones de personal y comentarios de ingreso de artículos, sin cambiar valores, eventos ni persistencia.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

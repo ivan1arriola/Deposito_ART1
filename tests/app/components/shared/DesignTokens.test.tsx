@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 
 afterEach(cleanup);
 
@@ -62,6 +63,23 @@ describe("Tokens de controles compartidos", () => {
     expect(input.getAttribute("aria-describedby")).toBe(message.id);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(message.classList.contains("text-status-error")).toBe(true);
+  });
+
+  it("conserva la semántica nativa del texto multilínea", () => {
+    const onChange = vi.fn();
+    render(
+      <FormField label="Observación">
+        <Textarea rows={7} defaultValue="Texto" onChange={onChange} aria-invalid="true" />
+      </FormField>
+    );
+    const control = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Observación" });
+    expect(control.tagName).toBe("TEXTAREA");
+    expect(control.rows).toBe(7);
+    expect(control.classList.contains("resize-y")).toBe(true);
+    expect(control.classList.contains("text-ui-base")).toBe(true);
+    expect(control.classList.contains("aria-invalid:border-status-error")).toBe(true);
+    fireEvent.change(control, { target: { value: "Nueva observación" } });
+    expect(onChange).toHaveBeenCalledOnce();
   });
 
   it("comparte borde interactivo y tamaño entre campos", () => {
