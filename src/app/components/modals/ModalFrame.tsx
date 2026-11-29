@@ -1,9 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
 
-export { DialogTitle as ModalFrameTitle };
+export function ModalFrameTitle({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof DialogTitle>) {
+  return (
+    <DialogTitle
+      className={className ?? "text-lg font-semibold text-military-deep"}
+      {...props}
+    />
+  );
+}
 
 type ModalFrameProps = {
   children: ReactNode;
