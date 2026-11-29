@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { TipoArticuloStockMovimiento } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { withArticuloStockUnitOfWork } from "@/lib/articulos/withArticuloStockUnitOfWork";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { listArticuloEntregasHistorial } from "@/lib/server/articulo-entregas-history-data";
 import { isValidUruguayanCi } from "@/lib/ci";
-import { calcularStockArticulo, lockArticulosForUpdate } from "@/lib/stock-calc";
+import { stockInsuficiente } from "@/lib/articulos/stock-insuficiente";
 import {
   dateInputToDate,
   formatDateOnlyFromDate,
@@ -160,7 +160,7 @@ export async function POST(req: Request) {
   }));
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withArticuloStockUnitOfWork(async (tx, stock) => {
       const [destinatario, ordenante, articulos] = await Promise.all([
         tx.personal.findUnique({
           where: { ci: personalCi },
@@ -216,10 +216,7 @@ export async function POST(req: Request) {
         throw new Error("ARTICULO_NOT_FOUND");
       }
 
-      await lockArticulosForUpdate(
-        tx,
-        equipos.map((equipo) => equipo.articuloId)
-      );
+      await stock.bloquear(equipos.map((equipo) => equipo.articuloId));
 
       const articuloById = new Map(articulos.map((articulo) => [articulo.articuloId, articulo]));
       for (const equipo of equipos) {
@@ -227,8 +224,8 @@ export async function POST(req: Request) {
         if (!articulo) {
           throw new Error("ARTICULO_NOT_FOUND");
         }
-        const stockDisponible = await calcularStockArticulo(equipo.articuloId, tx);
-        if (stockDisponible < equipo.cantidad) {
+        const stockDisponible = await stock.obtener(equipo.articuloId);
+        if (stockInsuficiente(stockDisponible, equipo.cantidad)) {
           throw new Error(`INSUFFICIENT_STOCK:${articulo.articuloId}`);
         }
       }
@@ -266,7 +263,7 @@ export async function POST(req: Request) {
       const articulosActualizados: ArticuloActualizadoEgreso[] = [];
       for (const equipo of equipos) {
         const articulo = articuloById.get(equipo.articuloId)!;
-        const stockActual = await calcularStockArticulo(equipo.articuloId, tx);
+        const stockActual = await stock.obtener(equipo.articuloId);
         articulosActualizados.push({
           articuloId: articulo.articuloId,
           nombre: articulo.nombre,

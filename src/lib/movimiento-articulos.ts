@@ -1,5 +1,6 @@
 import type { PrismaClient, TipoArticulo } from "@/generated/prisma/client";
-import { calcularStockArticulo, lockArticulosForUpdate } from "@/lib/stock-calc";
+import { createArticuloStockRepository } from "@/lib/articulos/createArticuloStockRepository";
+import { stockInsuficiente } from "@/lib/articulos/stock-insuficiente";
 
 type PrismaTransaction = Omit<
   PrismaClient,
@@ -69,7 +70,8 @@ export async function applyMovimientoArticulosDelta(
     return [];
   }
 
-  await lockArticulosForUpdate(tx, allIds);
+  const stock = createArticuloStockRepository(tx);
+  await stock.bloquear(allIds);
 
   const client = tx as PrismaClient;
   const articulosDb = await client.articulo.findMany({
@@ -99,8 +101,8 @@ export async function applyMovimientoArticulosDelta(
     if (delta === 0) continue;
 
     if (delta > 0) {
-      const stockDisponible = await calcularStockArticulo(articuloId, tx);
-      if (stockDisponible < delta) {
+      const stockDisponible = await stock.obtener(articuloId);
+      if (stockInsuficiente(stockDisponible, delta)) {
         const nombre = articuloById.get(articuloId)?.nombre ?? `#${articuloId}`;
         throw new Error(`INSUFFICIENT_STOCK:${nombre}`);
       }
