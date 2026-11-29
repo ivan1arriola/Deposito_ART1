@@ -213,13 +213,6 @@ export function PersonalSection({
     isAdmin && editingPersona && canPromoteEditPersonalToSuboficial
   );
 
-  const personalConErrorReingreso = useMemo(() => {
-    return personal.filter(
-      (persona) =>
-        persona.esReingreso && (!persona.fechaIngreso || persona.fechaIngreso.trim() === "")
-    );
-  }, [personal]);
-
   const total = personalFiltrado.length;
   const pages = Math.max(1, Math.ceil(total / personalPageSize));
   const page = Math.min(Math.max(1, personalPage), pages);
@@ -237,7 +230,9 @@ export function PersonalSection({
         totalPersonal={personal.length}
         hasFilters={hasPersonalFilters}
         emailBusy={emailAllDeliverySheetsBusy}
-        emailDisabledReason={emailAllDeliverySheetsBusy ? null : emailAllDeliverySheetsDisabledReason}
+        emailDisabledReason={
+          emailAllDeliverySheetsBusy ? null : emailAllDeliverySheetsDisabledReason
+        }
         onCreate={onOpenCreate}
         onMassDelivery={onOpenMassEntrega}
         onPrintSheets={onPrintAllDeliverySheets}
@@ -260,35 +255,7 @@ export function PersonalSection({
         onClear={onClearFilters}
       />
 
-      {personalConErrorReingreso.length > 0 ? (
-        <details className="mx-4 mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-950">
-          <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep">
-            <AlertTriangle className="mx-1 inline h-4 w-4 shrink-0" aria-hidden="true" />
-            Fichas de reingreso sin fecha ({personalConErrorReingreso.length})
-          </summary>
-          <ul className="divide-y divide-amber-200 px-3">
-            {personalConErrorReingreso.map((persona) => (
-              <li
-                key={persona.ci}
-                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-              >
-                <span>
-                  {persona.apellido1} {persona.nombre1} · CI {persona.ci}
-                </span>
-                {canWrite ? (
-                  <button
-                    type="button"
-                    onClick={() => handleToggleEdit(persona)}
-                    className="min-h-11 rounded-lg px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep"
-                  >
-                    Corregir
-                  </button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+      <PersonalReentryAlerts personal={personal} canWrite={canWrite} onEdit={handleToggleEdit} />
 
       {loading ? (
         <div className="border-t border-military-border px-4 py-3">
@@ -392,5 +359,53 @@ export function PersonalSection({
         </ModalFrame>
       ) : null}
     </section>
+  );
+}
+
+function PersonalReentryAlerts({
+  personal,
+  canWrite,
+  onEdit,
+}: {
+  personal: Personal[];
+  canWrite: boolean;
+  onEdit: (persona: Personal) => void;
+}) {
+  const personalConErrorReingreso = useMemo(() => {
+    return personal.filter(
+      (persona) =>
+        persona.esReingreso && (!persona.fechaIngreso || persona.fechaIngreso.trim() === "")
+    );
+  }, [personal]);
+
+  if (personalConErrorReingreso.length === 0) return null;
+  return (
+    <details className="mx-4 mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-950">
+      <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep">
+        <AlertTriangle className="mx-1 inline h-4 w-4 shrink-0" aria-hidden="true" />
+        Fichas de reingreso sin fecha ({personalConErrorReingreso.length})
+      </summary>
+      <ul className="divide-y divide-amber-200 px-3">
+        {personalConErrorReingreso.map((persona) => (
+          <li
+            key={persona.ci}
+            className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+          >
+            <span>
+              {persona.apellido1} {persona.nombre1} · CI {persona.ci}
+            </span>
+            {canWrite ? (
+              <button
+                type="button"
+                onClick={() => onEdit(persona)}
+                className="min-h-11 rounded-lg px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep"
+              >
+                Corregir
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

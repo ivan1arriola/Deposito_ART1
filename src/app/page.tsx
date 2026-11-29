@@ -405,7 +405,6 @@ export default function Home() {
     setFirmaConfigSaving,
     firmaConfigError,
     setFirmaConfigError,
-    movimientosTotal,
     hojaMatrixData,
     hojaMatrixLoading,
     hojaMatrixError,
@@ -6374,12 +6373,6 @@ export default function Home() {
         configMenuRef={configMenuRef}
         currentUser={currentUser}
         roleLabel={currentUser ? roleLabel(currentUser.rol) : "---"}
-        metrics={{
-          personalCount: coreDataLoaded ? personal.length : null,
-          oficialesSuboficialesCount: coreDataLoaded ? oficialesSuboficiales.length : null,
-          equiposCount: coreDataLoaded ? equipos.length : null,
-          movimientosTotal: coreDataLoaded ? movimientosTotal : null,
-        }}
         onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onSelectView={handleSelectMainView}
@@ -6398,8 +6391,6 @@ export default function Home() {
         }`}
       >
         <HomeMobileHeader
-          appVersion={appVersion}
-          activeView={activeView}
           mobileMenuOpen={mobileMenuOpen}
           onOpenSearch={openGlobalSearch}
           onOpenMenu={() => setMobileMenuOpen(true)}

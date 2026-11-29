@@ -343,7 +343,9 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     // Filtros de subalternos
     const apellidoFilter = page.getByPlaceholder("Buscar apellido");
     await apellidoFilter.fill("Álvarez");
-    await expect(page.getByRole("status").filter({ hasText: /^1 subalterno de 27$/ })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: /^1 subalterno de 27$/ })
+    ).toBeVisible();
     await page.getByRole("button", { name: "Limpiar filtros" }).click();
     await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
