@@ -140,7 +140,9 @@ function collectInventory() {
   const pathSet = new Set(paths);
   const jsxGroups = new Map();
   const styleGroups = new Map();
-  const rows = paths.map((path) => inspect(path, readFileSync(path, "utf8"), jsxGroups, styleGroups));
+  const rows = paths.map((path) =>
+    inspect(path, readFileSync(path, "utf8"), jsxGroups, styleGroups)
+  );
   const config = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
   if (config.error) throw new Error("No se pudo leer tsconfig.json.");
   const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
@@ -167,7 +169,9 @@ function collectInventory() {
     .filter((row) => row.path.endsWith(".tsx") || row.kind === "hook")
     .map((row) => ({
       ...row,
-      directImporters: [...new Set((consumers.get(row.path) ?? []).map((item) => item.path))].sort(),
+      directImporters: [
+        ...new Set((consumers.get(row.path) ?? []).map((item) => item.path)),
+      ].sort(),
       findings: findings(row),
     }))
     .sort((a, b) => b.findings.length - a.findings.length || b.lines - a.lines);
@@ -192,11 +196,8 @@ function printSummary(report) {
   console.log("| Archivo | Líneas útiles | Estados | Efectos | Alertas |");
   console.log("| --- | ---: | ---: | ---: | ---: |");
   for (const row of report.inventory.slice(0, 20)) {
-    console.log(
-      "| " +
-        [row.path, row.lines, row.states, row.effects, row.findings.length].join(" | ") +
-        " |"
-    );
+    const cells = [row.path, row.lines, row.states, row.effects, row.findings.length];
+    console.log(`| ${cells.join(" | ")} |`);
   }
 }
 
@@ -204,9 +205,10 @@ function selfTest() {
   const jsx = new Map();
   const styles = new Map();
   const markup = '<section className="a b c d e f">' + "x".repeat(180) + "</section>";
-  const source = "interface ViewProps { a: string; b: number }\n" +
-    "function View() { useState(0); useEffect(() => {}); return (" +
-    markup + "); }";
+  const source = [
+    "interface ViewProps { a: string; b: number }",
+    `function View() { useState(0); useEffect(() => {}); return (${markup}); }`,
+  ].join("\n");
   const first = inspect("src/a.tsx", source, jsx, styles);
   inspect("src/b.tsx", source, jsx, styles);
   assert.equal(first.states, 1);
