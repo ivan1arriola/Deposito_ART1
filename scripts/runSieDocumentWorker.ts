@@ -2,10 +2,34 @@ import { Worker } from "node:worker_threads";
 import type { SieWorkerRequest } from "./SieWorkerRequest";
 import type { SieWorkerResponse } from "./SieWorkerResponse";
 
-export function runSieDocumentWorker(
+const MAX_ACTIVE_WORKERS = 2;
+let activeWorkers = 0;
+
+export class SieWorkerCapacityError extends Error {
+  constructor() {
+    super("Capacidad de procesamiento documental agotada.");
+    this.name = "SieWorkerCapacityError";
+  }
+}
+
+export async function runSieDocumentWorker(
   filename: string,
   request: SieWorkerRequest,
   timeoutMs = 15_000
+): Promise<SieWorkerResponse> {
+  if (activeWorkers >= MAX_ACTIVE_WORKERS) throw new SieWorkerCapacityError();
+  activeWorkers += 1;
+  try {
+    return await startWorker(filename, request, timeoutMs);
+  } finally {
+    activeWorkers -= 1;
+  }
+}
+
+function startWorker(
+  filename: string,
+  request: SieWorkerRequest,
+  timeoutMs: number
 ): Promise<SieWorkerResponse> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(filename, {
