@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import type { Articulo, Equipo, OficialSuboficial, Personal, Rango } from "@/types/entities";
@@ -794,12 +795,9 @@ export function AsignacionRecintoEditorView({
         ) : null}
 
         {loadError ? (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
-          >
+          <StateMessage kind="error" className="mt-4">
             {loadError}
-          </div>
+          </StateMessage>
         ) : null}
 
         {loadedAnulado ? (
@@ -845,12 +843,9 @@ export function AsignacionRecintoEditorView({
         ) : null}
 
         {error ? (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
-          >
+          <StateMessage kind="error" className="mt-4">
             {error}
-          </div>
+          </StateMessage>
         ) : null}
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
