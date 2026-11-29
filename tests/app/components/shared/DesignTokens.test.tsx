@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -79,6 +80,23 @@ describe("Tokens de controles compartidos", () => {
     expect(control.classList.contains("text-ui-base")).toBe(true);
     expect(control.classList.contains("aria-invalid:border-status-error")).toBe(true);
     fireEvent.change(control, { target: { value: "Nueva observación" } });
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("conserva selección nativa, etiqueta y foco de una casilla", () => {
+    const onChange = vi.fn();
+    render(
+      <label>
+        <Checkbox onChange={onChange} />
+        Incluir equipo
+      </label>
+    );
+    const control = screen.getByRole<HTMLInputElement>("checkbox", { name: "Incluir equipo" });
+    expect(control.checked).toBe(false);
+    expect(control.classList.contains("accent-military-action")).toBe(true);
+    expect(control.classList.contains("focus-visible:outline-military-focus")).toBe(true);
+    fireEvent.click(control);
+    expect(control.checked).toBe(true);
     expect(onChange).toHaveBeenCalledOnce();
   });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { formatUruguayanCi } from "@/lib/ci";
 import { useRegistroPersonalOptions } from "./useRegistroPersonalOptions";
@@ -50,12 +51,11 @@ export function RegistroPersonalSelector({
             return (
               <label
                 key={persona.ci}
-                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-military-deep ${
+                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-ui-base text-military-deep ${
                   checked ? "bg-military-subtle font-semibold" : "hover:bg-military-subtle"
                 }`}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={checked}
                   disabled={saving}
                   onChange={() => onToggle(persona.ci)}

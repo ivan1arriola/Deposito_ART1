@@ -31,6 +31,10 @@ La cédula conserva el validador uruguayo existente y la comprobación de duplic
 
 Textarea reutiliza los estilos de Input y Select, permite redimensionar verticalmente y conserva las propiedades nativas, incluyendo rows, disabled y aria-invalid. La migración inicial abarca observaciones de personal y comentarios de ingreso de artículos, sin cambiar valores, eventos ni persistencia.
 
+## Casillas de selección
+
+Checkbox conserva el input nativo, el evento de cambio y las propiedades checked y disabled. Usa el acento militar y foco visible. Las etiquetas de los primeros consumidores ofrecen un área de activación de al menos 44 px de altura. No se reemplazan interruptores ni se introduce Radio sin un consumidor real.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.
