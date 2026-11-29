@@ -17,8 +17,7 @@ import {
 } from "@/lib/prestamos";
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
-import { notifyAdminOnMovement } from "@/lib/notify-admins";
-import { sendPersonalMovementEmailNotification } from "@/lib/personal-email-notifications";
+import { notificarMovimiento } from "@/lib/notificaciones/notificarMovimiento";
 import {
   ensurePrestamoActuanteCompatibility,
   fetchPrestamoActuanteByMovimientoIds,
@@ -586,22 +585,6 @@ export async function POST(request: Request) {
       },
     });
 
-    try {
-      await notifyAdminOnMovement(
-        {
-          usuarioId: auth.user.usuarioId,
-          username: auth.user.username,
-          nombre: auth.user.nombre,
-          apellido: auth.user.apellido,
-          rol: auth.user.rol,
-        },
-        `Préstamo ${destinatarioDetalle.clase.toLowerCase()} creado (${totalUnidadesPrestamo(created)} unidades).`,
-        `/api/prestamos/${encodeURIComponent(created.movimientoId.toString())}/recibo`
-      );
-    } catch {
-      // No bloquear préstamo por fallas de push.
-    }
-
     const actorLabel = `${auth.user.grado} ${auth.user.apellido}, ${auth.user.nombre}`
       .replace(/\s+/g, " ")
       .trim();
@@ -612,28 +595,39 @@ export async function POST(request: Request) {
     const resumenItemsLine = created.equipos.length > 4 ? `${resumenItems}, ...` : resumenItems;
     const destinatarioPersonalCi = created.destinatarioPersonal?.personal.ci ?? null;
 
-    if (destinatarioPersonalCi) {
-      await Promise.allSettled([
-        sendPersonalMovementEmailNotification({
-          request,
-          ci: destinatarioPersonalCi,
-          subject: "Notificación de préstamo - Sistema de Depósito General - Artillería 1",
-          headline: "Se registró un préstamo de vestuario en tu ficha.",
-          detailLines: [
-            `Recibo: ${created.prestamoActivo?.reciboNumero ?? `PR-${created.movimientoId.toString().padStart(8, "0")}`}`,
-            `Fecha: ${formatDateOnlyForDisplay(fechaPrestamoInput)}`,
-            `Total de unidades: ${totalUnidadesPrestamo(created)}`,
-            `Equipos: ${resumenItemsLine}`,
-            comentarios ? `Comentarios: ${comentarios}` : "",
-            fechaEstimadaDevolucionTexto
-              ? `Fecha estimada de devolución: ${fechaEstimadaDevolucionTexto}`
-              : "",
-          ],
-          actorLabel,
-          portalPath: "/",
-        }),
-      ]);
-    }
+    await notificarMovimiento({
+      push: [
+        {
+          usuarioId: auth.user.usuarioId,
+          username: auth.user.username,
+          nombre: auth.user.nombre,
+          apellido: auth.user.apellido,
+          rol: auth.user.rol,
+        },
+        `Préstamo ${destinatarioDetalle.clase.toLowerCase()} creado (${totalUnidadesPrestamo(created)} unidades).`,
+        `/api/prestamos/${encodeURIComponent(created.movimientoId.toString())}/recibo`,
+      ],
+      email: destinatarioPersonalCi
+        ? {
+            request,
+            ci: destinatarioPersonalCi,
+            subject: "Notificación de préstamo - Sistema de Depósito General - Artillería 1",
+            headline: "Se registró un préstamo de vestuario en tu ficha.",
+            detailLines: [
+              `Recibo: ${created.prestamoActivo?.reciboNumero ?? `PR-${created.movimientoId.toString().padStart(8, "0")}`}`,
+              `Fecha: ${formatDateOnlyForDisplay(fechaPrestamoInput)}`,
+              `Total de unidades: ${totalUnidadesPrestamo(created)}`,
+              `Equipos: ${resumenItemsLine}`,
+              comentarios ? `Comentarios: ${comentarios}` : "",
+              fechaEstimadaDevolucionTexto
+                ? `Fecha estimada de devolución: ${fechaEstimadaDevolucionTexto}`
+                : "",
+            ],
+            actorLabel,
+            portalPath: "/",
+          }
+        : null,
+    });
 
     const actuanteByMovimientoId = new Map<string, { ci: string; label: string }>();
     actuanteByMovimientoId.set(created.movimientoId.toString(), {

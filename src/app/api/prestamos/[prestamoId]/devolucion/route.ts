@@ -5,8 +5,8 @@ import type { DevolucionEquipoInput } from "@/lib/prestamos/DevolucionEquipoInpu
 import { prisma } from "@/lib/prisma";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { notifyAdminOnMovement } from "@/lib/notify-admins";
-import { sendPersonalMovementEmailNotification } from "@/lib/personal-email-notifications";
+import { notificarMovimiento } from "@/lib/notificaciones/notificarMovimiento";
+import { resolvePrestamoState } from "@/lib/prestamos/resolvePrestamoState";
 import {
   dateInputToDate,
   formatDateOnlyForDisplay,
@@ -99,13 +99,11 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
     return NextResponse.json({ error: "Préstamo no encontrado." }, { status: 404 });
   }
 
-  if (existing.prestamoHistorial) {
-    return NextResponse.json({ error: "El préstamo ya fue devuelto." }, { status: 409 });
+  const state = resolvePrestamoState(existing.prestamoActivo, existing.prestamoHistorial);
+  if (state.kind !== "ACTIVO") {
+    return NextResponse.json({ error: state.errorDevolucion }, { status: 409 });
   }
-
-  if (!existing.prestamoActivo) {
-    return NextResponse.json({ error: "El préstamo no tiene estado activo." }, { status: 409 });
-  }
+  const activo = state.activo;
 
   const fechaPrestamoDisplay = formatDateOnlyFromDate(existing.fecha);
   if (fechaPrestamoDisplay && isDateInputAfter(fechaPrestamoDisplay, fechaDevolucionInput)) {
@@ -155,11 +153,11 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
       detalle: {
         evento: "PRESTAMO_DEVUELTO",
         reciboNumero:
-          updated.prestamoHistorial?.reciboNumero ?? existing.prestamoActivo.reciboNumero,
+          updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero,
         fechaPrestamo: formatDateOnlyFromDate(updated.fecha),
         fechaEstimadaDevolucionTexto:
           updated.prestamoHistorial?.fechaEstimadaDevolucionTexto ??
-          existing.prestamoActivo.fechaEstimadaDevolucionTexto ??
+          activo.fechaEstimadaDevolucionTexto ??
           null,
         fechaDevolucion: formatDateOnlyForDisplay(fechaDevolucionInput),
         totalEquipos: updated.equipos.length,
@@ -177,22 +175,6 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
       },
     });
 
-    try {
-      await notifyAdminOnMovement(
-        {
-          usuarioId: auth.user.usuarioId,
-          username: auth.user.username,
-          nombre: auth.user.nombre,
-          apellido: auth.user.apellido,
-          rol: auth.user.rol,
-        },
-        `Devolución de préstamo ${updated.movimientoId.toString()}.`,
-        `/api/prestamos/${encodeURIComponent(updated.movimientoId.toString())}/recibo`
-      );
-    } catch {
-      // No bloquear devolución por fallas de push.
-    }
-
     const actorLabel = `${auth.user.grado} ${auth.user.apellido}, ${auth.user.nombre}`
       .replace(/\s+/g, " ")
       .trim();
@@ -203,24 +185,36 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
     const resumenItemsLine = updated.equipos.length > 4 ? `${resumenItems}, ...` : resumenItems;
 
     const destinatarioPersonalCi = updated.destinatarioPersonal?.personal.ci ?? null;
-    if (destinatarioPersonalCi) {
-      await Promise.allSettled([
-        sendPersonalMovementEmailNotification({
-          request,
-          ci: destinatarioPersonalCi,
-          subject: "Notificación de devolución - Sistema de Depósito General - Artillería 1",
-          headline: "Se registró la devolución de un préstamo en tu ficha.",
-          detailLines: [
-            `Recibo: ${updated.prestamoHistorial?.reciboNumero ?? existing.prestamoActivo.reciboNumero}`,
-            `Fecha de devolución: ${formatDateOnlyForDisplay(fechaDevolucionInput)}`,
-            `Total de unidades: ${totalUnidadesPrestamo(updated)}`,
-            `Equipos: ${resumenItemsLine}`,
-          ],
-          actorLabel,
-          portalPath: "/",
-        }),
-      ]);
-    }
+
+    await notificarMovimiento({
+      push: [
+        {
+          usuarioId: auth.user.usuarioId,
+          username: auth.user.username,
+          nombre: auth.user.nombre,
+          apellido: auth.user.apellido,
+          rol: auth.user.rol,
+        },
+        `Devolución de préstamo ${updated.movimientoId.toString()}.`,
+        `/api/prestamos/${encodeURIComponent(updated.movimientoId.toString())}/recibo`,
+      ],
+      email: destinatarioPersonalCi
+        ? {
+            request,
+            ci: destinatarioPersonalCi,
+            subject: "Notificación de devolución - Sistema de Depósito General - Artillería 1",
+            headline: "Se registró la devolución de un préstamo en tu ficha.",
+            detailLines: [
+              `Recibo: ${updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero}`,
+              `Fecha de devolución: ${formatDateOnlyForDisplay(fechaDevolucionInput)}`,
+              `Total de unidades: ${totalUnidadesPrestamo(updated)}`,
+              `Equipos: ${resumenItemsLine}`,
+            ],
+            actorLabel,
+            portalPath: "/",
+          }
+        : null,
+    });
 
     const actuanteByMovimientoId = await fetchPrestamoActuanteByMovimientoIds([
       updated.movimientoId,
