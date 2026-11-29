@@ -35,16 +35,6 @@ export type HomeOverlaysLayerProps = {
   updateMergeEquipoDialogTarget: (targetEquipoId: string) => void;
   closeMergeEquipoDialog: () => void;
   submitMergeEquipoDialog: () => Promise<void>;
-  showChangePassword: boolean;
-  changeCurrentPassword: string;
-  changeNewPassword: string;
-  changeConfirmPassword: string;
-  changeLoading: boolean;
-  setChangeCurrentPassword: Dispatch<SetStateAction<string>>;
-  setChangeNewPassword: Dispatch<SetStateAction<string>>;
-  setChangeConfirmPassword: Dispatch<SetStateAction<string>>;
-  setShowChangePassword: Dispatch<SetStateAction<boolean>>;
-  submitChangePassword: () => Promise<void>;
   userRoleDialog: UserRoleDialogState | null;
   userRoleSaving: boolean;
   setUserRoleDialog: Dispatch<SetStateAction<UserRoleDialogState | null>>;
