@@ -39,6 +39,14 @@ Checkbox conserva el input nativo, el evento de cambio y las propiedades checked
 
 StateMessage presenta mensajes vacíos informativos y errores con los tokens institucionales. Solo los errores usan role alert; las vistas conservan las decisiones de carga, reintento y recuperación. LoadingInline mantiene su región de estado y el indicador existente respeta la preferencia de movimiento reducido. La migración piloto no altera los estados de impresión ni el bloqueo de los diálogos.
 
+## Actualización de resúmenes
+
+SummaryRefreshButton combina Button y LoadingInline para las vistas de equipos y talles. Conserva la etiqueta inicial y la acción de actualización, bloquea nuevas activaciones mientras el consumidor indica carga y utiliza los tokens de acción existentes. El estado remoto sigue siendo responsabilidad de la vista; no se introduce una nueva API del navegador.
+
+## Encabezados de pantalla
+
+ScreenHeader comparte el encabezado de nivel 2, descripción y acciones opcionales de las altas de catálogo y los resúmenes de equipos y talles. El encabezado se adapta de columna a fila y mantiene el orden del DOM. El contenedor de pantalla conserva la responsabilidad de definir bordes y espacios; las reglas de negocio y los datos permanecen en cada vista.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.
