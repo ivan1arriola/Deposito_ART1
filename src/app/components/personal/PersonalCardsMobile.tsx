@@ -48,7 +48,10 @@ export function PersonalCardsMobile({
         const tallasOpen = expandedTallasByCi[persona.ci] === true;
 
         return (
-          <article key={persona.ci} className="min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
+          <article
+            key={persona.ci}
+            className="min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3"
+          >
             <div className="grid gap-3">
               <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
                 <h3 className="text-[1rem] font-semibold text-military-deep">{personLabel}</h3>
