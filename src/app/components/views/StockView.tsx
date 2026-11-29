@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { DialogTitle } from "@/components/ui/Dialog";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { LoadingInline } from "@/app/components/shared";
 import { api } from "@/lib/api";
@@ -12,7 +11,7 @@ import {
 } from "@/lib/equipo-sort";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { formatUruguayanCi } from "@/lib/ci";
-import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { ModalFrame, ModalFrameTitle } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
@@ -1437,14 +1436,14 @@ export function StockView({
         <ModalFrame onClose={closeItemTraceDialog} size="xl">
           <div className="space-y-4">
             <header>
-              <DialogTitle className="text-lg font-semibold text-military-deep">
+              <ModalFrameTitle className="text-lg font-semibold text-military-deep">
                 Detalle de{" "}
                 {equipoTraceDialog.column === "SUBALTERNOS"
                   ? "Subalternos"
                   : equipoTraceDialog.column === "RECINTO"
                     ? "Recintos"
                     : "Préstamos"}
-              </DialogTitle>
+              </ModalFrameTitle>
               <p className="text-sm text-stone-600">{equipoTraceDialog.equipo.nombre}</p>
             </header>
 

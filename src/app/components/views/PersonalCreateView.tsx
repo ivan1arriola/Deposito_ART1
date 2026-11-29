@@ -2,8 +2,7 @@
 
 import type { FormEvent } from "react";
 import { PersonalIdentityFields } from "@/app/components/personal/PersonalIdentityFields";
-import { DialogTitle } from "@/components/ui/Dialog";
-import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { ModalFrame, ModalFrameTitle } from "@/app/components/modals/ModalFrame";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { apellidosLabel, nombresLabel } from "@/lib/formatters";
 import { PersonalTallasFields } from "@/app/components/personal/PersonalTallasFields";
@@ -375,9 +374,9 @@ export function PersonalCreateView({
         <ModalFrame onClose={onCloseMovimientoModal} size="lg" closeOnBackdrop={false}>
           <div className="space-y-4">
             <header className="space-y-1">
-              <DialogTitle className="text-xl font-semibold text-military-deep">
+              <ModalFrameTitle className="text-xl font-semibold text-military-deep">
                 {movimientoModalEditing ? "Rectificar movimiento" : "Agregar movimiento"}
-              </DialogTitle>
+              </ModalFrameTitle>
               <p className="text-sm text-stone-600">
                 Define el movimiento y los equipos asociados. Al cerrar este modal verás el resumen
                 en el alta de subalterno.

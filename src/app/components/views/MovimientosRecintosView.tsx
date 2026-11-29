@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
-import { DialogTitle } from "@/components/ui/Dialog";
-import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { ModalFrame, ModalFrameTitle } from "@/app/components/modals/ModalFrame";
 import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
@@ -468,14 +467,14 @@ export function MovimientosRecintosView({
         <ModalFrame onClose={() => setDetailRow(null)} size="md">
           <div className="p-1">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <DialogTitle className="text-lg font-bold text-military-deep">
+              <ModalFrameTitle className="text-lg font-bold text-military-deep">
                 Detalle de{" "}
                 {detailRow.tipo === "ASIGNACION"
                   ? "Asignación"
                   : detailRow.tipo === "ENTREGA"
                     ? "Entrega"
                     : "Devolución"}
-              </DialogTitle>
+              </ModalFrameTitle>
               {detailRow.anulado ? (
                 <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-xs font-bold uppercase text-rose-800">
                   Anulada

@@ -2,10 +2,9 @@
 
 import { AlertTriangle } from "lucide-react";
 import { useState, useMemo } from "react";
-import { DialogTitle } from "@/components/ui/Dialog";
 import { Pagination } from "@/components/ui/Pagination";
 import { LoadingInline } from "@/app/components/shared";
-import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { ModalFrame, ModalFrameTitle } from "@/app/components/modals/ModalFrame";
 import type { TallaKey } from "@/lib/tallas";
 import type { Bateria, Personal, Rango } from "@/types/entities";
 import type { PersonalForm } from "@/types/forms";
@@ -322,7 +321,7 @@ export function PersonalSection({
         <ModalFrame onClose={onCancelEditPersonal} size="xl" closeOnBackdrop={false}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <DialogTitle className="text-lg font-semibold text-military-deep">Editar subalterno</DialogTitle>
+              <ModalFrameTitle className="text-lg font-semibold text-military-deep">Editar subalterno</ModalFrameTitle>
               <p className="mt-1 text-sm text-military-muted">
                 {editingPersona
                   ? `${editingPersona.rango.nombreCompleto} - ${editingPersona.apellido1} ${editingPersona.nombre1}`

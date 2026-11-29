@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Dialog, DialogContent } from "@/components/ui/Dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
+
+export { DialogTitle as ModalFrameTitle };
 
 type ModalFrameProps = {
   children: ReactNode;
