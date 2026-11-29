@@ -29,7 +29,8 @@ describe("Procesamiento documental aislado (piloto)", () => {
     const pdf = await PDFDocument.create();
     pdf.addPage();
     const bytes = await pdf.save();
-    expect(await runSieDocumentWorker(bundle, { mode: "probe", extension: "pdf", bytes })).toEqual({
+    const result = await runSieDocumentWorker(bundle, { mode: "probe", extension: "pdf", bytes });
+    expect(result).toEqual({
       ok: true,
       preview: null,
     });
@@ -53,7 +54,8 @@ describe("Procesamiento documental aislado (piloto)", () => {
     const stuck = join(directory, "stuck.cjs");
     writeFileSync(stuck, "setInterval(() => {}, 1000);");
     const request = { mode: "probe", extension: "pdf", bytes: Buffer.alloc(0) } as const;
-    await expect(runSieDocumentWorker(stuck, request, 100)).rejects.toThrow("Tiempo máximo");
+    const pending = runSieDocumentWorker(stuck, request, 100);
+    await expect(pending).rejects.toBeInstanceOf(SieWorkerTimeoutError);
   });
 
   it("rechaza trabajo excedente y libera capacidad tras el timeout", async () => {
@@ -64,9 +66,8 @@ describe("Procesamiento documental aislado (piloto)", () => {
     const second = runSieDocumentWorker(stuck, request, 500);
     const settled = Promise.allSettled([first, second]);
 
-    await expect(runSieDocumentWorker(stuck, request)).rejects.toBeInstanceOf(
-      SieWorkerCapacityError
-    );
+    const rejected = runSieDocumentWorker(stuck, request);
+    await expect(rejected).rejects.toBeInstanceOf(SieWorkerCapacityError);
     expect(await settled).toMatchObject([{ status: "rejected" }, { status: "rejected" }]);
 
     const pdf = await PDFDocument.create();
