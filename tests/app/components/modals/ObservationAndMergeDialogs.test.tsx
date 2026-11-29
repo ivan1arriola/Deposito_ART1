@@ -91,7 +91,9 @@ describe("PersonalObservacionModal", () => {
       />
     );
     expect(screen.getByRole("dialog", { name: "Registrar Observación" })).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Detalle asociado a la persona"), {
+    const observation = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Observación" });
+    expect(observation.rows).toBe(7);
+    fireEvent.change(observation, {
       target: { value: "Observación de prueba" },
     });
     expect(onTextChange).toHaveBeenCalledWith("Observación de prueba");
