@@ -23,3 +23,5 @@ Complementa Strict Quality Gates y los PR #95 (integridad de pruebas y tipos) y 
 Los diagnósticos producen artefactos; errores de ejecución no se consideran una medición válida. Los umbrales propuestos son decisiones de arranque revisables, no una certificación de calidad. Los jobs se ejecutan independientemente y no modifican el lockfile de la aplicación: las herramientas adicionales se instalan en runners efímeros con versiones explícitas; las dependencias transitivas de esas herramientas no tienen lockfile propio todavía.
 
 La consistencia entre PostgreSQL real, SQL histórico y Prisma y los planes EXPLAIN ANALYZE quedan pendientes de una base desechable representativa, consultas parametrizadas y aprobación. No ejecutar migraciones ni EXPLAIN ANALYZE en producción. Los indicadores de Lighthouse no son Core Web Vitals de usuarios reales.
+
+Stryker utiliza su runner command incorporado en core, no un paquete @stryker-mutator/command-runner. Su configuración explícita está en tools/quality/mutation.json; el workflow instala TypeScript 5.9.3 junto a Stryker y SonarJS en sus entornos aislados.

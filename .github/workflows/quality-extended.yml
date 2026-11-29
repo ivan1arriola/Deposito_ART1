@@ -54,7 +54,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           export QUALITY_SONAR_DIR="$RUNNER_TEMP/quality-sonar"
-          npm install --prefix "$QUALITY_SONAR_DIR" --no-save --package-lock=false --ignore-scripts --no-audit eslint-plugin-sonarjs@3.0.5
+          npm install --prefix "$QUALITY_SONAR_DIR" --no-save --package-lock=false --ignore-scripts --no-audit eslint-plugin-sonarjs@3.0.5 typescript@5.9.3
           node scripts/quality-sonar.mjs
       - name: API authorization candidate inventory
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -65,7 +65,7 @@ jobs:
       - name: SQL inventory (no query execution)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          git grep -l -E '\$queryRaw|\$executeRaw|\$queryRawUnsafe|\$executeRawUnsafe' -- src > reports/sql-inventory.txt || test "$?" -eq 1
+          git grep -l -E '[$](queryRaw|executeRaw)(Unsafe)?' -- src > reports/sql-inventory.txt || test "$?" -eq 1
       - name: Upload architecture evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -127,7 +127,7 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate
       - name: Mutate identity validation and measure surviving mutants
-        run: npx --yes --package=@stryker-mutator/core@9.6.1 stryker run stryker.config.json
+        run: npx --yes --package=@stryker-mutator/core@9.6.1 --package=typescript@5.9.3 stryker run tools/quality/mutation.json
       - name: Upload mutation report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -246,7 +246,7 @@ jobs:
           (cd "$RUNNER_TEMP/quality-base" && node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3006) > "$RUNNER_TEMP/base-server.log" 2>&1 &
           node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3005 > "$RUNNER_TEMP/head-server.log" 2>&1 &
           for port in 3005 3006; do
-            for attempt in $(seq 1 60); do
+            for _ in $(seq 1 60); do
               if curl -fsS -o /dev/null "http://127.0.0.1:$port/"; then break; fi
               sleep 2
             done
