@@ -8,6 +8,8 @@ export interface PrestamoGeneralFieldsProps extends Pick<
   saving: boolean;
   fullWidthComments?: boolean;
   commentsPlaceholder?: string;
+  showEstimatedPlaceholder?: boolean;
+  returnDate?: { value: string; onChange: (value: string) => void };
   onChange: (
     field: "fechaPrestamo" | "fechaEstimadaDevolucionTexto" | "comentarios",
     value: string

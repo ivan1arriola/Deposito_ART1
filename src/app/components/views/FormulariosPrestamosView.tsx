@@ -5,10 +5,10 @@ import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
+import { PrestamoExternalFields } from "./prestamos/PrestamoExternalFields";
 import { PrestamoEquipmentRows } from "./prestamos/PrestamoEquipmentRows";
 import { PrestamoSubmitActions } from "./prestamos/PrestamoSubmitActions";
 import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
-import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
 import { formatUruguayanCi, isValidUruguayanCi } from "@/lib/ci";
@@ -929,83 +929,13 @@ export function FormulariosPrestamosView({
               ) : null}
 
               {editDialog.clasePrestamo === "EXTERNO" ? (
-                <>
-                  <label className="text-xs text-stone-700">
-                    Grado
-                    <input
-                      value={editDialog.destinatarioExternoGrado}
-                      disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                      onChange={(event) =>
-                        setEditDialog((current) =>
-                          current
-                            ? { ...current, destinatarioExternoGrado: event.target.value }
-                            : current
-                        )
-                      }
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="text-xs text-stone-700">
-                    Cédula de identidad
-                    <input
-                      value={editDialog.destinatarioExternoCi}
-                      disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                      onChange={(event) =>
-                        setEditDialog((current) =>
-                          current
-                            ? { ...current, destinatarioExternoCi: event.target.value }
-                            : current
-                        )
-                      }
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="text-xs text-stone-700">
-                    Nombre
-                    <input
-                      value={editDialog.destinatarioExternoNombre}
-                      disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                      onChange={(event) =>
-                        setEditDialog((current) =>
-                          current
-                            ? { ...current, destinatarioExternoNombre: event.target.value }
-                            : current
-                        )
-                      }
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="text-xs text-stone-700">
-                    Apellido
-                    <input
-                      value={editDialog.destinatarioExternoApellido}
-                      disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                      onChange={(event) =>
-                        setEditDialog((current) =>
-                          current
-                            ? { ...current, destinatarioExternoApellido: event.target.value }
-                            : current
-                        )
-                      }
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="text-xs text-stone-700 md:col-span-2">
-                    Unidad de destino
-                    <input
-                      value={editDialog.destinatarioExternoUnidadDestino}
-                      disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                      onChange={(event) =>
-                        setEditDialog((current) =>
-                          current
-                            ? { ...current, destinatarioExternoUnidadDestino: event.target.value }
-                            : current
-                        )
-                      }
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                </>
+                <PrestamoExternalFields
+                  draft={editDialog}
+                  saving={editingPrestamoId === editDialog.prestamo.prestamoId}
+                  onChange={(field, value) =>
+                    setEditDialog((current) => (current ? { ...current, [field]: value } : current))
+                  }
+                />
               ) : null}
 
               {editDialog.clasePrestamo === "PENDIENTE" ? (
@@ -1016,64 +946,28 @@ export function FormulariosPrestamosView({
             </section>
 
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              <label className="text-xs text-stone-700">
-                Fecha prestamo
-                <DateTextInput
-                  value={editDialog.fechaPrestamo}
-                  disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                  onChange={(value) =>
-                    setEditDialog((current) =>
-                      current ? { ...current, fechaPrestamo: value } : current
-                    )
-                  }
-                  ariaLabel={`Fecha préstamo. Maximo ${maxDate}`}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              {editDialog.prestamo.estado === "DEVUELTO" ? (
-                <label className="text-xs text-stone-700">
-                  Fecha devolucion
-                  <DateTextInput
-                    value={editDialog.fechaDevolucion}
-                    disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                    onChange={(value) =>
-                      setEditDialog((current) =>
-                        current ? { ...current, fechaDevolucion: value } : current
-                      )
-                    }
-                    ariaLabel={`Fecha devolución. Maximo ${maxDate}`}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
-              ) : null}
-              <label className="text-xs text-stone-700">
-                Fecha estimada devolucion (texto)
-                <input
-                  value={editDialog.fechaEstimadaDevolucionTexto}
-                  disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                  onChange={(event) =>
-                    setEditDialog((current) =>
-                      current
-                        ? { ...current, fechaEstimadaDevolucionTexto: event.target.value }
-                        : current
-                    )
-                  }
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="text-xs text-stone-700">
-                Comentarios
-                <input
-                  value={editDialog.comentarios}
-                  disabled={editingPrestamoId === editDialog.prestamo.prestamoId}
-                  onChange={(event) =>
-                    setEditDialog((current) =>
-                      current ? { ...current, comentarios: event.target.value } : current
-                    )
-                  }
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
+              <PrestamoGeneralFields
+                fechaPrestamo={editDialog.fechaPrestamo}
+                fechaEstimadaDevolucionTexto={editDialog.fechaEstimadaDevolucionTexto}
+                comentarios={editDialog.comentarios}
+                maxDate={maxDate}
+                saving={editingPrestamoId === editDialog.prestamo.prestamoId}
+                showEstimatedPlaceholder={false}
+                returnDate={
+                  editDialog.prestamo.estado === "DEVUELTO"
+                    ? {
+                        value: editDialog.fechaDevolucion,
+                        onChange: (value) =>
+                          setEditDialog((current) =>
+                            current ? { ...current, fechaDevolucion: value } : current
+                          ),
+                      }
+                    : undefined
+                }
+                onChange={(field, value) =>
+                  setEditDialog((current) => (current ? { ...current, [field]: value } : current))
+                }
+              />
             </div>
 
             <section className="space-y-2">
