@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChangeEvent } from "react";
 import type { UserProfileDialogState } from "@/app/types/home";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
@@ -32,10 +33,10 @@ export function UsernameModal({
 }: UsernameModalProps) {
   if (!dialog) return null;
 
+  const handleRangoChange = (event: ChangeEvent<HTMLSelectElement>) =>
+    onChange("rangoId", event.target.value);
   const canSubmit =
-    dialog.nombre.trim() !== "" &&
-    dialog.apellido.trim() !== "" &&
-    dialog.username.trim() !== "";
+    dialog.nombre.trim() !== "" && dialog.apellido.trim() !== "" && dialog.username.trim() !== "";
 
   return (
     <UserEditDialog
@@ -49,10 +50,7 @@ export function UsernameModal({
     >
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField label="Grado (opcional)">
-          <Select
-            value={dialog.rangoId}
-            onChange={(event) => onChange("rangoId", event.target.value)}
-          >
+          <Select value={dialog.rangoId} onChange={handleRangoChange}>
             <option value="">Sin grado</option>
             {rangoOptions.map((rango) => (
               <option key={rango.rangoId} value={String(rango.rangoId)}>
