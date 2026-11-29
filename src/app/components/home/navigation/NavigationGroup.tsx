@@ -38,7 +38,7 @@ export function NavigationGroup({
 
   const handleGroupKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Escape") return;
-    if (!isOpen && !popoverOpen) return;
+    if (collapsed ? !popoverOpen : !isOpen) return;
     event.stopPropagation();
     if (collapsed) {
       if (popoverOpen) {
@@ -76,7 +76,7 @@ export function NavigationGroup({
                   className={`inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none ${
                     highlighted
                       ? "bg-military-action text-white"
-                      : popoverOpen || hasActiveChild
+                      : hasActiveChild
                         ? "bg-military-deep text-military-accent"
                         : "text-white hover:bg-military-action"
                   }`}
@@ -96,6 +96,7 @@ export function NavigationGroup({
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
+              triggerRef.current?.focus();
             }}
           >
             <div onKeyDown={handleGroupKeyDown} role="region" aria-label={title}>
