@@ -5,7 +5,10 @@ function metrics(report) {
   const { total, formats } = report.statistics ?? {};
   assert.ok(total && formats && typeof formats === "object", "Informe jscpd inválido");
   assert.ok(total.sources > 0, "jscpd no analizó archivos");
-  return { ...formats, total };
+  const byFormat = Object.fromEntries(
+    Object.entries(formats).map(([format, stats]) => [format, stats.total ?? stats])
+  );
+  return { ...byFormat, total };
 }
 
 function compare(base, head) {
@@ -26,7 +29,7 @@ function compare(base, head) {
 
 function sample(clones, duplicatedLines, duplicatedTokens) {
   const stats = { sources: 2, clones, duplicatedLines, duplicatedTokens };
-  return { statistics: { total: stats, formats: { typescript: stats } } };
+  return { statistics: { total: stats, formats: { typescript: { sources: {}, total: stats } } } };
 }
 
 assert.deepEqual(compare(sample(2, 10, 100), sample(2, 10, 100)), []);
