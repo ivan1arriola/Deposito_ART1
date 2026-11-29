@@ -1,6 +1,7 @@
 # Deposito ART1
 
 Documentación técnica y normativa: [Manual de ingeniería](./docs/README.md).
+Guías operativas: [Manual de usuario](./public/docs/manual-usuario-final.md) y [documentación técnica](./docs/technical/DOCUMENTACION-TECNICA.md).
 
 Sistema web para la gestion del Deposito General del Grupo de Artilleria 105mm No. 1.
 Construido con Next.js, Prisma y PostgreSQL.
@@ -23,7 +24,7 @@ Construido con Next.js, Prisma y PostgreSQL.
 
 ## Requisitos
 
-- Node.js 24 (versión utilizada en CI)
+- Node.js 24 (versión utilizada en integración continua (CI))
 - npm 10+
 - Base de datos PostgreSQL
 
@@ -51,7 +52,7 @@ WEB_PUSH_SUBJECT="mailto:admin@example.com"
 HOJAS_ENTREGA_PDF_FAST_BATCH_CHUNK_SIZE="50"
 ```
 
-Para generar claves VAPID:
+Para generar el par de claves VAPID que la aplicación usa para autenticar envíos de notificaciones push:
 
 ```bash
 npm run webpush:generate
@@ -63,7 +64,7 @@ npm run webpush:generate
 npm run prisma:generate
 ```
 
-Para preparar el esquema, seguir el [estándar de datos](./docs/data/STANDARD.md). `db:rebuild` es destructivo y solo debe utilizarse en una base desechable expresamente autorizada.
+Para preparar el esquema, sigue el [estándar de datos](./docs/data/STANDARD.md). Ejecuta `db:rebuild` únicamente en una base desechable y con autorización expresa.
 
 4. Levantar entorno de desarrollo:
 
@@ -85,7 +86,7 @@ npm run dev
 - `npm run refactor:gate`: igual que scan, pero retorna error si detecta riesgo ALTO/CRITICO
 - `npm run db:rebuild`: recrea esquema `public` usando `prisma/schema-base.sql`
 - `npm run db:patch:drop-caja-cantidad`: elimina la columna derivada `caja.cantidad` en BD existente y regenera Prisma Client
-- `npm run db:patch:add-caja-piso-fk`: agrega/backfillea `caja.piso`, aplica FK compuesta `caja(estanteria,piso)->estanteria(codigo,piso)` y regenera Prisma Client
+- `npm run db:patch:add-caja-piso-fk`: agrega `caja.piso`, completa sus valores en los registros existentes, aplica una clave foránea compuesta `caja(estanteria,piso)->estanteria(codigo,piso)` y regenera Prisma Client
 - `npm run db:patch:drop-personal-tipo`: elimina `personal.tipo`, mantiene integridad por `grado_id` y deriva el tipo de `grado.tipo`, luego regenera Prisma Client
 - `npm run db:patch:add-item-existencia-sie`: agrega `item.existencia_sie` con default `0` en BD existente y regenera Prisma Client
 - `npm run db:patch:add-item-tipo`: agrega `item.tipo` (`GENERAL` / `FRI`) en BD existente y regenera Prisma Client

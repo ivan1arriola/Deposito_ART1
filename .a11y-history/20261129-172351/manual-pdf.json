@@ -1,0 +1,60 @@
+{
+  "skill": "pdf-accessibility",
+  "scope": [
+    "public/docs/manual-usuario-final.pdf"
+  ],
+  "findings": [
+    {
+      "rule": "PDFUA.01.001",
+      "wcag": "1.3.1 A",
+      "severity": "serious",
+      "location": "manual-usuario-final.pdf: document catalog (/StructTreeRoot)",
+      "summary": "The PDF has no structure tree, so its semantic content and relationships are unavailable to assistive technology.",
+      "fix": "Re-export from an accessible source with semantic tags, then verify the tag tree and reading order in Acrobat Pro.",
+      "evidence": "Automated scan: “No structure tree found.”"
+    },
+    {
+      "rule": "PDFUA.01.002",
+      "wcag": "1.3.1 A",
+      "severity": "serious",
+      "location": "manual-usuario-final.pdf: document catalog (/MarkInfo/Marked)",
+      "summary": "The PDF is not marked as tagged, failing a PDF/UA-1 requirement.",
+      "fix": "Create a correctly tagged PDF and set its tagged-document marker during export; do not set the marker without adding valid structure.",
+      "evidence": "Automated scan: “PDF is not tagged.”"
+    },
+    {
+      "rule": "PDFUA.06.001",
+      "wcag": "3.1.1 A",
+      "severity": "moderate",
+      "location": "manual-usuario-final.pdf: document catalog (/Lang)",
+      "summary": "The document language is not set, so assistive technology may use incorrect pronunciation.",
+      "fix": "Set the document language to the content’s correct BCP 47 language code in Acrobat Pro document properties or the source export settings.",
+      "evidence": "Metadata scan: language not set."
+    },
+    {
+      "rule": "PDFBP.TEXT.EXTRACTABLE",
+      "wcag": "1.1.1 A",
+      "severity": "serious",
+      "confidence": "medium",
+      "location": "manual-usuario-final.pdf: all 10 pages",
+      "summary": "The scan detected no extractable text, which may leave meaningful page content inaccessible to screen readers.",
+      "fix": "If the pages contain meaningful text as images, apply OCR and verify its accuracy; preferably rebuild from an accessible source with selectable text and semantic tags.",
+      "evidence": "Automated scan: “No text content detected”; image-only content was not visually confirmed."
+    },
+    {
+      "rule": "PDFBP.TEXT.EMBEDDED_FONTS",
+      "wcag": "n/a",
+      "severity": "minor",
+      "confidence": "low",
+      "location": "manual-usuario-final.pdf: font resources",
+      "summary": "No embedded fonts were detected, which may cause text to render differently across systems.",
+      "fix": "Enable font embedding in the source application’s PDF export settings and verify the resulting document’s appearance.",
+      "evidence": "Automated scan: “No embedded fonts detected.”"
+    }
+  ],
+  "notes": [
+    "veraPDF was unavailable, so independent machine-checkable PDF/UA-1 validation could not be completed.",
+    "Visual reading order, image descriptions, contrast, and table or link semantics require human review and were not verified.",
+    "The scanner flagged missing bookmarks, but the documented bookmark heuristic applies to documents over 10 pages; this PDF has 10 pages."
+  ]
+}
