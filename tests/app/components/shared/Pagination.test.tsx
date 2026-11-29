@@ -34,19 +34,21 @@ describe("Pagination", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Primera página" }).disabled).toBe(
       true
     );
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Página anterior" }).disabled).toBe(
-      true
-    );
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Página anterior" }).disabled
+    ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Última página" }));
     expect(onChange).toHaveBeenCalledWith(10);
 
-    rerender(<Pagination page={10} count={10} onChange={onChange} showFirstButton showLastButton />);
+    rerender(
+      <Pagination page={10} count={10} onChange={onChange} showFirstButton showLastButton />
+    );
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Última página" }).disabled).toBe(
       true
     );
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Página siguiente" }).disabled).toBe(
-      true
-    );
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Página siguiente" }).disabled
+    ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Primera página" }));
     expect(onChange).toHaveBeenCalledWith(1);
   });
