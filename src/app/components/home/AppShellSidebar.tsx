@@ -105,25 +105,15 @@ export function AppShellSidebar({
             >
               <UserCircle className="h-6 w-6 shrink-0 text-military-border" aria-hidden="true" />
               <div className={isCollapsedSidebar ? "sr-only" : "min-w-0 break-words"}>
-                <p className="text-[1rem] font-semibold text-white">
-                  {currentUser?.username || "—"}
-                </p>
+                <p className="text-[1rem] font-semibold text-white">{currentUser?.username || "—"}</p>
                 <p className="text-[0.8rem] text-military-border">{roleLabel}</p>
               </div>
             </div>
             <div className={isCollapsedSidebar ? "grid gap-1" : "flex shrink-0 gap-1"}>
-              <NavigationIconButton
-                onClick={onReload}
-                aria-label="Recargar"
-                title="Recargar"
-              >
+              <NavigationIconButton onClick={onReload} aria-label="Recargar" title="Recargar">
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
               </NavigationIconButton>
-              <NavigationIconButton
-                onClick={onLogout}
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
-              >
+              <NavigationIconButton onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               </NavigationIconButton>
             </div>
@@ -156,10 +146,7 @@ export function AppShellSidebar({
           if (!nextOpen) onCloseMobileMenu();
         }}
       >
-        <DialogContent
-          variant="navigation"
-          aria-label="Menú principal móvil"
-        >
+        <DialogContent variant="navigation" aria-label="Menú principal móvil">
           <DialogTitle className="sr-only">Menú principal móvil</DialogTitle>
           <DialogDescription className="sr-only">
             Navegación principal del sistema de depósito
