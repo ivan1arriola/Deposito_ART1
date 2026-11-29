@@ -19,10 +19,7 @@ export function HomeMobileHeader({
     <header className="sticky top-0 z-40 flex min-h-16 min-w-0 items-center gap-2 border-b border-military-muted bg-military-deep px-3 py-2 min-[900px]:hidden">
       <AppShellBrand />
       <div className="flex shrink-0 items-center gap-1">
-        <NavigationIconButton
-          aria-label="Buscar personal"
-          onClick={onOpenSearch}
-        >
+        <NavigationIconButton aria-label="Buscar personal" onClick={onOpenSearch}>
           <Search className="h-6 w-6" aria-hidden="true" />
         </NavigationIconButton>
         <NavigationIconButton
