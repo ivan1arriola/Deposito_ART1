@@ -25,6 +25,8 @@ La propiedad `busy` comunica la operación mediante `aria-busy` y deshabilita el
 
 Input y Select comparten los tokens de error cuando `aria-invalid` es verdadero. FormField puede presentar un mensaje fuera de la etiqueta para preservar el nombre accesible del control. El consumidor asigna el mismo identificador del mensaje a `aria-describedby` y establece `aria-invalid` según su validación. Se preserva la responsabilidad de negocio en cada vista.
 
+La cédula conserva el validador uruguayo existente y la comprobación de duplicados. El campo distingue la ayuda de formato, el error de validez y el mensaje de duplicado sin recalcular la validación en la capa visual.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

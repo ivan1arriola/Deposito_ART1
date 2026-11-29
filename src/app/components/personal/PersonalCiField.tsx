@@ -15,6 +15,10 @@ export function PersonalCiField({
 }: PersonalCiFieldProps) {
   const ciId = useId();
   const changeCi = (nextValue: string) => onChange(nextValue.replace(/\D+/g, ""));
+  const message =
+    duplicateMessage ||
+    (invalid && value ? "La cédula ingresada no es válida." : "Sin puntos ni guion.");
+  const messageInvalid = Boolean(duplicateMessage || (invalid && value));
 
   return (
     <div className="sm:col-span-2 xl:col-span-4">
@@ -22,8 +26,8 @@ export function PersonalCiField({
         label="Cédula de identidad *"
         message={{
           id: `${ciId}-help`,
-          text: duplicateMessage || "Sin puntos ni guion.",
-          invalid: Boolean(duplicateMessage),
+          text: message,
+          invalid: messageInvalid,
         }}
       >
         <Input
