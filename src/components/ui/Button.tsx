@@ -1,6 +1,7 @@
 import type { ButtonProps } from "./ButtonProps";
 
 const variants = {
+  danger: "border-status-error bg-status-error text-white hover:opacity-90",
   primary: "border-military-action bg-military-action text-white hover:bg-military-nav",
   secondary:
     "border-[var(--military-600)] bg-military-surface text-military-deep hover:bg-military-subtle",
