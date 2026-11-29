@@ -6,7 +6,7 @@ import { validateCatalogoSieFile } from "@/lib/server/catalogo-sie/catalogo-sie-
 // Synthetic OOXML fixture: content types, package relationship, paragraph and table.
 // Contains no user data and requires no external files.
 const documentBytes = Buffer.from(
-    "UEsDBBQAAAAAAAAAIQDMVIwQnAEAAJwBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDw/eG1sIHZl" +
+  "UEsDBBQAAAAAAAAAIQDMVIwQnAEAAJwBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDw/eG1sIHZl" +
     "cnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+PFR5cGVzIHhtbG5zPSJodHRwOi8vc2NoZW1h" +
     "cy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L2NvbnRlbnQtdHlwZXMiPjxEZWZhdWx0" +
     "IEV4dGVuc2lvbj0icmVscyIgQ29udGVudFR5cGU9ImFwcGxpY2F0aW9uL3ZuZC5vcGVueG1sZm9y" +

@@ -6,7 +6,7 @@ describe("Seguridad de HTML del catálogo SIE", () => {
   it("elimina atributos activos, etiquetas peligrosas y enlaces no permitidos", () => {
     const raw = [
       '<p onclick="alert(1)">Texto<img src=x onerror=alert(1)></p>',
-      '<svg><script>alert(1)</script></svg>',
+      "<svg><script>alert(1)</script></svg>",
       '<a href="java&#x73;cript:alert(1)">Uno</a>',
       '<a href="//example.test">Dos</a>',
       '<a href="/interno">Tres</a>',
@@ -24,7 +24,9 @@ describe("Seguridad de HTML del catálogo SIE", () => {
   });
 
   it("devuelve una estructura equilibrada que no excede el límite", () => {
-    const html = sanitizeCatalogoHtml("<table><tr><td>" + "dato ".repeat(100) + "</td></tr></table>");
+    const html = sanitizeCatalogoHtml(
+      "<table><tr><td>" + "dato ".repeat(100) + "</td></tr></table>"
+    );
     const limited = truncateCatalogoHtml(html, 120);
     expect(limited.length).toBeLessThanOrEqual(120);
     expect(limited).toContain("dato");
