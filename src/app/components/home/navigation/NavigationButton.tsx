@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { inlineSubmenuButtonClass, navButtonClass } from "./navigation.styles";
 
 type NavigationButtonProps = ComponentPropsWithoutRef<"button"> & {
@@ -7,20 +7,23 @@ type NavigationButtonProps = ComponentPropsWithoutRef<"button"> & {
   nested?: boolean;
 };
 
-export function NavigationButton({
+export const NavigationButton = forwardRef<HTMLButtonElement, NavigationButtonProps>(
+  function NavigationButton({
   active = false,
   collapsed = false,
   nested = false,
   className = "",
   ...props
-}: NavigationButtonProps) {
+}, ref) {
   const style = nested ? inlineSubmenuButtonClass(active) : navButtonClass(active, collapsed);
   return (
     <button
+      ref={ref}
       type="button"
       aria-current={active ? "page" : undefined}
       className={`${style} ${className}`}
       {...props}
     />
   );
-}
+  }
+);
