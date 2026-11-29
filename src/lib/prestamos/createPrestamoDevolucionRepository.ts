@@ -17,7 +17,7 @@ export function createPrestamoDevolucionRepository(
           )`
         )
       );
-  
+
       await tx.$executeRaw`
       UPDATE "movimiento_equipo" AS mi
       SET
