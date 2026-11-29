@@ -33,9 +33,10 @@ export function usePrestamoReturn(maxDate: string, onReturnPrestamo: PrestamoRet
       [prestamoId]: {
         ...prev[prestamoId],
         [equipo.equipoId]: {
-          estadoDevolucion: equipo.estadoEntrega,
-          comentarioDevolucion: "",
-          ...prev[prestamoId]?.[equipo.equipoId],
+          ...(prev[prestamoId]?.[equipo.equipoId] ?? {
+            estadoDevolucion: equipo.estadoEntrega,
+            comentarioDevolucion: "",
+          }),
           ...patch,
         },
       },

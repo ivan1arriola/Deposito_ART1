@@ -966,8 +966,8 @@ export function FormulariosPrestamosView({
                           disabled={returningPrestamoId === selectedPrestamo.prestamoId}
                           onChange={(event) =>
                             changeReturnItem(selectedPrestamo.prestamoId, equipo, {
-                                estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
-                              })
+                              estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
+                            })
                           }
                           className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
                         >
@@ -988,8 +988,8 @@ export function FormulariosPrestamosView({
                           disabled={returningPrestamoId === selectedPrestamo.prestamoId}
                           onChange={(event) =>
                             changeReturnItem(selectedPrestamo.prestamoId, equipo, {
-                                comentarioDevolucion: event.target.value,
-                              })
+                              comentarioDevolucion: event.target.value,
+                            })
                           }
                           placeholder="Comentario devolución (opcional)"
                           className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
