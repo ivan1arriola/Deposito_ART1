@@ -1,6 +1,6 @@
 # Arquitectura frontend
 
-Next.js App Router y React. Tailwind CSS 4 es el motor de estilos vigente; las primitivas existentes se reutilizan. El Design System es obligatorio.
+Next.js App Router y React. Tailwind CSS 4 es el motor de estilos vigente; las primitivas existentes se reutilizan. El Design System es obligatorio. Para toda modificación frontend también es obligatoria la norma [Modern Web Guidance](./MODERN-WEB-GUIDANCE.md), que define cómo consultar guías de plataforma web, evaluar compatibilidad, aplicar progressive enhancement y documentar evidencia.
 
 ## Composición
 
@@ -31,3 +31,7 @@ La configuración declara un árbol de NavigationNode (vista, documento o grupo)
 ## Catálogo e inventario
 
 Consultar [COMPONENT-CATALOG.md](COMPONENT-CATALOG.md), [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md) y [MIGRATION-PLAN.md](MIGRATION-PLAN.md) para reutilización, diagnóstico automatizado y orden de migración.
+
+## Uso obligatorio de Modern Web Guidance
+
+La norma específica, sus comandos de búsqueda/recuperación, reglas de compatibilidad, fallbacks y evidencia exigida están en [MODERN-WEB-GUIDANCE.md](MODERN-WEB-GUIDANCE.md). Consultarla antes de modificar frontend. No introducir un gate CI por el escaneo de legado hasta validar baseline y falsos positivos.
