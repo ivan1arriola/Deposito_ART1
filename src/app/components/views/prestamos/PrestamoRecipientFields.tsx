@@ -18,6 +18,14 @@ export function PrestamoRecipientFields({
   detailed = false,
   onChange,
 }: PrestamoRecipientFieldsProps) {
+  const recipientPlaceholder = detailed
+    ? `Buscar ${recipientLabels[draft.destinatarioTipo]} por grado, apellido, nombre o CI`
+    : undefined;
+  const actuantePlaceholder = detailed
+    ? "Buscar oficial, suboficial o sargento por grado, apellido o CI"
+    : undefined;
+  const actuanteClass = detailed ? "md:col-span-2" : "";
+
   return (
     <>
       <div className="md:col-span-2">
@@ -53,11 +61,7 @@ export function PrestamoRecipientFields({
               options={destinatarioOptions}
               value={draft.destinatarioCi}
               disabled={saving}
-              placeholder={
-                detailed
-                  ? `Buscar ${recipientLabels[draft.destinatarioTipo]} por grado, apellido, nombre o CI`
-                  : undefined
-              }
+              placeholder={recipientPlaceholder}
               onChange={(ci) => onChange("destinatarioCi", ci)}
             />
           </div>
@@ -78,17 +82,13 @@ export function PrestamoRecipientFields({
             : "Este préstamo se guardará sin destinatario hasta completarlo después."}
         </p>
       ) : null}
-      <div className={`text-base font-semibold text-military-deep ${detailed ? "md:col-span-2" : ""}`}>
+      <div className={`text-base font-semibold text-military-deep ${actuanteClass}`}>
         Por orden de
         <DestinatarioSearchSelect
           options={actuanteOptions}
           value={draft.actuanteCi}
           disabled={saving}
-          placeholder={
-            detailed
-              ? "Buscar oficial, suboficial o sargento por grado, apellido o CI"
-              : undefined
-          }
+          placeholder={actuantePlaceholder}
           onChange={(ci) => onChange("actuanteCi", ci)}
         />
       </div>
