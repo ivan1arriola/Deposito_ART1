@@ -44,7 +44,18 @@ jobs:
 
       - name: Prettier format check
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
-        run: npm run format:check
+        run: |
+          if npm run format:check; then
+            exit 0
+          fi
+          files="$(npx prettier --list-different . 2>/dev/null || true)"
+          printf "%s\n" "$files" | head -n 10 | while IFS= read -r file; do
+            if [ -f "$file" ]; then
+              echo "Formatting diff: $file"
+              npx prettier "$file" | diff -u "$file" - | head -n 100 || true
+            fi
+          done
+          exit 1
 
       - name: Architecture anti-pattern regression gate
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
