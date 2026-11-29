@@ -4,16 +4,16 @@ Base inspeccionada: 2548976. Auditoría estática del código y del Design Syste
 
 ## Hallazgos
 
-| Área | Evidencia | Riesgo |
-| --- | --- | --- |
-| Tokens | globals.css mantiene superficies beige y alias heredados del azul | Identidad fragmentada |
-| Tipografía | ConfigViews, StockView, AsignacionRecintoEditorView y LoginScreen contienen pesos ajenos a 400/600 | Jerarquía inconsistente |
-| Superficies | ConfigViews, StockView y FormulariosPrestamosView conservan gradientes decorativos | Desviación visual |
-| Diálogos | ModalFrame personalizado y Dialog de Radix coexisten | Comportamiento de foco y cierre desigual |
-| Formularios | CatalogCreateLayout ya comparte primitivas; otras altas mantienen composición local | Duplicación |
-| Tablas | StockView y MovimientosRecintosView contienen implementaciones propias | Densidad, filtros y acciones variables |
-| Impresión | Incidencias #19 y #45 siguen abiertas al momento de la revisión | Reconciliación física y documental |
-| Navegación | Composite y AppShell compartidos; estructura aprobada | Conservar grupos y accesos |
+| Área        | Evidencia                                                                                          | Riesgo                                   |
+| ----------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Tokens      | globals.css mantiene superficies beige y alias heredados del azul                                  | Identidad fragmentada                    |
+| Tipografía  | ConfigViews, StockView, AsignacionRecintoEditorView y LoginScreen contienen pesos ajenos a 400/600 | Jerarquía inconsistente                  |
+| Superficies | ConfigViews, StockView y FormulariosPrestamosView conservan gradientes decorativos                 | Desviación visual                        |
+| Diálogos    | ModalFrame personalizado y Dialog de Radix coexisten                                               | Comportamiento de foco y cierre desigual |
+| Formularios | CatalogCreateLayout ya comparte primitivas; otras altas mantienen composición local                | Duplicación                              |
+| Tablas      | StockView y MovimientosRecintosView contienen implementaciones propias                             | Densidad, filtros y acciones variables   |
+| Impresión   | Incidencias #19 y #45 siguen abiertas al momento de la revisión                                    | Reconciliación física y documental       |
+| Navegación  | Composite y AppShell compartidos; estructura aprobada                                              | Conservar grupos y accesos               |
 
 La clasificación por código no acredita tamaños efectivos, contraste compuesto, navegación real ni éxito de tareas. Capturar evidencias de todas las rutas con datos de prueba y distintos permisos antes de declarar conformidad.
 

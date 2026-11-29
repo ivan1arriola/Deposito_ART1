@@ -161,4 +161,4 @@ Comparte identidad institucional con el sidebar mediante AppShellBrand. Fondo pr
 
 ## Auditoría y plan de normalización
 
-Consultar [UI-UX-AUDIT.md](UI-UX-AUDIT.md) y [NORMALIZATION-PLAN.md](NORMALIZATION-PLAN.md). El escáner estático propuesto se encuentra en piloto, pendiente de validación; no constituye un gate bloqueante por incumplimientos visuales.
+Consultar [UI-UX-AUDIT.md](UI-UX-AUDIT.md) y [NORMALIZATION-PLAN.md](NORMALIZATION-PLAN.md). La adopción de [tokens semánticos](DESIGN-TOKENS.md) es incremental. El escáner estático se encuentra en piloto; no constituye un gate bloqueante por incumplimientos visuales.

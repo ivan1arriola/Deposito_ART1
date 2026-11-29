@@ -1,0 +1,22 @@
+# Tokens semánticos de interfaz
+
+## Migración controlada
+
+Se mantiene la identidad aprobada en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). La escala tipográfica legada de Tailwind no coincide con la escala institucional: modificarla globalmente afectaría pantallas y documentos todavía no auditados. Por ello se introducen utilidades semánticas opt-in para los componentes migrados, definidas en globals.css.
+
+| Utilidad     | Tamaño         | Interlineado |
+| ------------ | -------------- | ------------ |
+| text-ui-aux  | 0.8 rem        | 1.5          |
+| text-ui-base | 1 rem          | 1.5          |
+| text-ui-h4   | 1.25 rem       | 1.3          |
+| text-ui-h3   | 1.5625 rem     | 1.2          |
+| text-ui-h2   | 1.953125 rem   | 1.15         |
+| text-ui-h1   | 2.44140625 rem | 1.1          |
+
+Los tokens military-control-border, military-focus y military-on-action representan respectivamente borde interactivo, foco sobre fondo claro y texto blanco sobre acción. No usar el borde decorativo como límite único de un campo. Los componentes Button, Input, Select, FormField y CatalogCreateLayout adoptan estas utilidades. Button conserva sus variantes y semántica nativa.
+
+El foco sobre superficies oscuras conserva el dorado en navegación. No se cambia el CSS base de controles legados, la paleta del escudo, los formatos imprimibles ni la navegación. Los alias heredados se migrarán por consumidor y solo se retirarán después de verificar sus referencias, contraste y comportamiento.
+
+## Verificación
+
+La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.
