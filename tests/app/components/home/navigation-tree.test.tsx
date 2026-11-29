@@ -19,6 +19,7 @@ describe("Composite de navegación", () => {
   it("conserva el orden de los grupos principales", () => {
     expect(navigationTree.map((node) => node.id)).toEqual([
       "dashboard",
+      "catalogo_sie",
       "personal",
       "oficiales",
       "stock",

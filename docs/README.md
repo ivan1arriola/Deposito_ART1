@@ -26,3 +26,7 @@ Versión normativa propuesta 1.0. Referencia de partida: main a3e156eda4fad41e2c
 DEBE y NO DEBE indican requisitos para código nuevo o modificado; DEBERÍA admite excepción motivada y revisada. Las normas no autorizan cambios de permisos, comportamiento funcional, esquema ni datos productivos. Si una norma contradice un contrato existente, preservar el contrato y registrar una decisión antes de modificarlo. Las propuestas de herramientas no son dependencias aprobadas.
 
 Cada cambio debe enlazar la norma aplicable y actualizar los documentos afectados. Las decisiones transversales se registran como ADR; las excepciones incluyen alcance, razón, responsable y criterio de retirada. No editar métricas históricas para ocultar deuda. AGENTS.md establece las instrucciones para agentes y agent.md conserva la metodología operativa.
+
+## Informes técnicos
+
+- [Estado y normalización de la base de datos](data/Informe-auditoria-PostgreSQL-Deposito-ART1.pdf) (29 de noviembre de 2026). Auditoría de PostgreSQL y propuesta de normalización del issue #64.

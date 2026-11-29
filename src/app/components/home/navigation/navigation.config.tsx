@@ -2,6 +2,7 @@ import {
   Archive,
   BarChart3,
   Bell,
+  BookOpen,
   ClipboardCheck,
   FileText,
   History,
@@ -40,6 +41,7 @@ const iconProps = { className: "h-5 w-5 shrink-0", "aria-hidden": true as const 
 
 export const icons = {
   dashboard: <LayoutDashboard {...iconProps} />,
+  catalogoSie: <BookOpen {...iconProps} />,
   personal: <UsersRound {...iconProps} />,
   oficiales: <Medal {...iconProps} />,
   stock: <Package {...iconProps} />,
@@ -252,6 +254,13 @@ export const navigationTree: readonly NavigationNode[] = [
     view: "dashboard",
     label: "Página Principal",
     icon: icons.dashboard,
+  },
+  {
+    kind: "view",
+    id: "catalogo_sie",
+    view: "catalogo_sie",
+    label: "CATÁLOGO DEL SIE",
+    icon: icons.catalogoSie,
   },
   {
     kind: "group",
