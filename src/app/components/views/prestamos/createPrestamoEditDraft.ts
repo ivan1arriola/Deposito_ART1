@@ -9,8 +9,11 @@ function splitExternalDraftName(value: string) {
   };
 }
 
-export function createPrestamoEditDraft(prestamo: PrestamoEditDraft["prestamo"]): PrestamoEditDraft {
+type Loan = PrestamoEditDraft["prestamo"];
+
+export function createPrestamoEditDraft(prestamo: Loan): PrestamoEditDraft {
   const externalName = splitExternalDraftName(prestamo.destinatarioNombre);
+  const external = prestamo.clasePrestamo === "EXTERNO";
   return {
     prestamo,
     clasePrestamo: prestamo.clasePrestamo,
@@ -19,15 +22,11 @@ export function createPrestamoEditDraft(prestamo: PrestamoEditDraft["prestamo"])
         ? prestamo.destinatarioTipo
         : "PERSONAL",
     destinatarioCi: prestamo.clasePrestamo === "INTERNO" ? (prestamo.destinatarioCi ?? "") : "",
-    destinatarioExternoGrado:
-      prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioGrado ?? "") : "",
-    destinatarioExternoNombre: prestamo.clasePrestamo === "EXTERNO" ? externalName.nombre : "",
-    destinatarioExternoApellido:
-      prestamo.clasePrestamo === "EXTERNO" ? externalName.apellido : "",
-    destinatarioExternoCi:
-      prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioCi ?? "") : "",
-    destinatarioExternoUnidadDestino:
-      prestamo.clasePrestamo === "EXTERNO" ? (prestamo.destinatarioUnidadDestino ?? "") : "",
+    destinatarioExternoGrado: external ? (prestamo.destinatarioGrado ?? "") : "",
+    destinatarioExternoNombre: external ? externalName.nombre : "",
+    destinatarioExternoApellido: external ? externalName.apellido : "",
+    destinatarioExternoCi: external ? (prestamo.destinatarioCi ?? "") : "",
+    destinatarioExternoUnidadDestino: external ? (prestamo.destinatarioUnidadDestino ?? "") : "",
     fechaPrestamo: prestamo.fechaPrestamo || getTodayDateInput(),
     fechaEstimadaDevolucionTexto: prestamo.fechaEstimadaDevolucionTexto ?? "",
     fechaDevolucion: prestamo.fechaDevolucion || getTodayDateInput(),
