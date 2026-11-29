@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
-import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
 import { api } from "@/lib/api";
 import {
