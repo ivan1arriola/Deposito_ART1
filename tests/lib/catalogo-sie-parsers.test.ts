@@ -29,6 +29,43 @@ describe("Procesadores del catálogo SIE", () => {
     expect(result.printTruncated).toBe(true);
   });
 
+  it("conserva hojas vacías y recorta filas y columnas al límite de impresión", () => {
+    const book = XLSX.utils.book_new();
+    const wide = XLSX.utils.aoa_to_sheet([["Inicio"]]);
+    wide["!ref"] = "A1:AE601";
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([]), "Vacía");
+    XLSX.utils.book_append_sheet(book, wide, "Amplia");
+    const bytes: Buffer = XLSX.write(book, { type: "buffer", bookType: "xlsx" });
+    const result = parseExcelWorkbook(bytes);
+    expect(result.sheets[0].rows).toEqual([]);
+    expect(result.sheets[1].rows).toEqual([["Inicio"]]);
+    expect(result.sheets[1].totalRowsOriginal).toBe(601);
+    expect(result.sheets[1].totalColsOriginal).toBe(31);
+    expect(result.printLimitReason).toContain("600 filas");
+    expect(result.printLimitReason).toContain("30 columnas");
+  });
+
+  it("limita el número de hojas visibles", () => {
+    const book = XLSX.utils.book_new();
+    for (let index = 1; index <= 21; index++) {
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([[index]]), `Hoja ${index}`);
+    }
+    const bytes: Buffer = XLSX.write(book, { type: "buffer", bookType: "xlsx" });
+    const result = parseExcelWorkbook(bytes);
+    expect(result.sheets).toHaveLength(20);
+    expect(result.printTruncated).toBe(true);
+    expect(result.printLimitReason).toContain("20 hojas visibles");
+  });
+
+  it("conserva enlaces seguros, saltos y atributos de tabla autorizados", () => {
+    const html = '<div><br><hr><a href="https://example.com">Enlace</a></div>';
+    const table = '<table><tr><th rowspan="2" onclick="alert(1)">Dato</th></tr></table>';
+    expect(sanitizeCatalogoHtml(html + table)).toBe(
+      '<br /><hr /><a href="https://example.com" target="_blank" rel="noopener noreferrer">Enlace</a>' +
+        '<table><tr><th rowspan="2">Dato</th></tr></table>'
+    );
+  });
+
   it("conserva estructura documental y elimina contenido activo", () => {
     const html = '<h2 onclick="alert(1)">Título</h2><script>alert(1)</script>';
     const table = '<table><tr><td colspan="2">Dato</td></tr></table>';
