@@ -520,263 +520,71 @@ export function MainNavigation({
         }}
       >
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:var(--military-600)_transparent]">
-        {onToggleCollapsed && !isMobileViewport && (
-          <div className={`mb-2 flex ${effectiveCollapsed ? "justify-center" : "justify-end"}`}>
-            <Tooltip>
+          {onToggleCollapsed && !isMobileViewport && (
+            <div className={`mb-2 flex ${effectiveCollapsed ? "justify-center" : "justify-end"}`}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={effectiveCollapsed ? "Expandir menú" : "Colapsar menú"}
+                    aria-expanded={!effectiveCollapsed}
+                    onClick={onToggleCollapsed}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-white transition-colors duration-150 hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none"
+                  >
+                    {effectiveCollapsed ? (
+                      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {effectiveCollapsed ? "Expandir menú" : "Colapsar menú"}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          )}
+
+          {onOpenSearch && (
+            <Tooltip open={effectiveCollapsed ? undefined : false}>
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  aria-label={effectiveCollapsed ? "Expandir menú" : "Colapsar menú"}
-                  aria-expanded={!effectiveCollapsed}
-                  onClick={onToggleCollapsed}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-white transition-colors duration-150 hover:bg-military-action focus-visible:outline-2 focus-visible:outline-military-accent motion-reduce:transition-none"
+                  aria-label="Buscar personal"
+                  onClick={onOpenSearch}
+                  className={`${navButtonClass(false, effectiveCollapsed)} border border-[var(--military-400)] bg-military-nav`}
                 >
-                  {effectiveCollapsed ? (
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                  ) : (
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                  )}
+                  {icons.search}
+                  {!effectiveCollapsed && <span>Buscar personal</span>}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right">
-                {effectiveCollapsed ? "Expandir menú" : "Colapsar menú"}
-              </TooltipContent>
+              <TooltipContent side="right">Buscar personal</TooltipContent>
             </Tooltip>
-          </div>
-        )}
+          )}
 
-        {onOpenSearch && (
           <Tooltip open={effectiveCollapsed ? undefined : false}>
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label="Buscar personal"
-                onClick={onOpenSearch}
-                className={`${navButtonClass(false, effectiveCollapsed)} border border-[var(--military-400)] bg-military-nav`}
+                aria-label="Página Principal"
+                aria-current={isDashboardView ? "page" : undefined}
+                onClick={() => handleSelectView("dashboard")}
+                className={navButtonClass(isDashboardView, effectiveCollapsed)}
               >
-                {icons.search}
-                {!effectiveCollapsed && <span>Buscar personal</span>}
+                {icons.dashboard}
+                {!effectiveCollapsed && <span>Página Principal</span>}
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Buscar personal</TooltipContent>
+            <TooltipContent side="right">Página Principal</TooltipContent>
           </Tooltip>
-        )}
 
-        <Tooltip open={effectiveCollapsed ? undefined : false}>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label="Página Principal"
-              aria-current={isDashboardView ? "page" : undefined}
-              onClick={() => handleSelectView("dashboard")}
-              className={navButtonClass(isDashboardView, effectiveCollapsed)}
-            >
-              {icons.dashboard}
-              {!effectiveCollapsed && <span>Página Principal</span>}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right">Página Principal</TooltipContent>
-        </Tooltip>
-
-
-        <ExpandedMenuGroup
-          title="Personal"
-          icon={icons.personal}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={personalViews.some((equipo) => equipo.view === activeView)}
-        >
-          {personalViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Oficiales"
-          icon={icons.oficiales}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={oficialesViews.some((equipo) => equipo.view === activeView)}
-        >
-          {oficialesViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Stock"
-          icon={icons.stock}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={filteredStockViews.some((equipo) => equipo.view === activeView)}
-        >
-          {filteredStockViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Etiquetado"
-          icon={icons.etiquetado}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={etiquetadoViews.some((equipo) => equipo.view === activeView)}
-        >
-          {etiquetadoViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Resumen de tallas"
-          icon={icons.resumen}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={tallasResumenViews.some((equipo) => equipo.view === activeView)}
-        >
-          {tallasResumenViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-
-        <ExpandedMenuGroup
-          title="Préstamos"
-          icon={icons.prestamos}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={filteredPrestamosViews.some((equipo) => equipo.view === activeView)}
-        >
-          {filteredPrestamosViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Artículos"
-          icon={icons.stock}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={filteredArticuloViews.some((equipo) => equipo.view === activeView)}
-        >
-          {filteredArticuloViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup
-          title="Configuración"
-          icon={icons.config}
-          collapsed={effectiveCollapsed}
-          hasActiveChild={filteredConfigViews.some((equipo) => equipo.view === activeView)}
-        >
-          {filteredConfigViews.map((equipo) => (
-            <button
-              key={equipo.view}
-              type="button"
-              aria-current={activeView === equipo.view ? "page" : undefined}
-              onClick={() => handleSelectView(equipo.view)}
-              className={inlineSubmenuButtonClass(activeView === equipo.view)}
-            >
-              {equipo.icon}
-              <span className="min-w-0 break-words">{equipo.label}</span>
-            </button>
-          ))}
-        </ExpandedMenuGroup>
-
-        <ExpandedMenuGroup title="Manuales" icon={icons.prestamos} collapsed={effectiveCollapsed}>
-          <button
-            type="button"
-            onClick={() =>
-              window.open("/docs/manual-usuario-final.pdf", "_blank", "noopener,noreferrer")
-            }
-            className={inlineSubmenuButtonClass(false)}
-          >
-            {icons.prestamos}
-            <span className="min-w-0 break-words">Manual de Usuario Final</span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              window.open(
-                "/docs/presentacion-producto-deposito-art1.pdf",
-                "_blank",
-                "noopener,noreferrer"
-              )
-            }
-            className={inlineSubmenuButtonClass(false)}
-          >
-            {icons.prestamos}
-            <span className="min-w-0 break-words">Presentación del Producto</span>
-          </button>
-        </ExpandedMenuGroup>
-        </div>
-        {canWrite ? (
-          <div className="shrink-0 border-t border-military-muted p-2 max-h-[40dvh] overflow-y-auto">
           <ExpandedMenuGroup
-            title="Alta de personal"
-            highlighted
-            icon={<UserPlus {...iconProps} />}
+            title="Personal"
+            icon={icons.personal}
             collapsed={effectiveCollapsed}
-            hasActiveChild={filteredCreateViews.some((equipo) => equipo.view === activeView)}
+            hasActiveChild={personalViews.some((equipo) => equipo.view === activeView)}
           >
-            {filteredCreateViews.map((equipo) => (
+            {personalViews.map((equipo) => (
               <button
                 key={equipo.view}
                 type="button"
@@ -789,6 +597,196 @@ export function MainNavigation({
               </button>
             ))}
           </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Oficiales"
+            icon={icons.oficiales}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={oficialesViews.some((equipo) => equipo.view === activeView)}
+          >
+            {oficialesViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Stock"
+            icon={icons.stock}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={filteredStockViews.some((equipo) => equipo.view === activeView)}
+          >
+            {filteredStockViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Etiquetado"
+            icon={icons.etiquetado}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={etiquetadoViews.some((equipo) => equipo.view === activeView)}
+          >
+            {etiquetadoViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Resumen de tallas"
+            icon={icons.resumen}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={tallasResumenViews.some((equipo) => equipo.view === activeView)}
+          >
+            {tallasResumenViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Préstamos"
+            icon={icons.prestamos}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={filteredPrestamosViews.some((equipo) => equipo.view === activeView)}
+          >
+            {filteredPrestamosViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Artículos"
+            icon={icons.stock}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={filteredArticuloViews.some((equipo) => equipo.view === activeView)}
+          >
+            {filteredArticuloViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup
+            title="Configuración"
+            icon={icons.config}
+            collapsed={effectiveCollapsed}
+            hasActiveChild={filteredConfigViews.some((equipo) => equipo.view === activeView)}
+          >
+            {filteredConfigViews.map((equipo) => (
+              <button
+                key={equipo.view}
+                type="button"
+                aria-current={activeView === equipo.view ? "page" : undefined}
+                onClick={() => handleSelectView(equipo.view)}
+                className={inlineSubmenuButtonClass(activeView === equipo.view)}
+              >
+                {equipo.icon}
+                <span className="min-w-0 break-words">{equipo.label}</span>
+              </button>
+            ))}
+          </ExpandedMenuGroup>
+
+          <ExpandedMenuGroup title="Manuales" icon={icons.prestamos} collapsed={effectiveCollapsed}>
+            <button
+              type="button"
+              onClick={() =>
+                window.open("/docs/manual-usuario-final.pdf", "_blank", "noopener,noreferrer")
+              }
+              className={inlineSubmenuButtonClass(false)}
+            >
+              {icons.prestamos}
+              <span className="min-w-0 break-words">Manual de Usuario Final</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                window.open(
+                  "/docs/presentacion-producto-deposito-art1.pdf",
+                  "_blank",
+                  "noopener,noreferrer"
+                )
+              }
+              className={inlineSubmenuButtonClass(false)}
+            >
+              {icons.prestamos}
+              <span className="min-w-0 break-words">Presentación del Producto</span>
+            </button>
+          </ExpandedMenuGroup>
+        </div>
+        {canWrite ? (
+          <div className="max-h-[40dvh] shrink-0 overflow-y-auto border-t border-military-muted p-2">
+            <ExpandedMenuGroup
+              title="Alta de personal"
+              highlighted
+              icon={<UserPlus {...iconProps} />}
+              collapsed={effectiveCollapsed}
+              hasActiveChild={filteredCreateViews.some((equipo) => equipo.view === activeView)}
+            >
+              {filteredCreateViews.map((equipo) => (
+                <button
+                  key={equipo.view}
+                  type="button"
+                  aria-current={activeView === equipo.view ? "page" : undefined}
+                  onClick={() => handleSelectView(equipo.view)}
+                  className={inlineSubmenuButtonClass(activeView === equipo.view)}
+                >
+                  {equipo.icon}
+                  <span className="min-w-0 break-words">{equipo.label}</span>
+                </button>
+              ))}
+            </ExpandedMenuGroup>
           </div>
         ) : null}
       </div>
