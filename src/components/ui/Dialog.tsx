@@ -51,13 +51,15 @@ type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Conten
 };
 
 const OPERATIONAL_CLASSES =
-  "fixed inset-x-2 bottom-2 max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-military-border bg-military-surface p-4 text-military-deep focus:outline-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-24px)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2";
+  "fixed inset-x-2 bottom-2 max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-military-border bg-military-surface p-4 text-military-deep focus:outline-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-24px)] sm:-translate-x-1/2 sm:-translate-y-1/2";
 
 const CONTENT_CLASSES = {
   modal:
     "fixed left-1/2 top-1/2 z-[1250] w-[calc(100%-24px)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--color-neutral-300)] bg-white p-5 shadow-[var(--shadow-md)] focus:outline-none",
-  operational: `${OPERATIONAL_CLASSES} z-[1250]`,
-  confirmation: `${OPERATIONAL_CLASSES} z-[1350]`,
+  operational: `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-md`,
+  "operational-wide": `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-2xl`,
+  "operational-extra-wide": `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-3xl`,
+  confirmation: `${OPERATIONAL_CLASSES} z-[1350] sm:max-w-md`,
   search:
     "fixed left-1/2 top-8 z-[1250] w-[calc(100%-24px)] max-w-[600px] -translate-x-1/2 overflow-hidden rounded-[20px] border border-black/10 bg-white/95 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.02)] backdrop-blur-xl focus:outline-none sm:top-20",
   "drawer-left":
