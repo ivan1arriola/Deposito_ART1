@@ -7,13 +7,15 @@ export function PrestamoSubmitActions({
   onSave,
   onSaveAndPrint,
 }: PrestamoSubmitActionsProps) {
+  const label = saving ? <LoadingInline label="Guardando..." size="xs" tone="light" /> : null;
+
   return (
     <>
       <Button variant="secondary" disabled={saving} onClick={onSave}>
         Solo guardar
       </Button>
       <Button disabled={saving} onClick={onSaveAndPrint}>
-        {saving ? <LoadingInline label="Guardando..." size="xs" tone="light" /> : "Guardar e imprimir"}
+        {label ?? "Guardar e imprimir"}
       </Button>
     </>
   );

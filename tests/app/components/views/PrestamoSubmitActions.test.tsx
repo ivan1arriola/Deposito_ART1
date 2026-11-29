@@ -9,7 +9,8 @@ describe("PrestamoSubmitActions", () => {
   it("conserva las dos acciones independientes", () => {
     const onSave = vi.fn();
     const onSaveAndPrint = vi.fn();
-    render(<PrestamoSubmitActions saving={false} onSave={onSave} onSaveAndPrint={onSaveAndPrint} />);
+    const props = { saving: false, onSave, onSaveAndPrint };
+    render(<PrestamoSubmitActions {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "Solo guardar" }));
     expect(onSave).toHaveBeenCalledOnce();
     expect(onSaveAndPrint).not.toHaveBeenCalled();
