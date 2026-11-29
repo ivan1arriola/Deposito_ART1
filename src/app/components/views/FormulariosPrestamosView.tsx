@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
+import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
@@ -614,40 +615,16 @@ export function FormulariosPrestamosView({
                 Completa fecha, estimacion de devolucion y cualquier observacion relevante.
               </p>
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                <label className="text-xs text-stone-700">
-                  Fecha prestamo
-                  <DateTextInput
-                    value={prestamoDraft.fechaPrestamo}
-                    disabled={prestamoSaving}
-                    onChange={(value) => onPrestamoDraftChange("fechaPrestamo", value)}
-                    ariaLabel={`Fecha del préstamo. Maximo ${maxDate}`}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
-
-                <label className="text-xs text-stone-700">
-                  Fecha estimada devolucion (texto)
-                  <input
-                    value={prestamoDraft.fechaEstimadaDevolucionTexto}
-                    disabled={prestamoSaving}
-                    onChange={(event) =>
-                      onPrestamoDraftChange("fechaEstimadaDevolucionTexto", event.target.value)
-                    }
-                    placeholder="Ej: 10 dias, fin de campana, 2 semanas"
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
-
-                <label className="text-xs text-stone-700 md:col-span-2">
-                  Comentarios
-                  <input
-                    value={prestamoDraft.comentarios}
-                    disabled={prestamoSaving}
-                    onChange={(event) => onPrestamoDraftChange("comentarios", event.target.value)}
-                    placeholder="Dato adicional del préstamo (opcional)"
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
+                <PrestamoGeneralFields
+                  fechaPrestamo={prestamoDraft.fechaPrestamo}
+                  fechaEstimadaDevolucionTexto={prestamoDraft.fechaEstimadaDevolucionTexto}
+                  comentarios={prestamoDraft.comentarios}
+                  maxDate={maxDate}
+                  saving={prestamoSaving}
+                  fullWidthComments
+                  commentsPlaceholder="Dato adicional del préstamo (opcional)"
+                  onChange={onPrestamoDraftChange}
+                />
               </div>
             </section>
 
