@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
@@ -17,6 +17,35 @@ describe("Tokens de controles compartidos", () => {
     expect(button.classList.contains("focus-visible:outline-military-focus")).toBe(true);
     expect(button.classList.contains("active:bg-military-deep")).toBe(true);
     expect(button.getAttribute("type")).toBe("button");
+  });
+
+  it("bloquea la activación durante la carga y conserva el estado accesible", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <Button busy onClick={onClick}>
+        Creando...
+      </Button>
+    );
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Creando..." });
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+
+    rerender(<Button onClick={onClick}>Registrar</Button>);
+    expect(button.disabled).toBe(false);
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Button disabled onClick={onClick}>
+        Registrar
+      </Button>
+    );
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("comparte borde interactivo y tamaño entre campos", () => {

@@ -34,7 +34,7 @@ export function BateriaCreateView({
       onBack={onBack}
       actionDescription="La batería queda disponible para asignar personal apenas se registre."
       action={
-        <Button onClick={onCreate} disabled={saving || nombre.trim() === ""} className="w-full">
+        <Button onClick={onCreate} busy={saving} disabled={nombre.trim() === ""} className="w-full">
           {saving ? "Creando..." : "Registrar batería"}
         </Button>
       }
