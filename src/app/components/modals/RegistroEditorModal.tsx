@@ -7,7 +7,9 @@ import { apellidosLabel, nombresLabel } from "@/lib/formatters";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { Equipo, OficialSuboficial, Personal } from "@/types/entities";
 import type { RegistroDraft } from "@/types/forms";
-import { ModalFrame } from "./ModalFrame";
+import { DialogTitle } from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
+import { OperationalDialog } from "./OperationalDialog";
 
 type RegistroEditorModalProps = {
   draft: RegistroDraft | null;
@@ -143,14 +145,21 @@ export function RegistroEditorModal({
       selectedCis.length === 1);
 
   return (
-    <ModalFrame onClose={onClose} size="lg" closeOnBackdrop={false}>
+    <OperationalDialog
+      description="Datos y equipos del movimiento"
+      onClose={onClose}
+      size="lg"
+      busy={saving}
+      closeOnBackdrop={false}
+      closeOnEscape={false}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-stone-900">
+          <DialogTitle className="text-xl font-semibold text-military-deep">
             {draft.modo === "rectificar"
               ? `Rectificar ${movementLabel}`
               : `Registrar ${movementLabel}`}
-          </h3>
+          </DialogTitle>
           {isRectificacion ? (
             <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
           ) : null}
@@ -170,14 +179,9 @@ export function RegistroEditorModal({
             <p className="text-xs font-medium text-stone-700">{`Subalterno: ${personaLabel}`}</p>
           ) : null}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="rounded bg-stone-600 px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button variant="secondary" onClick={onClose} disabled={saving}>
           Cerrar
-        </button>
+        </Button>
       </div>
 
       {saving ? (
@@ -537,6 +541,6 @@ export function RegistroEditorModal({
           </button>
         </div>
       </div>
-    </ModalFrame>
+    </OperationalDialog>
   );
 }
