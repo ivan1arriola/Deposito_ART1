@@ -2,8 +2,7 @@
 
 import { ROLE_OPTIONS, type Role } from "@/types/entities";
 import type { UserRoleDialogState } from "@/app/types/home";
-import { LoadingInline } from "@/app/components/shared";
-import { ModalFrame } from "./ModalFrame";
+import { UserEditDialog } from "./UserEditDialog";
 
 type UserRoleModalProps = {
   dialog: UserRoleDialogState | null;
@@ -29,66 +28,40 @@ export function UserRoleModal({
   if (!dialog) return null;
 
   return (
-    <ModalFrame onClose={onClose}>
-      <h3 className="text-base font-semibold text-stone-900">Cambiar rol de usuario</h3>
-      <p className="mt-1 text-sm text-stone-600">{`Usuario: ${dialog.username}`}</p>
-      <p className="mt-1 text-xs text-stone-500">{`Rol actual: ${roleLabel(dialog.currentRole)}`}</p>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <UserEditDialog
+      title="Cambiar rol de usuario"
+      description={`Usuario: ${dialog.username}`}
+      saving={saving}
+      canSubmit={dialog.nextRole !== dialog.currentRole}
+      submitLabel="Guardar rol"
+      onClose={onClose}
+      onSubmit={onSubmit}
+    >
+      <p className="mt-1 text-sm text-military-muted">
+        {`Rol actual: ${roleLabel(dialog.currentRole)}`}
+      </p>
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ROLE_OPTIONS.map((role) => {
           const selected = dialog.nextRole === role;
           return (
             <button
               key={role}
               type="button"
+              aria-pressed={selected}
               onClick={() => onRoleChange(role)}
-              className={`rounded-xl border px-3 py-3 text-left transition ${
+              className={`min-h-11 rounded-[var(--radius-sm)] border border-[var(--military-600)] p-3 text-left focus-visible:outline-2 focus-visible:outline-military-deep ${
                 selected
-                  ? "border-stone-900 bg-stone-900 text-white"
-                  : "border-stone-300 bg-white text-stone-800 hover:border-stone-500"
+                  ? "bg-military-action text-white"
+                  : "bg-military-surface text-military-deep hover:bg-military-subtle"
               }`}
             >
-              <p className="text-sm font-semibold">{roleLabel(role)}</p>
-              <p className={`mt-1 text-xs ${selected ? "text-stone-200" : "text-stone-500"}`}>
-                {roleDescription(role)}
-              </p>
-              <p
-                className={`mt-2 text-xs font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
-              >
-                {roleScope(role)}
-              </p>
+              <p className="text-base font-semibold">{roleLabel(role)}</p>
+              <p className="mt-1 text-sm">{roleDescription(role)}</p>
+              <p className="mt-2 text-sm">{roleScope(role)}</p>
             </button>
           );
         })}
       </div>
-
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="rounded border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 disabled:opacity-60"
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={saving || dialog.nextRole === dialog.currentRole}
-          className="rounded bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? (
-            <LoadingInline
-              label="Guardando..."
-              size="xs"
-              tone="light"
-              textClassName="text-xs font-semibold text-white"
-            />
-          ) : (
-            "Guardar rol"
-          )}
-        </button>
-      </div>
-    </ModalFrame>
+    </UserEditDialog>
   );
 }

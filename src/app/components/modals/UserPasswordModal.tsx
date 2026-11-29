@@ -1,9 +1,7 @@
 "use client";
 
 import type { UserPasswordDialogState } from "@/app/types/home";
-import { LoadingInline } from "@/app/components/shared";
-import { Button } from "@/components/ui/Button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
+import { UserEditDialog } from "./UserEditDialog";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 
@@ -27,68 +25,39 @@ export function UserPasswordModal({
   if (!dialog) return null;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !saving) onClose();
-      }}
+    <UserEditDialog
+      title="Cambiar contraseña de usuario"
+      description={`Usuario: ${dialog.username}`}
+      saving={saving}
+      canSubmit={dialog.newPassword.trim() !== "" && dialog.confirmPassword.trim() !== ""}
+      submitLabel="Guardar contraseña"
+      onClose={onClose}
+      onSubmit={onSubmit}
     >
-      <DialogContent
-        variant="operational"
-        onEscapeKeyDown={(event) => {
-          if (saving) event.preventDefault();
-        }}
-        onInteractOutside={(event) => {
-          if (saving) event.preventDefault();
-        }}
-      >
-        <DialogTitle className="text-xl font-semibold">Cambiar contraseña de usuario</DialogTitle>
-        <DialogDescription className="mt-1 text-base text-military-muted">
-          {`Usuario: ${dialog.username}`}
-        </DialogDescription>
-        <p className="mt-1 text-sm text-military-muted">
-          Define una nueva contraseña para la cuenta seleccionada.
-        </p>
+      <p className="mt-1 text-sm text-military-muted">
+        Define una nueva contraseña para la cuenta seleccionada.
+      </p>
 
-        <div className="mt-4 space-y-3">
-          <FormField label="Nueva contraseña">
-            <Input
-              value={dialog.newPassword}
-              onChange={(event) => onNewPasswordChange(event.target.value)}
-              placeholder="Nueva contraseña"
-              type="password"
-              autoComplete="new-password"
-            />
-          </FormField>
-          <FormField label="Confirmar nueva contraseña">
-            <Input
-              value={dialog.confirmPassword}
-              onChange={(event) => onConfirmPasswordChange(event.target.value)}
-              placeholder="Confirmar nueva contraseña"
-              type="password"
-              autoComplete="new-password"
-            />
-          </FormField>
-        </div>
-
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={onSubmit}
-            disabled={
-              saving || dialog.newPassword.trim() === "" || dialog.confirmPassword.trim() === ""
-            }
-          >
-            {saving ? (
-              <LoadingInline label="Guardando..." size="xs" tone="light" />
-            ) : (
-              "Guardar contraseña"
-            )}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+      <div className="mt-4 space-y-3">
+        <FormField label="Nueva contraseña">
+          <Input
+            value={dialog.newPassword}
+            onChange={(event) => onNewPasswordChange(event.target.value)}
+            placeholder="Nueva contraseña"
+            type="password"
+            autoComplete="new-password"
+          />
+        </FormField>
+        <FormField label="Confirmar nueva contraseña">
+          <Input
+            value={dialog.confirmPassword}
+            onChange={(event) => onConfirmPasswordChange(event.target.value)}
+            placeholder="Confirmar nueva contraseña"
+            type="password"
+            autoComplete="new-password"
+          />
+        </FormField>
+      </div>
+    </UserEditDialog>
   );
 }
