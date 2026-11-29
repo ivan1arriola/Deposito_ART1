@@ -2,7 +2,8 @@ import type { ButtonProps } from "./ButtonProps";
 
 const variants = {
   danger: "border-status-error bg-status-error text-military-on-action hover:opacity-90",
-  primary: "border-military-action bg-military-action text-military-on-action hover:bg-military-nav active:bg-military-deep",
+  primary:
+    "border-military-action bg-military-action text-military-on-action hover:bg-military-nav active:bg-military-deep",
   secondary:
     "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle",
 } as const;
