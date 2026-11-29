@@ -10,10 +10,11 @@ import {
   compareEquiposByTipoAndOrder,
   groupEquiposByTipo,
 } from "@/lib/equipo-sort";
-import { formatDateOnlyForDisplay, getTodayDateInput } from "@/lib/date-helpers";
+import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { formatUruguayanCi } from "@/lib/ci";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
+import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { ArrowDownAZ, Printer, RefreshCw } from "lucide-react";
 import type { StockDashboardData, StockEquipoTraceData } from "@/types/views";
 import type { PrestamoEstadoEquipo } from "@/types/forms";
@@ -74,14 +75,16 @@ export function StockView({
   const actuanteOptions = useMemo(() => {
     return buildActuanteOptions(oficialesSuboficiales, personal);
   }, [oficialesSuboficiales, personal]);
-  const [returnDateByPrestamo, setReturnDateByPrestamo] = useState<Record<string, string>>({});
   const [prestamoIdFilter, setPrestamoIdFilter] = useState("");
-  const [returnItemsByPrestamo, setReturnItemsByPrestamo] = useState<
-    Record<
-      string,
-      Record<string, { estadoDevolucion: PrestamoEstadoEquipo; comentarioDevolucion: string }>
-    >
-  >({});
+  const {
+    returnDialog,
+    openReturnDialog,
+    closeReturnDialog,
+    changeReturnDate,
+    getReturnItemData,
+    changeReturnItem,
+    submitReturnDialog,
+  } = usePrestamoReturn(maxDate, onReturnPrestamo);
   const [sieDraftByItemId, setSieDraftByItemId] = useState<Record<string, string>>({});
   const [sieSavingItemId, setSieSavingItemId] = useState<string | null>(null);
   const [sieSavedItemId, setSieSavedItemId] = useState<string | null>(null);
@@ -92,10 +95,6 @@ export function StockView({
   const [sieError, setSieError] = useState<string | null>(null);
   const [searchTermEquipos, setSearchTermEquipos] = useState("");
   const [ordenAlfabetico, setOrdenAlfabetico] = useState(false);
-  const [returnDialog, setReturnDialog] = useState<{
-    prestamo: StockDashboardData["prestamos"][number];
-    fechaDevolucion: string;
-  } | null>(null);
   const [equipoTraceDialog, setEquipoTraceDialog] = useState<{
     equipo: StockDashboardData["resumen"][number];
     column: "SUBALTERNOS" | "PRESTAMO" | "RECINTO";
@@ -109,18 +108,6 @@ export function StockView({
     normalizedPrestamoIdFilter === ""
       ? prestamos
       : prestamos.filter((prestamo) => prestamo.prestamoId.includes(normalizedPrestamoIdFilter));
-
-  const getReturnDate = (prestamoId: string) => {
-    const saved = returnDateByPrestamo[prestamoId];
-    return saved !== undefined ? saved : maxDate;
-  };
-
-  function openReturnDialog(prestamo: StockDashboardData["prestamos"][number]) {
-    setReturnDialog({
-      prestamo,
-      fechaDevolucion: getReturnDate(prestamo.prestamoId) || getTodayDateInput(),
-    });
-  }
 
   function closeItemTraceDialog() {
     equipoTraceRequestIdRef.current += 1;
@@ -168,40 +155,6 @@ export function StockView({
     });
     window.open(`/trazabilidad-equipos?${query.toString()}`, "_blank", "noopener,noreferrer");
   }
-
-  function submitReturnDialog() {
-    if (!returnDialog) return;
-    const fechaDevolucion = returnDialog.fechaDevolucion.trim() || getTodayDateInput();
-    setReturnDateByPrestamo((prev) => ({
-      ...prev,
-      [returnDialog.prestamo.prestamoId]: fechaDevolucion,
-    }));
-    onReturnPrestamo(
-      returnDialog.prestamo.prestamoId,
-      fechaDevolucion,
-      returnDialog.prestamo.equipos.map((equipo) => {
-        const itemData = getReturnItemData(returnDialog.prestamo.prestamoId, equipo);
-        return {
-          equipoId: equipo.equipoId,
-          estadoDevolucion: itemData.estadoDevolucion,
-          comentarioDevolucion: itemData.comentarioDevolucion.trim() || undefined,
-        };
-      })
-    );
-    setReturnDialog(null);
-  }
-
-  const getReturnItemData = (
-    prestamoId: string,
-    equipo: StockDashboardData["prestamos"][number]["equipos"][number]
-  ) => {
-    const byPrestamo = returnItemsByPrestamo[prestamoId];
-    if (byPrestamo && byPrestamo[equipo.equipoId]) return byPrestamo[equipo.equipoId];
-    return {
-      estadoDevolucion: equipo.estadoEntrega,
-      comentarioDevolucion: "",
-    };
-  };
 
   const getSieInputValue = (equipo: StockDashboardData["resumen"][number]) => {
     const draftValue = sieDraftByItemId[equipo.equipoId];
@@ -1021,16 +974,9 @@ export function StockView({
                               }
                               disabled={returningPrestamoId === prestamo.prestamoId}
                               onChange={(event) =>
-                                setReturnItemsByPrestamo((prev) => ({
-                                  ...prev,
-                                  [prestamo.prestamoId]: {
-                                    ...(prev[prestamo.prestamoId] ?? {}),
-                                    [equipo.equipoId]: {
-                                      ...getReturnItemData(prestamo.prestamoId, equipo),
-                                      estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
-                                    },
-                                  },
-                                }))
+                                changeReturnItem(prestamo.prestamoId, equipo, {
+                                  estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
+                                })
                               }
                               className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
                             >
@@ -1049,16 +995,9 @@ export function StockView({
                               }
                               disabled={returningPrestamoId === prestamo.prestamoId}
                               onChange={(event) =>
-                                setReturnItemsByPrestamo((prev) => ({
-                                  ...prev,
-                                  [prestamo.prestamoId]: {
-                                    ...(prev[prestamo.prestamoId] ?? {}),
-                                    [equipo.equipoId]: {
-                                      ...getReturnItemData(prestamo.prestamoId, equipo),
-                                      comentarioDevolucion: event.target.value,
-                                    },
-                                  },
-                                }))
+                                changeReturnItem(prestamo.prestamoId, equipo, {
+                                  comentarioDevolucion: event.target.value,
+                                })
                               }
                               placeholder="Comentario devolución (opcional)"
                               className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
@@ -1957,12 +1896,8 @@ export function StockView({
           actuanteLabel={returnDialog.prestamo.actuanteNombre ?? "No registrado"}
           maxDate={maxDate}
           saving={returningPrestamoId === returnDialog.prestamo.prestamoId}
-          onDateChange={(value) =>
-            setReturnDialog((current) =>
-              current ? { ...current, fechaDevolucion: value } : current
-            )
-          }
-          onClose={() => setReturnDialog(null)}
+          onDateChange={changeReturnDate}
+          onClose={closeReturnDialog}
           onSubmit={submitReturnDialog}
         />
       ) : null}
