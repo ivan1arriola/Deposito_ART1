@@ -3,6 +3,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { Prisma } from "@/generated/prisma/client";
 import { authorizeRequest } from "@/lib/auth";
 import { buildRegistroReceiptRows } from "@/lib/server/buildRegistroReceiptRows";
+import { resolveRegistroReceiptMode } from "@/lib/server/resolveRegistroReceiptMode";
 import { formatUruguayanCi } from "@/lib/ci";
 import { formatDateOnlyFromDate } from "@/lib/date-helpers";
 import {
@@ -323,10 +324,12 @@ export async function GET(request: Request, context: { params: Promise<{ registr
   const isRecinto = Boolean(registro.destinatarioRecinto);
   const isExterno = Boolean(registro.destinatarioExterno);
   const isPersonal = Boolean(registro.destinatarioPersonal);
-  const soloEquipos =
-    registro.tipo === MOVIMIENTO_TIPO_ASIGNACION &&
-    (isRecinto || isExterno) &&
-    new URL(request.url).searchParams.get("soloEquipos") === "1";
+  const { soloEquipos, subtitleSuffix, filenameSuffix } = resolveRegistroReceiptMode(
+    request.url,
+    registro.tipo === MOVIMIENTO_TIPO_ASIGNACION,
+    isRecinto,
+    isExterno
+  );
   const now = new Date();
   const documentPrefix =
     registro.tipo === MOVIMIENTO_TIPO_ENTREGA
@@ -341,7 +344,7 @@ export async function GET(request: Request, context: { params: Promise<{ registr
       : registro.tipo === MOVIMIENTO_TIPO_DEVOLUCION
         ? "Devolución"
         : "Asignación";
-  const subtitle = `${tipoLabel} ${isRecinto ? "a recinto" : isExterno ? "a externo" : "a personal"}${registro.anulado ? " (ANULADA)" : ""}${soloEquipos ? " - Solo equipos" : ""}`;
+  const subtitle = `${tipoLabel} ${isRecinto ? "a recinto" : isExterno ? "a externo" : "a personal"}${registro.anulado ? " (ANULADA)" : ""}${subtitleSuffix}`;
   const fechaMovimiento = formatDateOnlyFromDate(registro.fecha) ?? "-";
   const usuarioEntregaGrado = registro.usuarioEntrega.rango?.abreviacion?.trim() ?? "";
   const usuarioEntregaNombreApellidoRaw =
@@ -650,7 +653,7 @@ export async function GET(request: Request, context: { params: Promise<{ registr
   return new NextResponse(Buffer.from(pdfBytes), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename=\"Recibo_${documentNumber}${soloEquipos ? "_solo_equipos" : ""}.pdf\"`,
+      "Content-Disposition": `inline; filename=\"Recibo_${documentNumber}${filenameSuffix}.pdf\"`,
       "Cache-Control": "private, no-store, max-age=0",
     },
   });
