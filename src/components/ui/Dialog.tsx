@@ -74,7 +74,9 @@ export const DialogContent = forwardRef<
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={`fixed inset-0 z-[1240] bg-[var(--color-overlay-dim)] ${variant === "navigation" ? "" : "backdrop-blur-[2px]"}`} />
+      <DialogPrimitive.Overlay
+        className={`fixed inset-0 z-[1240] bg-[var(--color-overlay-dim)] ${variant === "navigation" ? "" : "backdrop-blur-[2px]"}`}
+      />
       <DialogPrimitive.Content
         ref={ref}
         onCloseAutoFocus={(event) => {
