@@ -293,7 +293,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
@@ -311,13 +311,13 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     expect(domMuiAudit).toEqual({ emotionStyles: 0, muiClasses: 0 });
   });
 
-  test("Personal ADMIN: avisos, 5 operaciones, paginación y foco menú -> confirmar -> cancelar", async ({
+  test("Personal ADMIN: avisos, operaciones, paginación y foco menú -> confirmar -> cancelar", async ({
     page,
   }) => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
@@ -325,16 +325,27 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(page.getByText("Notificaciones admin")).toBeVisible();
     await expect(page.getByText("Instalar la aplicación")).toBeVisible({ timeout: 5000 });
 
-    // Cinco operaciones visibles en Personal
+    // Las cinco operaciones permanecen disponibles, tres dentro de Documentos.
     const operationsGroup = page.getByRole("group", { name: "Operaciones de personal" });
-    await expect(operationsGroup.getByRole("button")).toHaveCount(5);
+    await expect(page.getByRole("button", { name: "Registrar subalterno" })).toBeVisible();
+    await expect(operationsGroup.getByRole("button", { name: "Entrega masiva" })).toBeVisible();
+    const documents = operationsGroup.getByRole("button", { name: "Documentos" });
+    await documents.click();
+    for (const name of [
+      "Imprimir hojas de entrega",
+      "Enviar hojas por correo",
+      "Imprimir lista por batería",
+    ]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
 
     // Filtros de subalternos
     const apellidoFilter = page.getByPlaceholder("Buscar apellido");
     await apellidoFilter.fill("Álvarez");
-    await expect(page.getByText("1 resultado de 27")).toBeVisible();
-    await page.getByRole("button", { name: "Limpiar" }).click();
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^1 subalterno de 27$/ })).toBeVisible();
+    await page.getByRole("button", { name: "Limpiar filtros" }).click();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     // Paginación en español
     const pagination = page.getByRole("navigation", { name: "Páginas de personal subalterno" });
@@ -374,15 +385,24 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "LECTURA" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
     await expect(page.getByText("Notificaciones admin")).toHaveCount(0);
 
     const operationsGroup = page.getByRole("group", { name: "Operaciones de personal" });
-    await expect(operationsGroup.getByRole("button")).toHaveCount(3);
+    await expect(operationsGroup.getByRole("button")).toHaveCount(1);
+    await operationsGroup.getByRole("button", { name: "Documentos" }).click();
+    for (const name of [
+      "Imprimir hojas de entrega",
+      "Enviar hojas por correo",
+      "Imprimir lista por batería",
+    ]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Registrar subalterno" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Registrar entrega masiva" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Entrega masiva" })).toHaveCount(0);
 
     const moreBtn = page.getByRole("button", {
       name: "Más acciones para Álvarez Pérez, José María",
@@ -400,7 +420,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     const searchBtn = page.getByRole("button", { name: "Buscar personal" });
     await searchBtn.click();
@@ -425,7 +445,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     // Colapsar menú y verificar Popover fuera del contenedor
     await page.getByRole("button", { name: "Colapsar menú" }).click();
@@ -477,7 +497,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     const widgetBtn = page.getByRole("button", { name: "Recordatorios del soldado" });
     await expect(widgetBtn).toBeVisible();
@@ -505,7 +525,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
 
     const viewports = [320, 599, 600, 899, 900, 1200, 1536];
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
     for (const width of viewports) {
