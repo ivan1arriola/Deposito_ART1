@@ -80,8 +80,11 @@ function selfTest() {
   const path = "src/app/components/views/Example.tsx";
   const input = 'export function A() { return <button type="button" />; } export type B = string;';
   const result = inspect(path, input);
-  assert.deepEqual(result.map((item) => item.rule), ["native-control", "multiple-public-contracts"]);
-  assert.equal(inspect(path, 'export function A() { return <Button />; }').length, 0);
+  assert.deepEqual(
+    result.map((item) => item.rule),
+    ["native-control", "multiple-public-contracts"]
+  );
+  assert.equal(inspect(path, "export function A() { return <Button />; }").length, 0);
   assert.equal(inspect(path, 'const x = "<button />";').length, 0);
   assert.equal(inspect(path, 'const x = <input type="file" />;').length, 0);
   assert.equal(inspect("src/components/ui/Button.tsx", "const x = <button />;").length, 0);
@@ -94,7 +97,9 @@ selfTest();
 const base = process.argv[2];
 if (!/^[0-9a-f]{40}$/i.test(base ?? "")) throw new Error("Se requiere SHA base.");
 const previousPaths = new Set(paths(base));
-const previous = [...previousPaths].flatMap((path) => inspect(path, git("show", base + ":" + path)));
+const previous = [...previousPaths].flatMap((path) =>
+  inspect(path, git("show", base + ":" + path))
+);
 const current = paths("HEAD").flatMap((path) => inspect(path, git("show", "HEAD:" + path)));
 const failures = regression(previous, current);
 for (const finding of failures) {

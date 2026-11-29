@@ -3,18 +3,25 @@ import { writeFileSync } from "node:fs";
 
 const [baseUrl, headUrl] = process.argv.slice(2);
 for (const url of [baseUrl, headUrl]) {
-  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error("Solo se admite el servidor local.");
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url))
+    throw new Error("Solo se admite el servidor local.");
 }
 const browser = await chromium.launch({ headless: true });
 const report = [];
 try {
   for (const width of [320, 768, 1440]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const page = await browser.newPage({
+      viewport: { width, height: 900 },
+      reducedMotion: "reduce",
+    });
     await page.route("**/api/**", async (route) => {
       await route.fulfill({ json: {} });
     });
     const shots = [];
-    for (const [name, url] of [["base", baseUrl], ["head", headUrl]]) {
+    for (const [name, url] of [
+      ["base", baseUrl],
+      ["head", headUrl],
+    ]) {
       await page.goto(url, { waitUntil: "networkidle" });
       await page.getByRole("heading", { name: "Iniciar sesión" }).waitFor();
       await page.evaluate(() => document.fonts.ready);

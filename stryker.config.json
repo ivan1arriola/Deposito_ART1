@@ -1,17 +1,11 @@
 {
-  "mutate": [
-    "src/lib/ci.ts"
-  ],
+  "mutate": ["src/lib/ci.ts"],
   "testRunner": "command",
   "commandRunner": {
     "command": "node node_modules/vitest/vitest.mjs run tests/lib/branch-boosters.test.ts"
   },
   "coverageAnalysis": "off",
-  "reporters": [
-    "clear-text",
-    "json",
-    "html"
-  ],
+  "reporters": ["clear-text", "json", "html"],
   "thresholds": {
     "high": 80,
     "low": 60,

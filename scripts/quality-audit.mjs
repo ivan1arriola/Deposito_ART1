@@ -7,7 +7,7 @@ function advisories(report) {
   for (const [name, vulnerability] of Object.entries(report.vulnerabilities)) {
     if (!["high", "critical"].includes(vulnerability.severity)) continue;
     for (const via of vulnerability.via) {
-      const id = typeof via === "string" ? via : via.source ?? via.url ?? via.title;
+      const id = typeof via === "string" ? via : (via.source ?? via.url ?? via.title);
       result.add(JSON.stringify([name, vulnerability.severity, id]));
     }
   }

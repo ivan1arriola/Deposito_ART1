@@ -16,7 +16,11 @@ function measure(root) {
   return chunks.reduce(
     (sum, path) => {
       const bytes = readFileSync(path);
-      return { chunks: sum.chunks + 1, raw: sum.raw + bytes.length, gzip: sum.gzip + gzipSync(bytes).length };
+      return {
+        chunks: sum.chunks + 1,
+        raw: sum.raw + bytes.length,
+        gzip: sum.gzip + gzipSync(bytes).length,
+      };
     },
     { chunks: 0, raw: 0, gzip: 0 }
   );
