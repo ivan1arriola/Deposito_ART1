@@ -61,7 +61,7 @@ export const icons = {
   search: <Search {...iconProps} />,
 };
 
-const configViews: Array<NavOption<ConfigView>> = [
+export const configViews: Array<NavOption<ConfigView>> = [
   { view: "grados", label: "Grados registrados", icon: icons.resumen },
   { view: "baterias", label: "Baterías registradas", icon: icons.cajas },
   { view: "firmas", label: "Firmas institucionales", icon: icons.lock, adminOnly: true },
@@ -72,7 +72,7 @@ const configViews: Array<NavOption<ConfigView>> = [
   { view: "papelera", label: "Papelera de reciclaje", icon: icons.trash, adminOnly: true },
 ];
 
-const articuloViews: Array<NavOption<ArticuloView>> = [
+export const articuloViews: Array<NavOption<ArticuloView>> = [
   { view: "articulos", label: "Catálogo de Artículos", icon: icons.stock },
   {
     view: "articulo_entrega_personal",
@@ -85,7 +85,7 @@ const articuloViews: Array<NavOption<ArticuloView>> = [
   { view: "articulo_nuevo", label: "Alta de artículo", icon: icons.altas, adminOnly: true },
 ];
 
-const createViews: Array<NavOption<CreateView>> = [
+export const createViews: Array<NavOption<CreateView>> = [
   {
     view: "personal_nuevo",
     label: "Alta de subalterno",
@@ -101,7 +101,7 @@ const createViews: Array<NavOption<CreateView>> = [
   },
 ];
 
-const stockViews: Array<NavOption<StockView>> = [
+export const stockViews: Array<NavOption<StockView>> = [
   {
     view: "equipo_nuevo",
     label: "Alta de equipo",
@@ -141,7 +141,7 @@ const stockViews: Array<NavOption<StockView>> = [
   },
 ];
 
-const prestamosViews: Array<NavOption<PrestamosView>> = [
+export const prestamosViews: Array<NavOption<PrestamosView>> = [
   {
     view: "prestamos_registrar",
     label: "Registrar préstamo",
@@ -169,7 +169,7 @@ const prestamosViews: Array<NavOption<PrestamosView>> = [
   },
 ];
 
-const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
+export const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
   {
     view: "etiquetado_codigos_sie",
     label: "Códigos SIE",
@@ -190,7 +190,7 @@ const etiquetadoViews: Array<NavOption<EtiquetadoView>> = [
   },
 ];
 
-const personalViews: Array<
+export const personalViews: Array<
   NavOption<
     Extract<
       MainView,
@@ -205,7 +205,7 @@ const personalViews: Array<
   { view: "personal_bajas", label: "Bajas y devoluciones", icon: icons.trash },
 ];
 
-const oficialesViews: Array<
+export const oficialesViews: Array<
   NavOption<
     Extract<MainView, "oficiales" | "suboficiales" | "oficiales_resumen" | "suboficiales_resumen">
   >
@@ -216,7 +216,7 @@ const oficialesViews: Array<
   { view: "suboficiales_resumen", label: "Resumen de talles (suboficiales)", icon: icons.resumen },
 ];
 
-const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
+export const tallasResumenViews: Array<NavOption<TallasResumenView>> = [
   { view: "tallas_resumen", label: "Panel general", icon: icons.resumen },
   { view: "tallas_resumen_subalternos_unidad", label: "Subalternos (unidad)", icon: icons.resumen },
   {
