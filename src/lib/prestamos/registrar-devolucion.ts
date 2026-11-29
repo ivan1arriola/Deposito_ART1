@@ -53,8 +53,7 @@ export async function executeRegistrarDevolucion(
         existing.prestamoActivo?.reciboNumero ??
         `PR-${existing.movimientoId.toString().padStart(8, "0")}`,
       fechaDevolucion,
-      fechaEstimadaDevolucionTexto:
-        existing.prestamoActivo?.fechaEstimadaDevolucionTexto ?? null,
+      fechaEstimadaDevolucionTexto: existing.prestamoActivo?.fechaEstimadaDevolucionTexto ?? null,
       usuarioRecibeDevolucionId: usuarioId,
     },
   });
