@@ -14,9 +14,8 @@ describe("deriveRegistroEditorState", () => {
   it("conserva la selección de CI, deduplicación y fallback", () => {
     expect(deriveRegistroEditorState(base).selectedCis).toEqual(["12345678"]);
     expect(deriveRegistroEditorState({ ...base, ci: "" }).selectedCis).toEqual([]);
-    expect(
-      deriveRegistroEditorState({ ...base, ciList: ["1", "2", "1"] }).selectedCis
-    ).toEqual(["1", "2"]);
+    const deduplicated = deriveRegistroEditorState({ ...base, ciList: ["1", "2", "1"] });
+    expect(deduplicated.selectedCis).toEqual(["1", "2"]);
   });
 
   it("conserva la visibilidad de destinatarios y el modo de rectificación", () => {
@@ -32,9 +31,8 @@ describe("deriveRegistroEditorState", () => {
 
   it("conserva la política de equipos fuera de hoja", () => {
     expect(deriveRegistroEditorState(base).includeInactiveItems).toBe(false);
-    expect(
-      deriveRegistroEditorState({ ...base, incluirFueraDeHoja: true }).includeInactiveItems
-    ).toBe(true);
+    const withInactive = deriveRegistroEditorState({ ...base, incluirFueraDeHoja: true });
+    expect(withInactive.includeInactiveItems).toBe(true);
     const rectification = deriveRegistroEditorState({
       ...base,
       modo: "rectificar",
@@ -51,19 +49,15 @@ describe("deriveRegistroEditorState", () => {
 
   it("conserva exactamente las condiciones de impresión de recibos", () => {
     expect(deriveRegistroEditorState(base).canPrintReceipt).toBe(false);
-    expect(
-      deriveRegistroEditorState({ ...base, destinatarioTipo: "RECINTO" }).canPrintReceipt
-    ).toBe(true);
-    expect(
-      deriveRegistroEditorState({ ...base, destinatarioTipo: "EXTERNO" }).canPrintReceipt
-    ).toBe(true);
+    const recinto = deriveRegistroEditorState({ ...base, destinatarioTipo: "RECINTO" });
+    const externo = deriveRegistroEditorState({ ...base, destinatarioTipo: "EXTERNO" });
+    expect(recinto.canPrintReceipt).toBe(true);
+    expect(externo.canPrintReceipt).toBe(true);
     const assignment = { ...base, tipo: "ASIGNACION" } as const;
     expect(deriveRegistroEditorState(assignment).canPrintReceipt).toBe(true);
-    expect(
-      deriveRegistroEditorState({ ...assignment, ciList: ["1", "2"] }).canPrintReceipt
-    ).toBe(false);
-    expect(deriveRegistroEditorState({ ...assignment, modo: "rectificar" }).canPrintReceipt).toBe(
-      false
-    );
+    const multiple = deriveRegistroEditorState({ ...assignment, ciList: ["1", "2"] });
+    const rectification = deriveRegistroEditorState({ ...assignment, modo: "rectificar" });
+    expect(multiple.canPrintReceipt).toBe(false);
+    expect(rectification.canPrintReceipt).toBe(false);
   });
 });
