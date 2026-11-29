@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { TipoArticuloStockMovimiento } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { withArticuloStockUnitOfWork } from "@/lib/articulos/withArticuloStockUnitOfWork";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { calcularStockArticulo } from "@/lib/stock-calc";
 
 function parseArticuloId(value: unknown) {
   const parsed = Number(value);
@@ -42,7 +41,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withArticuloStockUnitOfWork(async (tx, stock) => {
       const actual = await tx.articulo.findUnique({
         where: { articuloId },
         select: {
@@ -69,7 +68,7 @@ export async function POST(req: Request) {
       });
 
       // Compute stock dynamically after the movement is recorded
-      const stockActual = await calcularStockArticulo(articuloId, tx);
+      const stockActual = await stock.obtener(articuloId);
 
       return {
         articulo: { ...actual, stockActual },
