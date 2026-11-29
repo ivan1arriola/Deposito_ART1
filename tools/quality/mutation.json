@@ -1,6 +1,5 @@
 {
   "mutate": ["src/lib/ci.ts"],
-  "testRunner": "command",
   "commandRunner": {
     "command": "node node_modules/vitest/vitest.mjs run tests/lib/branch-boosters.test.ts"
   },
