@@ -10,6 +10,8 @@ import type { RegistroDraft } from "@/types/forms";
 import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
 import { RegistroEquipoFields } from "./RegistroEquipoFields";
+import { RegistroRecintoFields } from "./RegistroRecintoFields";
+import { RegistroExternoFields } from "./RegistroExternoFields";
 
 type RegistroEditorModalProps = {
   draft: RegistroDraft | null;
@@ -222,137 +224,37 @@ export function RegistroEditorModal({
       </div>
 
       {showRecintoFields ? (
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[180px_minmax(0,1fr)]">
-            <label className="text-xs text-stone-700">
-              Clase de recinto
-              <select
-                value={draft.recintoClase}
-                disabled={saving}
-                onChange={(event) =>
-                  onRecintoClaseChange(event.target.value as RegistroDraft["recintoClase"])
-                }
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              >
-                <option value="INTERNO">Dentro de la unidad</option>
-                <option value="EXTERNO">Fuera de la unidad</option>
-              </select>
-            </label>
-            <label className="text-xs text-stone-700">
-              Nombre del recinto
-              <input
-                value={draft.recintoNombre}
-                disabled={saving}
-                onChange={(event) => onRecintoNombreChange(event.target.value)}
-                placeholder="Ej.: Batería A / Ministerio de Defensa"
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            </label>
-          </div>
-
-          <div className="mt-1 rounded-lg border border-stone-200 bg-stone-50 p-3">
-            <p className="text-xs font-semibold text-stone-700 mb-2">
-              Responsable a Cargo (Quien recibe)
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="text-xs text-stone-700">
-                Grado (Opcional)
-                <input
-                  value={draft.recintoResponsableGrado}
-                  disabled={saving}
-                  onChange={(event) => onRecintoResponsableGradoChange(event.target.value)}
-                  placeholder="Ej.: Sdo. 1ro."
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="text-xs text-stone-700">
-                CI (Opcional)
-                <input
-                  value={draft.recintoResponsableCi}
-                  disabled={saving}
-                  onChange={(event) => onRecintoResponsableCiChange(event.target.value)}
-                  placeholder="Ej.: 5.123.456-7"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="text-xs text-stone-700">
-                Nombres (Opcional)
-                <input
-                  value={draft.recintoResponsableNombre}
-                  disabled={saving}
-                  onChange={(event) => onRecintoResponsableNombreChange(event.target.value)}
-                  placeholder="Nombres"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <label className="text-xs text-stone-700">
-                Apellidos (Opcional)
-                <input
-                  value={draft.recintoResponsableApellido}
-                  disabled={saving}
-                  onChange={(event) => onRecintoResponsableApellidoChange(event.target.value)}
-                  placeholder="Apellidos"
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
+        <RegistroRecintoFields
+          clase={draft.recintoClase}
+          nombre={draft.recintoNombre}
+          grado={draft.recintoResponsableGrado}
+          ci={draft.recintoResponsableCi}
+          nombres={draft.recintoResponsableNombre}
+          apellidos={draft.recintoResponsableApellido}
+          saving={saving}
+          onClaseChange={onRecintoClaseChange}
+          onNombreChange={onRecintoNombreChange}
+          onGradoChange={onRecintoResponsableGradoChange}
+          onCiChange={onRecintoResponsableCiChange}
+          onNombresChange={onRecintoResponsableNombreChange}
+          onApellidosChange={onRecintoResponsableApellidoChange}
+        />
       ) : null}
 
       {showExternoFields ? (
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="text-xs text-stone-700">
-            Grado
-            <input
-              value={draft.destinatarioExternoGrado}
-              disabled={saving}
-              onChange={(event) => onDestinatarioExternoGradoChange(event.target.value)}
-              placeholder="Ej.: Tte. 1ro."
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs text-stone-700">
-            CI
-            <input
-              value={draft.destinatarioExternoCi}
-              disabled={saving}
-              onChange={(event) => onDestinatarioExternoCiChange(event.target.value)}
-              placeholder="Ej.: 5.123.456-7"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs text-stone-700">
-            Nombre
-            <input
-              value={draft.destinatarioExternoNombre}
-              disabled={saving}
-              onChange={(event) => onDestinatarioExternoNombreChange(event.target.value)}
-              placeholder="Nombre"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs text-stone-700">
-            Apellido
-            <input
-              value={draft.destinatarioExternoApellido}
-              disabled={saving}
-              onChange={(event) => onDestinatarioExternoApellidoChange(event.target.value)}
-              placeholder="Apellido"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs text-stone-700 sm:col-span-2">
-            Unidad de destino
-            <input
-              value={draft.destinatarioExternoUnidadDestino}
-              disabled={saving}
-              onChange={(event) => onDestinatarioExternoUnidadDestinoChange(event.target.value)}
-              placeholder="Ej.: Brigada de Infantería No. 5"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-          </label>
-        </div>
+        <RegistroExternoFields
+          grado={draft.destinatarioExternoGrado}
+          ci={draft.destinatarioExternoCi}
+          nombres={draft.destinatarioExternoNombre}
+          apellidos={draft.destinatarioExternoApellido}
+          unidad={draft.destinatarioExternoUnidadDestino}
+          saving={saving}
+          onGradoChange={onDestinatarioExternoGradoChange}
+          onCiChange={onDestinatarioExternoCiChange}
+          onNombresChange={onDestinatarioExternoNombreChange}
+          onApellidosChange={onDestinatarioExternoApellidoChange}
+          onUnidadChange={onDestinatarioExternoUnidadDestinoChange}
+        />
       ) : null}
 
       {canIncludeFueraDeHoja ? (
