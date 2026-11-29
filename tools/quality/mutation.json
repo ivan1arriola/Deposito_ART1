@@ -8,7 +8,7 @@
   "thresholds": {
     "high": 80,
     "low": 60,
-    "break": 0
+    "break": 88
   },
   "concurrency": 2,
   "timeoutMS": 20000,

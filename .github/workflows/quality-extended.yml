@@ -47,15 +47,28 @@ jobs:
             BASE="$(git rev-parse HEAD^)"
           fi
           node scripts/check-frontend-contracts.mjs "$BASE"
-      - name: Duplication inventory (jscpd)
+      - name: Duplication regression gate (jscpd)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npx --yes jscpd@4.0.5 src --min-lines 6 --min-tokens 50 --ignore "**/generated/**" --reporters console,json --output reports/duplication
-      - name: Cognitive complexity inventory (SonarJS)
+        run: |
+          BASE="$BASE_SHA"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          mkdir -p "$RUNNER_TEMP/duplication-base"
+          git archive "$BASE" src | tar -x -C "$RUNNER_TEMP/duplication-base"
+          npx --yes jscpd@4.0.5 src --min-lines 6 --min-tokens 50 --ignore "**/generated/**" --reporters console,json --output reports/duplication
+          (cd "$RUNNER_TEMP/duplication-base" && npx --yes jscpd@4.0.5 src --min-lines 6 --min-tokens 50 --ignore "**/generated/**" --reporters console,json --output "$GITHUB_WORKSPACE/reports/duplication-base")
+          node scripts/check-duplication-regressions.mjs reports/duplication-base/jscpd-report.json reports/duplication/jscpd-report.json
+      - name: Cognitive complexity regression gate (SonarJS)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           export QUALITY_SONAR_DIR="$RUNNER_TEMP/quality-sonar"
           npm install --prefix "$QUALITY_SONAR_DIR" --no-save --package-lock=false --ignore-scripts --no-audit eslint-plugin-sonarjs@3.0.5 typescript@5.9.3
-          node scripts/quality-sonar.mjs
+          BASE="$BASE_SHA"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          node scripts/quality-sonar.mjs "$BASE"
       - name: API authorization candidate inventory
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node scripts/quality-api-inventory.mjs
