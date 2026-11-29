@@ -27,7 +27,7 @@ import {
 } from "@/types/entities";
 import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
-import { ModalFrame } from "../modals/ModalFrame";
+import { ModalFrame, ModalFrameTitle } from "../modals/ModalFrame";
 
 import {
   AlertTriangle,
