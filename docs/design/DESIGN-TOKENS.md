@@ -21,6 +21,10 @@ El foco sobre superficies oscuras conserva el dorado en navegación. No se cambi
 
 La propiedad `busy` comunica la operación mediante `aria-busy` y deshabilita el botón nativo mientras la operación está en curso. El consumidor conserva la etiqueta de progreso y su validación mediante `disabled`. No modifica el tipo de botón ni la semántica de envío; no sustituye la protección de concurrencia del servidor.
 
+## Validación de campos
+
+Input y Select comparten los tokens de error cuando `aria-invalid` es verdadero. FormField puede presentar un mensaje fuera de la etiqueta para preservar el nombre accesible del control. El consumidor asigna el mismo identificador del mensaje a `aria-describedby` y establece `aria-invalid` según su validación. Se preserva la responsabilidad de negocio en cada vista.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

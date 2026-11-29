@@ -48,6 +48,22 @@ describe("Tokens de controles compartidos", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("mantiene el nombre accesible y vincula el mensaje de validación", () => {
+    render(
+      <FormField
+        label="Nombre"
+        message={{ id: "nombre-error", text: "Campo obligatorio", invalid: true }}
+      >
+        <Input aria-invalid="true" aria-describedby="nombre-error" />
+      </FormField>
+    );
+    const input = screen.getByRole("textbox", { name: "Nombre" });
+    const message = screen.getByText("Campo obligatorio");
+    expect(input.getAttribute("aria-describedby")).toBe(message.id);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(message.classList.contains("text-status-error")).toBe(true);
+  });
+
   it("comparte borde interactivo y tamaño entre campos", () => {
     render(
       <>
@@ -65,6 +81,8 @@ describe("Tokens de controles compartidos", () => {
       const control = screen.getByLabelText(name);
       expect(control.classList.contains("border-military-control-border")).toBe(true);
       expect(control.classList.contains("text-ui-base")).toBe(true);
+      expect(control.classList.contains("aria-invalid:border-status-error")).toBe(true);
+      expect(control.classList.contains("aria-invalid:bg-status-error-soft")).toBe(true);
       expect(control.classList.contains("focus-visible:outline-military-focus")).toBe(true);
     }
   });
