@@ -9,6 +9,7 @@ import type { Equipo, OficialSuboficial, Personal } from "@/types/entities";
 import type { RegistroDraft } from "@/types/forms";
 import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
+import { RegistroEquipoFields } from "./RegistroEquipoFields";
 
 type RegistroEditorModalProps = {
   draft: RegistroDraft | null;
@@ -125,9 +126,6 @@ export function RegistroEditorModal({
         ? [draft.ci.trim()]
         : [];
   const selectedCiSet = new Set(selectedCis);
-  const equiposOrdenadosAlfabeticamente = [...equiposOrdenados].sort((a, b) =>
-    a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" })
-  );
   const canIncludeFueraDeHoja =
     draft.tipo === "ASIGNACION" || (draft.modo === "crear" && draft.tipo === "ENTREGA");
   const includeInactiveItems =
@@ -435,63 +433,14 @@ export function RegistroEditorModal({
         </div>
       ) : null}
 
-      <div className="mt-3 space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-          Equipos del movimiento
-        </p>
-        {draft.equipos.map((equipo, index) => (
-          <div
-            key={`reg-equipo-${index}`}
-            className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_110px_auto]"
-          >
-            <select
-              value={equipo.equipoId}
-              disabled={saving}
-              onChange={(event) => onItemChange(index, "equipoId", event.target.value)}
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            >
-              <option value="">Seleccionar equipo</option>
-              {equiposOrdenadosAlfabeticamente
-                .filter((catalogItem) => {
-                  if (
-                    !includeInactiveItems &&
-                    !catalogItem.activo &&
-                    catalogItem.equipoId !== equipo.equipoId
-                  )
-                    return false;
-                  if (catalogItem.equipoId === equipo.equipoId) return true;
-                  return !draft.equipos.some(
-                    (selectedItem, selectedIndex) =>
-                      selectedIndex !== index && selectedItem.equipoId === catalogItem.equipoId
-                  );
-                })
-                .map((catalogItem) => (
-                  <option key={catalogItem.equipoId} value={catalogItem.equipoId}>
-                    {catalogItem.activo
-                      ? catalogItem.nombre
-                      : `${catalogItem.nombre} (fuera de hoja)`}
-                  </option>
-                ))}
-            </select>
-            <input
-              type="number"
-              min={1}
-              value={equipo.cantidad}
-              disabled={saving}
-              onChange={(event) => onItemChange(index, "cantidad", event.target.value)}
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-            <button
-              type="button"
-              onClick={() => onRemoveEquipo(index)}
-              disabled={saving || draft.equipos.length <= 1}
-              className="rounded bg-rose-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
-            >
-              Quitar
-            </button>
-          </div>
-        ))}
-      </div>
+      <RegistroEquipoFields
+        items={draft.equipos}
+        catalog={equiposOrdenados}
+        includeInactiveItems={includeInactiveItems}
+        saving={saving}
+        onItemChange={onItemChange}
+        onRemoveEquipo={onRemoveEquipo}
+      />
 
       <div className="mt-3 flex flex-wrap justify-between gap-2">
         <div>
