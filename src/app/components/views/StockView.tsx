@@ -16,6 +16,7 @@ import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDial
 import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
 import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
 import { PrestamoEquipmentRows } from "./prestamos/PrestamoEquipmentRows";
+import { PrestamoSubmitActions } from "./prestamos/PrestamoSubmitActions";
 import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
 import { ArrowDownAZ, Printer, RefreshCw } from "lucide-react";
 import type { StockDashboardData, StockEquipoTraceData } from "@/types/views";
@@ -628,31 +629,11 @@ export function StockView({
               </div>
 
               <div className="mt-3 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={onSubmitPrestamo}
-                  disabled={prestamoSaving}
-                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 disabled:opacity-50"
-                >
-                  Solo guardar
-                </button>
-                <button
-                  type="button"
-                  onClick={onSubmitPrestamoAndPrint}
-                  disabled={prestamoSaving}
-                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
-                >
-                  {prestamoSaving ? (
-                    <LoadingInline
-                      label="Guardando..."
-                      size="xs"
-                      tone="light"
-                      textClassName="text-xs font-semibold text-white"
-                    />
-                  ) : (
-                    "Guardar e imprimir"
-                  )}
-                </button>
+                <PrestamoSubmitActions
+                  saving={prestamoSaving}
+                  onSave={onSubmitPrestamo}
+                  onSaveAndPrint={onSubmitPrestamoAndPrint}
+                />
               </div>
             </article>
           ) : null}
