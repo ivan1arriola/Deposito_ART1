@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { TipoMovimiento } from "@/generated/prisma/client";
 import { executeRegistrarDevolucion } from "@/lib/prestamos/registrar-devolucion";
+import { createPrestamoDevolucionRepository } from "@/lib/prestamos/createPrestamoDevolucionRepository";
 import type { DevolucionEquipoInput } from "@/lib/prestamos/DevolucionEquipoInput";
 import { prisma } from "@/lib/prisma";
 import { authorizeRequest } from "@/lib/auth";
@@ -130,7 +131,7 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
   try {
     await prisma.$transaction(
       async (tx) => {
-        await executeRegistrarDevolucion(tx, {
+        await executeRegistrarDevolucion(createPrestamoDevolucionRepository(tx), {
           existing,
           devolucionInputByEquipoId,
           fechaDevolucion,
