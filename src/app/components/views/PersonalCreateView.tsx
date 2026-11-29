@@ -4,7 +4,8 @@ import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { apellidosLabel, nombresLabel } from "@/lib/formatters";
-import { TALLA_KEYS, TALLA_LABELS, type TallaKey } from "@/lib/tallas";
+import { PersonalTallasFields } from "@/app/components/personal/PersonalTallasFields";
+import type { TallaKey } from "@/lib/tallas";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
 import type { Bateria, Equipo, Personal, Rango } from "@/types/entities";
 import type { PersonalAltaMovimientoForm, PersonalForm } from "@/types/forms";
@@ -321,30 +322,11 @@ export function PersonalCreateView({
                 </div>
               </fieldset>
 
-              <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-                <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
-                  Tallas y medidas
-                </legend>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {TALLA_KEYS.map((key) => (
-                    <label key={key}>
-                      <span className="block text-xs font-medium text-stone-700">{`Talla ${TALLA_LABELS[key]}`}</span>
-                      <select
-                        value={newPersonal[key]}
-                        onChange={(event) => onPersonalChange(key, event.target.value)}
-                        className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-                      >
-                        <option value="">Seleccionar</option>
-                        {tallaOptionsByKey[key].map((option) => (
-                          <option key={`${key}-${option}`} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <PersonalTallasFields
+                values={newPersonal}
+                options={tallaOptionsByKey}
+                onChange={onPersonalChange}
+              />
 
               <fieldset className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
                 <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
