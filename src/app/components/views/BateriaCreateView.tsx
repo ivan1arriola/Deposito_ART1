@@ -1,5 +1,10 @@
 "use client";
 
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { CatalogCreateLayout } from "@/components/forms/CatalogCreateLayout";
+
 type BateriaCreateViewProps = {
   nombre: string;
   orden: string;
@@ -22,77 +27,34 @@ export function BateriaCreateView({
   onOrdenChange,
 }: BateriaCreateViewProps) {
   return (
-    <section className="mt-6 space-y-4">
-      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] overflow-hidden rounded-3xl">
-        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-5 sm:px-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-text-secondary)]">
-                Nueva vista
-              </p>
-              <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--color-text-primary)]">
-                Registrar batería
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">
-                Define una nueva batería y su orden institucional.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={saving}
-              className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-base)] px-3 py-2 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-surface-muted)] disabled:opacity-50"
-            >
-              Volver
-            </button>
-          </div>
-        </div>
-
-        <div className="grid gap-4 px-4 py-4 sm:px-6 sm:py-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
-            <label className="block">
-              <span className="block text-xs font-medium text-stone-700">
-                Nombre de la batería *
-              </span>
-              <input
-                value={nombre}
-                onChange={(event) => onNombreChange(event.target.value)}
-                placeholder="Nueva batería"
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-              />
-            </label>
-
-            <label className="mt-4 block">
-              <span className="block text-xs font-medium text-stone-700">Orden</span>
-              <input
-                type="number"
-                min={1}
-                value={orden}
-                onChange={(event) => onOrdenChange(event.target.value)}
-                placeholder={String(suggestedOrder)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
-              />
-            </label>
-          </div>
-
-          <aside className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-ejercito-blue)] p-4 text-white shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-ejercito-gold)]">
-              Alta inmediata
-            </p>
-            <p className="mt-3 text-sm leading-6 text-white/85">
-              La batería queda disponible para asignar personal apenas se registre.
-            </p>
-            <button
-              type="button"
-              onClick={onCreate}
-              disabled={saving || nombre.trim() === ""}
-              className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-[var(--color-ejercito-gold)] px-4 py-3 text-sm font-bold text-[var(--color-ejercito-black)] transition hover:bg-[#e6b800] disabled:cursor-not-allowed disabled:bg-[var(--color-neutral-500)] disabled:text-[var(--color-neutral-200)]"
-            >
-              {saving ? "Creando..." : "Registrar batería"}
-            </button>
-          </aside>
-        </div>
-      </article>
-    </section>
+    <CatalogCreateLayout
+      title="Registrar batería"
+      description="Define una nueva batería y su orden institucional."
+      saving={saving}
+      onBack={onBack}
+      actionDescription="La batería queda disponible para asignar personal apenas se registre."
+      action={
+        <Button onClick={onCreate} disabled={saving || nombre.trim() === ""} className="w-full">
+          {saving ? "Creando..." : "Registrar batería"}
+        </Button>
+      }
+    >
+      <FormField label="Nombre de la batería *">
+        <Input
+          value={nombre}
+          onChange={(event) => onNombreChange(event.target.value)}
+          placeholder="Nueva batería"
+        />
+      </FormField>
+      <FormField label="Orden">
+        <Input
+          type="number"
+          min={1}
+          value={orden}
+          onChange={(event) => onOrdenChange(event.target.value)}
+          placeholder={String(suggestedOrder)}
+        />
+      </FormField>
+    </CatalogCreateLayout>
   );
 }
