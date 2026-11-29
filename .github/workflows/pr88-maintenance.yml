@@ -1,0 +1,46 @@
+name: Temporary PR 88 maintenance
+
+on:
+  push:
+    branches:
+      - architecture/design-conformance-pilot
+    paths:
+      - .github/workflows/pr88-maintenance.yml
+
+permissions:
+  contents: write
+
+jobs:
+  maintenance:
+    if: github.repository == 'ivan1arriola/Deposito_ART1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci --ignore-scripts
+      - name: Remove unused direct dependencies and regenerate lockfile
+        run: npm uninstall --ignore-scripts --no-audit --no-fund pdfjs-dist react-pdf sanitize-html yauzl
+      - name: Format tracked files
+        run: npm run format:fix
+      - name: Verify format and scope
+        run: |
+          npm run format:check
+          git diff --check
+          if ! git diff --quiet -- prisma src/generated/prisma .github/workflows; then
+            echo "Unexpected changes to protected paths"
+            exit 1
+          fi
+          git diff --stat
+      - name: Commit mechanical changes to PR branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: format repository and remove unused dependencies"
+          git push origin HEAD:refs/heads/architecture/design-conformance-pilot
