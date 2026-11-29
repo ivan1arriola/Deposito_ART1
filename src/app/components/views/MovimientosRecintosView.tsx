@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { MovimientoRecintoViewRow } from "@/types/views";
@@ -117,9 +118,9 @@ export function MovimientosRecintosView({
     });
   }, [filteredRows, sortDirection]);
 
-  const openReceipt = (movimientoId: string) => {
+  const openReceipt = (movimientoId: string, soloEquipos = false) => {
     window.open(
-      `/api/registros/${encodeURIComponent(movimientoId)}/recibo`,
+      `/api/registros/${encodeURIComponent(movimientoId)}/recibo${soloEquipos ? "?soloEquipos=1" : ""}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -138,15 +139,11 @@ export function MovimientosRecintosView({
         >
           <span>Detalle</span>
         </button>
-        <button
-          type="button"
-          onClick={() => openReceipt(row.movimientoId)}
+        <AsignacionPrintButtons
+          onPrint={(soloEquipos) => openReceipt(row.movimientoId, soloEquipos)}
           disabled={loading}
-          className={getRowActionClasses("neutral")}
-          aria-label={`Imprimir recibo de asignación ${row.nombre}`}
-        >
-          <span>Imprimir</span>
-        </button>
+          destinationName={row.nombre}
+        />
         {canWrite ? (
           <button
             type="button"
@@ -199,13 +196,15 @@ export function MovimientosRecintosView({
                 Registrar Asignación
               </button>
             ) : null}
-            <button
-              type="button"
-              onClick={() => window.open("/listado-asignaciones?autoprint=1", "_blank")}
-              className="min-h-[44px] rounded-lg border border-stone-300 bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200"
-            >
-              Imprimir listado
-            </button>
+            <AsignacionPrintButtons
+              listado
+              onPrint={(soloEquipos) =>
+                window.open(
+                  `/listado-asignaciones?autoprint=1${soloEquipos ? "&soloEquipos=1" : ""}`,
+                  "_blank"
+                )
+              }
+            />
             <button
               type="button"
               onClick={() => void loadRows()}
@@ -587,7 +586,7 @@ export function MovimientosRecintosView({
               </div>
             </div>
 
-            <div className="mt-8 flex justify-end gap-3 border-t border-stone-100 pt-4">
+            <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-stone-100 pt-4">
               <button
                 type="button"
                 onClick={() => setDetailRow(null)}
@@ -595,13 +594,9 @@ export function MovimientosRecintosView({
               >
                 Cerrar
               </button>
-              <button
-                type="button"
-                onClick={() => openReceipt(detailRow.movimientoId)}
-                className="flex min-h-[44px] items-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-violet-800"
-              >
-                Imprimir
-              </button>
+              <AsignacionPrintButtons
+                onPrint={(soloEquipos) => openReceipt(detailRow.movimientoId, soloEquipos)}
+              />
             </div>
           </div>
         </ModalFrame>

@@ -74,3 +74,39 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     expect(screen.getByText(/Movimientos listados: 2/)).toBeTruthy();
   });
 });
+
+describe("Modalidades de impresión", () => {
+  it("incluye equipos y artículos en el listado completo", async () => {
+    findMany.mockResolvedValue([
+      {
+        ...movimiento(1, "Interno a la Unidad - Recinto mixto"),
+        articulos: [
+          { articulo: { nombre: "Resma", tipo: "OFICINA" }, cantidad: 2 },
+          { articulo: { nombre: "Detergente", tipo: "LIMPIEZA" }, cantidad: 3 },
+        ],
+      },
+    ]);
+    render(await ListadoAsignacionesPage({}));
+    expect(screen.getByText(/Equipo de prueba/)).toBeTruthy();
+    expect(screen.getByText(/Resma/)).toBeTruthy();
+    expect(screen.getByText(/Detergente/)).toBeTruthy();
+  });
+
+  it("omite artículos y movimientos sin equipos en la variante filtrada", async () => {
+    const articulos = [
+      { articulo: { nombre: "Resma", tipo: "OFICINA" }, cantidad: 2 },
+      { articulo: { nombre: "Detergente", tipo: "LIMPIEZA" }, cantidad: 3 },
+    ];
+    findMany.mockResolvedValue([
+      { ...movimiento(1, "Interno a la Unidad - Recinto mixto"), articulos },
+      { ...movimiento(2, "Entidad solo artículos"), equipos: [], articulos },
+    ]);
+    render(await ListadoAsignacionesPage({ searchParams: Promise.resolve({ soloEquipos: "1" }) }));
+    expect(screen.getByText(/Solo equipos/)).toBeTruthy();
+    expect(screen.getByText(/Equipo de prueba/)).toBeTruthy();
+    expect(screen.queryByText(/Resma/)).toBeNull();
+    expect(screen.queryByText(/Detergente/)).toBeNull();
+    expect(screen.queryByText(/Entidad solo artículos/)).toBeNull();
+    expect(screen.getByText(/Movimientos listados: 1/)).toBeTruthy();
+  });
+});
