@@ -178,20 +178,18 @@ await s3.send(
     Key: "generated/cat.jpg",
     Body: fileBuffer,
     ContentType: "image/jpeg",
-  }),
+  })
 );
 
 // Download
-const res = await s3.send(
-  new GetObjectCommand({ Bucket: BUCKET, Key: "generated/cat.jpg" }),
-);
+const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: "generated/cat.jpg" }));
 const bytes = await res.Body?.transformToByteArray();
 
 // Presigned GET — share without exposing credentials
 const url = await getSignedUrl(
   s3,
   new GetObjectCommand({ Bucket: BUCKET, Key: "generated/cat.jpg" }),
-  { expiresIn: 3600 },
+  { expiresIn: 3600 }
 );
 ```
 

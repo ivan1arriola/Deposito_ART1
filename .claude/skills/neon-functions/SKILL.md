@@ -221,11 +221,11 @@ functions: {
 }
 ```
 
-| `required` | Unset deploying the default branch | Unset deploying another branch | Unset in `neon dev` | `parseEnv(config, slug).function` |
-| --- | --- | --- | --- | --- |
-| `true` | fails before any change | fails before any change | fails before any function starts | `string` |
-| `"default-branch"` | fails before any change | removed from the deployment | runs without it | `string \| undefined` |
-| `false` | removed from the deployment | removed from the deployment | runs without it | `string \| undefined` |
+| `required`         | Unset deploying the default branch | Unset deploying another branch | Unset in `neon dev`              | `parseEnv(config, slug).function` |
+| ------------------ | ---------------------------------- | ------------------------------ | -------------------------------- | --------------------------------- |
+| `true`             | fails before any change            | fails before any change        | fails before any function starts | `string`                          |
+| `"default-branch"` | fails before any change            | removed from the deployment    | runs without it                  | `string \| undefined`             |
+| `false`            | removed from the deployment        | removed from the deployment    | runs without it                  | `string \| undefined`             |
 
 An undefined or empty value counts as unset; put a fallback in `value` (`process.env.X ?? "1"`). `"default-branch"` is the branch Neon marks as default, not a branch name. Add `onUndefined: "skip"` to a `required: false` or `"default-branch"` variable to keep its deployed value instead of removing it, for a value set with `neon functions deploy --env`. Keys `neon.ts` does not declare are left alone.
 
@@ -465,7 +465,7 @@ app.get(
     onMessage(event, ws) {
       ws.send(`echo: ${event.data}`);
     },
-  })),
+  }))
 );
 
 export default app;
@@ -512,10 +512,9 @@ async function poll() {
   if (polling || clients.size === 0) return; // guard overlap; no clients → no query → compute can scale to zero
   polling = true;
   try {
-    const { rows } = await pool.query(
-      "SELECT id, payload FROM events WHERE id > $1 ORDER BY id",
-      [lastId],
-    );
+    const { rows } = await pool.query("SELECT id, payload FROM events WHERE id > $1 ORDER BY id", [
+      lastId,
+    ]);
     for (const { id, payload } of rows) {
       lastId = id;
       for (const socket of clients) {
@@ -574,10 +573,7 @@ listener.on("notification", (msg) => {
 
 // Broadcast by NOTIFYing through the pool — every isolate's listener fires.
 function broadcast(event: unknown) {
-  return pool.query("SELECT pg_notify($1, $2)", [
-    CHANNEL,
-    JSON.stringify(event),
-  ]);
+  return pool.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify(event)]);
 }
 ```
 
@@ -605,8 +601,7 @@ async function connect() {
     /* apply the event */
   };
   ws.onclose = () => {
-    if (!closed)
-      timer = setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000));
+    if (!closed) timer = setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000));
   };
   ws.onerror = () => ws.close(); // let onclose drive the retry
 }
@@ -629,10 +624,7 @@ export default {
       new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(encoder.encode("data: hello\n\n"));
-          t = setInterval(
-            () => controller.enqueue(encoder.encode(": ping\n\n")),
-            25_000,
-          );
+          t = setInterval(() => controller.enqueue(encoder.encode(": ping\n\n")), 25_000);
         },
         cancel() {
           clearInterval(t); // fires when the client disconnects
@@ -643,7 +635,7 @@ export default {
           "Content-Type": "text/event-stream",
           "Cache-Control": "no-cache, no-transform",
         },
-      },
+      }
     );
   },
 };
@@ -672,8 +664,8 @@ app.on(["GET", "DELETE"], "/mcp", (c) =>
       id: null,
     },
     405,
-    { Allow: "POST" },
-  ),
+    { Allow: "POST" }
+  )
 );
 
 app.post("/mcp", async (c) => {

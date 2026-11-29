@@ -35,14 +35,17 @@ export async function GET(request: Request) {
   if (binary.status === "conflict") {
     return NextResponse.json(
       {
-        error: "El catálogo vigente fue actualizado. Recarga la pantalla para acceder a la última revisión.",
+        error:
+          "El catálogo vigente fue actualizado. Recarga la pantalla para acceder a la última revisión.",
         currentRevision: binary.currentRevision,
       },
       { status: 409 }
     );
   }
 
-  const asciiFallback = binary.metadata.nombreArchivo.replace(/[^\x20-\x7E]+/g, "_").replace(/"/g, "");
+  const asciiFallback = binary.metadata.nombreArchivo
+    .replace(/[^\x20-\x7E]+/g, "_")
+    .replace(/"/g, "");
   const encodedFilename = encodeURIComponent(binary.metadata.nombreArchivo);
 
   return new NextResponse(new Uint8Array(binary.bytes), {

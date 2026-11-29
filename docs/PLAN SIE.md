@@ -10,11 +10,11 @@ Solo el rol `ADMIN` verá el desplegable **Subir o reemplazar catálogo**. Los u
 
 ## Vista previa e impresión
 
-| Formato | Vista directa | Al pulsar **Imprimir catálogo** |
-|---|---|---|
-| **PDF** | Navegación por páginas y zoom. | Abrir la impresión del PDF completo con sus páginas originales. |
+| Formato                    | Vista directa                                                                        | Al pulsar **Imprimir catálogo**                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **PDF**                    | Navegación por páginas y zoom.                                                       | Abrir la impresión del PDF completo con sus páginas originales.                                                                         |
 | **Excel `.xls` y `.xlsx`** | Selector de hojas visibles y tabla paginada con los valores mostrados en el archivo. | Preparar todas las hojas visibles en su orden original, con saltos de página para incluir las filas que no aparecen en la vista actual. |
-| **Word `.docx`** | Títulos, párrafos, listas y tablas en su orden original. | Preparar una versión imprimible de ese contenido. El diseño puede variar respecto de Word. |
+| **Word `.docx`**           | Títulos, párrafos, listas y tablas en su orden original.                             | Preparar una versión imprimible de ese contenido. El diseño puede variar respecto de Word.                                              |
 
 El botón abrirá el diálogo del navegador, desde el que se podrá imprimir o guardar como PDF. La vista de impresión excluirá los menús y controles de la app. Para Office usará A4, con orientación horizontal en Excel y vertical en Word. Si el contenido supera el límite de impresión del visor, la app avisará y ofrecerá **Descargar original** para imprimirlo completo desde Office.
 

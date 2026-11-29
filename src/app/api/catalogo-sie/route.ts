@@ -59,10 +59,7 @@ export async function POST(request: Request) {
   if (typeof revisionRaw === "string" && revisionRaw.trim().length > 0) {
     const parsed = Number(revisionRaw.trim());
     if (!Number.isInteger(parsed) || parsed < 0) {
-      return NextResponse.json(
-        { error: "El parámetro de revisión es inválido." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "El parámetro de revisión es inválido." }, { status: 400 });
     }
     expectedRevision = parsed;
   }

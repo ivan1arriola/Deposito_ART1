@@ -82,17 +82,13 @@
     "next-auth": "^4.24.13",
     "nodemailer": "^7.0.13",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^6.5.438",
     "pdfkit": "^0.21.0",
     "pg": "^8.20.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-pdf": "11.1.0",
-    "sanitize-html": "2.18.2",
     "sonner": "^2.0.8",
     "web-push": "^3.6.7",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "yauzl": "3.4.0"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

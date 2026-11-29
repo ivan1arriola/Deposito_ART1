@@ -60,7 +60,9 @@ export async function getCatalogoSieMetadata(): Promise<CatalogoSieMetadata | nu
   return row ? mapMetadata(row) : null;
 }
 
-export async function getCatalogoSieBinary(expectedRevision?: number | null): Promise<
+export async function getCatalogoSieBinary(
+  expectedRevision?: number | null
+): Promise<
   | { status: "not_found" }
   | { status: "conflict"; currentRevision: number }
   | { status: "ok"; metadata: CatalogoSieMetadata; bytes: Buffer }
@@ -118,8 +120,7 @@ export async function publishCatalogoSie(input: {
   actorUserId: string;
   expectedRevision?: number | null;
 }): Promise<
-  | { ok: true; metadata: CatalogoSieMetadata }
-  | { ok: false; status: 400 | 409; error: string }
+  { ok: true; metadata: CatalogoSieMetadata } | { ok: false; status: 400 | 409; error: string }
 > {
   const validated = validateCatalogoSieFile({
     fileName: input.fileName,

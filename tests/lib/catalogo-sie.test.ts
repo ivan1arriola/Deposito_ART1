@@ -6,12 +6,7 @@ import { validateCatalogoSieFile } from "@/lib/server/catalogo-sie/catalogo-sie-
 
 function createWorkbook(bookType: "biff8" | "xlsx"): Buffer {
   const book = XLSX.utils.book_new();
-  const sheet = XLSX.utils.aoa_to_sheet([
-    ["Código", "Cantidad"],
-    [42, 5],
-    [],
-    ["Ejemplo", 3],
-  ]);
+  const sheet = XLSX.utils.aoa_to_sheet([["Código", "Cantidad"], [42, 5], [], ["Ejemplo", 3]]);
   sheet.A2.z = "00000000";
   XLSX.utils.book_append_sheet(book, sheet, "Referencias");
   return XLSX.write(book, { type: "buffer", bookType });
