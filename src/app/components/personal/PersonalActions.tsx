@@ -26,7 +26,7 @@ type PersonalActionsProps = {
 };
 
 const actionClass =
-  "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800";
+  "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-1.5 text-[0.8rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
 
 export function PersonalActions({
   canWrite,
@@ -69,7 +69,7 @@ export function PersonalActions({
     <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
-        className={actionClass + " text-[var(--color-ejercito-blue)] hover:bg-blue-50"}
+        className={actionClass + " border border-[var(--military-600)] text-military-action hover:bg-military-subtle"}
         onClick={onOpenProfile}
         aria-label={personLabel ? "Ver ficha de " + personLabel : undefined}
       >
@@ -78,7 +78,7 @@ export function PersonalActions({
       {canWrite ? (
         <button
           type="button"
-          className={actionClass + " text-stone-800 hover:bg-stone-100"}
+          className={actionClass + " bg-military-action text-white hover:bg-military-nav"}
           onClick={onEntrega}
           aria-label={personLabel ? "Entrega a " + personLabel : undefined}
         >
@@ -142,7 +142,7 @@ export function PersonalActions({
                 onSelect();
               }}
               className={`min-h-[44px] ${
-                danger ? "text-[var(--color-ejercito-red)] data-[highlighted]:text-red-800" : ""
+                danger ? "text-status-error data-[highlighted]:text-status-error" : ""
               }`}
             >
               {label}
