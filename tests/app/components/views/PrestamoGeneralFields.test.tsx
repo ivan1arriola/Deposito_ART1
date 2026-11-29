@@ -58,3 +58,33 @@ describe("PrestamoGeneralFields", () => {
     }
   });
 });
+
+describe("Campos generales en edición administrativa", () => {
+  it("muestra fecha de devolución solo cuando está disponible y conserva su callback", () => {
+    const p = props();
+    const onReturnDate = vi.fn();
+    const { rerender } = render(<PrestamoGeneralFields {...p} />);
+    expect(screen.queryByRole("textbox", { name: /Fecha devolución/ })).toBeNull();
+    rerender(
+      <PrestamoGeneralFields
+        {...p}
+        returnDate={{ value: "", onChange: onReturnDate }}
+        showEstimatedPlaceholder={false}
+      />
+    );
+    const returnInput = screen.getByRole("textbox", { name: /Fecha devolución/ });
+    fireEvent.change(returnInput, { target: { value: "28112026" } });
+    expect(onReturnDate).toHaveBeenCalledWith("28/11/2026");
+    expect(p.onChange).not.toHaveBeenCalled();
+    const estimated = screen.getByLabelText("Fecha estimada devolución (texto)");
+    expect(estimated.getAttribute("placeholder")).toBeNull();
+    rerender(
+      <PrestamoGeneralFields
+        {...p}
+        returnDate={{ value: "28/11/2026", onChange: onReturnDate }}
+        saving
+      />
+    );
+    expect((returnInput as HTMLInputElement).disabled).toBe(true);
+  });
+});

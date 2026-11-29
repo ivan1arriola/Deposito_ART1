@@ -12,6 +12,8 @@ export function PrestamoGeneralFields({
   saving,
   fullWidthComments = false,
   commentsPlaceholder,
+  showEstimatedPlaceholder = true,
+  returnDate,
   onChange,
 }: PrestamoGeneralFieldsProps) {
   return (
@@ -25,12 +27,23 @@ export function PrestamoGeneralFields({
           className={fieldControlClass}
         />
       </FormField>
+      {returnDate ? (
+        <FormField label="Fecha devolución">
+          <DateTextInput
+            value={returnDate.value}
+            disabled={saving}
+            onChange={returnDate.onChange}
+            ariaLabel={`Fecha devolución. Maximo ${maxDate}`}
+            className={fieldControlClass}
+          />
+        </FormField>
+      ) : null}
       <FormField label="Fecha estimada devolución (texto)">
         <Input
           value={fechaEstimadaDevolucionTexto}
           disabled={saving}
           onChange={(event) => onChange("fechaEstimadaDevolucionTexto", event.target.value)}
-          placeholder="Ej: 10 dias, fin de campana, 2 semanas"
+          placeholder={showEstimatedPlaceholder ? "Ej: 10 dias, fin de campana, 2 semanas" : undefined}
         />
       </FormField>
       <div className={fullWidthComments ? "md:col-span-2" : undefined}>
