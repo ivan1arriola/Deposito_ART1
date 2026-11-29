@@ -84,6 +84,7 @@ export default function PasswordResetPage() {
           <form onSubmit={submit} className="mt-4 space-y-3">
             <input
               type="password"
+              autoComplete="new-password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               placeholder="Nueva contraseña"
@@ -91,6 +92,7 @@ export default function PasswordResetPage() {
             />
             <input
               type="password"
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               placeholder="Confirmar nueva contraseña"

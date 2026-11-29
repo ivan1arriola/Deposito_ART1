@@ -1885,6 +1885,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 placeholder="Contraseña (mín. 8)"
                 className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 type="password"
+                autoComplete="new-password"
               />
               <input
                 value={props.newPasswordConfirm}
@@ -1892,6 +1893,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                 placeholder="Repetir contraseña"
                 className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 type="password"
+                autoComplete="new-password"
               />
             </div>
             <input

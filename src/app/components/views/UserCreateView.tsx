@@ -137,6 +137,7 @@ export function UserCreateView({
                 placeholder="Contraseña (min. 8) *"
                 className="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
                 type="password"
+                autoComplete="new-password"
                 disabled={!isAdmin}
               />
               <input
@@ -145,6 +146,7 @@ export function UserCreateView({
                 placeholder="Repetir contraseña *"
                 className="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"
                 type="password"
+                autoComplete="new-password"
                 disabled={!isAdmin}
               />
             </div>

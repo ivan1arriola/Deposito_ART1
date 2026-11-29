@@ -104,6 +104,7 @@ function AscensoSargentoPanel({
         <input
           name="adminPassword"
           type="password"
+          autoComplete="current-password"
           value={adminPassword}
           onChange={(event) => setAdminPassword(event.target.value)}
           placeholder="Contraseña de administrador"
