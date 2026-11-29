@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { formatUruguayanCi } from "@/lib/ci";
-import type { RegistroDraft } from "@/types/forms";
 import { OperationalDialogHeader } from "./OperationalDialogHeader";
 import { OperationalDialog } from "./OperationalDialog";
 import { RegistroEquipoFields } from "./RegistroEquipoFields";
@@ -11,6 +9,7 @@ import { RegistroRecintoFields } from "./RegistroRecintoFields";
 import { RegistroExternoFields } from "./RegistroExternoFields";
 import { RegistroPersonalSelector } from "./RegistroPersonalSelector";
 import { RegistroEditorActions } from "./RegistroEditorActions";
+import { RegistroGeneralFields } from "./RegistroGeneralFields";
 import { deriveRegistroEditorState } from "./deriveRegistroEditorState";
 import type { RegistroEditorModalProps } from "./RegistroEditorModalProps";
 
@@ -102,45 +101,18 @@ export function RegistroEditorModal({
         </p>
       ) : null}
 
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {!isRectificacion ? (
-          <label className="text-xs text-stone-700 sm:col-span-2">
-            Tipo de destinatario
-            <select
-              value={draft.destinatarioTipo}
-              disabled={saving}
-              onChange={(event) =>
-                onDestinatarioTipoChange(event.target.value as RegistroDraft["destinatarioTipo"])
-              }
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            >
-              <option value="PERSONAL">Personal</option>
-              {draft.tipo === "ASIGNACION" ? <option value="RECINTO">Recinto</option> : null}
-              {draft.tipo === "ASIGNACION" ? <option value="EXTERNO">Externo</option> : null}
-            </select>
-          </label>
-        ) : null}
-        <label className="text-xs text-stone-700">
-          Fecha
-          <DateTextInput
-            value={draft.fecha}
-            disabled={saving}
-            onChange={onDateChange}
-            ariaLabel={`Fecha del movimiento. Maximo ${maxFechaIngreso}`}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          />
-        </label>
-        <label className="text-xs text-stone-700">
-          Comentarios (opcional)
-          <input
-            value={draft.comentarios}
-            disabled={saving}
-            onChange={(event) => onComentariosChange(event.target.value)}
-            placeholder="Detalle breve"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          />
-        </label>
-      </div>
+      <RegistroGeneralFields
+        tipo={draft.tipo}
+        destinatarioTipo={draft.destinatarioTipo}
+        fecha={draft.fecha}
+        comentarios={draft.comentarios}
+        maxFechaIngreso={maxFechaIngreso}
+        isRectificacion={isRectificacion}
+        saving={saving}
+        onDestinatarioTipoChange={onDestinatarioTipoChange}
+        onDateChange={onDateChange}
+        onComentariosChange={onComentariosChange}
+      />
 
       {showRecintoFields ? (
         <RegistroRecintoFields
