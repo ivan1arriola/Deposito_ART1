@@ -27,3 +27,7 @@ HomeMobileHeader y AppShellSidebar comparten AppShellBrand y NavigationIconButto
 ### Composite de navegación
 
 La configuración declara un árbol de NavigationNode (vista, documento o grupo), con identificadores estables entre hermanos. NavigationTree renderiza los nodos recursivamente; navigation.tree.ts filtra permisos visuales y deriva la vista activa sin mutar la configuración. Los nuevos destinos se agregan a la configuración, no mediante bloques JSX repetidos. Alta de personal conserva una región destacada independiente. Los permisos de interfaz nunca sustituyen la autorización del servidor. Las pruebas cubren orden, permisos y grupos anidados; la validación visual sigue siendo obligatoria.
+
+## Catálogo e inventario
+
+Consultar [COMPONENT-CATALOG.md](COMPONENT-CATALOG.md), [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md) y [MIGRATION-PLAN.md](MIGRATION-PLAN.md) para reutilización, diagnóstico automatizado y orden de migración.

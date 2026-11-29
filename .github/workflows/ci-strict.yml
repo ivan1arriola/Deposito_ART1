@@ -56,6 +56,24 @@ jobs:
           fi
           node scripts/check-antipatterns.mjs "$BASE_SHA"
 
+      - name: Component inventory self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run components:scan:test
+
+      - name: Component inventory (diagnostic)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        id: component_inventory
+        run: |
+          node scripts/component-inventory.mjs --out reports/components.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload component inventory
+        if: ${{ !cancelled() && steps.component_inventory.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-inventory
+          path: reports/components.json
+          if-no-files-found: error
+
       - name: Dependency Cruiser architecture check
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run dep:check

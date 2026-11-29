@@ -23,6 +23,8 @@
     "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:pdf": "playwright test tests/e2e/print-a4-pdf.spec.ts",
+    "components:scan": "node scripts/component-inventory.mjs",
+    "components:scan:test": "node scripts/component-inventory.mjs --self-test",
     "refactor:scan": "node scripts/refactor-metrics.mjs",
     "refactor:scan:json": "node scripts/refactor-metrics.mjs --format json --out reports/refactor-metrics.json",
     "refactor:gate": "node scripts/refactor-metrics.mjs --fail-on-high-risk",
