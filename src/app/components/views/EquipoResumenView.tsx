@@ -5,6 +5,7 @@ import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import type { EquipoResumenData } from "@/types/views";
 import { LoadingInline } from "@/app/components/shared";
 import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { StateMessage } from "@/components/ui/StateMessage";
 
 type EquipoResumenViewProps = {
@@ -45,23 +46,18 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-stone-900">
-              Resumen de equipo en baterías
-            </h2>
-            <p className="mt-1 text-xs text-stone-600">
-              Muestra cómo está distribuido cada equipo entre las baterías. Filas por equipo y
-              columnas por batería, con una última columna para el total de la unidad.
-            </p>
-          </div>
-          <SummaryRefreshButton
-            loading={loading}
-            onReload={onReload}
-            label={data ? "Actualizar resumen" : "Cargar resumen"}
-          />
-        </div>
+      <article className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6">
+        <ScreenHeader
+          title="Resumen de equipo en baterías"
+          description="Muestra cómo está distribuido cada equipo entre las baterías. Filas por equipo y columnas por batería, con una última columna para el total de la unidad."
+          actions={
+            <SummaryRefreshButton
+              loading={loading}
+              onReload={onReload}
+              label={data ? "Actualizar resumen" : "Cargar resumen"}
+            />
+          }
+        />
         {error ? (
           <StateMessage kind="error" className="mt-3">
             {error}

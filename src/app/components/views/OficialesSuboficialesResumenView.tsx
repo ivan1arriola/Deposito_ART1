@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { tallasMap } from "@/lib/form-mappers";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
 import type { OficialSuboficial, TipoOficialSuboficial } from "@/types/entities";
@@ -60,14 +61,12 @@ export function OficialesSuboficialesResumenView({
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-stone-900">{`Resumen de talles de ${typeLabel}`}</h2>
-            <p className="mt-1 text-xs text-stone-600">{`Tabla consolidada por prenda y talla para ${typeLabel}.`}</p>
-          </div>
-          <SummaryRefreshButton loading={loading} onReload={onReload} />
-        </div>
+      <article className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6">
+        <ScreenHeader
+          title={`Resumen de talles de ${typeLabel}`}
+          description={`Tabla consolidada por prenda y talla para ${typeLabel}.`}
+          actions={<SummaryRefreshButton loading={loading} onReload={onReload} />}
+        />
       </article>
 
       <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
