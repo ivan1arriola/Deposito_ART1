@@ -6,6 +6,7 @@ import type {
 import { parseExcelWorkbook } from "./parseExcelWorkbook";
 import { parseDocxDocument } from "./parseDocxDocument";
 import { validateCatalogoPdf } from "./validateCatalogoPdf";
+import { validateOfficeArchive } from "./validateOfficeArchive";
 
 export { parseExcelWorkbook } from "./parseExcelWorkbook";
 
@@ -14,6 +15,9 @@ export async function renderCatalogoSieVista(input: {
   bytes: Buffer;
   metadata: CatalogoSieMetadata;
 }): Promise<CatalogoSieVistaPayload> {
+  if (input.extension === "xlsx" || input.extension === "docx") {
+    await validateOfficeArchive(input.bytes, input.extension);
+  }
   if (input.extension === "pdf") {
     return {
       kind: "pdf",
@@ -46,6 +50,9 @@ export async function probeCatalogoSieParsable(
   extension: CatalogoSieExtension,
   bytes: Buffer
 ): Promise<void> {
+  if (extension === "xlsx" || extension === "docx") {
+    await validateOfficeArchive(bytes, extension);
+  }
   if (extension === "pdf") {
     await validateCatalogoPdf(bytes);
     return;
