@@ -1,5 +1,5 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
-export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
-  variant?: "primary" | "secondary";
+export interface ButtonProps extends ComponentPropsWithRef<"button"> {
+  variant?: "primary" | "secondary" | "danger";
 }
