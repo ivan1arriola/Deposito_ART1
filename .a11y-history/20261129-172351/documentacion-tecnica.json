@@ -1,8 +1,6 @@
 {
   "skill": "markdown-scanner",
-  "scope": [
-    "docs/technical/DOCUMENTACION-TECNICA.md"
-  ],
+  "scope": ["docs/technical/DOCUMENTACION-TECNICA.md"],
   "findings": [],
   "passed": [
     "Domain 1: Descriptive links",
