@@ -44,7 +44,10 @@ export function PersonalTableDesktop({
 }: PersonalTableDesktopProps) {
   return (
     <div className="hidden overflow-x-auto @min-[53rem]:block">
-      <table aria-label="Personal subalterno" className="w-full min-w-[53rem] table-fixed text-left text-[1rem]">
+      <table
+        aria-label="Personal subalterno"
+        className="w-full min-w-[53rem] table-fixed text-left text-[1rem]"
+      >
         <colgroup>
           <col className="w-[22%]" />
           <col className="w-[12%]" />

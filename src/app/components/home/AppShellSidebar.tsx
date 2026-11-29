@@ -113,7 +113,11 @@ export function AppShellSidebar({
               <NavigationIconButton onClick={onReload} aria-label="Recargar" title="Recargar">
                 <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
               </NavigationIconButton>
-              <NavigationIconButton onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
+              <NavigationIconButton
+                onClick={onLogout}
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+              >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               </NavigationIconButton>
             </div>
