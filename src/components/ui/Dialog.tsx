@@ -44,19 +44,13 @@ export function Dialog({ open, ...props }: ComponentPropsWithoutRef<typeof Dialo
 export const DialogTitle = DialogPrimitive.Title;
 export const DialogDescription = DialogPrimitive.Description;
 
-type DialogVariant =
-  | "modal"
-  | "operational"
-  | "search"
-  | "drawer-left"
-  | "drawer-bottom"
-  | "navigation";
+type DialogVariant = keyof typeof CONTENT_CLASSES;
 
 type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   variant?: DialogVariant;
 };
 
-const CONTENT_CLASSES: Record<DialogVariant, string> = {
+const CONTENT_CLASSES = {
   modal:
     "fixed left-1/2 top-1/2 z-[1250] w-[calc(100%-24px)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--color-neutral-300)] bg-white p-5 shadow-[var(--shadow-md)] focus:outline-none",
   operational:
