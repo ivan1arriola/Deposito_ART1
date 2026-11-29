@@ -5,10 +5,7 @@ import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  runSieDocumentWorker,
-  SieWorkerCapacityError,
-} from "../../scripts/runSieDocumentWorker";
+import { runSieDocumentWorker, SieWorkerCapacityError } from "../../scripts/runSieDocumentWorker";
 
 const directory = mkdtempSync(join(tmpdir(), "sie-worker-"));
 const bundle = join(directory, "worker.cjs");
@@ -61,9 +58,7 @@ describe("Procesamiento documental aislado (piloto)", () => {
     const second = runSieDocumentWorker(stuck, request, 500);
     const settled = Promise.allSettled([first, second]);
 
-    await expect(runSieDocumentWorker(stuck, request)).rejects.toBeInstanceOf(
-      SieWorkerCapacityError
-    );
+    await expect(runSieDocumentWorker(stuck, request)).rejects.toBeInstanceOf(SieWorkerCapacityError);
     expect(await settled).toMatchObject([{ status: "rejected" }, { status: "rejected" }]);
 
     const pdf = await PDFDocument.create();

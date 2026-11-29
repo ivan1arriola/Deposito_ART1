@@ -6,7 +6,6 @@ El empaquetado explícito evita depender de un cargador TypeScript en producció
 
 Este PR no cambia todavía las rutas HTTP. Antes de activar el worker se requiere verificar el trazado del archivo generado en Next.js/Vercel, el presupuesto de concurrencia y el manejo HTTP de errores de infraestructura. Los límites del worker no son un límite absoluto de memoria nativa ni un sandbox de seguridad. Se conservan los límites de archivos Office ya introducidos. No hay cambios de esquema ni de inventario.
 
-
 ## Presupuesto de concurrencia
 
 El piloto admite un máximo de dos workers activos por instancia del proceso Node.js. Una tercera solicitud se rechaza inmediatamente con `SieWorkerCapacityError`, sin cola ni retención de archivos. El cupo se libera al terminar el worker, también ante errores o timeout. El límite es provisional: se debe medir el consumo real y ajustar antes de habilitar las rutas HTTP. No constituye un límite global entre instancias de Vercel. La integración HTTP deberá convertir la saturación en una respuesta 503 sin alterar el catálogo vigente.
