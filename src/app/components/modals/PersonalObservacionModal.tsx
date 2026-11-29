@@ -6,7 +6,8 @@ import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { LoadingInline, SmallActionButton } from "@/app/components/shared";
 import type { PersonalObservacion } from "@/types/entities";
 import type { PersonalObservacionDraft } from "@/app/types/home";
-import { ModalFrame } from "./ModalFrame";
+import { OperationalDialog } from "./OperationalDialog";
+import { OperationalDialogHeader } from "./OperationalDialogHeader";
 
 type PersonalObservacionModalProps = {
   draft: PersonalObservacionDraft | null;
@@ -36,24 +37,22 @@ export function PersonalObservacionModal({
   if (!draft) return null;
 
   return (
-    <ModalFrame onClose={onClose} size="lg" closeOnBackdrop={false}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold text-stone-900">
-            {draft.observacionId ? "Editar Observación" : "Registrar Observación"}
-          </h3>
-          <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
-          <p className="text-xs font-medium text-stone-700">{`Subalterno: ${draft.nombre}`}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="rounded bg-stone-600 px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Cerrar
-        </button>
-      </div>
+    <OperationalDialog
+      description="Observaciones registradas de la persona"
+      onClose={onClose}
+      size="lg"
+      busy={saving}
+      closeOnBackdrop={false}
+      closeOnEscape={false}
+    >
+      <OperationalDialogHeader
+        title={draft.observacionId ? "Editar Observación" : "Registrar Observación"}
+        onClose={onClose}
+        busy={saving}
+      >
+        <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
+        <p className="text-xs font-medium text-stone-700">{`Subalterno: ${draft.nombre}`}</p>
+      </OperationalDialogHeader>
 
       {saving || draft.loading ? (
         <div className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2">
@@ -198,6 +197,6 @@ export function PersonalObservacionModal({
           </div>
         </div>
       </div>
-    </ModalFrame>
+    </OperationalDialog>
   );
 }
