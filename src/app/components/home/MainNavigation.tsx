@@ -1,24 +1,14 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, UserPlus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/Tooltip";
 import type { MainView } from "@/types/views";
 import { NavigationButton } from "./navigation/NavigationButton";
-import { NavigationGroup } from "./navigation/NavigationGroup";
+import { NavigationTree } from "./navigation/NavigationTree";
+import { visibleNavigation } from "./navigation/navigation.tree";
 import { NavigationIconButton } from "./navigation/NavigationIconButton";
-import {
-  articuloViews,
-  configViews,
-  createViews,
-  etiquetadoViews,
-  icons,
-  oficialesViews,
-  personalViews,
-  prestamosViews,
-  stockViews,
-  tallasResumenViews,
-} from "./navigation/navigation.config";
+import { highlightedNavigation, icons, navigationTree } from "./navigation/navigation.config";
 import type { MainNavigationProps } from "./navigation/navigation.types";
 
 export function MainNavigation({
@@ -34,16 +24,9 @@ export function MainNavigation({
   const isMobileViewport = useMediaQuery("(max-width: 899.95px)");
   const effectiveCollapsed = isMobileViewport ? false : collapsed;
 
-  const isDashboardView = activeView === "dashboard";
-  const filteredStockViews = stockViews.filter((equipo) => (equipo.writeOnly ? canWrite : true));
-  const filteredPrestamosViews = prestamosViews.filter((equipo) =>
-    equipo.writeOnly ? canWrite : true
-  );
-  const filteredCreateViews = createViews.filter((equipo) => (equipo.adminOnly ? isAdmin : true));
-  const filteredArticuloViews = articuloViews.filter(
-    (equipo) => (equipo.adminOnly ? isAdmin : true) && (equipo.writeOnly ? canWrite : true)
-  );
-  const filteredConfigViews = configViews.filter((equipo) => (equipo.adminOnly ? isAdmin : true));
+  const permissions = { canWrite, isAdmin };
+  const visibleNodes = visibleNavigation(navigationTree, permissions);
+  const highlightedNodes = visibleNavigation([highlightedNavigation], permissions);
 
   function closeAllMenus() {
     onSetConfigViews(false);
@@ -103,219 +86,21 @@ export function MainNavigation({
             </Tooltip>
           )}
 
-          <Tooltip open={effectiveCollapsed ? undefined : false}>
-            <TooltipTrigger asChild>
-              <NavigationButton
-                active={isDashboardView}
-                collapsed={effectiveCollapsed}
-                aria-label="Página Principal"
-                onClick={() => handleSelectView("dashboard")}
-              >
-                {icons.dashboard}
-                {!effectiveCollapsed && <span>Página Principal</span>}
-              </NavigationButton>
-            </TooltipTrigger>
-            <TooltipContent side="right">Página Principal</TooltipContent>
-          </Tooltip>
-
-          <NavigationGroup
-            title="Personal"
-            icon={icons.personal}
+          <NavigationTree
+            nodes={visibleNodes}
+            activeView={activeView}
             collapsed={effectiveCollapsed}
-            hasActiveChild={personalViews.some((equipo) => equipo.view === activeView)}
-          >
-            {personalViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Oficiales"
-            icon={icons.oficiales}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={oficialesViews.some((equipo) => equipo.view === activeView)}
-          >
-            {oficialesViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Stock"
-            icon={icons.stock}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={filteredStockViews.some((equipo) => equipo.view === activeView)}
-          >
-            {filteredStockViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Etiquetado"
-            icon={icons.etiquetado}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={etiquetadoViews.some((equipo) => equipo.view === activeView)}
-          >
-            {etiquetadoViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Resumen de tallas"
-            icon={icons.resumen}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={tallasResumenViews.some((equipo) => equipo.view === activeView)}
-          >
-            {tallasResumenViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Préstamos"
-            icon={icons.prestamos}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={filteredPrestamosViews.some((equipo) => equipo.view === activeView)}
-          >
-            {filteredPrestamosViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Artículos"
-            icon={icons.stock}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={filteredArticuloViews.some((equipo) => equipo.view === activeView)}
-          >
-            {filteredArticuloViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup
-            title="Configuración"
-            icon={icons.config}
-            collapsed={effectiveCollapsed}
-            hasActiveChild={filteredConfigViews.some((equipo) => equipo.view === activeView)}
-          >
-            {filteredConfigViews.map((equipo) => (
-              <NavigationButton
-                key={equipo.view}
-                nested
-                active={activeView === equipo.view}
-                onClick={() => handleSelectView(equipo.view)}
-              >
-                {equipo.icon}
-                <span className="min-w-0 break-words">{equipo.label}</span>
-              </NavigationButton>
-            ))}
-          </NavigationGroup>
-
-          <NavigationGroup title="Manuales" icon={icons.prestamos} collapsed={effectiveCollapsed}>
-            <NavigationButton
-              nested
-              onClick={() =>
-                window.open("/docs/manual-usuario-final.pdf", "_blank", "noopener,noreferrer")
-              }
-            >
-              {icons.prestamos}
-              <span className="min-w-0 break-words">Manual de Usuario Final</span>
-            </NavigationButton>
-            <NavigationButton
-              nested
-              onClick={() =>
-                window.open(
-                  "/docs/presentacion-producto-deposito-art1.pdf",
-                  "_blank",
-                  "noopener,noreferrer"
-                )
-              }
-            >
-              {icons.prestamos}
-              <span className="min-w-0 break-words">Presentación del Producto</span>
-            </NavigationButton>
-          </NavigationGroup>
+            onSelectView={handleSelectView}
+          />
         </div>
-        {canWrite ? (
+        {highlightedNodes.length > 0 ? (
           <div className="max-h-[40dvh] shrink-0 overflow-y-auto border-t border-military-muted p-2">
-            <NavigationGroup
-              title="Alta de personal"
-              highlighted
-              icon={<UserPlus className="h-5 w-5 shrink-0" aria-hidden="true" />}
+            <NavigationTree
+              nodes={highlightedNodes}
+              activeView={activeView}
               collapsed={effectiveCollapsed}
-              hasActiveChild={filteredCreateViews.some((equipo) => equipo.view === activeView)}
-            >
-              {filteredCreateViews.map((equipo) => (
-                <NavigationButton
-                  key={equipo.view}
-                  nested
-                  active={activeView === equipo.view}
-                  onClick={() => handleSelectView(equipo.view)}
-                >
-                  {equipo.icon}
-                  <span className="min-w-0 break-words">{equipo.label}</span>
-                </NavigationButton>
-              ))}
-            </NavigationGroup>
+              onSelectView={handleSelectView}
+            />
           </div>
         ) : null}
       </div>
