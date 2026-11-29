@@ -144,17 +144,20 @@ describe("caracterización del contrato de inventario", () => {
     });
   });
 
-  it.each([401, 403])("rechaza solicitudes con estado %i antes de consultar datos", async (status) => {
-    mocks.authorize.mockResolvedValue({
-      ok: false,
-      response: NextResponse.json({ error: "Acceso denegado" }, { status }),
-    });
+  it.each([401, 403])(
+    "rechaza solicitudes con estado %i antes de consultar datos",
+    async (status) => {
+      mocks.authorize.mockResolvedValue({
+        ok: false,
+        response: NextResponse.json({ error: "Acceso denegado" }, { status }),
+      });
 
-    const response = await GET(request());
-    expect(response.status).toBe(status);
-    expect(mocks.authorize).toHaveBeenCalledWith(expect.any(Request), "read_data");
-    expect(mocks.findMany).not.toHaveBeenCalled();
-    expect(mocks.queryRaw).not.toHaveBeenCalled();
-    expect(mocks.compatibility).not.toHaveBeenCalled();
-  });
+      const response = await GET(request());
+      expect(response.status).toBe(status);
+      expect(mocks.authorize).toHaveBeenCalledWith(expect.any(Request), "read_data");
+      expect(mocks.findMany).not.toHaveBeenCalled();
+      expect(mocks.queryRaw).not.toHaveBeenCalled();
+      expect(mocks.compatibility).not.toHaveBeenCalled();
+    }
+  );
 });
