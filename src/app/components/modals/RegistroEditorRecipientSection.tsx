@@ -32,7 +32,7 @@ export function RegistroEditorRecipientSection(props: RegistroEditorRecipientSec
           onApellidosChange={props.onRecintoResponsableApellidoChange}
         />
       ) : null}
-  
+
       {showExternoFields ? (
         <RegistroExternoFields
           grado={draft.destinatarioExternoGrado}
@@ -48,7 +48,7 @@ export function RegistroEditorRecipientSection(props: RegistroEditorRecipientSec
           onUnidadChange={props.onDestinatarioExternoUnidadDestinoChange}
         />
       ) : null}
-  
+
       {canIncludeFueraDeHoja ? (
         <label className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <input
@@ -61,7 +61,7 @@ export function RegistroEditorRecipientSection(props: RegistroEditorRecipientSec
           <span>Incluir equipos fuera de hoja de entrega (no visibles en la hoja estándar).</span>
         </label>
       ) : null}
-  
+
       {showPersonalDestinatarios ? (
         <RegistroPersonalSelector
           personal={props.personalFiltrado}
