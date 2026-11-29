@@ -154,3 +154,7 @@ Esta versión formaliza reglas; no modifica pantallas ni activa tema oscuro o ga
 ### Navegación lateral: ajuste aprobado
 
 Página principal al comienzo, Alta de personal en zona fija separada encima de la sesión, solo con permiso de escritura. Sin resumen del sistema en el sidebar. Cabecera y sesión compactas; navegación desplazable con filas de 48 px y separación de 4 px. El dorado identifica la vista activa; Alta de personal usa fondo oliva sin borde dorado. Mantener orden y permisos de los demás grupos.
+
+### Navbar móvil
+
+Comparte identidad institucional con el sidebar mediante AppShellBrand. Fondo profundo, texto blanco y auxiliar militar claro, altura mínima 64 px, controles de 44 × 44 px con iconos Lucide de 24 px, radio de control y foco dorado. Visible por debajo de 900 px, sticky superior, sin sombras decorativas ni gradientes. Mantener identidad constante entre vistas, búsqueda y menú accesibles por teclado.
