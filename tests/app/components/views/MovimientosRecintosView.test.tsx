@@ -108,6 +108,24 @@ describe("MovimientosRecintosView (#16 y artículos/anuladas)", () => {
       "noopener,noreferrer"
     );
 
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: "Imprimir recibo de asignación Batería A (solo equipos)",
+      })[0]
+    );
+    expect(openSpy).toHaveBeenLastCalledWith(
+      "/api/registros/101/recibo?soloEquipos=1",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir listado" }));
+    expect(openSpy).toHaveBeenLastCalledWith("/listado-asignaciones?autoprint=1", "_blank");
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir listado (solo equipos)" }));
+    expect(openSpy).toHaveBeenLastCalledWith(
+      "/listado-asignaciones?autoprint=1&soloEquipos=1",
+      "_blank"
+    );
+
     fireEvent.click(anularBtn);
     expect(onDelete).toHaveBeenCalledWith("101", "2026-11-27", "Batería A", expect.any(Function));
 
