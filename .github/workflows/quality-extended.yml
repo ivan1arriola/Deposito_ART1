@@ -16,7 +16,6 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/deposito_quality"
   NEXTAUTH_URL: "http://127.0.0.1:3005"
-  NEXTAUTH_SECRET: "quality-ci-synthetic-not-for-production-0123456789"
 
 jobs:
   architecture:
@@ -94,7 +93,7 @@ jobs:
       - run: npm run prisma:generate
       - name: Expanded coverage by module
         id: coverage
-        run: npx --no-install vitest run --config vitest.quality.config.ts --coverage
+        run: npx --no-install vitest run --config vitest.quality.config.mjs --coverage
       - name: Changed executable lines (90 percent)
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         run: |
@@ -179,7 +178,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate Actions workflows
-        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
 
   secrets:
     name: New secret detection (Gitleaks)
@@ -228,6 +227,9 @@ jobs:
           npm run prisma:generate
           (cd "$RUNNER_TEMP/quality-base" && npm ci && npm run prisma:generate)
           npx --no-install playwright install --with-deps chromium
+      - name: Configure ephemeral test authentication
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: printf 'NEXTAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Build production artifacts for base and head
         id: build
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

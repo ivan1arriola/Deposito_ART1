@@ -32,7 +32,7 @@ const [base, input] = process.argv.slice(2);
 assert.match(base ?? "", /^[0-9a-f]{40}$/i);
 const coverage = JSON.parse(readFileSync(input, "utf8"));
 const files = new Map(Object.entries(coverage).map(([name, data]) => [relative(process.cwd(), name), data]));
-const changed = git("diff", "--name-only", "-z", "--diff-filter=AM", base, "HEAD", "--", "src")
+const changed = git("diff", "--name-only", "-z", "--diff-filter=AM", "--no-renames", base, "HEAD", "--", "src")
   .split("\0")
   .filter((path) => /\.tsx?$/.test(path) && !path.startsWith("src/generated/") && !path.endsWith(".d.ts"));
 const areas = {};
