@@ -34,10 +34,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const asciiFallback = binary.metadata.nombreArchivo
-    .replace(/[^\x20-\x7E]+/g, "_")
-    .replace(/"/g, "");
-  const encodedFilename = encodeURIComponent(binary.metadata.nombreArchivo);
+  const filename = binary.metadata.nombreArchivo;
+  const asciiFallback = filename.replace(/[^\x20-\x7E]+/g, "_").replace(/"/g, "");
+  const encodedFilename = encodeURIComponent(filename);
 
   return new NextResponse(new Uint8Array(binary.bytes), {
     status: 200,

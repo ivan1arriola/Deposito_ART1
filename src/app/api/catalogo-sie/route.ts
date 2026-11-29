@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/auth";
-import { getCatalogoSieMetadata, publishCatalogoSie } from "@/lib/server/catalogo-sie/catalogo-sie-service";
+import { getCatalogoSieMetadata } from "@/lib/server/catalogo-sie/catalogo-sie-service";
+import { publishCatalogoSie } from "@/lib/server/catalogo-sie/catalogo-sie-service";
 import { CATALOGO_SIE_MAX_BYTES } from "@/lib/server/catalogo-sie/catalogo-sie-validation";
 import { isAdminRole } from "@/lib/user-role";
 

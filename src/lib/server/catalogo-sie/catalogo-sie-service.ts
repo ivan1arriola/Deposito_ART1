@@ -60,11 +60,14 @@ export async function getCatalogoSieMetadata(): Promise<CatalogoSieMetadata | nu
   return row ? mapMetadata(row) : null;
 }
 
-export async function getCatalogoSieBinary(expectedRevision?: number | null): Promise<
+type CatalogoBinaryResult =
   | { status: "not_found" }
   | { status: "conflict"; currentRevision: number }
-  | { status: "ok"; metadata: CatalogoSieMetadata; bytes: Buffer }
-> {
+  | { status: "ok"; metadata: CatalogoSieMetadata; bytes: Buffer };
+
+export async function getCatalogoSieBinary(
+  expectedRevision?: number | null
+): Promise<CatalogoBinaryResult> {
   const row = await prisma.catalogoSie.findUnique({
     where: { catalogoId: 1 },
     select: {
@@ -109,15 +112,18 @@ export class RevisionConflictError extends Error {
   }
 }
 
-export async function publishCatalogoSie(input: {
+type PublishCatalogoInput = {
   fileName: string;
   bytes: Buffer;
   actorUserId: string;
   expectedRevision?: number | null;
-}): Promise<
+};
+
+type PublishCatalogoResult =
   | { ok: true; metadata: CatalogoSieMetadata }
-  | { ok: false; status: 400 | 409; error: string }
-> {
+  | { ok: false; status: 400 | 409; error: string };
+
+export async function publishCatalogoSie(input: PublishCatalogoInput): Promise<PublishCatalogoResult> {
   const validated = validateCatalogoSieFile({
     fileName: input.fileName,
     bytes: input.bytes,
@@ -130,10 +136,8 @@ export async function publishCatalogoSie(input: {
   try {
     await probeCatalogoSieParsable(validated.data.extension, input.bytes);
   } catch (error: unknown) {
-    const detail =
-      error instanceof Error && error.message
-        ? error.message
-        : "No se pudo leer el contenido del archivo.";
+    const message = error instanceof Error ? error.message : "";
+    const detail = message || "No se pudo leer el contenido del archivo.";
     return {
       ok: false,
       status: 400,

@@ -306,7 +306,14 @@ export async function probeCatalogoSieParsable(
   bytes: Buffer
 ): Promise<void> {
   if (extension === "pdf") {
-    await PDFDocument.load(bytes);
+    const tail = bytes.subarray(Math.max(0, bytes.length - 1024)).toString("latin1");
+    if (!tail.includes("%%EOF")) {
+      throw new Error("El PDF está incompleto.");
+    }
+    const pdf = await PDFDocument.load(bytes);
+    if (pdf.getPageCount() === 0) {
+      throw new Error("El PDF no contiene páginas.");
+    }
     return;
   }
   if (extension === "xls" || extension === "xlsx") {
