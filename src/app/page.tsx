@@ -19,7 +19,7 @@ import {
 import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
 import { AppShellSidebar } from "./components/home/AppShellSidebar";
 import { AdminPushNotifications } from "./components/home/AdminPushNotifications";
-import Image from "next/image";
+import { AppShellNavbar } from "./components/home/AppShellNavbar";
 import { HomeOverlaysLayer } from "./components/home/overlays/HomeOverlaysLayer";
 import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
@@ -6653,80 +6653,14 @@ export default function Home() {
         }}
       >
         {/* Mobile Header */}
-        <header className="sticky top-0 z-40 flex items-center justify-between border-b border-stone-300/80 bg-white px-4 py-3 shadow-md backdrop-blur-md min-[900px]:hidden -mx-2 sm:-mx-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-stone-100 to-stone-200 shadow-inner">
-              <Image
-                src="/assets/logo-deposito.png"
-                alt="Escudo"
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain drop-shadow-sm"
-              />
-            </div>
-            <div className="flex flex-col">
-              <h1
-                className={
-                  activeView === "personal"
-                    ? "whitespace-nowrap text-sm font-bold text-[var(--color-ejercito-blue)]"
-                    : "text-sm font-black tracking-tight text-[var(--color-ejercito-gold)] drop-shadow-sm"
-                }
-              >
-                DEPÓSITO GENERAL
-              </h1>
-              <div className={activeView === "personal" ? "hidden" : "flex items-center gap-1.5"}>
-                <span className="text-xs font-black uppercase tracking-wider text-stone-700">
-                  Grupo &quot;Brigadier General Manuel Oribe&quot; de Artillería 105mm No. 1
-                </span>
-                <span className="h-1 w-1 rounded-full bg-stone-400"></span>
-                <span className="text-xs font-bold text-stone-600">v{appVersion}</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (!coreDataLoaded) void loadData(true);
-                setGlobalSearchOpen(true);
-              }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus:bg-stone-100 focus:outline-none"
-            >
-              <span className="sr-only">Buscar personal</span>
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-expanded={mobileMenuOpen}
-              aria-label="Abrir menú"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus:bg-stone-100 focus:outline-none"
-            >
-              <span className="sr-only">Abrir menú</span>
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          </div>
-        </header>
+        <AppShellNavbar
+          mobileMenuOpen={mobileMenuOpen}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenSearch={() => {
+            if (!coreDataLoaded) void loadData(true);
+            setGlobalSearchOpen(true);
+          }}
+        />
 
         <div
           className={
