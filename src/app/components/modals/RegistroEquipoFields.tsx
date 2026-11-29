@@ -46,7 +46,9 @@ export function RegistroEquipoFields({
               })
               .map((catalogItem) => (
                 <option key={catalogItem.equipoId} value={catalogItem.equipoId}>
-                  {catalogItem.activo ? catalogItem.nombre : `${catalogItem.nombre} (fuera de hoja)`}
+                  {catalogItem.activo
+                    ? catalogItem.nombre
+                    : `${catalogItem.nombre} (fuera de hoja)`}
                 </option>
               ))}
           </Select>
