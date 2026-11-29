@@ -152,8 +152,7 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
       entidadId: updated.movimientoId.toString(),
       detalle: {
         evento: "PRESTAMO_DEVUELTO",
-        reciboNumero:
-          updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero,
+        reciboNumero: updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero,
         fechaPrestamo: formatDateOnlyFromDate(updated.fecha),
         fechaEstimadaDevolucionTexto:
           updated.prestamoHistorial?.fechaEstimadaDevolucionTexto ??

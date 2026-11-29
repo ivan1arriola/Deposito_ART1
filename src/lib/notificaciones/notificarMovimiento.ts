@@ -4,21 +4,25 @@ import type { MovimientoNotificationEvent } from "./MovimientoNotificationEvent"
 import type { MovimientoNotificationObserver } from "./MovimientoNotificationObserver";
 
 // El fallo de un canal no debe impedir la notificación del otro ni invalidar el movimiento.
-function isolateFailure(observer: MovimientoNotificationObserver): MovimientoNotificationObserver {
+function isolateFailure(
+  channel: "push" | "email",
+  observer: MovimientoNotificationObserver
+): MovimientoNotificationObserver {
   return async (event) => {
     try {
       await observer(event);
     } catch {
-      // Las notificaciones son informativas y no forman parte de la transacción.
+      // No registrar datos del evento ni el mensaje de la excepción.
+      console.warn(`[notificaciones] Falló el canal ${channel}.`);
     }
   };
 }
 
 const observers: readonly MovimientoNotificationObserver[] = [
-  isolateFailure(async (event) => {
+  isolateFailure("push", async (event) => {
     await notifyAdminOnMovement(...event.push);
   }),
-  isolateFailure(async (event) => {
+  isolateFailure("email", async (event) => {
     if (event.email) await sendPersonalMovementEmailNotification(event.email);
   }),
 ];

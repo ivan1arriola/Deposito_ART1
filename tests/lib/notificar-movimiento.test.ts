@@ -46,14 +46,26 @@ describe("notificaciones de movimientos", () => {
   });
 
   it("continúa con el correo si falla push", async () => {
-    vi.mocked(notifyAdminOnMovement).mockRejectedValueOnce(new Error("Push"));
-    await notificarMovimiento(event());
-    expect(sendPersonalMovementEmailNotification).toHaveBeenCalledTimes(1);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      vi.mocked(notifyAdminOnMovement).mockRejectedValueOnce(new Error("Push"));
+      await notificarMovimiento(event());
+      expect(sendPersonalMovementEmailNotification).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith("[notificaciones] Falló el canal push.");
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("no propaga el fallo del correo", async () => {
-    vi.mocked(sendPersonalMovementEmailNotification).mockRejectedValueOnce(new Error("Correo"));
-    await expect(notificarMovimiento(event())).resolves.toBeUndefined();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      vi.mocked(sendPersonalMovementEmailNotification).mockRejectedValueOnce(new Error("Correo"));
+      await expect(notificarMovimiento(event())).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledWith("[notificaciones] Falló el canal email.");
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("omite correo cuando no existe destinatario", async () => {
