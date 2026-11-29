@@ -69,12 +69,22 @@ describe("ModalFrame", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("conserva el bloqueo de cierre al hacer clic en el overlay cuando se solicita", () => {
-    render(<Harness closeOnBackdrop={false} />);
-    fireEvent.click(screen.getByRole("button", { name: "Abrir detalle" }));
-    const overlay = document.querySelector('[data-state="open"].fixed.inset-0');
-    expect(overlay).toBeTruthy();
-    fireEvent.pointerDown(overlay as HTMLElement, { button: 0 });
-    expect(screen.getByRole("dialog", { name: "Detalle del movimiento" })).toBeTruthy();
-  });
+  it.each([false, true])(
+    "respeta closeOnBackdrop=%s al interactuar fuera",
+    async (closeOnBackdrop) => {
+      render(<Harness closeOnBackdrop={closeOnBackdrop} />);
+      fireEvent.click(screen.getByRole("button", { name: "Abrir detalle" }));
+      const overlay = document.querySelector<HTMLElement>('[data-state="open"].fixed.inset-0');
+      if (!overlay) throw new Error("No se encontró la capa exterior del diálogo.");
+
+      // Radix registra el listener exterior en el siguiente turno del event loop.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      fireEvent.pointerDown(overlay, { button: 0, pointerType: "mouse" });
+      if (closeOnBackdrop) {
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      } else {
+        expect(screen.getByRole("dialog", { name: "Detalle del movimiento" })).toBeTruthy();
+      }
+    }
+  );
 });
