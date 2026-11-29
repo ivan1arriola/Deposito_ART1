@@ -58,14 +58,15 @@ describe("ModalFrame", () => {
     });
   });
 
-  it("conserva el bloqueo de Escape por defecto y permite habilitarlo explícitamente", async () => {
-    const { rerender } = render(<Harness />);
+  it("conserva el bloqueo de Escape por defecto", () => {
+    render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Abrir detalle" }));
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByRole("dialog", { name: "Detalle del movimiento" })).toBeTruthy();
+  });
 
-    cleanup();
-    rerender(<Harness closeOnEscape />);
+  it("permite habilitar el cierre con Escape explícitamente", async () => {
+    render(<Harness closeOnEscape />);
     fireEvent.click(screen.getByRole("button", { name: "Abrir detalle" }));
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
