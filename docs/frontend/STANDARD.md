@@ -23,3 +23,7 @@ No mover un God Component a un God Hook. Medir cohesión, dependencias y comport
 ## Navegación del AppShell
 
 HomeMobileHeader y AppShellSidebar comparten AppShellBrand y NavigationIconButton. MainNavigation compone los destinos de navigation.config.tsx y los contratos de navigation.types.ts. NavigationButton gestiona el estado activo; NavigationGroup gestiona expansión y foco; NavigationPopover selecciona la variante opaca de Radix. navigation.styles.ts reutiliza tokens globales sin crear otra paleta. La autorización real sigue en servidor. Las pruebas de conformidad de clases son controles estáticos; no sustituyen mediciones de contraste, reflow ni revisión visual.
+
+### Composite de navegación
+
+La configuración declara un árbol de NavigationNode (vista, documento o grupo), con identificadores estables entre hermanos. NavigationTree renderiza los nodos recursivamente; navigation.tree.ts filtra permisos visuales y deriva la vista activa sin mutar la configuración. Los nuevos destinos se agregan a la configuración, no mediante bloques JSX repetidos. Alta de personal conserva una región destacada independiente. Los permisos de interfaz nunca sustituyen la autorización del servidor. Las pruebas cubren orden, permisos y grupos anidados; la validación visual sigue siendo obligatoria.
