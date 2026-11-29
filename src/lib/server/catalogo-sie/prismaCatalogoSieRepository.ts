@@ -141,8 +141,17 @@ const metadataSelect = {
 } satisfies Prisma.CatalogoSieSelect;
 
 async function createCatalogo(tx: Prisma.TransactionClient, data: PublishData) {
-  const created = await tx.catalogoSie.create({
+  const inserted = await tx.catalogoSie.createMany({
     data: { catalogoId: 1, revision: 1, ...data },
+    skipDuplicates: true,
+  });
+  if (inserted.count !== 1) {
+    throw new RevisionConflictError(
+      "Otro administrador publicó el catálogo simultáneamente. Actualiza la pantalla."
+    );
+  }
+  const created = await tx.catalogoSie.findUniqueOrThrow({
+    where: { catalogoId: 1 },
     select: metadataSelect,
   });
   await tx.auditoria.create({
