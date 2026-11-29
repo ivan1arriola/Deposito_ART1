@@ -321,7 +321,9 @@ export function PersonalSection({
         <ModalFrame onClose={onCancelEditPersonal} size="xl" closeOnBackdrop={false}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <ModalFrameTitle className="text-lg font-semibold text-military-deep">Editar subalterno</ModalFrameTitle>
+              <ModalFrameTitle className="text-lg font-semibold text-military-deep">
+                Editar subalterno
+              </ModalFrameTitle>
               <p className="mt-1 text-sm text-military-muted">
                 {editingPersona
                   ? `${editingPersona.rango.nombreCompleto} - ${editingPersona.apellido1} ${editingPersona.nombre1}`
