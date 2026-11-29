@@ -42,6 +42,8 @@ import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
+import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
+import { useStockProfileData } from "./hooks/home/useStockProfileData";
 import { getEtiquetadoSection, useEtiquetado } from "./hooks/home/useEtiquetado";
 import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
@@ -184,15 +186,6 @@ import {
 
 // Importar utilidades de helpers
 import { auditActionLabel, auditEntityLabel, renderAuditDetalle } from "@/lib/audit-helpers";
-
-type StockLoadProfile = {
-  key: "summary" | "historial" | "prestamos";
-  options: {
-    includeHistorial?: boolean;
-    includePrestamos?: boolean;
-    limit?: number;
-  };
-};
 
 type DeleteTipoEquipoResult = {
   equiposReasignadosAGeneral?: number;
@@ -389,6 +382,7 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [status, setStatus] = useState(STATUS_VERIFYING_SESSION);
   const { activeView, setActiveView } = useHomeNavigation();
+  const authSessionGenerationRef = useRef(0);
   const {
     loading,
     initMessage,
@@ -398,6 +392,7 @@ export default function Home() {
     currentUser,
     coreDataLoaded,
     coreDataError,
+    specializedDataInvalidationVersion,
     setCurrentUser,
     rangos,
     rangosOficiales,
@@ -430,14 +425,26 @@ export default function Home() {
     equipoResumenLoading,
     equipoResumenError,
     loadEquipoResumen,
-    stockData,
-    stockLoading,
-    stockError,
-    setStockData,
-    setStockError,
-    loadStockData,
     clearLoadedData: clearLoadedDataState,
   } = useHomeData({ onStatusChange: setStatus, activeView });
+  const currentSessionKey = currentUser
+    ? `${currentUser.accountType}:${currentUser.usuarioId}:${currentUser.username}:${authSessionGenerationRef.current}`
+    : null;
+  const dashboardData = useOperationalDashboardData(currentSessionKey);
+  const reloadDashboardSummary = dashboardData.reloadSummary;
+  const stockProfileData = useStockProfileData({
+    activeView,
+    enabled: Boolean(currentUser),
+    invalidationKey: specializedDataInvalidationVersion,
+    sessionKey: currentSessionKey,
+  });
+  const {
+    profile: activeStockLoadProfile,
+    data: stockData,
+    loading: stockLoading,
+    error: stockError,
+    reload: reloadActiveStockData,
+  } = stockProfileData;
 
   const {
     records: papeleraRecords,
@@ -499,10 +506,6 @@ export default function Home() {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [pendingMassRegistro, setPendingMassRegistro] = useState<RegistroTipo | null>(null);
   const openMassRegistroRef = useRef<((tipo: RegistroTipo) => void) | null>(null);
-  const [stockDataProfileKey, setStockDataProfileKey] = useState<StockLoadProfile["key"] | null>(
-    null
-  );
-
   const [newUserRangoId, setNewUserRangoId] = useState("");
   const [newNombre, setNewNombre] = useState("");
   const [newApellido, setNewApellido] = useState("");
@@ -1468,74 +1471,12 @@ export default function Home() {
     openMassRegistroRef.current?.(tipo);
   }, [coreDataError, coreDataLoaded, loadData, loading, pendingMassRegistro]);
 
-  const getStockLoadProfile = useCallback((view: MainView): StockLoadProfile | null => {
-    if (view === "stock_historial") {
-      return {
-        key: "historial",
-        options: { includeHistorial: true, includePrestamos: false },
-      };
-    }
-    if (
-      view === "stock_prestamos" ||
-      view === "formularios" ||
-      view === "prestamos_registrar" ||
-      view === "prestamos_vigentes" ||
-      view === "prestamos_historial"
-    ) {
-      return {
-        key: "prestamos",
-        options: { includeHistorial: false, includePrestamos: true },
-      };
-    }
-    if (
-      view === "stock" ||
-      view === "stock_total" ||
-      view === "stock_actual" ||
-      view === "stock_alta" ||
-      view === "stock_baja"
-    ) {
-      return {
-        key: "summary",
-        options: { includeHistorial: false, includePrestamos: false },
-      };
-    }
-    return null;
-  }, []);
-
-  const activeStockLoadProfile = useMemo(
-    () => getStockLoadProfile(activeView),
-    [activeView, getStockLoadProfile]
-  );
-
-  const reloadActiveStockData = useCallback(async () => {
-    if (!activeStockLoadProfile) return;
-    await loadStockData(activeStockLoadProfile.options);
-    setStockDataProfileKey(activeStockLoadProfile.key);
-  }, [activeStockLoadProfile, loadStockData]);
-
   const reloadAdminData = useCallback(
     async (showSpinner = false) => {
       await Promise.all([loadData(showSpinner), loadAdminData()]);
     },
     [loadAdminData, loadData]
   );
-
-  useEffect(() => {
-    if (!activeStockLoadProfile) return;
-    if (stockLoading) return;
-    if (stockData && stockDataProfileKey === activeStockLoadProfile.key) return;
-    if (stockError) return;
-    void loadStockData(activeStockLoadProfile.options).then(() =>
-      setStockDataProfileKey(activeStockLoadProfile.key)
-    );
-  }, [
-    activeStockLoadProfile,
-    stockData,
-    stockDataProfileKey,
-    stockLoading,
-    stockError,
-    loadStockData,
-  ]);
 
   useEffect(() => {
     if (activeView === "stock_alta" && stockDraft.tipo !== "INGRESO") {
@@ -1549,34 +1490,27 @@ export default function Home() {
 
   const handleSelectMainView = useCallback(
     (view: MainView) => {
-      const currentProfile = getStockLoadProfile(activeView);
-      const nextProfile = getStockLoadProfile(view);
       const nextEtiquetadoSection = getEtiquetadoSection(view);
-      if (view !== activeView && nextProfile) {
-        setStockError(null);
-      }
       if (view !== activeView && nextEtiquetadoSection) {
         clearEtiquetadoError();
       }
-      if ((currentProfile?.key ?? null) !== (nextProfile?.key ?? null)) {
-        setStockData(null);
-      }
       setActiveView(view);
     },
-    [
-      activeView,
-      clearEtiquetadoError,
-      getStockLoadProfile,
-      setActiveView,
-      setStockData,
-      setStockError,
-    ]
+    [activeView, clearEtiquetadoError, setActiveView]
   );
 
   const reloadCurrentViewData = useCallback(
     async (showSpinner = false) => {
       if (!currentUser) {
         await loadData(showSpinner);
+        return;
+      }
+
+      if (activeView === "dashboard") {
+        await Promise.all([
+          reloadDashboardSummary(),
+          ...(coreDataLoaded ? [loadData(showSpinner)] : []),
+        ]);
         return;
       }
 
@@ -1617,6 +1551,8 @@ export default function Home() {
       activeStockLoadProfile,
       activeView,
       currentUser,
+      coreDataLoaded,
+      reloadDashboardSummary,
       inAdminConfigView,
       loadData,
       loadEquipoResumen,
@@ -4780,6 +4716,7 @@ export default function Home() {
       try {
         await loginHandler(username, loginPassword, {
           onSuccess: async () => {
+            authSessionGenerationRef.current += 1;
             setLoginPassword("");
             setShowLoginPassword(false);
             setPersonalSelfProfile(null);
@@ -4799,7 +4736,7 @@ export default function Home() {
               return;
             }
 
-            await loadData(true);
+            await loadData(true, false);
           },
           onError: (message) => setStatus(message),
         });
@@ -6824,6 +6761,7 @@ export default function Home() {
             <OperationalDashboardView
               canWrite={canWrite}
               isAdmin={isAdmin}
+              {...dashboardData}
               onNavigateView={(view) => handleSelectMainView(view)}
               onOpenEntrega={() => openMassRegistro("ENTREGA")}
               onOpenAsignacion={() => handleSelectMainView("asignacion_recinto_nueva")}

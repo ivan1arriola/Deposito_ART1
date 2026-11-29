@@ -1,25 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Boxes, ClipboardList, PackageCheck, RefreshCw, Truck } from "lucide-react";
 import { LoadingInline } from "@/app/components/shared";
-import { api } from "@/lib/api";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import type { MainView, MovimientoRecintoViewRow, StockDashboardData } from "@/types/views";
 
 type OperationalDashboardViewProps = {
   canWrite: boolean;
   isAdmin: boolean;
+  loading: boolean;
+  error: string | null;
+  stockData: StockDashboardData | null;
+  recintosRows: MovimientoRecintoViewRow[];
+  reloadSummary: () => Promise<void>;
   onNavigateView: (view: MainView) => void;
   onOpenEntrega: () => void;
   onOpenAsignacion: () => void;
   onOpenPrestamo: () => void;
-};
-
-type RecintosApiResponse = {
-  generatedAt?: string;
-  total?: number;
-  rows?: MovimientoRecintoViewRow[];
 };
 
 function calculateDashboardMetrics(
@@ -40,39 +38,16 @@ function calculateDashboardMetrics(
 export function OperationalDashboardView({
   canWrite,
   isAdmin,
+  loading,
+  error,
+  stockData,
+  recintosRows,
+  reloadSummary,
   onNavigateView,
   onOpenEntrega,
   onOpenAsignacion,
   onOpenPrestamo,
 }: OperationalDashboardViewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [stockData, setStockData] = useState<StockDashboardData | null>(null);
-  const [recintosRows, setRecintosRows] = useState<MovimientoRecintoViewRow[]>([]);
-
-  const loadSummary = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [stockPayload, recintosPayload] = await Promise.all([
-        api<StockDashboardData>("/api/stock"),
-        api<RecintosApiResponse>("/api/movimientos/recintos"),
-      ]);
-      setStockData(stockPayload);
-      setRecintosRows(Array.isArray(recintosPayload?.rows) ? recintosPayload.rows : []);
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "No se pudo cargar el resumen operativo del depósito."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
-
   const metrics = useMemo(
     () => calculateDashboardMetrics(stockData, recintosRows),
     [stockData, recintosRows]
@@ -99,7 +74,7 @@ export function OperationalDashboardView({
           </div>
           <button
             type="button"
-            onClick={() => void loadSummary()}
+            onClick={() => void reloadSummary()}
             disabled={loading}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-border bg-military-surface px-4 py-2.5 text-sm font-semibold text-military-deep transition hover:bg-military-subtle disabled:cursor-wait disabled:opacity-60"
           >
@@ -193,7 +168,7 @@ export function OperationalDashboardView({
             <span>{error}</span>
             <button
               type="button"
-              onClick={() => void loadSummary()}
+              onClick={() => void reloadSummary()}
               className="min-h-[44px] rounded-md border border-status-error bg-military-surface px-3 py-1.5 text-sm font-semibold text-status-error hover:bg-status-error-soft"
             >
               Reintentar
