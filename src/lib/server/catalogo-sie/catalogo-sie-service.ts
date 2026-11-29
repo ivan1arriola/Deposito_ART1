@@ -65,8 +65,10 @@ type CatalogoBinaryResult =
   | { status: "conflict"; currentRevision: number }
   | { status: "ok"; metadata: CatalogoSieMetadata; bytes: Buffer };
 
+type Revision = number | null;
+
 export async function getCatalogoSieBinary(
-  expectedRevision?: number | null
+  expectedRevision?: Revision
 ): Promise<CatalogoBinaryResult> {
   const row = await prisma.catalogoSie.findUnique({
     where: { catalogoId: 1 },
@@ -112,18 +114,18 @@ export class RevisionConflictError extends Error {
   }
 }
 
-type PublishCatalogoInput = {
+type PublishInput = {
   fileName: string;
   bytes: Buffer;
   actorUserId: string;
   expectedRevision?: number | null;
 };
 
-type PublishCatalogoResult =
+type PublishResult =
   | { ok: true; metadata: CatalogoSieMetadata }
   | { ok: false; status: 400 | 409; error: string };
 
-export async function publishCatalogoSie(input: PublishCatalogoInput): Promise<PublishCatalogoResult> {
+export async function publishCatalogoSie(input: PublishInput): Promise<PublishResult> {
   const validated = validateCatalogoSieFile({
     fileName: input.fileName,
     bytes: input.bytes,
