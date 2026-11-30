@@ -60,7 +60,9 @@ export function FirmaConfigView({
           <form onSubmit={onSave} className="mt-3 space-y-4">
             {groups.map((group) => (
               <fieldset key={group.title} className="min-w-0 space-y-2">
-                <legend className="text-ui-h4 font-semibold text-military-deep">{group.title}</legend>
+                <legend className="text-ui-h4 font-semibold text-military-deep">
+                  {group.title}
+                </legend>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {group.fields.map((field) => (
                     <label key={field.key} className="block min-w-0">
