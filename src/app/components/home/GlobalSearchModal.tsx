@@ -117,10 +117,7 @@ export function GlobalSearchModal({
         <div className="flex flex-col">
           {/* Search Input Bar */}
           <div className="flex items-center gap-2 border-b border-military-border bg-military-surface p-3 sm:gap-3 sm:p-4">
-            <Search
-              className="h-5 w-5 shrink-0 text-military-muted"
-              aria-hidden="true"
-            />
+            <Search className="h-5 w-5 shrink-0 text-military-muted" aria-hidden="true" />
             <input
               ref={inputRef}
               type="text"
@@ -210,20 +207,14 @@ export function GlobalSearchModal({
             <div className="flex flex-wrap gap-3">
               <div className="flex items-center gap-1.5">
                 <span className="text-ui-aux font-semibold text-military-deep">TAB</span>
-                <span className="text-ui-aux font-normal text-military-muted">
-                  Navegar
-                </span>
+                <span className="text-ui-aux font-normal text-military-muted">Navegar</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-ui-aux font-semibold text-military-deep">ESC</span>
-                <span className="text-ui-aux font-normal text-military-muted">
-                  Cerrar
-                </span>
+                <span className="text-ui-aux font-normal text-military-muted">Cerrar</span>
               </div>
             </div>
-            <div className="text-ui-aux font-semibold text-military-muted">
-              G.A. 105mm No. 1
-            </div>
+            <div className="text-ui-aux font-semibold text-military-muted">G.A. 105mm No. 1</div>
           </div>
         </div>
       </DialogContent>
