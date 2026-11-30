@@ -12,8 +12,12 @@ if (process.env.CI !== "true" || process.env.DATABASE_URL !== isolatedUrl) {
 
 async function main() {
   const { prisma } = await import("../src/lib/prisma.js");
-  const { getCatalogoSieMetadata, getCatalogoSieBinary, publishCatalogoSie, renderPublishedCatalogoSie } =
-    await import("../src/lib/server/catalogo-sie/catalogo-sie-service.js");
+  const {
+    getCatalogoSieMetadata,
+    getCatalogoSieBinary,
+    publishCatalogoSie,
+    renderPublishedCatalogoSie,
+  } = await import("../src/lib/server/catalogo-sie/catalogo-sie-service.js");
   try {
     const actor = await prisma.usuario.create({
       data: {
@@ -40,7 +44,11 @@ async function main() {
     const pdf = await PDFDocument.create();
     pdf.addPage();
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([["Referencia sintética"]]), "Hoja");
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet([["Referencia sintética"]]),
+      "Hoja"
+    );
     const fixtures: Array<{ extension: CatalogoSieExtension; bytes: Buffer }> = [
       { extension: "pdf", bytes: Buffer.from(await pdf.save()) },
       { extension: "xls", bytes: XLSX.write(workbook, { type: "buffer", bookType: "biff8" }) },
@@ -62,7 +70,10 @@ async function main() {
         if (!result.ok) throw new Error(`Publicación rechazada: ${fixture.extension}`);
         revision += 1;
         assert.equal(result.metadata.revision, revision);
-        assert.equal(result.metadata.sha256, createHash("sha256").update(fixture.bytes).digest("hex"));
+        assert.equal(
+          result.metadata.sha256,
+          createHash("sha256").update(fixture.bytes).digest("hex")
+        );
         const binary = await getCatalogoSieBinary(revision);
         if (binary.status !== "ok") throw new Error("No se recuperó el original");
         assert.equal(binary.bytes.equals(fixture.bytes), true);
