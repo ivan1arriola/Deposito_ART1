@@ -7,25 +7,23 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { RenderSoldadoAvatar } from "./soldado-avatar/RenderSoldadoAvatar";
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
+import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
 import type {
   ActiveSoldierDialogue,
   SoldierDialogueKind,
   SoldadoRecordatorioWidgetProps,
   TaskFilter,
-  WidgetCorner,
 } from "./soldado-widget/types";
 import {
   clamp,
   clampWidgetPosition,
   isTaskUrgent,
-  isWidgetCorner,
   normalizeFirstName,
   resolveCornerFromPoint,
   SOLDIER_DIALOGUES,
   sortCompletedTasks,
   sortPendingTasks,
   todayIsoDate,
-  WIDGET_CORNER_STORAGE_KEY,
   WIDGET_DRAG_THRESHOLD_PX,
 } from "./soldado-widget/utils";
 
@@ -43,6 +41,8 @@ export function SoldadoRecordatorioWidget({
   const isDesktop = useMediaQuery("(min-width: 900px)");
   const isLargeDesktop = useMediaQuery("(min-width: 1200px)");
   const isExtraLargeDesktop = useMediaQuery("(min-width: 1536px)");
+  const { setCorner, isRightCorner, isTopCorner, resolveLeftBoundary, widgetPositionStyle } =
+    useWidgetPosition(isMobile);
 
   const [open, setOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -51,11 +51,6 @@ export function SoldadoRecordatorioWidget({
   const [showComposer, setShowComposer] = useState(false);
   const [filter, setFilter] = useState<TaskFilter>("PENDIENTES");
   const [activeDialogue, setActiveDialogue] = useState<ActiveSoldierDialogue | null>(null);
-  const [corner, setCorner] = useState<WidgetCorner>(() => {
-    if (typeof window === "undefined") return "BOTTOM_LEFT";
-    const storedCorner = window.localStorage.getItem(WIDGET_CORNER_STORAGE_KEY);
-    return isWidgetCorner(storedCorner) ? storedCorner : "BOTTOM_LEFT";
-  });
   const [titulo, setTitulo] = useState("");
   const [nota, setNota] = useState("");
   const [fechaLimite, setFechaLimite] = useState("");
@@ -124,8 +119,6 @@ export function SoldadoRecordatorioWidget({
             mutedColor: "rgba(47, 58, 45, 0.72)",
           };
 
-  const isRightCorner = corner === "TOP_RIGHT" || corner === "BOTTOM_RIGHT";
-  const isTopCorner = corner === "TOP_LEFT" || corner === "TOP_RIGHT";
   const avatarSize = isMobile
     ? 82
     : isExtraLargeDesktop
@@ -143,67 +136,6 @@ export function SoldadoRecordatorioWidget({
   const urgentIndicatorLabel = urgentCount > 99 ? "Urg 99+" : `Urg ${urgentCount}`;
   const dragHandleSize = Math.max(20, Math.round(avatarSize * 0.24));
   const dragHandleIconSize = Math.max(14, Math.round(avatarSize * 0.17));
-
-  const resolveLeftBoundary = useCallback(
-    (viewportPadding: number) => {
-      if (typeof window === "undefined") return viewportPadding;
-      const sidebar = document.querySelector<HTMLElement>('[data-home-sidebar="true"]');
-      if (!sidebar) return viewportPadding;
-
-      const sidebarStyles = window.getComputedStyle(sidebar);
-      if (sidebarStyles.display === "none" || sidebarStyles.visibility === "hidden") {
-        return viewportPadding;
-      }
-
-      const sidebarRect = sidebar.getBoundingClientRect();
-      if (sidebarRect.width <= 0 || sidebarRect.right <= 0) {
-        return viewportPadding;
-      }
-
-      const gapToSidebar = isMobile ? viewportPadding : 10;
-      return Math.max(viewportPadding, Math.ceil(sidebarRect.right + gapToSidebar));
-    },
-    [isMobile]
-  );
-
-  const sideOffset = isMobile ? 10 : 24;
-  const verticalOffset = isMobile ? 14 : 24;
-  const [leftBoundary, setLeftBoundary] = useState(sideOffset);
-
-  useEffect(() => {
-    const syncLeftBoundary = () => {
-      setLeftBoundary(resolveLeftBoundary(sideOffset));
-    };
-
-    syncLeftBoundary();
-    window.addEventListener("resize", syncLeftBoundary);
-
-    const sidebar = document.querySelector<HTMLElement>('[data-home-sidebar="true"]');
-    const observer =
-      typeof ResizeObserver !== "undefined" && sidebar
-        ? new ResizeObserver(syncLeftBoundary)
-        : null;
-    if (observer && sidebar) {
-      observer.observe(sidebar);
-    }
-
-    return () => {
-      window.removeEventListener("resize", syncLeftBoundary);
-      observer?.disconnect();
-    };
-  }, [sideOffset, resolveLeftBoundary]);
-
-  const widgetPositionStyle = useMemo(
-    () => ({
-      ...(corner === "TOP_LEFT" || corner === "TOP_RIGHT"
-        ? { top: verticalOffset }
-        : { bottom: verticalOffset }),
-      ...(corner === "TOP_LEFT" || corner === "BOTTOM_LEFT"
-        ? { left: leftBoundary }
-        : { right: sideOffset }),
-    }),
-    [corner, leftBoundary, sideOffset, verticalOffset]
-  );
 
   const widgetRuntimePositionStyle = dragPreview
     ? {
@@ -248,11 +180,6 @@ export function SoldadoRecordatorioWidget({
     }, 80);
     return () => window.clearTimeout(greetingTimerId);
   }, [pendingTasks.length, triggerDialogue]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(WIDGET_CORNER_STORAGE_KEY, corner);
-  }, [corner]);
 
   const closePanel = () => {
     setOpen(false);
