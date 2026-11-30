@@ -6,6 +6,7 @@ import type { EquipoResumenData } from "@/types/views";
 import { LoadingInline } from "@/app/components/shared";
 import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { OperationalTable } from "@/components/ui/OperationalTable";
 import { StateMessage } from "@/components/ui/StateMessage";
 
 type EquipoResumenViewProps = {
@@ -137,61 +138,73 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
             ))}
           </div>
 
-          <div className="hidden overflow-auto rounded-xl border border-stone-200 md:block">
-            <table className="w-full min-w-max border-collapse text-left text-xs">
-              <thead>
-                <tr className="bg-stone-100">
-                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                    Equipo
-                  </th>
-                  {data.baterias.map((bateria) => (
-                    <th
-                      key={`header-${bateria.key}`}
-                      className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600"
-                    >
-                      {bateria.nombre}
-                    </th>
-                  ))}
-                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                    Unidad
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={data.baterias.length + 2}
-                      className="px-3 py-8 text-center text-sm text-stone-500 italic"
-                    >
-                      No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
-                    </td>
-                  </tr>
-                ) : null}
-                {rows.map((row, rowIndex) => (
-                  <tr
-                    key={row.equipoId}
-                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-stone-50/70"}
+          <OperationalTable
+            label="Equipo por batería"
+            className="hidden md:block"
+            tableClassName="min-w-max"
+          >
+            <thead>
+              <tr className="bg-military-nav text-military-on-action">
+                <th
+                  scope="col"
+                  className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+                >
+                  Equipo
+                </th>
+                {data.baterias.map((bateria) => (
+                  <th
+                    scope="col"
+                    key={`header-${bateria.key}`}
+                    className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
                   >
-                    <td className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900">
-                      {row.nombre}
-                    </td>
-                    {row.valoresPorBateria.map((bateria) => (
-                      <td
-                        key={`cell-${row.equipoId}-${bateria.key}`}
-                        className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900"
-                      >
-                        {bateria.total}
-                      </td>
-                    ))}
-                    <td className="border-b border-emerald-200 bg-emerald-50 px-3 py-3 text-sm font-bold text-emerald-900">
-                      {row.totalUnidad}
-                    </td>
-                  </tr>
+                    {bateria.nombre}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+                <th
+                  scope="col"
+                  className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+                >
+                  Unidad
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={data.baterias.length + 2}
+                    className="px-3 py-8 text-center text-ui-base text-military-muted"
+                  >
+                    No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
+                  </td>
+                </tr>
+              ) : null}
+              {rows.map((row, rowIndex) => (
+                <tr
+                  key={row.equipoId}
+                  className={rowIndex % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
+                >
+                  <th
+                    scope="row"
+                    className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+                  >
+                    {row.nombre}
+                  </th>
+                  {row.valoresPorBateria.map((bateria) => (
+                    <td
+                      key={`cell-${row.equipoId}-${bateria.key}`}
+                      className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+                    >
+                      {bateria.total}
+                    </td>
+                  ))}
+                  <td className="border-b border-military-border bg-military-subtle px-3 py-3 text-ui-base font-semibold tabular-nums text-military-deep">
+                    {row.totalUnidad}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            </OperationalTable>
 
           <p className="mt-3 text-xs text-stone-500">{`Generado: ${formatDateTimeForDisplay(data.generatedAt)}`}</p>
         </article>

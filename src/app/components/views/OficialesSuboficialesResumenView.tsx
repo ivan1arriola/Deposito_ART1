@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { OperationalTable } from "@/components/ui/OperationalTable";
 import { tallasMap } from "@/lib/form-mappers";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
 import type { OficialSuboficial, TipoOficialSuboficial } from "@/types/entities";
@@ -82,39 +83,46 @@ export function OficialesSuboficialesResumenView({
                   Sin datos.
                 </p>
               ) : (
-                <div className="mt-2 overflow-auto rounded-lg border border-stone-200">
-                  <table className="w-full table-fixed border-collapse text-left text-xs">
-                    <colgroup>
-                      <col className="w-2/3" />
-                      <col className="w-1/3" />
-                    </colgroup>
-                    <thead>
-                      <tr className="bg-stone-100">
-                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                          Talla
-                        </th>
-                        <th className="border-b border-stone-200 px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-stone-600">
-                          {typeColumnLabel}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {section.rows.map((row, index) => (
-                        <tr
-                          key={`${section.key}-${row.talla}`}
-                          className={index % 2 === 0 ? "bg-white" : "bg-stone-50/70"}
+                <OperationalTable label={section.label} className="mt-2" tableClassName="table-fixed">
+                  <colgroup>
+                    <col className="w-2/3" />
+                    <col className="w-1/3" />
+                  </colgroup>
+                  <thead>
+                    <tr className="bg-military-nav text-military-on-action">
+                      <th
+                        scope="col"
+                        className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+                      >
+                        Talla
+                      </th>
+                      <th
+                        scope="col"
+                        className="border-b border-military-border px-3 py-2 text-right text-ui-aux font-semibold"
+                      >
+                        {typeColumnLabel}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.rows.map((row, index) => (
+                      <tr
+                        key={`${section.key}-${row.talla}`}
+                        className={index % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
+                      >
+                        <th
+                          scope="row"
+                          className="border-b border-military-border px-3 py-2 text-ui-base font-semibold text-military-deep"
                         >
-                          <td className="border-b border-stone-200 px-3 py-2 text-sm font-semibold text-stone-900">
-                            {row.talla}
-                          </td>
-                          <td className="border-b border-stone-200 px-3 py-2 text-right text-sm font-semibold tabular-nums text-stone-900">
-                            {row.cantidad}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                          {row.talla}
+                        </th>
+                        <td className="border-b border-military-border px-3 py-2 text-right text-ui-base font-semibold tabular-nums text-military-deep">
+                          {row.cantidad}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  </OperationalTable>
               )}
             </article>
           ))}
