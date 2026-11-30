@@ -36,18 +36,18 @@ antes de la prueba y comparar después. Utilizar exclusivamente fixtures sintét
 
 ## Matriz de aceptación
 
-| Caso | Criterio |
-| --- | --- |
-| Catálogo inicial | GET devuelve catálogo nulo y la interfaz informa el estado vacío. |
-| ADMIN | Publica PDF, XLS, XLSX y DOCX, con incremento de revisión. |
-| LECTURA | Consulta y descarga; POST rechazado sin modificar el catálogo. |
-| Sin sesión | Las rutas privadas no permiten obtener metadatos ni originales. |
-| Descarga | SHA-256, longitud y bytes coinciden con el fixture publicado. |
+| Caso              | Criterio                                                               |
+| ----------------- | ---------------------------------------------------------------------- |
+| Catálogo inicial  | GET devuelve catálogo nulo y la interfaz informa el estado vacío.      |
+| ADMIN             | Publica PDF, XLS, XLSX y DOCX, con incremento de revisión.             |
+| LECTURA           | Consulta y descarga; POST rechazado sin modificar el catálogo.         |
+| Sin sesión        | Las rutas privadas no permiten obtener metadatos ni originales.        |
+| Descarga          | SHA-256, longitud y bytes coinciden con el fixture publicado.          |
 | Revisión obsoleta | GET de archivo/vista y POST con revisión anterior devuelven conflicto. |
-| Archivo inválido | Rechazado y conserva original, revisión y huella anteriores. |
-| Concurrencia | Dos reemplazos con igual revisión no se confirman ambos. |
-| Auditoría | Una acción por publicación confirmada; ninguna por rechazo. |
-| Inventario | Las huellas y recuentos de las tablas de inventario no varían. |
+| Archivo inválido  | Rechazado y conserva original, revisión y huella anteriores.           |
+| Concurrencia      | Dos reemplazos con igual revisión no se confirman ambos.               |
+| Auditoría         | Una acción por publicación confirmada; ninguna por rechazo.            |
+| Inventario        | Las huellas y recuentos de las tablas de inventario no varían.         |
 
 ## Aislamiento del procesamiento
 
