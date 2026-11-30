@@ -1,5 +1,8 @@
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 import { offsetIsoDate, todayIsoDate } from "./utils";
-import { reminderPanelButtonClass as smallBtnClass } from "./reminder-panel.styles";
 
 type ReminderTaskComposerProps = {
   titulo: string;
@@ -34,84 +37,68 @@ export function ReminderTaskComposer({
     <div className="mt-3 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
       <p className="text-ui-h4 font-semibold text-military-deep">Carga rapida</p>
       <div className="mt-2 flex flex-col gap-2">
-        <input
+        <Input
           type="text"
           value={titulo}
           onChange={(event) => setTitulo(event.target.value)}
           placeholder="Titulo"
           maxLength={140}
           aria-label="Título de tarea"
-          className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
+          className="min-w-0"
         />
-        <textarea
+        <Textarea
           value={nota}
           onChange={(event) => setNota(event.target.value)}
           placeholder="Nota breve"
           maxLength={2500}
           rows={2}
           aria-label="Nota breve"
-          className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
+          className="min-w-0"
         />
-        <input
+        <Input
           type="date"
           value={fechaLimite}
           onChange={(event) => setFechaLimite(event.target.value)}
           aria-label="Fecha límite"
-          className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
+          className="min-w-0"
         />
         <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setFechaLimite(todayIsoDate())}
-            className={smallBtnClass}
-          >
+          <Button variant="secondary" onClick={() => setFechaLimite(todayIsoDate())}>
             Hoy
-          </button>
-          <button
-            type="button"
-            onClick={() => setFechaLimite(offsetIsoDate(1))}
-            className={smallBtnClass}
-          >
+          </Button>
+          <Button variant="secondary" onClick={() => setFechaLimite(offsetIsoDate(1))}>
             Manana
-          </button>
-          <button
-            type="button"
-            onClick={() => setFechaLimite(offsetIsoDate(7))}
-            className={smallBtnClass}
-          >
+          </Button>
+          <Button variant="secondary" onClick={() => setFechaLimite(offsetIsoDate(7))}>
             +7 dias
-          </button>
-          <button type="button" onClick={() => setFechaLimite("")} className={smallBtnClass}>
+          </Button>
+          <Button variant="secondary" onClick={() => setFechaLimite("")}>
             Sin fecha
-          </button>
+          </Button>
         </div>
-        <select
+        <Select
           aria-label="Prioridad de tarea"
           value={prioridad}
           onChange={(event) =>
             setPrioridad(event.target.value === "URGENTE" ? "URGENTE" : "NORMAL")
           }
-          className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
+          className="min-w-0"
         >
           <option value="NORMAL">Prioridad: Normal</option>
           <option value="URGENTE">Prioridad: Urgente</option>
-        </select>
+        </Select>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <button
-            type="button"
+          <Button
+            busy={saving}
             disabled={!canSubmit}
             onClick={() => void onSubmit()}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-military-action px-3 py-2 text-ui-base font-semibold text-military-on-action transition-colors hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full"
           >
             {saving ? "Guardando..." : "Guardar tarea"}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className={`${smallBtnClass} w-full`}
-          >
+          </Button>
+          <Button variant="secondary" onClick={onCancel} className="w-full">
             Cancelar
-          </button>
+          </Button>
         </div>
       </div>
     </div>
