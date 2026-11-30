@@ -51,6 +51,10 @@ ScreenHeader comparte el encabezado de nivel 2, descripción y acciones opcional
 
 StateMessage se reutiliza para errores de carga y guardado de asignaciones y para la edición de préstamos. Se conserva la región de alerta existente y se aplican tokens semánticos. Los estados de anulación, el reintento del dashboard y las notificaciones toast mantienen sus contratos hasta una revisión específica.
 
+## Diálogos
+
+ModalFrame utiliza el componente Dialog basado en Radix para aportar semántica modal, aislamiento del foco, restauración del foco al cerrar y una capa visual coherente con la superficie militar. Cada instancia debe incluir ModalFrame.Title visible y accesible. Se conserva el bloqueo de Escape por defecto de las instancias heredadas; puede habilitarse explícitamente con closeOnEscape. closeOnBackdrop conserva su comportamiento previo. Los diálogos operativos nuevos deben preferir OperationalDialog cuando necesiten estado busy, descripción y control explícito de cierre.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

@@ -50,6 +50,9 @@ describe("Directorio de personal subalterno", () => {
 
   it("identifica el panel de filtros móvil y ofrece un selector de batería", () => {
     const onBateriaFilterChange = vi.fn();
+    const onSearchApellidosChange = vi.fn();
+    const onSearchNombresChange = vi.fn();
+    const onSearchCedulaChange = vi.fn();
     render(
       <PersonalFilters
         searchCedula=""
@@ -58,9 +61,9 @@ describe("Directorio de personal subalterno", () => {
         bateriaFilter="ALL"
         baterias={[{ bateriaId: 1, nombre: "Batería de prueba", orden: 1 }]}
         hasFilters={false}
-        onSearchCedulaChange={vi.fn()}
-        onSearchApellidosChange={vi.fn()}
-        onSearchNombresChange={vi.fn()}
+        onSearchCedulaChange={onSearchCedulaChange}
+        onSearchApellidosChange={onSearchApellidosChange}
+        onSearchNombresChange={onSearchNombresChange}
         onBateriaFilterChange={onBateriaFilterChange}
         onClear={vi.fn()}
       />
@@ -72,6 +75,19 @@ describe("Directorio de personal subalterno", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.change(screen.getByRole("combobox", { name: "Batería" }), { target: { value: "1" } });
     expect(onBateriaFilterChange).toHaveBeenCalledWith("1");
+    for (const [field, handler, value] of [
+      [screen.getByRole("searchbox", { name: "Apellidos" }), onSearchApellidosChange, "Pérez"],
+      [screen.getByRole("searchbox", { name: "Nombres" }), onSearchNombresChange, "Juan"],
+      [screen.getByRole("textbox", { name: "Cédula" }), onSearchCedulaChange, "1234567"],
+    ] as const) {
+      expect(field.className).toContain("text-ui-base");
+      expect(field.className).toContain("min-h-11");
+      fireEvent.change(field, { target: { value } });
+      expect(handler).toHaveBeenCalledWith(value);
+    }
+    expect(screen.getByRole("combobox", { name: "Batería" }).className).toContain(
+      "border-military-control-border"
+    );
   });
 });
 

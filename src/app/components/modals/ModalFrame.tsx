@@ -1,39 +1,56 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/Dialog";
+
+function ModalFrameTitle({ className, ...props }: ComponentPropsWithoutRef<typeof DialogTitle>) {
+  return (
+    <DialogTitle className={className ?? "text-lg font-semibold text-military-deep"} {...props} />
+  );
+}
 
 type ModalFrameProps = {
   children: ReactNode;
   onClose: () => void;
   closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
   size?: "md" | "lg" | "xl";
-  zIndexClassName?: string;
 };
 
-const sizeClassMap = {
-  md: "max-w-md",
-  lg: "max-w-2xl",
-  xl: "max-w-3xl",
+const sizeVariantMap = {
+  md: "operational",
+  lg: "operational-wide",
+  xl: "operational-extra-wide",
 } as const;
 
-export function ModalFrame({
+function ModalFrameRoot({
   children,
   onClose,
   closeOnBackdrop = true,
+  closeOnEscape = false,
   size = "md",
-  zIndexClassName = "z-[500]",
 }: ModalFrameProps) {
   return (
-    <section
-      className={`fixed inset-0 ${zIndexClassName} flex items-end justify-center overflow-y-auto bg-black/45 px-2 pb-2 pt-8 sm:items-center sm:px-3`}
-      onClick={closeOnBackdrop ? onClose : undefined}
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <article
-        className={`max-h-[calc(100dvh-0.75rem)] w-full ${sizeClassMap[size]} overflow-y-auto overscroll-contain rounded-[28px] border border-stone-300 bg-white p-4 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl`}
-        onClick={(event) => event.stopPropagation()}
+      <DialogContent
+        variant={sizeVariantMap[size]}
+        aria-describedby={undefined}
+        onEscapeKeyDown={(event) => {
+          if (!closeOnEscape) event.preventDefault();
+        }}
+        onInteractOutside={(event) => {
+          if (!closeOnBackdrop) event.preventDefault();
+        }}
       >
         {children}
-      </article>
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }
+
+export const ModalFrame = Object.assign(ModalFrameRoot, { Title: ModalFrameTitle });

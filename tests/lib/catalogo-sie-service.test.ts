@@ -105,29 +105,32 @@ describe("Adaptador actual de publicación SIE", () => {
     expect(mocks.publish).not.toHaveBeenCalled();
   });
 
-  it.each(["", "0", "true", "1"])("selecciona el procesador de vista según configuración %s", async (flag) => {
-    vi.stubEnv("CATALOGO_SIE_ISOLATED_PROCESSING", flag);
-    const metadata: CatalogoSieMetadata = {
-      revision: 2,
-      nombreArchivo: "catalogo.pdf",
-      extension: "pdf",
-      mimeType: "application/pdf",
-      tamanoBytes: 0,
-      sha256: "hash",
-      subidoAt: "2026-11-29T00:00:00Z",
-      subidoPor: null,
-    };
-    const request = { extension: "pdf" as const, bytes: Buffer.alloc(0), metadata };
-    const view = { kind: "pdf", metadata };
-    mocks.render.mockResolvedValue(view);
-    mocks.workerPreview.mockResolvedValue(view);
+  it.each(["", "0", "true", "1"])(
+    "selecciona el procesador de vista según configuración %s",
+    async (flag) => {
+      vi.stubEnv("CATALOGO_SIE_ISOLATED_PROCESSING", flag);
+      const metadata: CatalogoSieMetadata = {
+        revision: 2,
+        nombreArchivo: "catalogo.pdf",
+        extension: "pdf",
+        mimeType: "application/pdf",
+        tamanoBytes: 0,
+        sha256: "hash",
+        subidoAt: "2026-11-29T00:00:00Z",
+        subidoPor: null,
+      };
+      const request = { extension: "pdf" as const, bytes: Buffer.alloc(0), metadata };
+      const view = { kind: "pdf", metadata };
+      mocks.render.mockResolvedValue(view);
+      mocks.workerPreview.mockResolvedValue(view);
 
-    await expect(renderPublishedCatalogoSie(request)).resolves.toEqual(view);
-    const selected = flag === "1" ? mocks.workerPreview : mocks.render;
-    const other = flag === "1" ? mocks.render : mocks.workerPreview;
-    expect(selected).toHaveBeenCalledWith(request);
-    expect(other).not.toHaveBeenCalled();
-  });
+      await expect(renderPublishedCatalogoSie(request)).resolves.toEqual(view);
+      const selected = flag === "1" ? mocks.workerPreview : mocks.render;
+      const other = flag === "1" ? mocks.render : mocks.workerPreview;
+      expect(selected).toHaveBeenCalledWith(request);
+      expect(other).not.toHaveBeenCalled();
+    }
+  );
 
   it("no recurre al parser local si falla la vista del worker", async () => {
     vi.stubEnv("CATALOGO_SIE_ISOLATED_PROCESSING", "1");

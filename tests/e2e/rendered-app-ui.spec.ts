@@ -353,6 +353,10 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const pagination = page.getByRole("navigation", { name: "Páginas de personal subalterno" });
     await expect(page.getByText("Mostrando 1 a 25 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 1, actual" })).toBeVisible();
+    const pageButton = pagination.getByRole("button", { name: "Página 1, actual" });
+    const pageButtonBounds = await pageButton.boundingBox();
+    expect(pageButtonBounds?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(pageButtonBounds?.height ?? 0).toBeGreaterThanOrEqual(44);
     await pagination.getByRole("button", { name: "Página siguiente" }).click();
     await expect(page.getByText("Mostrando 26 a 27 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 2, actual" })).toBeVisible();
