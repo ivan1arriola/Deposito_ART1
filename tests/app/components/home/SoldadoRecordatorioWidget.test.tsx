@@ -115,9 +115,16 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /1 urgente\(s\)/i }));
     expect(screen.getByText("Controlar stock crítico")).toBeTruthy();
+    const pending = screen.getByRole("button", { name: "Pendientes (1)" });
+    expect(pending.getAttribute("aria-pressed")).toBe("true");
+    expect(pending.classList.contains("min-h-11")).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: "Hechas (1)" }));
     expect(screen.getByText("Archivar planilla")).toBeTruthy();
+    expect(pending.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Hechas (1)" }).getAttribute("aria-pressed")).toBe(
+      "true"
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Pendientes (1)" }));
     fireEvent.click(screen.getByRole("button", { name: "Hecha" }));
@@ -158,6 +165,8 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Recordatorios" });
     expect(dialog).toBeTruthy();
+    expect(dialog.classList.contains("bg-military-surface")).toBe(true);
+    expect(dialog.classList.contains("overscroll-contain")).toBe(true);
 
     fireEvent.keyDown(dialog, { key: "Escape" });
     await waitFor(() => {
