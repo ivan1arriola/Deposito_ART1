@@ -46,6 +46,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run prisma:generate
+      - name: Verify baseline SQL on a separate disposable database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" createdb -U sie_ci sie_schema_baseline
+          docker exec -i "$PG_CONTAINER" psql -X -U sie_ci -d sie_schema_baseline \
+            -v ON_ERROR_STOP=1 --single-transaction -f - < prisma/schema-base.sql
+          docker exec -i "$PG_CONTAINER" psql -X -U sie_ci -d sie_schema_baseline \
+            -v ON_ERROR_STOP=1 -f - <<'SQL'
+          DO $
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_constraint
+              WHERE conrelid = 'public.articulo_stock_movimiento'::regclass
+                AND confrelid = 'public.movimiento'::regclass
+                AND contype = 'f'
+            ) THEN
+              RAISE EXCEPTION 'Missing article movement foreign key';
+            END IF;
+            IF to_regclass('public.catalogo_sie') IS NULL THEN
+              RAISE EXCEPTION 'Missing SIE catalog table';
+            END IF;
+          END $;
+          SQL
       - name: Initialize ephemeral schema
         run: npx prisma db push
       - name: Verify actual SQL patch twice
