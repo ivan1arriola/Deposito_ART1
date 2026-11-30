@@ -1,8 +1,6 @@
 {
   "skill": "markdown-scanner",
-  "scope": [
-    "README.md"
-  ],
+  "scope": ["README.md"],
   "findings": [],
   "passed": [
     "Domain 1: Descriptive links",

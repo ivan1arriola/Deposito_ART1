@@ -1,8 +1,6 @@
 {
   "skill": "pdf-accessibility",
-  "scope": [
-    "public/docs/manual-usuario-final.pdf"
-  ],
+  "scope": ["public/docs/manual-usuario-final.pdf"],
   "findings": [
     {
       "rule": "PDFUA.01.001",
