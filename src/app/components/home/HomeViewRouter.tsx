@@ -4,6 +4,7 @@ import { CreationViews } from "@/app/components/home/router/CreationViews";
 import { PersonnelAndSummaryViews } from "@/app/components/home/router/PersonnelAndSummaryViews";
 import { StockPrestamoViews } from "@/app/components/home/router/StockPrestamoViews";
 import { EtiquetadoSection } from "@/app/components/home/router/EtiquetadoSection";
+import { CatalogoSieView } from "@/app/components/views/CatalogoSieView";
 import type { HomeViewRouterProps } from "@/app/components/home/router/types";
 
 export function HomeViewRouter(props: HomeViewRouterProps) {
@@ -472,6 +473,8 @@ export function HomeViewRouter(props: HomeViewRouterProps) {
         printListadoCajas={printListadoCajas}
         printTodasEtiquetas={printTodasEtiquetas}
       />
+
+      {activeView === "catalogo_sie" ? <CatalogoSieView isAdmin={isAdmin} /> : null}
     </>
   );
 }
