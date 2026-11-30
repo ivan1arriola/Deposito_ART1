@@ -1,30 +1,21 @@
 "use client";
 
 import { ListChecks, ListPlus, Move } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
 import { RenderSoldadoAvatar } from "./soldado-avatar/RenderSoldadoAvatar";
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
 import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
-import type {
-  ActiveSoldierDialogue,
-  SoldierDialogueKind,
-  SoldadoRecordatorioWidgetProps,
-  TaskFilter,
-} from "./soldado-widget/types";
+import { useWidgetDrag } from "./soldado-widget/useWidgetDrag";
+import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
+import type { SoldadoRecordatorioWidgetProps, TaskFilter } from "./soldado-widget/types";
 import {
-  clamp,
-  clampWidgetPosition,
   isTaskUrgent,
-  normalizeFirstName,
-  resolveCornerFromPoint,
-  SOLDIER_DIALOGUES,
   sortCompletedTasks,
   sortPendingTasks,
   todayIsoDate,
-  WIDGET_DRAG_THRESHOLD_PX,
 } from "./soldado-widget/utils";
 
 export function SoldadoRecordatorioWidget({
@@ -46,28 +37,12 @@ export function SoldadoRecordatorioWidget({
 
   const [open, setOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragPreview, setDragPreview] = useState<{ left: number; top: number } | null>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [filter, setFilter] = useState<TaskFilter>("PENDIENTES");
-  const [activeDialogue, setActiveDialogue] = useState<ActiveSoldierDialogue | null>(null);
   const [titulo, setTitulo] = useState("");
   const [nota, setNota] = useState("");
   const [fechaLimite, setFechaLimite] = useState("");
   const [prioridad, setPrioridad] = useState<"NORMAL" | "URGENTE">("NORMAL");
-  const widgetContainerRef = useRef<HTMLDivElement | null>(null);
-  const initialDialogueShownRef = useRef(false);
-  const dragStateRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    moved: boolean;
-    offsetX: number;
-    offsetY: number;
-    widgetWidth: number;
-    widgetHeight: number;
-  } | null>(null);
-
   const todayKey = todayIsoDate();
 
   const pendingTasks = useMemo(
@@ -84,6 +59,11 @@ export function SoldadoRecordatorioWidget({
   );
 
   const urgentCount = urgentPendingTasks.length;
+  const { activeDialogue, dismissDialogue } = useSoldierDialogue(
+    displayName,
+    pendingTasks.length,
+    urgentCount
+  );
   const hasPendingTasks = pendingTasks.length > 0;
   const statusHeadline =
     urgentCount > 0
@@ -137,49 +117,7 @@ export function SoldadoRecordatorioWidget({
   const dragHandleSize = Math.max(20, Math.round(avatarSize * 0.24));
   const dragHandleIconSize = Math.max(14, Math.round(avatarSize * 0.17));
 
-  const widgetRuntimePositionStyle = dragPreview
-    ? {
-        top: dragPreview.top,
-        left: dragPreview.left,
-        right: "auto" as const,
-        bottom: "auto" as const,
-      }
-    : widgetPositionStyle;
-  const displayFirstName = normalizeFirstName(displayName);
-
   const canSubmit = !saving && titulo.trim().length >= 2;
-
-  const triggerDialogue = useCallback(
-    (kind: SoldierDialogueKind) => {
-      const definition = SOLDIER_DIALOGUES[kind];
-      const message = definition.buildMessage({
-        displayName: displayFirstName,
-        now: new Date(),
-        pendingCount: pendingTasks.length,
-        urgentCount,
-      });
-      if (!message) return;
-
-      setActiveDialogue({
-        kind,
-        message,
-      });
-    },
-    [displayFirstName, pendingTasks.length, urgentCount]
-  );
-
-  const dismissDialogue = useCallback(() => {
-    setActiveDialogue(null);
-  }, []);
-
-  useEffect(() => {
-    if (initialDialogueShownRef.current) return;
-    initialDialogueShownRef.current = true;
-    const greetingTimerId = window.setTimeout(() => {
-      triggerDialogue(pendingTasks.length > 0 ? "TASKS_TO_DO" : "TIME_GREETING");
-    }, 80);
-    return () => window.clearTimeout(greetingTimerId);
-  }, [pendingTasks.length, triggerDialogue]);
 
   const closePanel = () => {
     setOpen(false);
@@ -216,117 +154,47 @@ export function SoldadoRecordatorioWidget({
     setFilter("PENDIENTES");
   };
 
-  const handleSoldierPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    dismissDialogue();
-    const widgetRect = widgetContainerRef.current?.getBoundingClientRect();
-    if (!widgetRect) return;
-    dragStateRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      moved: false,
-      offsetX: event.clientX - widgetRect.left,
-      offsetY: event.clientY - widgetRect.top,
-      widgetWidth: widgetRect.width,
-      widgetHeight: widgetRect.height,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handleSoldierPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    const movedDistance = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
-    if (movedDistance >= WIDGET_DRAG_THRESHOLD_PX) {
-      state.moved = true;
-      setIsDragging(true);
-      const viewportPadding = isMobile ? 8 : 12;
-      const minLeft = resolveLeftBoundary(viewportPadding);
-      const maxLeft = window.innerWidth - state.widgetWidth - viewportPadding;
-      const maxTop = window.innerHeight - state.widgetHeight - viewportPadding;
-      const nextLeft = clamp(event.clientX - state.offsetX, minLeft, Math.max(minLeft, maxLeft));
-      const nextTop = clamp(
-        event.clientY - state.offsetY,
-        viewportPadding,
-        Math.max(viewportPadding, maxTop)
-      );
-      setDragPreview({ left: nextLeft, top: nextTop });
-    }
-  };
-
-  const handleSoldierPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-
-    if (state.moved) {
-      const viewportPadding = isMobile ? 8 : 12;
-      const minLeft = resolveLeftBoundary(viewportPadding);
-      const droppedPosition = clampWidgetPosition(
-        {
-          left: event.clientX - state.offsetX,
-          top: event.clientY - state.offsetY,
-        },
-        {
-          width: state.widgetWidth,
-          height: state.widgetHeight,
-        },
-        {
-          width: window.innerWidth,
-          height: window.innerHeight,
-        },
-        viewportPadding,
-        {
-          minLeft,
-        }
-      );
-      const nextCorner = resolveCornerFromPoint(
-        droppedPosition.left + state.widgetWidth / 2,
-        droppedPosition.top + state.widgetHeight / 2,
-        window.innerWidth,
-        window.innerHeight
-      );
-      setCorner(nextCorner);
+  const toggleControls = () => {
+    if (open) {
+      closePanel();
       setControlsOpen(false);
-      setDragPreview(null);
-      setIsDragging(false);
     } else {
-      if (open) {
-        closePanel();
-        setControlsOpen(false);
-      } else {
-        setControlsOpen((current) => !current);
+      setControlsOpen((current) => !current);
+    }
+  };
+
+  const {
+    widgetContainerRef,
+    isDragging,
+    dragPreview,
+    handleSoldierPointerDown,
+    handleSoldierPointerMove,
+    handleSoldierPointerUp,
+    handleSoldierPointerCancel,
+  } = useWidgetDrag({
+    isMobile,
+    resolveLeftBoundary,
+    onStart: dismissDialogue,
+    onTap: toggleControls,
+    onDrop: (corner) => {
+      setCorner(corner);
+      setControlsOpen(false);
+    },
+  });
+
+  const widgetRuntimePositionStyle = dragPreview
+    ? {
+        top: dragPreview.top,
+        left: dragPreview.left,
+        right: "auto" as const,
+        bottom: "auto" as const,
       }
-    }
-    setDragPreview(null);
-    setIsDragging(false);
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragStateRef.current = null;
-  };
-
-  const handleSoldierPointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    setDragPreview(null);
-    setIsDragging(false);
-    dragStateRef.current = null;
-  };
+    : widgetPositionStyle;
 
   const handleSoldierClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     dismissDialogue();
     // Accesibilidad por teclado: Space/Enter generan click con detail=0.
-    if (event.detail === 0) {
-      if (open) {
-        closePanel();
-        setControlsOpen(false);
-      } else {
-        setControlsOpen((current) => !current);
-      }
-    }
+    if (event.detail === 0) toggleControls();
   };
 
   const panelContent = (
