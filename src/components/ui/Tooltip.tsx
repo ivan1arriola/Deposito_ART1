@@ -22,7 +22,7 @@ export const TooltipContent = forwardRef<
         side={side}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={`z-[1350] rounded-md bg-[var(--color-neutral-800)] px-2.5 py-1.5 text-xs font-medium leading-tight text-white shadow-[var(--shadow-sm)] select-none ${className}`}
+        className={`z-[1350] max-w-[min(18rem,var(--radix-tooltip-content-available-width,calc(100vw-1rem)))] rounded-[var(--radius-sm)] bg-military-deep px-3 py-2 text-ui-aux font-normal break-words text-military-on-action shadow-[var(--shadow-sm)] select-none ${className}`}
         {...props}
       />
     </TooltipPrimitive.Portal>
