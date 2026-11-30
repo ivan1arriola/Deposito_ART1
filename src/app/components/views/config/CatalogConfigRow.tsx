@@ -6,6 +6,7 @@ type CatalogConfigRowProps = {
   editor: ReactNode;
   children: ReactNode;
   actions?: { onEdit: () => void; onDelete: () => void };
+  showEditActions?: boolean;
   onSave: () => void;
   onCancel: () => void;
 };
@@ -15,6 +16,7 @@ export function CatalogConfigRow({
   editor,
   children,
   actions,
+  showEditActions = true,
   onSave,
   onCancel,
 }: CatalogConfigRowProps) {
@@ -23,10 +25,12 @@ export function CatalogConfigRow({
       {editing ? (
         <div className="flex flex-col gap-2 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">{editor}</div>
-          <div className="flex flex-wrap gap-2">
-            <SmallActionButton text="Ok" tone="ok" onClick={onSave} />
-            <SmallActionButton text="Cancelar" tone="neutral" onClick={onCancel} />
-          </div>
+          {showEditActions ? (
+            <div className="flex flex-wrap gap-2">
+              <SmallActionButton text="Ok" tone="ok" onClick={onSave} />
+              <SmallActionButton text="Cancelar" tone="neutral" onClick={onCancel} />
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
