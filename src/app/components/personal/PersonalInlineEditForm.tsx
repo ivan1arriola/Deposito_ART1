@@ -121,7 +121,7 @@ export function PersonalInlineEditForm({
             value={editPersonal.fechaIngresoOriginal}
             onChange={(value) => onChange("fechaIngresoOriginal", value)}
             placeholder="DD/MM/AAAA"
-              className={fieldControlClass}
+            className={fieldControlClass}
             ariaLabel="Fecha Ingreso original"
           />
         </label>
@@ -178,10 +178,7 @@ function PersonalSizeFields({
           className="rounded-[var(--radius-md)] border border-military-border bg-military-subtle p-3"
         >
           <span className="block text-ui-base font-semibold text-military-deep">{`Talla ${TALLA_LABELS[key]}`}</span>
-          <Select
-            value={editPersonal[key]}
-            onChange={(event) => onChange(key, event.target.value)}
-          >
+          <Select value={editPersonal[key]} onChange={(event) => onChange(key, event.target.value)}>
             <option value="">Seleccionar</option>
             {tallaOptionsByKey[key].map((option) => (
               <option key={`edit-${key}-${option}`} value={option}>
