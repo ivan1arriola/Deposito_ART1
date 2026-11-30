@@ -15,3 +15,9 @@ El piloto admite un máximo de dos workers activos por instancia del proceso Nod
 `npm run build` genera `build/sie-document-worker.cjs` antes de Next.js y ejecuta `npm run check:sie-worker-trace` después. La configuración de trazado incluye únicamente el bundle en las rutas de publicación y vista previa. El control falla si falta el archivo o si cualquiera de los dos manifiestos de Next.js no lo referencia.
 
 La referencia es relativa a cada manifiesto, no al directorio de ejecución. No se activa todavía el worker desde las rutas HTTP. La comprobación del manifiesto es necesaria pero no demuestra por sí sola que la función desplegada en Vercel pueda ejecutarlo: falta una prueba de ejecución en un entorno de preview aislado.
+
+## Adaptador de procesamiento aislado
+
+`createSieWorkerProcessor` ofrece dos operaciones, `probe` y `preview`, sin exponer Worker Threads al caso de uso. Traduce la capacidad agotada y el timeout mediante clases de error específicas. El rechazo documental durante la publicación se traduce a `invalid`. Un rechazo al visualizar un documento ya publicado o un fallo inesperado del transporte se traduce a `internal`; no se propagan mensajes internos del worker. Una respuesta incompatible con el modo o el formato solicitado también se considera interna.
+
+El adaptador permanece en el piloto: las rutas de producción aún no lo consumen. Las pruebas verifican el bundle real con PDF y la traducción de fallos mediante transporte inyectado. Antes de activar el adaptador se debe comprobar el bundle desplegado, el límite de concurrencia efectivo y la política de errores de vista previa para documentos ya almacenados.

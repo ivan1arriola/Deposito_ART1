@@ -12,6 +12,13 @@ export class SieWorkerCapacityError extends Error {
   }
 }
 
+export class SieWorkerTimeoutError extends Error {
+  constructor() {
+    super("Tiempo máximo de procesamiento excedido.");
+    this.name = "SieWorkerTimeoutError";
+  }
+}
+
 export async function runSieDocumentWorker(
   filename: string,
   request: SieWorkerRequest,
@@ -42,7 +49,7 @@ function startWorker(
     });
     let settled = false;
     const timeout = setTimeout(() => {
-      finish(() => reject(new Error("Tiempo máximo de procesamiento excedido.")));
+      finish(() => reject(new SieWorkerTimeoutError()));
     }, timeoutMs);
 
     function finish(complete: () => void) {
