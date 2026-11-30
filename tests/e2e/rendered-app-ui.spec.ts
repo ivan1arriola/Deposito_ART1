@@ -711,9 +711,11 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       const sidebar = page.locator('nav[data-home-sidebar="true"]');
       const entry = sidebar.getByRole("button", { name: "CATÁLOGO DEL SIE" });
       await expect(entry).toBeVisible();
-      const entries = await sidebar.getByRole("button").evaluateAll((buttons) =>
-        buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
-      );
+      const entries = await sidebar
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
       expect(entries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(entries.indexOf("Personal"));
       await entry.focus();
       await page.keyboard.press("Enter");
@@ -732,9 +734,9 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       await expect(page.getByText("Referencia 1", { exact: true })).toHaveCount(0);
 
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-      expect(axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual(
-        []
-      );
+      expect(
+        axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")
+      ).toEqual([]);
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.getByRole("button", { name: "Abrir menú" }).click();
@@ -742,9 +744,11 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       await expect(mobile).toBeVisible();
       const mobileEntry = mobile.getByRole("button", { name: "CATÁLOGO DEL SIE" });
       await expect(mobileEntry).toBeVisible();
-      const mobileEntries = await mobile.getByRole("button").evaluateAll((buttons) =>
-        buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
-      );
+      const mobileEntries = await mobile
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
       expect(mobileEntries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(mobileEntries.indexOf("Personal"));
       await mobileEntry.click();
       await expect(mobile).toBeHidden();
