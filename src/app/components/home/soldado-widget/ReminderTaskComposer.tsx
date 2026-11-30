@@ -1,5 +1,5 @@
 import { offsetIsoDate, todayIsoDate } from "./utils";
-import { reminderPanelButtonClass } from "./reminder-panel.styles";
+import { reminderPanelButtonClass as smallBtnClass } from "./reminder-panel.styles";
 
 type ReminderTaskComposerProps = {
   titulo: string;
@@ -32,9 +32,7 @@ export function ReminderTaskComposer({
 }: ReminderTaskComposerProps) {
   return (
     <div className="mt-3 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
-      <p className="text-ui-h4 font-semibold text-military-deep">
-        Carga rapida
-      </p>
+      <p className="text-ui-h4 font-semibold text-military-deep">Carga rapida</p>
       <div className="mt-2 flex flex-col gap-2">
         <input
           type="text"
@@ -65,25 +63,25 @@ export function ReminderTaskComposer({
           <button
             type="button"
             onClick={() => setFechaLimite(todayIsoDate())}
-            className={reminderPanelButtonClass}
+            className={smallBtnClass}
           >
             Hoy
           </button>
           <button
             type="button"
             onClick={() => setFechaLimite(offsetIsoDate(1))}
-            className={reminderPanelButtonClass}
+            className={smallBtnClass}
           >
             Manana
           </button>
           <button
             type="button"
             onClick={() => setFechaLimite(offsetIsoDate(7))}
-            className={reminderPanelButtonClass}
+            className={smallBtnClass}
           >
             +7 dias
           </button>
-          <button type="button" onClick={() => setFechaLimite("")} className={reminderPanelButtonClass}>
+          <button type="button" onClick={() => setFechaLimite("")} className={smallBtnClass}>
             Sin fecha
           </button>
         </div>
@@ -110,7 +108,7 @@ export function ReminderTaskComposer({
           <button
             type="button"
             onClick={onCancel}
-            className={`${reminderPanelButtonClass} w-full`}
+            className={`${smallBtnClass} w-full`}
           >
             Cancelar
           </button>

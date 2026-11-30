@@ -3,7 +3,7 @@ import type { RecordatorioTarea } from "@/types/entities";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import type { TaskFilter, SoldadoRecordatorioWidgetProps } from "./types";
 import { isTaskUrgent } from "./utils";
-import { reminderPanelButtonClass } from "./reminder-panel.styles";
+import { reminderPanelButtonClass as smallBtnClass } from "./reminder-panel.styles";
 
 type ReminderTaskPanelProps = {
   pendingTasks: RecordatorioTarea[];
@@ -50,9 +50,7 @@ export function ReminderTaskPanel({
           <span className="inline-flex rounded-[var(--radius-xs)] bg-military-nav px-2 py-1 text-ui-aux font-semibold text-military-on-action">
             Widget institucional
           </span>
-          <h3 className="mt-2 text-ui-h4 font-semibold text-military-deep">
-            Recordatorios
-          </h3>
+          <h3 className="mt-2 text-ui-h4 font-semibold text-military-deep">Recordatorios</h3>
           <p className="text-ui-aux font-normal text-military-muted">
             {urgentCount > 0
               ? `${urgentCount} urgente(s) para resolver hoy.`
@@ -60,10 +58,10 @@ export function ReminderTaskPanel({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={onOpenConfig} className={reminderPanelButtonClass}>
+          <button type="button" onClick={onOpenConfig} className={smallBtnClass}>
             Config
           </button>
-          <button type="button" onClick={closePanel} className={reminderPanelButtonClass}>
+          <button type="button" onClick={closePanel} className={smallBtnClass}>
             Cerrar
           </button>
         </div>
@@ -146,9 +144,7 @@ export function ReminderTaskPanel({
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
                                 className={`text-ui-base font-semibold ${
-                                  taskUrgent && !isDone
-                                    ? "text-status-error"
-                                    : "text-military-deep"
+                                  taskUrgent && !isDone ? "text-status-error" : "text-military-deep"
                                 } ${isDone ? "line-through" : ""}`}
                               >
                                 {task.titulo}
@@ -213,11 +209,11 @@ export function ReminderTaskPanel({
             <button
               type="button"
               onClick={onOpenComposer}
-              className={`${reminderPanelButtonClass} w-full`}
+              className={`${smallBtnClass} w-full`}
             >
               Nueva tarea rapida
             </button>
-            <button type="button" onClick={onOpenConfig} className={`${reminderPanelButtonClass} w-full`}>
+            <button type="button" onClick={onOpenConfig} className={`${smallBtnClass} w-full`}>
               Ir a Recordatorios
             </button>
           </div>
