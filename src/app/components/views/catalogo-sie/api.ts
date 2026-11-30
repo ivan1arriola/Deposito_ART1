@@ -7,8 +7,6 @@ import type {
 
 export const CATALOGO_SIE_MAX_BYTES = 4 * 1024 * 1024;
 
-const extensions = new Set<CatalogoSieExtension>(["pdf", "xls", "xlsx", "docx"]);
-
 function isCatalogoSieExtension(value: unknown): value is CatalogoSieExtension {
   return value === "pdf" || value === "xls" || value === "xlsx" || value === "docx";
 }

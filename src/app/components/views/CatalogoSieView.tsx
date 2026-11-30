@@ -83,14 +83,12 @@ function ExcelPreview({
   const visiblePage = Math.min(page, pageCount);
   const visibleRows =
     selected?.rows.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE) ?? [];
-  const columnCount = Math.max(0, ...selected.rows.map((row) => row.length));
   const tableId = useId();
-
-  useEffect(() => setPage(1), [selectedSheet]);
 
   if (!selected) {
     return <StateMessage>No hay hojas visibles para mostrar.</StateMessage>;
   }
+  const columnCount = Math.max(0, ...selected.rows.map((row) => row.length));
 
   return (
     <section className="space-y-3">
@@ -105,7 +103,10 @@ function ExcelPreview({
           <select
             id={`${tableId}-sheet`}
             value={selected.name}
-            onChange={(event) => onSelectSheet(event.currentTarget.value)}
+            onChange={(event) => {
+              setPage(1);
+              onSelectSheet(event.currentTarget.value);
+            }}
             className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
           >
             {sheets.map((sheet) => (
@@ -208,15 +209,20 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
 
     try {
       const currentMetadata = await fetchCatalogoSieMetadata(signal);
+      if (signal?.aborted) return;
+      setHasLoaded(true);
+      setMetadata(currentMetadata);
+      setVista((previous) =>
+        previous?.metadata.revision === currentMetadata?.revision ? previous : null
+      );
       if (!currentMetadata) {
         setMetadata(null);
         setVista(null);
       } else {
         const currentVista = await fetchCatalogoSieVista(currentMetadata.revision, signal);
-        setMetadata(currentMetadata);
+        if (signal?.aborted) return;
         setVista(currentVista);
       }
-      setHasLoaded(true);
     } catch (reason) {
       if (!signal?.aborted) setError(errorMessage(reason));
     } finally {
@@ -242,6 +248,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
 
   async function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading || uploading || !hasLoaded) return;
     setUploadError(null);
     setNotice(null);
 
@@ -257,6 +264,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
     setUploading(true);
     try {
       const publishedMetadata = await publishCatalogoSie(file, metadata?.revision ?? 0);
+      setError(null);
       setMetadata(publishedMetadata);
       setVista(null);
       setHasLoaded(true);
@@ -311,7 +319,12 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
         title="CATÁLOGO DEL SIE"
         description="Consulta el catálogo de referencia del depósito. Sus cantidades no se incorporan a las existencias ni modifican operaciones de inventario."
         actions={
-          <Button variant="secondary" onClick={() => void refreshCatalog()} busy={loading}>
+          <Button
+            variant="secondary"
+            onClick={() => void refreshCatalog()}
+            busy={loading}
+            disabled={uploading}
+          >
             <RefreshCw aria-hidden="true" className="h-4 w-4" />
             Actualizar
           </Button>
@@ -321,9 +334,9 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
       {error ? (
         <div className="space-y-2">
           <StateMessage kind="error">{error}</StateMessage>
-          {metadata ? (
+          {metadata && !vista ? (
             <p className="text-ui-aux text-military-muted">
-              Se conserva en pantalla la última revisión cargada correctamente.
+              Puedes descargar el original aunque no se haya podido cargar la vista previa.
             </p>
           ) : null}
         </div>
@@ -366,6 +379,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
                 id={fileInputId}
                 name="file"
                 type="file"
+                disabled={loading || uploading || !hasLoaded}
                 accept=".pdf,.xls,.xlsx,.docx,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 aria-describedby={`${fileInputId}-description catalogo-sie-upload-help`}
                 aria-invalid={uploadError ? true : undefined}
@@ -382,7 +396,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
               </p>
             </div>
             {uploadError ? <StateMessage kind="error">{uploadError}</StateMessage> : null}
-            <Button type="submit" busy={uploading}>
+            <Button type="submit" busy={uploading} disabled={loading || !hasLoaded}>
               <Upload aria-hidden="true" className="h-4 w-4" />
               {uploading ? "Publicando..." : "Publicar catálogo"}
             </Button>
@@ -443,6 +457,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
 
           {vista?.kind === "excel" ? (
             <ExcelPreview
+              key={metadata.revision}
               sheets={vista.sheets}
               selectedSheet={selectedSheet}
               onSelectSheet={setSelectedSheet}

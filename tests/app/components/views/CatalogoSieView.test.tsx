@@ -124,4 +124,30 @@ describe("CatalogoSieView", () => {
     expect(screen.getByText("Valor vigente")).toBeTruthy();
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
   });
+
+  it("muestra un estado vacío si el libro no tiene hojas visibles", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
+      .mockResolvedValueOnce(jsonResponse({ ...excelVista(metadata, []), sheets: [] }));
+
+    render(<CatalogoSieView isAdmin={false} />);
+    expect(await screen.findByText("No hay hojas visibles para mostrar.")).toBeTruthy();
+  });
+
+  it("permite descargar el original cuando no se puede cargar la vista", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
+      .mockResolvedValueOnce(jsonResponse({ error: "Procesador ocupado" }, 503));
+
+    render(<CatalogoSieView isAdmin={false} />);
+    expect((await screen.findByRole("alert")).textContent).toContain("Procesador ocupado");
+    const download = screen.getByRole("link", { name: "Descargar original" });
+    expect(download.getAttribute("href")).toBe("/api/catalogo-sie/archivo?revision=3");
+    const print = screen.getByRole<HTMLButtonElement>("button", { name: "Imprimir catálogo" });
+    expect(print.disabled).toBe(true);
+  });
 });

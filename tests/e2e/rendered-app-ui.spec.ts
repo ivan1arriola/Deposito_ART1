@@ -467,6 +467,17 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const popoverBox = await popoverRegion.boundingBox();
     expect(popoverBox).not.toBeNull();
     expect(popoverBox!.width).toBeGreaterThan(150);
+    const popoverPanel = page.getByRole("dialog").filter({ has: popoverRegion });
+    await expect(popoverPanel).toHaveCSS("background-color", "rgb(52, 67, 44)");
+    await expect(popoverPanel).toHaveCSS("font-size", "16px");
+    await expect(popoverPanel).toHaveCSS("overflow-y", "auto");
+    const panelBox = await popoverPanel.boundingBox();
+    expect(panelBox).not.toBeNull();
+    if (!panelBox) throw new Error("Panel de navegación no disponible");
+    expect(panelBox.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(1280);
+    expect(panelBox.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(800);
 
     // Escape cierra popover y devuelve el foco al botón disparador
     await page.keyboard.press("Escape");
