@@ -47,7 +47,7 @@ export const DropdownMenuContent = forwardRef<
         sideOffset={sideOffset}
         align={align}
         collisionPadding={collisionPadding}
-        className={`z-[700] min-w-[11rem] max-w-[calc(100vw-24px)] max-h-[min(72dvh,560px)] overflow-y-auto rounded-xl border border-[var(--color-border-subtle)] bg-white p-1.5 shadow-[var(--shadow-md)] focus:outline-none ${className}`}
+        className={`z-[700] min-w-[11rem] max-w-[calc(100vw-24px)] max-h-[min(72dvh,560px)] overflow-y-auto rounded-[var(--radius-md)] border border-military-border bg-military-surface p-1.5 text-military-deep shadow-[var(--shadow-sm)] focus:outline-none ${className}`}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
@@ -61,7 +61,7 @@ export const DropdownMenuItem = forwardRef<
   return (
     <DropdownMenuPrimitive.Item
       ref={ref}
-      className={`flex min-h-[42px] cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-stone-800 outline-none transition-colors data-[highlighted]:bg-[rgb(0_56_133/9%)] data-[highlighted]:text-stone-950 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`}
+      className={`flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-ui-base font-normal outline-none transition-colors motion-reduce:transition-none data-[highlighted]:bg-military-subtle data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-military-focus data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`}
       {...props}
     />
   );
