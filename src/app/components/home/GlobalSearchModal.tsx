@@ -116,18 +116,13 @@ export function GlobalSearchModal({
 
         <div className="flex flex-col">
           {/* Search Input Bar */}
-          <div className="flex items-center gap-4 border-b border-black/5 bg-white p-5">
-            <Search
-              className="h-6 w-6 shrink-0 opacity-60"
-              style={{ color: "var(--color-ejercito-blue, #1a2a1a)" }}
-              aria-hidden="true"
-            />
+          <div className="flex items-center gap-2 border-b border-military-border bg-military-surface p-3 sm:gap-3 sm:p-4">
+            <Search className="h-5 w-5 shrink-0 text-military-muted" aria-hidden="true" />
             <input
               ref={inputRef}
               type="text"
               aria-label="Buscar por cédula o nombre"
-              className="flex-1 border-0 bg-transparent text-lg font-semibold text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-0"
-              style={{ minHeight: "auto", background: "transparent", boxShadow: "none" }}
+              className="min-h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base font-normal text-military-deep placeholder:text-military-muted focus-visible:outline-2 focus-visible:outline-military-focus"
               placeholder="Buscar por cédula o nombre..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -136,17 +131,17 @@ export function GlobalSearchModal({
               type="button"
               aria-label="Cerrar buscador"
               onClick={handleClose}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-400 transition-colors hover:bg-black/5 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-military-muted transition-colors hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none"
             >
               <X className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
 
           {/* Results Body */}
-          <div className="max-h-[60vh] overflow-y-auto p-3">
+          <div className="p-3">
             {query.length > 0 && results.length === 0 ? (
-              <div className="py-12 text-center text-stone-500">
-                <p className="text-sm font-medium">
+              <div className="py-8 text-center text-military-muted break-words">
+                <p className="text-ui-base font-normal">
                   No se encontraron resultados para &quot;{query}&quot;
                 </p>
               </div>
@@ -157,13 +152,13 @@ export function GlobalSearchModal({
                     <button
                       type="button"
                       onClick={() => handleSelect(result.ci)}
-                      className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition-all duration-150 hover:bg-stone-100/80 active:bg-stone-200/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                      className="group flex min-h-11 w-full items-center gap-2 rounded-[var(--radius-sm)] p-3 text-left transition-colors duration-150 hover:bg-military-subtle active:bg-military-canvas focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none sm:gap-3"
                     >
                       <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all group-hover:bg-white group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] ${
                           result.tipo === "SOLDADO"
-                            ? "bg-stone-100 text-stone-500"
-                            : "bg-[rgba(202,161,79,0.12)] text-[var(--color-ejercito-gold)]"
+                            ? "bg-military-subtle text-military-muted"
+                            : "bg-military-deep text-military-accent"
                         }`}
                       >
                         {result.tipo === "SOLDADO" ? (
@@ -174,21 +169,21 @@ export function GlobalSearchModal({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-bold leading-tight text-stone-800">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <p className="min-w-0 break-words text-ui-base font-semibold text-military-deep">
                             {result.nombreCompleto}
                           </p>
-                          <span className="shrink-0 rounded border border-stone-200/50 bg-stone-100 px-1.5 py-0.5 text-xs font-black uppercase tracking-wider text-stone-500">
+                          <span className="max-w-full break-words rounded-[var(--radius-xs)] bg-military-subtle px-2 py-1 text-ui-aux font-semibold text-military-muted">
                             {result.rango}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs font-semibold text-stone-500">
+                        <p className="text-ui-aux font-normal tabular-nums text-military-muted">
                           {formatUruguayanCi(result.ci)}
                         </p>
                       </div>
 
                       <ChevronRight
-                        className="h-5 w-5 shrink-0 text-stone-300 transition-colors group-hover:text-stone-500"
+                        className="h-5 w-5 shrink-0 text-military-muted"
                         aria-hidden="true"
                       />
                     </button>
@@ -197,10 +192,10 @@ export function GlobalSearchModal({
               </ul>
             ) : (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <div className="text-xs font-black uppercase tracking-[0.25em] text-stone-400">
+                <div className="text-ui-base font-semibold text-military-deep">
                   Buscador Inteligente
                 </div>
-                <p className="text-xs font-medium text-stone-500">
+                <p className="text-ui-aux font-normal text-military-muted">
                   Empieza a escribir para buscar personal...
                 </p>
               </div>
@@ -208,24 +203,18 @@ export function GlobalSearchModal({
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center justify-between border-t border-black/5 bg-[#fcfcfc] px-6 py-4">
-            <div className="flex gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-military-border bg-military-subtle px-4 py-3">
+            <div className="flex flex-wrap gap-3">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black text-stone-400">TAB</span>
-                <span className="text-xs font-bold uppercase tracking-tighter text-stone-500">
-                  Navegar
-                </span>
+                <span className="text-ui-aux font-semibold text-military-deep">TAB</span>
+                <span className="text-ui-aux font-normal text-military-muted">Navegar</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black text-stone-400">ESC</span>
-                <span className="text-xs font-bold uppercase tracking-tighter text-stone-500">
-                  Cerrar
-                </span>
+                <span className="text-ui-aux font-semibold text-military-deep">ESC</span>
+                <span className="text-ui-aux font-normal text-military-muted">Cerrar</span>
               </div>
             </div>
-            <div className="text-xs font-black uppercase tracking-widest text-stone-400">
-              G.A. 105mm No. 1
-            </div>
+            <div className="text-ui-aux font-semibold text-military-muted">G.A. 105mm No. 1</div>
           </div>
         </div>
       </DialogContent>
