@@ -79,7 +79,7 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
       <Card
         padding="none"
         variant="elevated"
-        className="overflow-hidden bg-gradient-to-b from-white to-[#f9f8f4]"
+        className="overflow-hidden"
       >
         <div className="border-b border-[var(--color-neutral-300)] p-4 sm:p-6">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
