@@ -146,6 +146,78 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
     });
   });
 
+  it("conserva el borrador al cancelar y reabrir, y permite guardar la prioridad y la fecha", async () => {
+    setWidth(1280);
+    const onCreateTask = vi.fn().mockResolvedValue(undefined);
+    render(
+      <SoldadoRecordatorioWidget
+        tasks={sampleTasks}
+        loading={false}
+        saving={false}
+        onCreateTask={onCreateTask}
+        onToggleTask={vi.fn()}
+        onOpenConfig={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Recordatorios del soldado" }));
+    fireEvent.click(screen.getByRole("button", { name: /1 urgente\(s\)/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Nueva tarea rapida" }));
+
+    const title = screen.getByRole<HTMLInputElement>("textbox", { name: "Título de tarea" });
+    const note = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Nota breve" });
+    const date = screen.getByLabelText<HTMLInputElement>("Fecha límite");
+    const priority = screen.getByRole<HTMLSelectElement>("combobox", {
+      name: "Prioridad de tarea",
+    });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Guardar tarea" }).disabled).toBe(
+      true
+    );
+
+    fireEvent.change(title, { target: { value: "  Revisar equipos  " } });
+    fireEvent.change(note, { target: { value: "  Verificar cantidad  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Hoy" }));
+    expect(date.value).not.toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Manana" }));
+    fireEvent.click(screen.getByRole("button", { name: "+7 dias" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sin fecha" }));
+    expect(date.value).toBe("");
+    fireEvent.change(date, { target: { value: "2027-01-15" } });
+    fireEvent.change(priority, { target: { value: "URGENTE" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nueva tarea rapida" }));
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Título de tarea" }).value).toBe(
+      "  Revisar equipos  "
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Recordatorios del soldado" }));
+    fireEvent.click(screen.getByRole("button", { name: /1 urgente\(s\)/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Nueva tarea rapida" }));
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Nota breve" }).value).toBe(
+      "  Verificar cantidad  "
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Fecha límite").value).toBe("2027-01-15");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar tarea" }));
+
+    await waitFor(() => {
+      expect(onCreateTask).toHaveBeenCalledWith({
+        titulo: "Revisar equipos",
+        nota: "Verificar cantidad",
+        fechaLimite: "2027-01-15",
+        prioridad: "URGENTE",
+      });
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("textbox", { name: "Título de tarea" })).toBeNull();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Nueva tarea rapida" }));
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Título de tarea" }).value).toBe(
+      ""
+    );
+  });
+
   it("en móvil (< 600px) abre el panel como diálogo inferior accesible y cierra con Escape", async () => {
     setWidth(390);
     render(
