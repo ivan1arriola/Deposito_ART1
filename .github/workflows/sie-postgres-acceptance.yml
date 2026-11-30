@@ -1,0 +1,76 @@
+name: SIE PostgreSQL Acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/lib/server/catalogo-sie/**"
+      - "scripts/*sie*"
+      - "scripts/*Sie*"
+      - "prisma/**"
+      - "tests/fixtures/catalogoSieDocx.ts"
+      - ".github/workflows/sie-postgres-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sie_ci
+          POSTGRES_PASSWORD: sie_ci
+          POSTGRES_DB: sie_acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sie_ci -d sie_acceptance"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CI: "true"
+      DATABASE_URL: "postgresql://sie_ci:sie_ci@127.0.0.1:5432/sie_acceptance"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run prisma:generate
+      - name: Initialize ephemeral schema
+        run: npx prisma db push
+      - name: Verify actual SQL patch twice
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          psql_ci() {
+            docker exec -i "$PG_CONTAINER" psql -X -U sie_ci -d sie_acceptance -v ON_ERROR_STOP=1 "$@"
+          }
+          psql_ci -c 'DROP TABLE public.catalogo_sie'
+          psql_ci --single-transaction -f - < prisma/patches/20261129_add_catalogo_sie.sql
+          psql_ci --single-transaction -f - < prisma/patches/20261129_add_catalogo_sie.sql
+          psql_ci -f - <<'SQL'
+          DO $$
+          BEGIN
+            IF (SELECT count(*) FROM pg_constraint
+                WHERE conrelid = 'public.catalogo_sie'::regclass AND contype = 'c') <> 5 THEN
+              RAISE EXCEPTION 'Missing catalog constraints';
+            END IF;
+            IF to_regclass('public.catalogo_sie_subido_por_idx') IS NULL THEN
+              RAISE EXCEPTION 'Missing catalog index';
+            END IF;
+          END $$;
+          SQL
+      - run: npm run build:sie-worker
+      - name: Exercise real persistence and both processors
+        run: node --conditions=react-server --import tsx scripts/check-sie-postgres.ts
