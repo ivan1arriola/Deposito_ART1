@@ -421,9 +421,7 @@ export function SoldadoRecordatorioWidget({
           <span className="inline-flex rounded-[var(--radius-xs)] bg-military-nav px-2 py-1 text-ui-aux font-semibold text-military-on-action">
             Widget institucional
           </span>
-          <h3 className="mt-2 text-ui-h4 font-semibold text-military-deep">
-            Recordatorios
-          </h3>
+          <h3 className="mt-2 text-ui-h4 font-semibold text-military-deep">Recordatorios</h3>
           <p className="text-ui-aux font-normal text-military-muted">
             {urgentCount > 0
               ? `${urgentCount} urgente(s) para resolver hoy.`
@@ -517,9 +515,7 @@ export function SoldadoRecordatorioWidget({
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
                                 className={`text-ui-base font-semibold ${
-                                  taskUrgent && !isDone
-                                    ? "text-status-error"
-                                    : "text-military-deep"
+                                  taskUrgent && !isDone ? "text-status-error" : "text-military-deep"
                                 } ${isDone ? "line-through" : ""}`}
                               >
                                 {task.titulo}
@@ -597,9 +593,7 @@ export function SoldadoRecordatorioWidget({
 
       {showComposer ? (
         <div className="mt-3 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
-          <p className="text-ui-h4 font-semibold text-military-deep">
-            Carga rapida
-          </p>
+          <p className="text-ui-h4 font-semibold text-military-deep">Carga rapida</p>
           <div className="mt-2 flex flex-col gap-2">
             <input
               type="text"
