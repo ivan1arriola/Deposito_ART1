@@ -134,7 +134,12 @@ async function main() {
     assert.equal(await prisma.auditoria.count({ where: { entidad: "CATALOGO_SIE" } }), 4);
     console.log("HTTP SIE autorización, original, revisión y auditoría: OK");
   } finally {
-    await Promise.all([admin.dispose(), reader.dispose(), anonymous.dispose(), prisma.$disconnect()]);
+    await Promise.all([
+      admin.dispose(),
+      reader.dispose(),
+      anonymous.dispose(),
+      prisma.$disconnect(),
+    ]);
   }
 }
 
