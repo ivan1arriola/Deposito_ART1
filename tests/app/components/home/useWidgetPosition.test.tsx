@@ -16,10 +16,9 @@ afterEach(() => {
 describe("useWidgetPosition", () => {
   it("recupera y persiste esquinas, aplica márgenes y descarta valores inválidos", () => {
     window.localStorage.setItem(WIDGET_CORNER_STORAGE_KEY, "invalid");
-    const { result, rerender, unmount } = renderHook(
-      ({ mobile }) => useWidgetPosition(mobile),
-      { initialProps: { mobile: false } }
-    );
+    const { result, rerender, unmount } = renderHook(({ mobile }) => useWidgetPosition(mobile), {
+      initialProps: { mobile: false },
+    });
     expect(result.current.widgetPositionStyle).toEqual({ bottom: 24, left: 24 });
     expect(result.current.isTopCorner).toBe(false);
     expect(result.current.isRightCorner).toBe(false);
@@ -56,10 +55,9 @@ describe("useWidgetPosition", () => {
         disconnect = disconnect;
       }
     );
-    const { result, rerender, unmount } = renderHook(
-      ({ mobile }) => useWidgetPosition(mobile),
-      { initialProps: { mobile: false } }
-    );
+    const { result, rerender, unmount } = renderHook(({ mobile }) => useWidgetPosition(mobile), {
+      initialProps: { mobile: false },
+    });
     expect(observe).toHaveBeenCalledWith(sidebar);
     expect(result.current.widgetPositionStyle).toEqual({ bottom: 24, left: 210 });
 

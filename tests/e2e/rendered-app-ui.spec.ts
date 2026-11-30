@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
+import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 type MockRole = "ADMIN" | "LECTURA";
@@ -663,5 +665,223 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await page.goto("/#personal");
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
     await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
+  });
+
+  for (const role of ["ADMIN", "LECTURA"] as const) {
+    test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
+      page,
+    }) => {
+      await installSyntheticAppMocks(page, { role });
+      const metadata = {
+        revision: 5,
+        nombreArchivo: "referencias.xlsx",
+        extension: "xlsx",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        tamanoBytes: 1200,
+        sha256: "hash-sintetico",
+        subidoAt: "2026-11-29T12:00:00.000Z",
+        subidoPor: null,
+      };
+      await page.route("**/api/catalogo-sie", (route) =>
+        route.fulfill({ json: { catalogo: metadata } })
+      );
+      await page.route("**/api/catalogo-sie/vista?*", (route) =>
+        route.fulfill({
+          json: {
+            kind: "excel",
+            metadata,
+            sheets: [
+              {
+                name: "Referencias",
+                rows: Array.from({ length: 30 }, (_, index) => [`Referencia ${index + 1}`]),
+                totalRowsOriginal: 30,
+                totalColsOriginal: 1,
+                truncated: false,
+              },
+            ],
+            printTruncated: false,
+            printLimitReason: null,
+          },
+        })
+      );
+
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/#personal");
+      await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
+      const sidebar = page.locator('nav[data-home-sidebar="true"]');
+      const entry = sidebar.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(entry).toBeVisible();
+      const entries = await sidebar
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
+      expect(entries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(entries.indexOf("Personal"));
+      await entry.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toBeVisible();
+      await expect(entry).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("link", { name: "Descargar original" })).toHaveAttribute(
+        "href",
+        "/api/catalogo-sie/archivo?revision=5"
+      );
+      await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
+      await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(role === "ADMIN" ? 1 : 0);
+
+      await page.getByRole("button", { name: "Página 2" }).click();
+      await expect(page.getByText("Referencia 30", { exact: true })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toHaveCount(0);
+
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+      expect(
+        axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")
+      ).toEqual([]);
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole("button", { name: "Abrir menú" }).click();
+      const mobile = page.getByRole("dialog", { name: "Menú principal móvil" });
+      await expect(mobile).toBeVisible();
+      const mobileEntry = mobile.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(mobileEntry).toBeVisible();
+      const mobileEntries = await mobile
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
+      expect(mobileEntries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(mobileEntries.indexOf("Personal"));
+      await mobileEntry.click();
+      await expect(mobile).toBeHidden();
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+      ).toBe(true);
+    });
+  }
+
+  test("Catálogo Word: vista aislada y PDF A4 vertical con todas las filas", async ({
+    page,
+  }, testInfo) => {
+    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    const metadata = {
+      revision: 6,
+      nombreArchivo: "referencias.docx",
+      extension: "docx",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      tamanoBytes: 1200,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    const rows = Array.from(
+      { length: 100 },
+      (_, index) => `<tr><td>Referencia Word ${index + 1}</td></tr>`
+    ).join("");
+    const html = `<h2>Referencias</h2><p>Introducción</p><ul><li>Consulta</li></ul><table><tbody>${rows}</tbody></table><script>window.alert("activo")</script><p onclick="alert(1)">Final</p>`;
+
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({
+        json: {
+          kind: "word",
+          metadata,
+          html,
+          printTruncated: false,
+          printLimitReason: null,
+        },
+      })
+    );
+    await page.goto("/#catalogo_sie");
+    const preview = page.getByTitle("Vista previa del documento Word");
+    await expect(preview).toHaveAttribute("sandbox", "");
+    const frame = page.frameLocator('iframe[title="Vista previa del documento Word"]');
+    await expect(frame.getByRole("heading", { name: "Referencias" })).toBeVisible();
+    await expect(frame.getByText("Consulta", { exact: true })).toBeVisible();
+    await expect(frame.locator("tbody tr")).toHaveCount(100);
+    await expect(frame.locator("script, [onclick]")).toHaveCount(0);
+    const documentHtml = await preview.getAttribute("srcdoc");
+    if (!documentHtml) throw new Error("No se generó el documento Word");
+
+    const printPage = await page.context().newPage();
+    try {
+      await printPage.setViewportSize({ width: 794, height: 1123 });
+      await printPage.setContent(documentHtml);
+      await printPage.emulateMedia({ media: "print" });
+      await expect(printPage.locator("tbody tr")).toHaveCount(100);
+      await expect(printPage.getByText("Referencia Word 100", { exact: true })).toBeVisible();
+      await expect(printPage.getByRole("button")).toHaveCount(0);
+      const pdf = await PDFDocument.load(
+        await printPage.pdf({
+          path: testInfo.outputPath("catalogo-sie-word-a4.pdf"),
+          preferCSSPageSize: true,
+          printBackground: true,
+        })
+      );
+      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+      for (const printed of pdf.getPages()) {
+        const size = printed.getSize();
+        expect(Math.abs(size.width - 595.28)).toBeLessThan(3);
+        expect(Math.abs(size.height - 841.89)).toBeLessThan(3);
+      }
+    } finally {
+      await printPage.close();
+    }
+  });
+
+  test("Catálogo PDF: descarga la revisión original sin alterar bytes ni páginas", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    const original = await PDFDocument.create();
+    original.addPage([595, 842]);
+    original.addPage([842, 595]);
+    const bytes = Buffer.from(await original.save());
+    const metadata = {
+      revision: 7,
+      nombreArchivo: "referencias.pdf",
+      extension: "pdf",
+      mimeType: "application/pdf",
+      tamanoBytes: bytes.length,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({ json: { kind: "pdf", metadata } })
+    );
+    await page.route("**/api/catalogo-sie/archivo?*", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      expect(params.get("revision")).toBe("7");
+      const disposition = params.get("disposition") === "inline" ? "inline" : "attachment";
+      return route.fulfill({
+        contentType: "application/pdf",
+        headers: { "Content-Disposition": `${disposition}; filename="referencias.pdf"` },
+        body: bytes,
+      });
+    });
+
+    await page.goto("/#catalogo_sie");
+    await expect(page.getByTitle("Vista previa de referencias.pdf")).toHaveAttribute(
+      "src",
+      "/api/catalogo-sie/archivo?revision=7&disposition=inline"
+    );
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Descargar original" }).click();
+    const downloaded = await downloading;
+    expect(downloaded.suggestedFilename()).toBe("referencias.pdf");
+    const downloadPath = await downloaded.path();
+    if (!downloadPath) throw new Error("No se descargó el archivo");
+    const actual = await readFile(downloadPath);
+    expect(actual.equals(bytes)).toBe(true);
+    const pdf = await PDFDocument.load(actual);
+    expect(pdf.getPages().map((printed) => printed.getSize())).toEqual([
+      { width: 595, height: 842 },
+      { width: 842, height: 595 },
+    ]);
   });
 });
