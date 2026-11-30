@@ -1,10 +1,10 @@
 "use client";
 
-import { Move } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
-import { RenderSoldadoAvatar } from "./soldado-avatar/RenderSoldadoAvatar";
+import { SoldierAvatarIndicators } from "./soldado-widget/SoldierAvatarIndicators";
+import { SoldierAvatarAnimationStyles } from "./soldado-widget/SoldierAvatarAnimationStyles";
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
 import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
@@ -75,14 +75,6 @@ export function SoldadoRecordatorioWidget({
         : isDesktop
           ? 108
           : 96;
-  const badgeSize = Math.max(20, Math.round(avatarSize * 0.24));
-  const badgeFontSize = Math.max(11, Math.round(avatarSize * 0.13));
-  const urgentPillHeight = Math.max(18, Math.round(avatarSize * 0.22));
-  const urgentPillFontSize = Math.max(9, Math.round(avatarSize * 0.1));
-  const urgentPillMinWidth = Math.max(40, Math.round(avatarSize * 0.52));
-  const urgentIndicatorLabel = urgentCount > 99 ? "Urg 99+" : `Urg ${urgentCount}`;
-  const dragHandleSize = Math.max(20, Math.round(avatarSize * 0.24));
-  const dragHandleIconSize = Math.max(14, Math.round(avatarSize * 0.17));
 
   const canSubmit = !saving && titulo.trim().length >= 2;
 
@@ -211,135 +203,7 @@ export function SoldadoRecordatorioWidget({
           : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease",
       }}
     >
-      <style>{`
-        @keyframes soldier-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-3px); }
-        }
-
-        @keyframes soldier-shadow-sway {
-          0%, 100% { transform: scaleX(1); opacity: 0.78; }
-          50% { transform: scaleX(0.9); opacity: 0.52; }
-        }
-
-        @keyframes soldier-eye-blink {
-          0%, 44%, 47%, 74%, 77%, 100% { transform: scaleY(1); }
-          45% { transform: scaleY(0.7); }
-          46% { transform: scaleY(0.45); }
-          75% { transform: scaleY(0.72); }
-          76% { transform: scaleY(0.5); }
-        }
-
-        @keyframes soldier-breath {
-          0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(1.02); }
-        }
-
-        @keyframes soldier-head-bob {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-0.8px); }
-        }
-
-        @keyframes soldier-arm-left {
-          0%, 100% { transform: rotate(2deg); }
-          50% { transform: rotate(8deg) translateY(-1px); }
-        }
-
-        @keyframes soldier-arm-right {
-          0%, 100% { transform: rotate(-2deg); }
-          50% { transform: rotate(-8deg) translateY(-1px); }
-        }
-
-        @keyframes soldier-leg-left {
-          0%, 100% { transform: rotate(1deg); }
-          50% { transform: rotate(-2deg) translateY(-1px); }
-        }
-
-        @keyframes soldier-leg-right {
-          0%, 100% { transform: rotate(-1deg); }
-          50% { transform: rotate(2deg) translateY(-1px); }
-        }
-
-        .soldier-avatar {
-          transform-origin: center bottom;
-        }
-
-        .soldier-float {
-          animation: soldier-float 2.1s ease-in-out infinite;
-        }
-
-        .soldier-shadow {
-          animation: soldier-shadow-sway 2.1s ease-in-out infinite;
-        }
-
-        .soldier-eye {
-          transform-box: fill-box;
-          transform-origin: center center;
-          animation: soldier-eye-blink 4.8s ease-in-out infinite;
-        }
-
-        .soldier-body-wrap {
-          transform-box: fill-box;
-          transform-origin: center center;
-          transform: translateY(6px) scale(0.9, 0.99);
-        }
-
-        .soldier-body {
-          transform-origin: center center;
-          animation: soldier-breath 2.3s ease-in-out infinite;
-        }
-
-        .soldier-head-wrap {
-          transform-box: fill-box;
-          transform-origin: center center;
-          transform: translateY(-6px) scale(1.02);
-        }
-
-        .soldier-head {
-          transform-origin: center 110px;
-          animation: soldier-head-bob 2.3s ease-in-out infinite;
-        }
-
-        .soldier-arm-left {
-          transform-box: fill-box;
-          transform-origin: top center;
-          animation: soldier-arm-left 2.2s ease-in-out infinite;
-        }
-
-        .soldier-arm-right {
-          transform-box: fill-box;
-          transform-origin: top center;
-          animation: soldier-arm-right 2.2s ease-in-out infinite;
-        }
-
-        .soldier-leg-left {
-          transform-box: fill-box;
-          transform-origin: top center;
-          animation: soldier-leg-left 2.1s ease-in-out infinite;
-        }
-
-        .soldier-leg-right {
-          transform-box: fill-box;
-          transform-origin: top center;
-          animation: soldier-leg-right 2.1s ease-in-out infinite;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .soldier-float,
-          .soldier-shadow,
-          .soldier-eye,
-          .soldier-body-wrap,
-          .soldier-body,
-          .soldier-head-wrap,
-          .soldier-head,
-          .soldier-arm-left,
-          .soldier-arm-right,
-          .soldier-leg-left,
-          .soldier-leg-right {
-            animation: none !important;
-          }
-        }
-      `}</style>
+      <SoldierAvatarAnimationStyles />
 
       <div
         className={`flex ${isMobile ? "flex-row gap-2" : "flex-col gap-[7px]"} ${
@@ -368,56 +232,13 @@ export function SoldadoRecordatorioWidget({
             }}
             className="inline-flex cursor-grab items-center justify-center rounded-xl bg-transparent p-0 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ejercito-blue)]"
           >
-            <span className="relative inline-flex items-end">
-              <span className="relative inline-flex">
-                <RenderSoldadoAvatar size={avatarSize} variant={variant} />
-                {pendingTasks.length > 0 ? (
-                  <span
-                    style={{
-                      fontSize: badgeFontSize,
-                      minWidth: badgeSize,
-                      height: badgeSize,
-                    }}
-                    className={`absolute bottom-[6%] right-[6%] inline-flex items-center justify-center rounded-full px-1 font-extrabold leading-none text-white shadow-[0_0_0_2px_rgba(240,244,234,0.97),0_6px_14px_rgba(17,31,20,0.22)] ${
-                      urgentCount > 0
-                        ? "bg-[var(--color-ejercito-red)]"
-                        : "bg-[var(--color-ejercito-blue)]"
-                    }`}
-                  >
-                    {pendingTasks.length}
-                  </span>
-                ) : null}
-              </span>
-              {urgentCount > 0 ? (
-                <span
-                  style={{
-                    top: Math.round(-avatarSize * 0.02),
-                    right: Math.round(-avatarSize * 0.08),
-                    height: urgentPillHeight,
-                    minWidth: urgentPillMinWidth,
-                    fontSize: urgentPillFontSize,
-                    borderRadius: Math.round(urgentPillHeight / 2),
-                  }}
-                  className="absolute inline-flex items-center justify-center border border-[rgba(153,27,27,0.42)] bg-[rgba(255,245,245,0.96)] px-1.5 font-extrabold leading-none text-[#7f1d1d]"
-                >
-                  {urgentIndicatorLabel}
-                </span>
-              ) : null}
-              {isDragging || controlsOpen ? (
-                <span
-                  style={{
-                    left: Math.round(-avatarSize * 0.07),
-                    bottom: Math.round(-avatarSize * 0.05),
-                    width: dragHandleSize,
-                    height: dragHandleSize,
-                  }}
-                  className="absolute inline-flex items-center justify-center rounded-full border border-white/30 bg-[rgba(18,22,16,0.78)] text-white/90"
-                  aria-hidden="true"
-                >
-                  <Move size={dragHandleIconSize} aria-hidden="true" />
-                </span>
-              ) : null}
-            </span>
+            <SoldierAvatarIndicators
+              avatarSize={avatarSize}
+              variant={variant}
+              pendingCount={pendingTasks.length}
+              urgentCount={urgentCount}
+              showDragHandle={isDragging || controlsOpen}
+            />
           </button>
 
           {activeDialogue && !isDragging ? (
