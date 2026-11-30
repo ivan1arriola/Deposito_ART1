@@ -44,13 +44,10 @@ export function CatalogoSieUpload({
   }
 
   return (
-    <section
-      aria-labelledby="catalogo-sie-upload-heading"
-      className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6"
-    >
-      <h3 id="catalogo-sie-upload-heading" className="text-ui-h3 font-semibold text-military-deep">
+    <details className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6">
+      <summary className="min-h-11 cursor-pointer rounded-[var(--radius-sm)] py-2 text-ui-h3 font-semibold text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus">
         Subir o reemplazar catálogo
-      </h3>
+      </summary>
       <p id="catalogo-sie-upload-help" className="mt-2 text-ui-base text-military-muted">
         Formatos PDF, XLS, XLSX o DOCX. Tamaño máximo: 4 MB. El original se conserva sin
         modificaciones.
@@ -90,6 +87,6 @@ export function CatalogoSieUpload({
           {uploading ? "Publicando..." : "Publicar catálogo"}
         </Button>
       </form>
-    </section>
+    </details>
   );
 }

@@ -151,6 +151,10 @@ Marcar cada control como **pendiente**, **en piloto** o **activo** en la documen
 
 Esta versión formaliza reglas; no modifica pantallas ni activa tema oscuro o gates nuevos.
 
+### Catálogo del SIE
+
+La entrada **CATÁLOGO DEL SIE** es una opción directa inmediatamente anterior a **Personal** en escritorio y móvil. Se mantiene la navegación común, con foco visible, estado de página activa y cierre del menú móvil al seleccionar. El encabezado usa ScreenHeader; la superficie de consulta presenta nombre, fecha, tamaño y las acciones Imprimir catálogo y Descargar original. El formulario de publicación se abre mediante un desplegable nativo, exclusivo del rol ADMIN. Mantener paginación y desplazamiento localizado de tablas Excel, aislamiento de Word y estados de error accesibles. La impresión excluye la navegación y los controles: Excel A4 horizontal, Word A4 vertical, PDF en sus páginas originales. Si el contenido supera los límites del visor, informar y conservar la descarga original.
+
 ### Navegación lateral: ajuste aprobado
 
 Página principal al comienzo, Alta de personal en zona fija separada encima de la sesión, solo con permiso de escritura. Sin resumen del sistema en el sidebar. Cabecera y sesión compactas; navegación desplazable con filas de 48 px y separación de 4 px. El dorado identifica la vista activa; Alta de personal usa fondo oliva sin borde dorado. Mantener orden y permisos de los demás grupos.

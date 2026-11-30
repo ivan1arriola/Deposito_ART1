@@ -347,4 +347,4 @@ export type EtiquetadoSectionProps = {
 export type HomeViewRouterProps = CreationViewsProps &
   PersonnelAndSummaryViewsProps &
   StockPrestamoViewsProps &
-  EtiquetadoSectionProps;
+  EtiquetadoSectionProps & { canPublishCatalogoSie: boolean };

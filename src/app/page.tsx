@@ -6643,6 +6643,7 @@ export default function Home() {
             ) : null}
 
             <HomeViewRouter
+              canPublishCatalogoSie={currentUser?.rol === "ADMIN"}
               onRectifyRegistro={fetchAndRectifyRegistro}
               activeView={activeView}
               ciPlaceholder={ciPlaceholder}

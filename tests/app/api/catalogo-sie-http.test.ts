@@ -63,7 +63,7 @@ describe("Contrato HTTP de publicación y consulta SIE", () => {
     expect(mocks.binary).not.toHaveBeenCalled();
   });
 
-  it.each(["EDITOR", "READ_ONLY"])("permite consultar pero no publicar al rol %s", async (rol) => {
+  it.each(["DESARROLLADOR", "EDITOR", "READ_ONLY"])("permite consultar pero no publicar al rol %s", async (rol) => {
     mocks.authorize.mockResolvedValue({ ok: true, user: { rol, usuarioId: "synthetic-reader" } });
     expect((await GET(new Request(url))).status).toBe(200);
     expect((await download(new Request(url + "/archivo"))).status).toBe(200);

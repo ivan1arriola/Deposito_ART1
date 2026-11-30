@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-type MockRole = "ADMIN" | "LECTURA";
+type MockRole = "ADMIN" | "DESARROLLADOR" | "LECTURA";
 
 function buildPersonalList(count: number) {
   return Array.from({ length: count }, (_, index) => {
@@ -667,7 +667,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
   });
 
-  for (const role of ["ADMIN", "LECTURA"] as const) {
+  for (const role of ["ADMIN", "DESARROLLADOR", "LECTURA"] as const) {
     test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
       page,
     }) => {
@@ -727,7 +727,17 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
         "/api/catalogo-sie/archivo?revision=5"
       );
       await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
-      await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(role === "ADMIN" ? 1 : 0);
+      const upload = page.getByText("Subir o reemplazar catálogo", { exact: true });
+      if (role === "ADMIN") {
+        await expect(upload).toBeVisible();
+        await expect(page.getByLabel("Archivo del catálogo")).toBeHidden();
+        await upload.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByLabel("Archivo del catálogo")).toBeVisible();
+      } else {
+        await expect(upload).toHaveCount(0);
+        await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(0);
+      }
 
       await page.getByRole("button", { name: "Página 2" }).click();
       await expect(page.getByText("Referencia 30", { exact: true })).toBeVisible();
