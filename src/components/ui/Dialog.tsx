@@ -61,7 +61,7 @@ const CONTENT_CLASSES = {
   "operational-extra-wide": `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-3xl`,
   confirmation: `${OPERATIONAL_CLASSES} z-[1350] sm:max-w-md`,
   search:
-    "fixed left-1/2 top-8 z-[1250] w-[calc(100%-24px)] max-w-[600px] -translate-x-1/2 overflow-hidden rounded-[20px] border border-black/10 bg-white/95 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.02)] backdrop-blur-xl focus:outline-none sm:top-20",
+    "fixed left-1/2 top-8 z-[1250] w-[calc(100%-24px)] max-w-[600px] max-h-[calc(100vh-3rem)] supports-[height:100dvh]:max-h-[calc(100dvh-3rem)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-military-border bg-military-surface text-military-deep shadow-[var(--shadow-sm)] focus:outline-none sm:top-20 sm:max-h-[calc(100vh-6rem)] sm:supports-[height:100dvh]:max-h-[calc(100dvh-6rem)]",
   "drawer-left":
     "fixed inset-y-0 left-0 z-[1250] flex w-[min(88vw,300px)] flex-col overflow-y-auto border-r border-white/10 bg-[rgba(15,20,15,0.98)] p-4 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl focus:outline-none",
   navigation:
@@ -83,7 +83,7 @@ export const DialogContent = forwardRef<
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
-        className={`fixed inset-0 ${overlayLayer} bg-[var(--color-overlay-dim)] ${variant === "navigation" ? "" : "backdrop-blur-[2px]"}`}
+        className={`fixed inset-0 ${overlayLayer} bg-[var(--color-overlay-dim)] ${variant === "navigation" || variant === "search" ? "" : "backdrop-blur-[2px]"}`}
       />
       <DialogPrimitive.Content
         ref={ref}

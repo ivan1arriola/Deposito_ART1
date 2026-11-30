@@ -1,8 +1,8 @@
 # Tarjetas e indicadores de estado
 
-Card y Badge pasan a primitivas independientes en src/components/ui. El módulo compartido Cards conserva sus reexportaciones para no romper los consumidores actuales.
+Card y Badge pasan a primitivas independientes en src/components/ui. El índice compartido conserva las reexportaciones para los consumidores actuales; se retira el archivo Cards sin referencias directas. Así se evita una capa de reexportación sin instrumentación.
 
-Card mantiene variantes, padding, hover y className. La superficie es opaca, el radio corresponde a paneles y la elevación usa una sombra discreta. Se elimina el gradiente del contenedor de Hoja Matriz sin modificar su información, filtros, impresión o exportación.
+Card mantiene variantes, padding, hover y className. La superficie es opaca, el radio corresponde a paneles y la elevación usa una sombra discreta. Se elimina el gradiente del contenedor y se normaliza el contraste del pie de Hoja Matriz sin modificar su información, filtros, impresión o exportación.
 
 Badge mantiene variantes y tamaños. Los estados utilizan los pares de contraste aprobados del Design System y texto explícito; no representan controles interactivos. Se usa la escala auxiliar y peso 600. Las etiquetas pueden envolver texto y crecer verticalmente sin truncarlo.
 
