@@ -145,6 +145,90 @@ describe("Controles compartidos sin MUI", () => {
     });
   });
 
+  it("conserva variantes de Card y Badge con tokens semánticos y texto flexible", () => {
+    render(
+      <div>
+        <Card variant="default">Superficie normal</Card>
+        <Card variant="outlined" padding="none">
+          Superficie delimitada
+        </Card>
+        <Card variant="elevated" hover>
+          Superficie elevada
+        </Card>
+        <Badge>Neutral</Badge>
+        <Badge variant="success" size="sm">
+          Activo
+        </Badge>
+        <Badge variant="error">Error</Badge>
+        <Badge variant="warning">Pendiente de selección</Badge>
+        <Badge variant="info" size="lg">
+          Información
+        </Badge>
+      </div>
+    );
+
+    expect(screen.getByText("Superficie normal").classList.contains("bg-military-surface")).toBe(
+      true
+    );
+    expect(screen.getByText("Superficie delimitada").className).toContain("border-2");
+    expect(screen.getByText("Superficie delimitada").className).toContain("p-0");
+    expect(screen.getByText("Superficie elevada").className).toContain(
+      "motion-reduce:transition-none"
+    );
+    expect(screen.getByText("Neutral").parentElement?.className).toContain("bg-military-subtle");
+    expect(screen.getByText("Activo").parentElement?.className).toContain("text-status-success");
+    expect(screen.getByText("Error").parentElement?.className).toContain("text-status-error");
+    const pending = screen.getByText("Pendiente de selección");
+    expect(pending.className).toContain("break-words");
+    expect(pending.className).not.toContain("truncate");
+    expect(pending.parentElement?.className).toContain("text-status-warning");
+    expect(pending.parentElement?.className).toContain("text-ui-aux");
+    expect(screen.getByText("Información").parentElement?.className).toContain("text-status-info");
+  });
+
+  it("adapta las acciones pequeñas al botón canónico sin alterar eventos ni iconos", () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <SmallActionButton text="Editar" tone="edit" onClick={onClick} />
+        <SmallActionButton text="Borrar" tone="delete" onClick={onClick} />
+        <SmallActionButton text="Guardar" tone="ok" onClick={onClick} />
+        <SmallActionButton text="Cancelar" tone="neutral" onClick={onClick} />
+        <SmallActionButton
+          text="Acción alternativa"
+          tone="neutral"
+          icon="check"
+          className="custom-action"
+          onClick={onClick}
+        />
+      </>
+    );
+
+    const expected = [
+      ["Editar", "bg-military-surface", "lucide-pencil"],
+      ["Borrar", "bg-status-error", "lucide-trash-2"],
+      ["Guardar", "bg-military-action", "lucide-check"],
+      ["Cancelar", "bg-military-surface", "lucide-x"],
+      ["Acción alternativa", "bg-military-surface", "lucide-check"],
+    ];
+
+    for (const [name, variant, icon] of expected) {
+      const button = screen.getByRole("button", { name });
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.classList.contains("min-h-11")).toBe(true);
+      expect(button.classList.contains("text-ui-base")).toBe(true);
+      expect(button.classList.contains("focus-visible:outline-military-focus")).toBe(true);
+      expect(button.classList.contains(variant)).toBe(true);
+      expect(button.querySelector(`svg.${icon}`)?.getAttribute("aria-hidden")).toBe("true");
+      fireEvent.click(button);
+    }
+
+    expect(screen.getByRole("button", { name: "Acción alternativa" }).className).toContain(
+      "custom-action"
+    );
+    expect(onClick).toHaveBeenCalledTimes(expected.length);
+  });
+
   it("renderiza Card, Badge, SmallActionButton, LoadingOverlay y LoadingBootStatus", () => {
     const onClick = vi.fn();
     render(

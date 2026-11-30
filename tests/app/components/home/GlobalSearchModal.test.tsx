@@ -88,10 +88,25 @@ describe("GlobalSearchModal", () => {
       expect(document.activeElement).toBe(input);
     });
 
+    const dialog = screen.getByRole("dialog", { name: "Buscador de personal" });
+    expect(dialog.classList.contains("bg-military-surface")).toBe(true);
+    expect(dialog.classList.contains("overflow-y-auto")).toBe(true);
+    expect(dialog.classList.contains("overscroll-contain")).toBe(true);
+    expect(input.classList.contains("text-ui-base")).toBe(true);
+    expect(input.classList.contains("focus-visible:outline-military-focus")).toBe(true);
+    const close = screen.getByRole("button", { name: "Cerrar buscador" });
+    expect(close.classList.contains("min-h-11")).toBe(true);
+    expect(close.classList.contains("min-w-11")).toBe(true);
+
+    fireEvent.change(input, { target: { value: "sin coincidencias" } });
+    expect(screen.getByText(/No se encontraron resultados/)).toBeTruthy();
+
     // Búsqueda sin tildes que coincide con "José María Pérez Gómez"
     fireEvent.change(input, { target: { value: "jose maria perez" } });
     const matchButton = screen.getByRole("button", { name: /José Pérez/i });
     expect(matchButton).toBeTruthy();
+    expect(matchButton.classList.contains("min-h-11")).toBe(true);
+    expect(matchButton.classList.contains("motion-reduce:transition-none")).toBe(true);
 
     // Búsqueda por CI sin puntos ni guiones
     fireEvent.change(input, { target: { value: "3987654" } });

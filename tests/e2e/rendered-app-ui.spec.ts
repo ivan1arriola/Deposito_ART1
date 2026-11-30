@@ -636,7 +636,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       page.getByRole("heading", { name: "Hoja Matriz General de Entrega" })
     ).toBeVisible();
     await expect(page.getByText("Unidad Completa")).toBeVisible();
-    expect(releasePersonal).toBeDefined();
+    await expect.poll(() => Boolean(releasePersonal)).toBe(true);
 
     releasePersonal?.();
     await expect(page.getByText("Unidad Completa")).toBeVisible();

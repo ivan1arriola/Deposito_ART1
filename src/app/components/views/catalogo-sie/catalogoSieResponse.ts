@@ -4,21 +4,10 @@ import type {
   CatalogoSieMetadata,
   CatalogoSieVistaPayload,
 } from "@/types/catalogo-sie";
-
-export const CATALOGO_SIE_MAX_BYTES = 4 * 1024 * 1024;
+import { CatalogoSieApiError } from "./CatalogoSieApiError";
 
 function isCatalogoSieExtension(value: unknown): value is CatalogoSieExtension {
   return value === "pdf" || value === "xls" || value === "xlsx" || value === "docx";
-}
-
-export class CatalogoSieApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number
-  ) {
-    super(message);
-    this.name = "CatalogoSieApiError";
-  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -93,64 +82,10 @@ function responseError(payload: unknown, status: number): CatalogoSieApiError {
   return new CatalogoSieApiError(message, status);
 }
 
-export async function fetchCatalogoSieMetadata(
-  signal?: AbortSignal
-): Promise<CatalogoSieMetadata | null> {
-  const response = await fetch("/api/catalogo-sie", {
-    cache: "no-store",
-    signal,
-  });
-  const payload = await readJson(response);
-
-  if (!response.ok) throw responseError(payload, response.status);
-  if (!isRecord(payload) || !("catalogo" in payload)) {
-    throw new CatalogoSieApiError("La respuesta del catálogo tiene un formato inválido.", 200);
-  }
-
-  if (payload.catalogo === null) return null;
-  if (!isCatalogoSieMetadata(payload.catalogo)) {
-    throw new CatalogoSieApiError("Los datos del catálogo tienen un formato inválido.", 200);
-  }
-
-  return payload.catalogo;
-}
-
-export async function fetchCatalogoSieVista(
-  revision: number,
-  signal?: AbortSignal
-): Promise<CatalogoSieVistaPayload> {
-  const response = await fetch(`/api/catalogo-sie/vista?revision=${revision}`, {
-    cache: "no-store",
-    signal,
-  });
-  const payload = await readJson(response);
-
-  if (!response.ok) throw responseError(payload, response.status);
-  if (!isCatalogoSieVistaPayload(payload) || payload.metadata.revision !== revision) {
-    throw new CatalogoSieApiError("La vista del catálogo tiene un formato inválido.", 200);
-  }
-
-  return payload;
-}
-
-export async function publishCatalogoSie(
-  file: File,
-  expectedRevision: number
-): Promise<CatalogoSieMetadata> {
-  const formData = new FormData();
-  formData.set("file", file);
-  formData.set("expectedRevision", String(expectedRevision));
-
-  const response = await fetch("/api/catalogo-sie", {
-    method: "POST",
-    body: formData,
-  });
-  const payload = await readJson(response);
-
-  if (!response.ok) throw responseError(payload, response.status);
-  if (!isRecord(payload) || !isCatalogoSieMetadata(payload.catalogo)) {
-    throw new CatalogoSieApiError("La publicación devolvió datos inválidos.", 200);
-  }
-
-  return payload.catalogo;
-}
+export const catalogoSieResponse = {
+  isRecord,
+  isCatalogoSieMetadata,
+  isCatalogoSieVistaPayload,
+  readJson,
+  responseError,
+};
