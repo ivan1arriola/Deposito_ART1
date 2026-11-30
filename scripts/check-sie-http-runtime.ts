@@ -81,7 +81,21 @@ async function verifyCatalog(admin: APIRequestContext, reader: APIRequestContext
     assert.equal(original.status(), 200);
     assert.match(original.headers()["content-disposition"], /^attachment/);
     assert.equal((await original.body()).equals(fixture.bytes), true);
-    assert.equal((await reader.get(`${base}/archivo?revision=${revision - 1}`)).status(), 409);
+    assert.equal(
+      (await reader.get(`${base}/archivo?revision=0`)).status(),
+      400,
+      "La revisión cero no es una revisión publicada"
+    );
+    if (revision > 1) {
+      for (const endpoint of ["archivo", "vista"]) {
+        assert.equal(
+          (await reader.get(`${base}/${endpoint}?revision=${revision - 1}`)).status(),
+          409,
+          `Conflicto de revisión en ${endpoint}`
+        );
+      }
+    }
+    assert.equal((await upload(admin, revision - 1, name, fixture.bytes)).status(), 409);
     assert.equal((await upload(admin, revision, name, Buffer.from("inválido"))).status(), 400);
     assert.equal((await (await reader.get(base)).json()).catalogo.revision, revision);
     console.log(`HTTP SIE ${fixture.extension}: OK`);
