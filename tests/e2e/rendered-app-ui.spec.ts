@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
+import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 type MockRole = "ADMIN" | "LECTURA";
@@ -752,4 +754,130 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       ).toBe(true);
     });
   }
+
+  test("Catálogo Word: vista aislada y PDF A4 vertical con todas las filas", async ({
+    page,
+  }, testInfo) => {
+    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    const metadata = {
+      revision: 6,
+      nombreArchivo: "referencias.docx",
+      extension: "docx",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      tamanoBytes: 1200,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    const rows = Array.from(
+      { length: 100 },
+      (_, index) => `<tr><td>Referencia Word ${index + 1}</td></tr>`
+    ).join("");
+    const html = `<h2>Referencias</h2><p>Introducción</p><ul><li>Consulta</li></ul><table><tbody>${rows}</tbody></table><script>window.alert("activo")</script><p onclick="alert(1)">Final</p>`;
+
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({
+        json: {
+          kind: "word",
+          metadata,
+          html,
+          printTruncated: false,
+          printLimitReason: null,
+        },
+      })
+    );
+    await page.goto("/#catalogo_sie");
+    const preview = page.getByTitle("Vista previa del documento Word");
+    await expect(preview).toHaveAttribute("sandbox", "");
+    const frame = page.frameLocator('iframe[title="Vista previa del documento Word"]');
+    await expect(frame.getByRole("heading", { name: "Referencias" })).toBeVisible();
+    await expect(frame.getByText("Consulta", { exact: true })).toBeVisible();
+    await expect(frame.locator("tbody tr")).toHaveCount(100);
+    await expect(frame.locator("script, [onclick]")).toHaveCount(0);
+    const documentHtml = await preview.getAttribute("srcdoc");
+    if (!documentHtml) throw new Error("No se generó el documento Word");
+
+    const printPage = await page.context().newPage();
+    try {
+      await printPage.setViewportSize({ width: 794, height: 1123 });
+      await printPage.setContent(documentHtml);
+      await printPage.emulateMedia({ media: "print" });
+      await expect(printPage.locator("tbody tr")).toHaveCount(100);
+      await expect(printPage.getByText("Referencia Word 100", { exact: true })).toBeVisible();
+      await expect(printPage.getByRole("button")).toHaveCount(0);
+      const pdf = await PDFDocument.load(
+        await printPage.pdf({
+          path: testInfo.outputPath("catalogo-sie-word-a4.pdf"),
+          preferCSSPageSize: true,
+          printBackground: true,
+        })
+      );
+      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+      for (const printed of pdf.getPages()) {
+        const size = printed.getSize();
+        expect(Math.abs(size.width - 595.28)).toBeLessThan(3);
+        expect(Math.abs(size.height - 841.89)).toBeLessThan(3);
+      }
+    } finally {
+      await printPage.close();
+    }
+  });
+
+  test("Catálogo PDF: descarga la revisión original sin alterar bytes ni páginas", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    const original = await PDFDocument.create();
+    original.addPage([595, 842]);
+    original.addPage([842, 595]);
+    const bytes = Buffer.from(await original.save());
+    const metadata = {
+      revision: 7,
+      nombreArchivo: "referencias.pdf",
+      extension: "pdf",
+      mimeType: "application/pdf",
+      tamanoBytes: bytes.length,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({ json: { kind: "pdf", metadata } })
+    );
+    await page.route("**/api/catalogo-sie/archivo?*", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      expect(params.get("revision")).toBe("7");
+      const disposition = params.get("disposition") === "inline" ? "inline" : "attachment";
+      return route.fulfill({
+        contentType: "application/pdf",
+        headers: { "Content-Disposition": `${disposition}; filename="referencias.pdf"` },
+        body: bytes,
+      });
+    });
+
+    await page.goto("/#catalogo_sie");
+    await expect(page.getByTitle("Vista previa de referencias.pdf")).toHaveAttribute(
+      "src",
+      "/api/catalogo-sie/archivo?revision=7&disposition=inline"
+    );
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Descargar original" }).click();
+    const downloaded = await downloading;
+    expect(downloaded.suggestedFilename()).toBe("referencias.pdf");
+    const downloadPath = await downloaded.path();
+    if (!downloadPath) throw new Error("No se descargó el archivo");
+    const actual = await readFile(downloadPath);
+    expect(actual.equals(bytes)).toBe(true);
+    const pdf = await PDFDocument.load(actual);
+    expect(pdf.getPages().map((printed) => printed.getSize())).toEqual([
+      { width: 595, height: 842 },
+      { width: 842, height: 595 },
+    ]);
+  });
 });
