@@ -75,6 +75,7 @@ jobs:
             if curl -fsS http://127.0.0.1:3219/api/auth/csrf >/dev/null; then
               break
             fi
+            echo "Waiting for Next.js (attempt $attempt/60)"
             sleep 2
           done
           curl -fsS http://127.0.0.1:3219/api/auth/csrf >/dev/null
