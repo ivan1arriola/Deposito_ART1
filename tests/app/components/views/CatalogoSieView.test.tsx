@@ -7,6 +7,7 @@ import type { CatalogoSieMetadata, CatalogoSieVistaPayload } from "@/types/catal
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const metadata: CatalogoSieMetadata = {
@@ -149,5 +150,114 @@ describe("CatalogoSieView", () => {
     expect(download.getAttribute("href")).toBe("/api/catalogo-sie/archivo?revision=3");
     const print = screen.getByRole<HTMLButtonElement>("button", { name: "Imprimir catálogo" });
     expect(print.disabled).toBe(true);
+  });
+
+  it("muestra el estado vacío y permite actualizar", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: null }))
+      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
+      .mockResolvedValueOnce(jsonResponse(excelVista(metadata, [["Actualizado"]])));
+
+    render(<CatalogoSieView isAdmin />);
+    expect(await screen.findByText(/Todavía no hay un catálogo/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(await screen.findByText("Actualizado")).toBeTruthy();
+  });
+
+  it("impide publicar sin archivo y por encima del límite", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ catalogo: null }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CatalogoSieView isAdmin />);
+    await screen.findByText(/Todavía no hay un catálogo/);
+    fireEvent.click(screen.getByRole("button", { name: "Publicar catálogo" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Selecciona un archivo");
+    const file = new File([new Uint8Array(4 * 1024 * 1024 + 1)], "grande.xlsx");
+    fireEvent.change(screen.getByLabelText("Archivo del catálogo"), {
+      target: { files: [file] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publicar catálogo" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("supera el límite");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("muestra la revisión publicada aunque falle la nueva vista", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const next = { ...metadata, revision: 4, nombreArchivo: "nuevo.xlsx" };
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
+      .mockResolvedValueOnce(jsonResponse(excelVista(metadata, [["Anterior"]])))
+      .mockResolvedValueOnce(jsonResponse({ catalogo: next }))
+      .mockResolvedValueOnce(jsonResponse({ error: "Ocupado" }, 503));
+    render(<CatalogoSieView isAdmin />);
+    await screen.findByText("Anterior");
+    fireEvent.change(screen.getByLabelText("Archivo del catálogo"), {
+      target: { files: [new File(["nuevo"], "nuevo.xlsx")] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publicar catálogo" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("se publicó");
+    expect(screen.queryByText("Anterior")).toBeNull();
+    expect(screen.getByRole("link", { name: "Descargar original" }).getAttribute("href")).toBe(
+      "/api/catalogo-sie/archivo?revision=4"
+    );
+  });
+
+  it("mantiene PDF en la revisión consultada e informa si se bloquea la impresión", async () => {
+    const pdf = { ...metadata, extension: "pdf", nombreArchivo: "catalogo.pdf" };
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: pdf }))
+      .mockResolvedValueOnce(jsonResponse({ kind: "pdf", metadata: pdf }));
+    vi.spyOn(window, "open").mockReturnValue(null);
+    render(<CatalogoSieView isAdmin={false} />);
+    const frame = await screen.findByTitle("Vista previa de catalogo.pdf");
+    expect(frame.getAttribute("src")).toBe("/api/catalogo-sie/archivo?revision=3&disposition=inline");
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir catálogo" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("bloqueó");
+  });
+
+  it("aísla la vista Word y elimina etiquetas y atributos activos", async () => {
+    const word = { ...metadata, extension: "docx", nombreArchivo: "catalogo.docx" };
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: word }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          kind: "word",
+          metadata: word,
+          html: '<p onclick="alert(1)">Texto</p><script>alert(1)</script>',
+          printTruncated: false,
+          printLimitReason: null,
+        })
+      );
+    render(<CatalogoSieView isAdmin={false} />);
+    const frame = await screen.findByTitle("Vista previa del documento Word");
+    await waitFor(() => expect(frame.getAttribute("srcdoc")).toContain("<p>Texto</p>"));
+    expect(frame.getAttribute("sandbox")).toBe("");
+    expect(frame.getAttribute("srcdoc")).not.toContain("onclick");
+    expect(frame.getAttribute("srcdoc")).not.toContain("<script>");
+  });
+
+  it("desactiva imprimir cuando el contenido excede el límite", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          ...excelVista(metadata, [["Dato"]]),
+          printTruncated: true,
+          printLimitReason: "Contenido acotado",
+        })
+      );
+    render(<CatalogoSieView isAdmin={false} />);
+    await screen.findByText("Contenido acotado");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Imprimir catálogo" }).disabled).toBe(
+      true
+    );
   });
 });
