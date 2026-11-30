@@ -13,7 +13,10 @@ export async function fetchCatalogoSieVista(
   const payload = await catalogoSieResponse.readJson(response);
 
   if (!response.ok) throw catalogoSieResponse.responseError(payload, response.status);
-  if (!catalogoSieResponse.isCatalogoSieVistaPayload(payload) || payload.metadata.revision !== revision) {
+  if (
+    !catalogoSieResponse.isCatalogoSieVistaPayload(payload) ||
+    payload.metadata.revision !== revision
+  ) {
     throw new CatalogoSieApiError("La vista del catálogo tiene un formato inválido.", 200);
   }
 

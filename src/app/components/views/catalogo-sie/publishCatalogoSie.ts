@@ -17,7 +17,10 @@ export async function publishCatalogoSie(
   const payload = await catalogoSieResponse.readJson(response);
 
   if (!response.ok) throw catalogoSieResponse.responseError(payload, response.status);
-  if (!catalogoSieResponse.isRecord(payload) || !catalogoSieResponse.isCatalogoSieMetadata(payload.catalogo)) {
+  if (
+    !catalogoSieResponse.isRecord(payload) ||
+    !catalogoSieResponse.isCatalogoSieMetadata(payload.catalogo)
+  ) {
     throw new CatalogoSieApiError("La publicación devolvió datos inválidos.", 200);
   }
 

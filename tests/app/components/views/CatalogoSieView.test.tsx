@@ -214,7 +214,9 @@ describe("CatalogoSieView", () => {
     vi.spyOn(window, "open").mockReturnValue(null);
     render(<CatalogoSieView isAdmin={false} />);
     const frame = await screen.findByTitle("Vista previa de catalogo.pdf");
-    expect(frame.getAttribute("src")).toBe("/api/catalogo-sie/archivo?revision=3&disposition=inline");
+    expect(frame.getAttribute("src")).toBe(
+      "/api/catalogo-sie/archivo?revision=3&disposition=inline"
+    );
     fireEvent.click(screen.getByRole("button", { name: "Imprimir catálogo" }));
     expect((await screen.findByRole("alert")).textContent).toContain("bloqueó");
   });
@@ -223,17 +225,15 @@ describe("CatalogoSieView", () => {
     const word = { ...metadata, extension: "docx", nombreArchivo: "catalogo.docx" };
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({ catalogo: word }))
-      .mockResolvedValueOnce(
-        jsonResponse({
-          kind: "word",
-          metadata: word,
-          html: '<p onclick="alert(1)">Texto</p><script>alert(1)</script>',
-          printTruncated: false,
-          printLimitReason: null,
-        })
-      );
+    fetchMock.mockResolvedValueOnce(jsonResponse({ catalogo: word })).mockResolvedValueOnce(
+      jsonResponse({
+        kind: "word",
+        metadata: word,
+        html: '<p onclick="alert(1)">Texto</p><script>alert(1)</script>',
+        printTruncated: false,
+        printLimitReason: null,
+      })
+    );
     render(<CatalogoSieView isAdmin={false} />);
     const frame = await screen.findByTitle("Vista previa del documento Word");
     await waitFor(() => expect(frame.getAttribute("srcdoc")).toContain("<p>Texto</p>"));
@@ -245,19 +245,17 @@ describe("CatalogoSieView", () => {
   it("desactiva imprimir cuando el contenido excede el límite", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({ catalogo: metadata }))
-      .mockResolvedValueOnce(
-        jsonResponse({
-          ...excelVista(metadata, [["Dato"]]),
-          printTruncated: true,
-          printLimitReason: "Contenido acotado",
-        })
-      );
+    fetchMock.mockResolvedValueOnce(jsonResponse({ catalogo: metadata })).mockResolvedValueOnce(
+      jsonResponse({
+        ...excelVista(metadata, [["Dato"]]),
+        printTruncated: true,
+        printLimitReason: "Contenido acotado",
+      })
+    );
     render(<CatalogoSieView isAdmin={false} />);
     await screen.findByText("Contenido acotado");
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Imprimir catálogo" }).disabled).toBe(
-      true
-    );
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Imprimir catálogo" }).disabled
+    ).toBe(true);
   });
 });

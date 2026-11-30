@@ -48,10 +48,7 @@ export function CatalogoSieUpload({
       aria-labelledby="catalogo-sie-upload-heading"
       className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6"
     >
-      <h3
-        id="catalogo-sie-upload-heading"
-        className="text-ui-h3 font-semibold text-military-deep"
-      >
+      <h3 id="catalogo-sie-upload-heading" className="text-ui-h3 font-semibold text-military-deep">
         Subir o reemplazar catálogo
       </h3>
       <p id="catalogo-sie-upload-help" className="mt-2 text-ui-base text-military-muted">

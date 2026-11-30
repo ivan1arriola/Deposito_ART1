@@ -9,8 +9,18 @@ import { CatalogoSieUpload } from "./catalogo-sie/CatalogoSieUpload";
 import { useCatalogoSie } from "./catalogo-sie/useCatalogoSie";
 
 export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
-  const { metadata, vista, loading, uploading, hasLoaded, error, notice, setError, refresh, publish } =
-    useCatalogoSie();
+  const {
+    metadata,
+    vista,
+    loading,
+    uploading,
+    hasLoaded,
+    error,
+    notice,
+    setError,
+    refresh,
+    publish,
+  } = useCatalogoSie();
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
       <ScreenHeader
@@ -50,7 +60,11 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
       ) : null}
 
       {isAdmin ? (
-        <CatalogoSieUpload disabled={loading || !hasLoaded} uploading={uploading} publish={publish} />
+        <CatalogoSieUpload
+          disabled={loading || !hasLoaded}
+          uploading={uploading}
+          publish={publish}
+        />
       ) : null}
 
       {metadata ? (

@@ -54,7 +54,9 @@ export function useCatalogoSie() {
         setVista(await fetchCatalogoSieVista(published.revision));
         setNotice("Catálogo publicado y disponible para consulta.");
       } catch (reason) {
-        setError(`El catálogo se publicó, pero no se pudo cargar su vista: ${errorMessage(reason)}`);
+        setError(
+          `El catálogo se publicó, pero no se pudo cargar su vista: ${errorMessage(reason)}`
+        );
       }
       return true;
     } catch (reason) {
@@ -65,5 +67,16 @@ export function useCatalogoSie() {
     }
   }
 
-  return { metadata, vista, loading, uploading, hasLoaded, error, notice, setError, refresh, publish };
+  return {
+    metadata,
+    vista,
+    loading,
+    uploading,
+    hasLoaded,
+    error,
+    notice,
+    setError,
+    refresh,
+    publish,
+  };
 }

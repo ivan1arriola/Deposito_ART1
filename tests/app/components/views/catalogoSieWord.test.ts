@@ -17,7 +17,8 @@ const metadata: CatalogoSieMetadata = {
 
 describe("Impresión y aislamiento de Word", () => {
   it("conserva estructuras documentales, texto y spans válidos", () => {
-    const input = '<h1>Título</h1><p>A &amp; B<br></p><table><tr><td colspan="2">C</td></tr></table>';
+    const input =
+      '<h1>Título</h1><p>A &amp; B<br></p><table><tr><td colspan="2">C</td></tr></table>';
     const html = sanitizeWordMarkup(input);
     expect(html).toContain("<h1>Título</h1>");
     expect(html).toContain("<p>A &amp; B<br></p>");
@@ -25,7 +26,8 @@ describe("Impresión y aislamiento de Word", () => {
   });
 
   it("elimina código activo y atributos no admitidos", () => {
-    const input = '<p onclick="evil()">Texto</p><script>evil()</script><img src="x"><a href="javascript:evil()">Link</a>';
+    const input =
+      '<p onclick="evil()">Texto</p><script>evil()</script><img src="x"><a href="javascript:evil()">Link</a>';
     expect(sanitizeWordMarkup(input)).toBe("<p>Texto</p><a>Link</a>");
   });
 
