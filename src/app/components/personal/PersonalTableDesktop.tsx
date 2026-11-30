@@ -1,5 +1,6 @@
 "use client";
 
+import { OperationalTable } from "@/components/ui/OperationalTable";
 import { formatUruguayanCi, isValidUruguayanCi } from "@/lib/ci";
 import { apellidosLabel, nombresLabel } from "@/lib/formatters";
 import { tallasMap } from "@/lib/form-mappers";
@@ -43,74 +44,73 @@ export function PersonalTableDesktop({
   onOpenSheet,
 }: PersonalTableDesktopProps) {
   return (
-    <div className="hidden overflow-x-auto @min-[53rem]:block">
-      <table
-        aria-label="Personal subalterno"
-        className="w-full min-w-[53rem] table-fixed text-left text-[1rem]"
-      >
-        <colgroup>
-          <col className="w-[22%]" />
-          <col className="w-[12%]" />
-          <col className="w-[10%]" />
-          <col className="w-[11%]" />
-          {measures.map(({ key }) => (
-            <col key={key} />
+    <OperationalTable
+      label="Personal subalterno"
+      className="hidden @min-[53rem]:block"
+      tableClassName="min-w-[53rem] table-fixed"
+    >
+      <colgroup>
+        <col className="w-[22%]" />
+        <col className="w-[12%]" />
+        <col className="w-[10%]" />
+        <col className="w-[11%]" />
+        {measures.map(({ key }) => (
+          <col key={key} />
+        ))}
+        <col className={canWrite ? "w-52" : "w-36"} />
+      </colgroup>
+      <thead className="border-y border-military-border bg-military-nav text-ui-aux font-semibold text-military-on-action">
+        <tr>
+          <th scope="col" className="py-2.5 pl-4 pr-2">
+            Apellidos y nombres
+          </th>
+          <th scope="col" className="px-2 py-2.5">
+            Cédula
+          </th>
+          <th scope="col" className="px-2 py-2.5">
+            Grado
+          </th>
+          <th scope="col" className="px-2 py-2.5">
+            Batería
+          </th>
+          {measures.map((measure) => (
+            <th key={measure.key} scope="col" className="px-0.5 py-2.5 text-center">
+              {"fullLabel" in measure ? (
+                <>
+                  <span className="sr-only">{measure.fullLabel}</span>
+                  <span aria-hidden="true" title={measure.fullLabel}>
+                    {measure.label}
+                  </span>
+                </>
+              ) : (
+                measure.label
+              )}
+            </th>
           ))}
-          <col className={canWrite ? "w-52" : "w-36"} />
-        </colgroup>
-        <thead className="border-y border-military-border bg-military-nav text-[0.8rem] font-semibold text-white">
-          <tr>
-            <th scope="col" className="py-2.5 pl-4 pr-2">
-              Apellidos y nombres
-            </th>
-            <th scope="col" className="px-2 py-2.5">
-              Cédula
-            </th>
-            <th scope="col" className="px-2 py-2.5">
-              Grado
-            </th>
-            <th scope="col" className="px-2 py-2.5">
-              Batería
-            </th>
-            {measures.map((measure) => (
-              <th key={measure.key} scope="col" className="px-0.5 py-2.5 text-center">
-                {"fullLabel" in measure ? (
-                  <>
-                    <span className="sr-only">{measure.fullLabel}</span>
-                    <span aria-hidden="true" title={measure.fullLabel}>
-                      {measure.label}
-                    </span>
-                  </>
-                ) : (
-                  measure.label
-                )}
-              </th>
-            ))}
-            <th scope="col" className="py-2.5 pl-3 pr-2">
-              Acciones
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-military-border">
-          {personas.map((persona) => (
-            <PersonalTableRow
-              key={persona.ci}
-              persona={persona}
-              canWrite={canWrite}
-              editPersonalCi={editPersonalCi}
-              onToggleEdit={onToggleEdit}
-              onDelete={onDelete}
-              onEntrega={onEntrega}
-              onDevolucion={onDevolucion}
-              onObservacion={onObservacion}
-              onViewMoves={onViewMoves}
-              onOpenProfile={onOpenProfile}
-              onOpenSheet={onOpenSheet}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+          <th scope="col" className="py-2.5 pl-3 pr-2">
+            Acciones
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-military-border">
+        {personas.map((persona) => (
+          <PersonalTableRow
+            key={persona.ci}
+            persona={persona}
+            canWrite={canWrite}
+            editPersonalCi={editPersonalCi}
+            onToggleEdit={onToggleEdit}
+            onDelete={onDelete}
+            onEntrega={onEntrega}
+            onDevolucion={onDevolucion}
+            onObservacion={onObservacion}
+            onViewMoves={onViewMoves}
+            onOpenProfile={onOpenProfile}
+            onOpenSheet={onOpenSheet}
+          />
+        ))}
+      </tbody>
+    </OperationalTable>
   );
 }
 
@@ -145,12 +145,12 @@ function PersonalTableRow({
       >
         {personLabel}
         {persona.telefonoContacto ? (
-          <span className="mt-0.5 block text-[0.8rem] font-normal text-military-muted">
+          <span className="mt-0.5 block text-ui-aux font-normal text-military-muted">
             Cel. {formatUruguayanMobileNumber(persona.telefonoContacto)}
           </span>
         ) : null}
       </th>
-      <td className="px-2 py-2 text-[0.8rem] tabular-nums text-military-deep">
+      <td className="px-2 py-2 text-ui-aux tabular-nums text-military-deep">
         <span className="whitespace-nowrap">{formatUruguayanCi(persona.ci)}</span>
         {!ciValida ? (
           <span className="block font-semibold text-status-error">CI con error</span>
@@ -165,7 +165,7 @@ function PersonalTableRow({
       {measures.map(({ key }) => (
         <td
           key={key}
-          className="px-0.5 py-2 text-center text-[0.8rem] tabular-nums text-military-deep [overflow-wrap:anywhere]"
+          className="px-0.5 py-2 text-center text-ui-aux tabular-nums text-military-deep [overflow-wrap:anywhere]"
         >
           {tallas[key] || "—"}
         </td>
