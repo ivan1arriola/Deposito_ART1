@@ -353,6 +353,10 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const pagination = page.getByRole("navigation", { name: "Páginas de personal subalterno" });
     await expect(page.getByText("Mostrando 1 a 25 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 1, actual" })).toBeVisible();
+    const pageButton = pagination.getByRole("button", { name: "Página 1, actual" });
+    const pageButtonBounds = await pageButton.boundingBox();
+    expect(pageButtonBounds?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(pageButtonBounds?.height ?? 0).toBeGreaterThanOrEqual(44);
     await pagination.getByRole("button", { name: "Página siguiente" }).click();
     await expect(page.getByText("Mostrando 26 a 27 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 2, actual" })).toBeVisible();
@@ -463,6 +467,17 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const popoverBox = await popoverRegion.boundingBox();
     expect(popoverBox).not.toBeNull();
     expect(popoverBox!.width).toBeGreaterThan(150);
+    const popoverPanel = page.getByRole("dialog").filter({ has: popoverRegion });
+    await expect(popoverPanel).toHaveCSS("background-color", "rgb(52, 67, 44)");
+    await expect(popoverPanel).toHaveCSS("font-size", "16px");
+    await expect(popoverPanel).toHaveCSS("overflow-y", "auto");
+    const panelBox = await popoverPanel.boundingBox();
+    expect(panelBox).not.toBeNull();
+    if (!panelBox) throw new Error("Panel de navegación no disponible");
+    expect(panelBox.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(1280);
+    expect(panelBox.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(800);
 
     // Escape cierra popover y devuelve el foco al botón disparador
     await page.keyboard.press("Escape");

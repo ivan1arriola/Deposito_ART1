@@ -1436,14 +1436,14 @@ export function StockView({
         <ModalFrame onClose={closeItemTraceDialog} size="xl">
           <div className="space-y-4">
             <header>
-              <h3 className="text-lg font-semibold text-stone-900">
+              <ModalFrame.Title className="text-lg font-semibold text-military-deep">
                 Detalle de{" "}
                 {equipoTraceDialog.column === "SUBALTERNOS"
                   ? "Subalternos"
                   : equipoTraceDialog.column === "RECINTO"
                     ? "Recintos"
                     : "Préstamos"}
-              </h3>
+              </ModalFrame.Title>
               <p className="text-sm text-stone-600">{equipoTraceDialog.equipo.nombre}</p>
             </header>
 

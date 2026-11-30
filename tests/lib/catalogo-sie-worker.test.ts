@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import * as XLSX from "xlsx";
+import { catalogoSieDocxBytes } from "../fixtures/catalogoSieDocx";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createSieWorkerProcessor } from "../../scripts/createSieWorkerProcessor";
 import type { CatalogoSieMetadata } from "@/types/catalogo-sie";
@@ -201,6 +202,53 @@ describe("Adaptador de procesamiento documental SIE", () => {
     expect(vista).toMatchObject({
       kind: "excel",
       sheets: [{ name: "Catálogo", rows: [["Dato"]] }],
+    });
+  });
+
+  it.each(["xls", "xlsx"] as const)(
+    "conserva todas las filas y hojas visibles de %s en el worker",
+    async (extension) => {
+      const book = XLSX.utils.book_new();
+      const rows = Array.from({ length: 125 }, (_, index) => [String(index + 1)]);
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), "Referencias");
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Oculta"]]), "Interna");
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Final"]]), "Anexo");
+      XLSX.utils.book_set_sheet_visibility(book, "Interna", 1);
+      const bytes: Buffer = XLSX.write(book, {
+        type: "buffer",
+        bookType: extension === "xls" ? "biff8" : "xlsx",
+      });
+      const processor = createSieWorkerProcessor(bundle);
+      await expect(processor.probe(extension, bytes)).resolves.toBeUndefined();
+      const vista = await processor.preview({
+        extension,
+        bytes,
+        metadata: { ...metadata, extension, tamanoBytes: bytes.length },
+      });
+      expect(vista).toMatchObject({
+        kind: "excel",
+        printTruncated: false,
+        sheets: [
+          { name: "Referencias", rows, totalRowsOriginal: 125 },
+          { name: "Anexo", rows: [["Final"]] },
+        ],
+      });
+    }
+  );
+
+  it("conserva párrafos y tablas de Word mediante el worker real", async () => {
+    const processor = createSieWorkerProcessor(bundle);
+    const bytes = catalogoSieDocxBytes;
+    await expect(processor.probe("docx", bytes)).resolves.toBeUndefined();
+    const vista = await processor.preview({
+      extension: "docx",
+      bytes,
+      metadata: { ...metadata, extension: "docx", tamanoBytes: bytes.length },
+    });
+    expect(vista).toMatchObject({
+      kind: "word",
+      printTruncated: false,
+      html: expect.stringMatching(/Catálogo de prueba[\s\S]*<table>[\s\S]*Referencia 001/),
     });
   });
 });

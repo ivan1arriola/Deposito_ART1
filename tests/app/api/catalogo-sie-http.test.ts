@@ -31,7 +31,10 @@ const metadata = {
   subidoPor: null,
 };
 
-function upload(revision = "1", file: File | string = new File([original], metadata.nombreArchivo)) {
+function upload(
+  revision = "1",
+  file: File | string = new File([original], metadata.nombreArchivo)
+) {
   const form = new FormData();
   form.set("file", file);
   form.set("expectedRevision", revision);

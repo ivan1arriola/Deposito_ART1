@@ -374,9 +374,9 @@ export function PersonalCreateView({
         <ModalFrame onClose={onCloseMovimientoModal} size="lg" closeOnBackdrop={false}>
           <div className="space-y-4">
             <header className="space-y-1">
-              <h3 className="text-xl font-semibold text-stone-900">
+              <ModalFrame.Title className="text-xl font-semibold text-military-deep">
                 {movimientoModalEditing ? "Rectificar movimiento" : "Agregar movimiento"}
-              </h3>
+              </ModalFrame.Title>
               <p className="text-sm text-stone-600">
                 Define el movimiento y los equipos asociados. Al cerrar este modal verás el resumen
                 en el alta de subalterno.

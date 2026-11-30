@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import type { Bateria } from "@/types/entities";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 
 type PersonalFiltersProps = {
   searchCedula: string;
@@ -17,9 +19,7 @@ type PersonalFiltersProps = {
   onClear: () => void;
 };
 
-const fieldClass =
-  "min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] text-military-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
-const labelClass = "mb-1 block text-[1rem] font-semibold text-military-deep";
+const labelClass = "block text-ui-base font-semibold text-military-deep";
 
 export function PersonalFilters({
   searchCedula,
@@ -46,12 +46,12 @@ export function PersonalFilters({
     >
       <label className="min-w-0">
         <span className={labelClass}>Apellidos</span>
-        <input
+        <Input
           type="search"
           value={searchApellidos}
           onChange={(event) => onSearchApellidosChange(event.target.value)}
           placeholder="Buscar apellido"
-          className={fieldClass}
+          className="min-w-0"
         />
       </label>
       <button
@@ -72,28 +72,28 @@ export function PersonalFilters({
       >
         <label className="min-w-0">
           <span className={labelClass}>Nombres</span>
-          <input
+          <Input
             type="search"
             value={searchNombres}
             onChange={(event) => onSearchNombresChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           />
         </label>
         <label className="min-w-0">
           <span className={labelClass}>Cédula</span>
-          <input
+          <Input
             inputMode="numeric"
             value={searchCedula}
             onChange={(event) => onSearchCedulaChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           />
         </label>
         <label className="min-w-0">
           <span className={labelClass}>Batería</span>
-          <select
+          <Select
             value={bateriaFilter}
             onChange={(event) => onBateriaFilterChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           >
             <option value="ALL">Todas las baterías</option>
             <option value="NONE">Sin batería</option>
@@ -102,7 +102,7 @@ export function PersonalFilters({
                 {bateria.nombre}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <button

@@ -467,14 +467,14 @@ export function MovimientosRecintosView({
         <ModalFrame onClose={() => setDetailRow(null)} size="md">
           <div className="p-1">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-bold text-stone-900">
+              <ModalFrame.Title className="text-lg font-bold text-military-deep">
                 Detalle de{" "}
                 {detailRow.tipo === "ASIGNACION"
                   ? "Asignación"
                   : detailRow.tipo === "ENTREGA"
                     ? "Entrega"
                     : "Devolución"}
-              </h3>
+              </ModalFrame.Title>
               {detailRow.anulado ? (
                 <span className="inline-flex rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-xs font-bold uppercase text-rose-800">
                   Anulada
