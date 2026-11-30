@@ -1,30 +1,23 @@
 "use client";
 
-import { ListChecks, ListPlus, Move } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Move } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
 import { RenderSoldadoAvatar } from "./soldado-avatar/RenderSoldadoAvatar";
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
 import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
-import type {
-  ActiveSoldierDialogue,
-  SoldierDialogueKind,
-  SoldadoRecordatorioWidgetProps,
-  TaskFilter,
-} from "./soldado-widget/types";
+import { useWidgetDrag } from "./soldado-widget/useWidgetDrag";
+import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
+import { SoldierQuickActions } from "./soldado-widget/SoldierQuickActions";
+import { SoldierDialogueBubble } from "./soldado-widget/SoldierDialogueBubble";
+import type { SoldadoRecordatorioWidgetProps, TaskFilter } from "./soldado-widget/types";
 import {
-  clamp,
-  clampWidgetPosition,
   isTaskUrgent,
-  normalizeFirstName,
-  resolveCornerFromPoint,
-  SOLDIER_DIALOGUES,
   sortCompletedTasks,
   sortPendingTasks,
   todayIsoDate,
-  WIDGET_DRAG_THRESHOLD_PX,
 } from "./soldado-widget/utils";
 
 export function SoldadoRecordatorioWidget({
@@ -46,28 +39,12 @@ export function SoldadoRecordatorioWidget({
 
   const [open, setOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragPreview, setDragPreview] = useState<{ left: number; top: number } | null>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [filter, setFilter] = useState<TaskFilter>("PENDIENTES");
-  const [activeDialogue, setActiveDialogue] = useState<ActiveSoldierDialogue | null>(null);
   const [titulo, setTitulo] = useState("");
   const [nota, setNota] = useState("");
   const [fechaLimite, setFechaLimite] = useState("");
   const [prioridad, setPrioridad] = useState<"NORMAL" | "URGENTE">("NORMAL");
-  const widgetContainerRef = useRef<HTMLDivElement | null>(null);
-  const initialDialogueShownRef = useRef(false);
-  const dragStateRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    moved: boolean;
-    offsetX: number;
-    offsetY: number;
-    widgetWidth: number;
-    widgetHeight: number;
-  } | null>(null);
-
   const todayKey = todayIsoDate();
 
   const pendingTasks = useMemo(
@@ -84,41 +61,11 @@ export function SoldadoRecordatorioWidget({
   );
 
   const urgentCount = urgentPendingTasks.length;
-  const hasPendingTasks = pendingTasks.length > 0;
-  const statusHeadline =
-    urgentCount > 0
-      ? `${urgentCount} urgente(s)`
-      : hasPendingTasks
-        ? `${pendingTasks.length} pendiente(s)`
-        : "Sin pendientes";
-  const statusCaption =
-    urgentCount > 0
-      ? "Requiere atencion hoy"
-      : hasPendingTasks
-        ? "Hay tareas en seguimiento"
-        : "Todo al dia";
-  const statusSurface =
-    urgentCount > 0
-      ? {
-          backgroundImage: "linear-gradient(138deg, #7f1d1d 0%, #b91c1c 100%)",
-          borderColor: "rgba(127, 29, 29, 0.74)",
-          color: "#fff1f2",
-          mutedColor: "rgba(255, 241, 242, 0.84)",
-        }
-      : hasPendingTasks
-        ? {
-            backgroundImage: "linear-gradient(138deg, #3f5038 0%, #5f704f 100%)",
-            borderColor: "rgba(63, 80, 56, 0.72)",
-            color: "#f5f2e7",
-            mutedColor: "rgba(245, 242, 231, 0.84)",
-          }
-        : {
-            backgroundImage: "linear-gradient(138deg, #f3f4ef 0%, #e5e7dc 100%)",
-            borderColor: "rgba(120, 128, 104, 0.36)",
-            color: "#2f3a2d",
-            mutedColor: "rgba(47, 58, 45, 0.72)",
-          };
-
+  const { activeDialogue, dismissDialogue } = useSoldierDialogue(
+    displayName,
+    pendingTasks.length,
+    urgentCount
+  );
   const avatarSize = isMobile
     ? 82
     : isExtraLargeDesktop
@@ -137,49 +84,7 @@ export function SoldadoRecordatorioWidget({
   const dragHandleSize = Math.max(20, Math.round(avatarSize * 0.24));
   const dragHandleIconSize = Math.max(14, Math.round(avatarSize * 0.17));
 
-  const widgetRuntimePositionStyle = dragPreview
-    ? {
-        top: dragPreview.top,
-        left: dragPreview.left,
-        right: "auto" as const,
-        bottom: "auto" as const,
-      }
-    : widgetPositionStyle;
-  const displayFirstName = normalizeFirstName(displayName);
-
   const canSubmit = !saving && titulo.trim().length >= 2;
-
-  const triggerDialogue = useCallback(
-    (kind: SoldierDialogueKind) => {
-      const definition = SOLDIER_DIALOGUES[kind];
-      const message = definition.buildMessage({
-        displayName: displayFirstName,
-        now: new Date(),
-        pendingCount: pendingTasks.length,
-        urgentCount,
-      });
-      if (!message) return;
-
-      setActiveDialogue({
-        kind,
-        message,
-      });
-    },
-    [displayFirstName, pendingTasks.length, urgentCount]
-  );
-
-  const dismissDialogue = useCallback(() => {
-    setActiveDialogue(null);
-  }, []);
-
-  useEffect(() => {
-    if (initialDialogueShownRef.current) return;
-    initialDialogueShownRef.current = true;
-    const greetingTimerId = window.setTimeout(() => {
-      triggerDialogue(pendingTasks.length > 0 ? "TASKS_TO_DO" : "TIME_GREETING");
-    }, 80);
-    return () => window.clearTimeout(greetingTimerId);
-  }, [pendingTasks.length, triggerDialogue]);
 
   const closePanel = () => {
     setOpen(false);
@@ -216,117 +121,47 @@ export function SoldadoRecordatorioWidget({
     setFilter("PENDIENTES");
   };
 
-  const handleSoldierPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    dismissDialogue();
-    const widgetRect = widgetContainerRef.current?.getBoundingClientRect();
-    if (!widgetRect) return;
-    dragStateRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      moved: false,
-      offsetX: event.clientX - widgetRect.left,
-      offsetY: event.clientY - widgetRect.top,
-      widgetWidth: widgetRect.width,
-      widgetHeight: widgetRect.height,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handleSoldierPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    const movedDistance = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
-    if (movedDistance >= WIDGET_DRAG_THRESHOLD_PX) {
-      state.moved = true;
-      setIsDragging(true);
-      const viewportPadding = isMobile ? 8 : 12;
-      const minLeft = resolveLeftBoundary(viewportPadding);
-      const maxLeft = window.innerWidth - state.widgetWidth - viewportPadding;
-      const maxTop = window.innerHeight - state.widgetHeight - viewportPadding;
-      const nextLeft = clamp(event.clientX - state.offsetX, minLeft, Math.max(minLeft, maxLeft));
-      const nextTop = clamp(
-        event.clientY - state.offsetY,
-        viewportPadding,
-        Math.max(viewportPadding, maxTop)
-      );
-      setDragPreview({ left: nextLeft, top: nextTop });
-    }
-  };
-
-  const handleSoldierPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-
-    if (state.moved) {
-      const viewportPadding = isMobile ? 8 : 12;
-      const minLeft = resolveLeftBoundary(viewportPadding);
-      const droppedPosition = clampWidgetPosition(
-        {
-          left: event.clientX - state.offsetX,
-          top: event.clientY - state.offsetY,
-        },
-        {
-          width: state.widgetWidth,
-          height: state.widgetHeight,
-        },
-        {
-          width: window.innerWidth,
-          height: window.innerHeight,
-        },
-        viewportPadding,
-        {
-          minLeft,
-        }
-      );
-      const nextCorner = resolveCornerFromPoint(
-        droppedPosition.left + state.widgetWidth / 2,
-        droppedPosition.top + state.widgetHeight / 2,
-        window.innerWidth,
-        window.innerHeight
-      );
-      setCorner(nextCorner);
+  const toggleControls = () => {
+    if (open) {
+      closePanel();
       setControlsOpen(false);
-      setDragPreview(null);
-      setIsDragging(false);
     } else {
-      if (open) {
-        closePanel();
-        setControlsOpen(false);
-      } else {
-        setControlsOpen((current) => !current);
+      setControlsOpen((current) => !current);
+    }
+  };
+
+  const {
+    widgetContainerRef,
+    isDragging,
+    dragPreview,
+    handleSoldierPointerDown,
+    handleSoldierPointerMove,
+    handleSoldierPointerUp,
+    handleSoldierPointerCancel,
+  } = useWidgetDrag({
+    isMobile,
+    resolveLeftBoundary,
+    onStart: dismissDialogue,
+    onTap: toggleControls,
+    onDrop: (corner) => {
+      setCorner(corner);
+      setControlsOpen(false);
+    },
+  });
+
+  const widgetRuntimePositionStyle = dragPreview
+    ? {
+        top: dragPreview.top,
+        left: dragPreview.left,
+        right: "auto" as const,
+        bottom: "auto" as const,
       }
-    }
-    setDragPreview(null);
-    setIsDragging(false);
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragStateRef.current = null;
-  };
-
-  const handleSoldierPointerCancel = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    setDragPreview(null);
-    setIsDragging(false);
-    dragStateRef.current = null;
-  };
+    : widgetPositionStyle;
 
   const handleSoldierClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     dismissDialogue();
     // Accesibilidad por teclado: Space/Enter generan click con detail=0.
-    if (event.detail === 0) {
-      if (open) {
-        closePanel();
-        setControlsOpen(false);
-      } else {
-        setControlsOpen((current) => !current);
-      }
-    }
+    if (event.detail === 0) toggleControls();
   };
 
   const panelContent = (
@@ -586,30 +421,12 @@ export function SoldadoRecordatorioWidget({
           </button>
 
           {activeDialogue && !isDragging ? (
-            <div
-              style={{
-                ...(isTopCorner
-                  ? { top: `calc(100% + ${isMobile ? 8 : 10}px)` }
-                  : { bottom: `calc(100% + ${isMobile ? 8 : 10}px)` }),
-                ...(isRightCorner ? { right: 0 } : { left: 0 }),
-              }}
-              className="pointer-events-none absolute z-[2] max-w-[190px] rounded-[11px] border border-[rgba(102,114,88,0.34)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98)_0%,rgba(244,248,238,0.98)_100%)] px-2.5 py-2 text-[#1f261e] shadow-[0_12px_26px_rgba(20,28,19,0.22)] backdrop-blur-[1.5px] sm:max-w-[230px]"
-              aria-live="polite"
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  ...(isTopCorner ? { top: -6 } : { bottom: -6 }),
-                  ...(isRightCorner ? { right: 20 } : { left: 20 }),
-                }}
-                className={`absolute h-3 w-3 rotate-45 bg-[rgba(250,252,246,0.98)] ${
-                  isTopCorner
-                    ? "border-l border-t border-[rgba(102,114,88,0.34)]"
-                    : "border-b border-r border-[rgba(102,114,88,0.34)]"
-                }`}
-              />
-              <p className="text-xs font-bold leading-[1.28]">{activeDialogue.message}</p>
-            </div>
+            <SoldierDialogueBubble
+              message={activeDialogue.message}
+              isMobile={isMobile}
+              isTopCorner={isTopCorner}
+              isRightCorner={isRightCorner}
+            />
           ) : null}
         </div>
 
@@ -620,51 +437,13 @@ export function SoldadoRecordatorioWidget({
         ) : null}
 
         {controlsOpen ? (
-          <div
-            className={`flex flex-col gap-2.5 rounded-2xl border border-[rgba(130,142,115,0.4)] bg-[rgba(250,252,248,0.96)] bg-[linear-gradient(180deg,rgba(255,255,255,0.8)_0%,rgba(240,244,236,0.6)_100%)] p-2.5 shadow-[0_16px_36px_rgba(10,15,8,0.4),0_0_0_1px_rgba(255,255,255,0.6)_inset] backdrop-blur-md ${
-              isMobile ? "min-w-[186px]" : "min-w-[220px]"
-            }`}
-          >
-            <div className="px-1 pb-0.5">
-              <p className="text-xs font-extrabold uppercase tracking-[0.8px] text-[#8a9e7f]">
-                Panel Rápido
-              </p>
-              <p className="text-xs font-extrabold leading-tight text-[#2c362a]">
-                Acciones del widget
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openPanel(false)}
-              style={{
-                borderColor: statusSurface.borderColor,
-                backgroundImage: statusSurface.backgroundImage,
-                color: statusSurface.color,
-              }}
-              className="flex min-h-14 items-stretch justify-start gap-2.5 rounded-[10px] border px-3 py-2 text-left shadow-[0_6px_14px_rgba(20,28,19,0.15)] transition-all duration-200 ease-out hover:-translate-y-px hover:brightness-105 hover:shadow-[0_8px_18px_rgba(20,28,19,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
-            >
-              <ListChecks className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-              <span className="flex flex-col items-start gap-px text-left">
-                <span className="text-sm font-extrabold leading-[1.14] tracking-[0.08px]">
-                  {statusHeadline}
-                </span>
-                <span
-                  style={{ color: statusSurface.mutedColor }}
-                  className="text-xs font-semibold leading-[1.18]"
-                >
-                  {statusCaption}
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={openComposer}
-              className="flex min-h-12 items-center justify-start gap-2.5 rounded-[10px] border border-white/15 bg-[linear-gradient(135deg,#40605c_0%,#5b877a_100%)] px-3 py-2 text-xs font-bold text-white shadow-[0_6px_14px_rgba(36,61,54,0.2)] transition-all duration-200 ease-out hover:-translate-y-px hover:bg-[linear-gradient(135deg,#476c67_0%,#659587_100%)] hover:shadow-[0_8px_18px_rgba(36,61,54,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
-            >
-              <ListPlus className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-              <span>Nueva tarea rápida</span>
-            </button>
-          </div>
+          <SoldierQuickActions
+            pendingCount={pendingTasks.length}
+            urgentCount={urgentCount}
+            isMobile={isMobile}
+            onOpenTasks={() => openPanel(false)}
+            onOpenComposer={openComposer}
+          />
         ) : null}
       </div>
 
