@@ -28,6 +28,7 @@ import {
 import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
 import { ModalFrame } from "../modals/ModalFrame";
+import { FirmaConfigView } from "./config/FirmaConfigView";
 
 import {
   AlertTriangle,
@@ -1705,134 +1706,15 @@ export function ConfigViews(props: ConfigViewsProps) {
 
   if (props.activeView === "firmas" && props.isAdmin) {
     return (
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-stone-900">
-            Firmas institucionales (solo administrador)
-          </h2>
-          <p className="mt-1 text-xs text-stone-600">
-            Esta sección controla los datos de quienes firman la hoja de entrega. Los textos
-            institucionales son fijos.
-          </p>
-          <div className="mt-3 space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
-            <p className="text-xs font-semibold text-stone-700">Textos institucionales (fijos):</p>
-            <p className="text-xs text-stone-600">
-              • Encargado: El Encargado del Depósito General del Grp. &quot;Brig. Gral. Manuel
-              Oribe&quot; de Artillería 105mm No. 1.
-            </p>
-            <p className="text-xs text-stone-600">
-              • Oficial: El Oficial de Administración del Grp. &quot;Brig. Gral. Manuel Oribe&quot;
-              de Artillería 105mm No. 1.
-            </p>
-          </div>
-          {props.firmaConfigLoading ? (
-            <LoadingInline
-              label="Cargando configuración de firmas..."
-              className="mt-3"
-              textClassName="text-sm font-medium text-stone-600"
-            />
-          ) : (
-            <form onSubmit={props.onSaveFirmaConfig} className="mt-3 space-y-4">
-              <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-800">Datos del Encargado</h3>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-                      Grado
-                    </span>
-                    <input
-                      type="text"
-                      value={props.firmaConfigDraft.encargadoRango}
-                      onChange={(event) =>
-                        props.onFirmaConfigDraftChange("encargadoRango", event.target.value)
-                      }
-                      placeholder="Ej: Sgto."
-                      disabled={props.firmaConfigSaving}
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-                      Nombre
-                    </span>
-                    <input
-                      type="text"
-                      value={props.firmaConfigDraft.encargadoNombre}
-                      onChange={(event) =>
-                        props.onFirmaConfigDraftChange("encargadoNombre", event.target.value)
-                      }
-                      placeholder="Ej: Wilson Lara"
-                      disabled={props.firmaConfigSaving}
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-800">Datos del Oficial</h3>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-                      Grado
-                    </span>
-                    <input
-                      type="text"
-                      value={props.firmaConfigDraft.oficialRango}
-                      onChange={(event) =>
-                        props.onFirmaConfigDraftChange("oficialRango", event.target.value)
-                      }
-                      placeholder="Ej: -Tte.2º"
-                      disabled={props.firmaConfigSaving}
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-                      Nombre
-                    </span>
-                    <input
-                      type="text"
-                      value={props.firmaConfigDraft.oficialNombre}
-                      onChange={(event) =>
-                        props.onFirmaConfigDraftChange("oficialNombre", event.target.value)
-                      }
-                      placeholder="Ej: Gerardo Otero"
-                      disabled={props.firmaConfigSaving}
-                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-stone-600">
-                  {props.firmaConfig?.updatedAt
-                    ? `Última actualización: ${formatDateTimeForDisplay(props.firmaConfig.updatedAt)}`
-                    : "Sin actualizaciones registradas todavía."}
-                </p>
-                <button
-                  type="submit"
-                  disabled={props.firmaConfigSaving}
-                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
-                >
-                  {props.firmaConfigSaving ? (
-                    <LoadingInline
-                      label="Guardando..."
-                      size="xs"
-                      tone="light"
-                      textClassName="text-sm font-semibold text-white"
-                    />
-                  ) : (
-                    "Guardar firmas"
-                  )}
-                </button>
-              </div>
-              {props.firmaConfigError ? (
-                <p className="text-xs font-medium text-rose-700">{props.firmaConfigError}</p>
-              ) : null}
-            </form>
-          )}
-        </article>
-      </section>
+      <FirmaConfigView
+        config={props.firmaConfig}
+        draft={props.firmaConfigDraft}
+        loading={props.firmaConfigLoading}
+        saving={props.firmaConfigSaving}
+        error={props.firmaConfigError}
+        onChange={props.onFirmaConfigDraftChange}
+        onSave={props.onSaveFirmaConfig}
+      />
     );
   }
 
