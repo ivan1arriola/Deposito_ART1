@@ -1,5 +1,11 @@
 "use client";
 
+import { useId } from "react";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { fieldControlClass } from "@/components/ui/field-control.styles";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { TALLA_KEYS, TALLA_LABELS, type TallaKey } from "@/lib/tallas";
 import { rangoLabel } from "@/lib/formatters";
@@ -26,6 +32,7 @@ export function PersonalInlineEditForm({
   onChange,
   onSave,
 }: PersonalInlineEditFormProps) {
+  const phoneId = useId();
   const telefonoContactoLooksValid =
     editPersonal.telefonoContacto.trim() === "" ||
     isValidUruguayanMobileNumber(editPersonal.telefonoContacto);
@@ -34,54 +41,53 @@ export function PersonalInlineEditForm({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="block">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Primer apellido *</span>
-        <input
+        <span className="block text-ui-base font-semibold text-military-deep">Primer apellido *</span>
+        <Input
           value={editPersonal.apellido1}
           onChange={(event) => onChange("apellido1", event.target.value)}
           placeholder="Apellido 1"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </label>
       <label className="block">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Segundo apellido</span>
-        <input
+        <span className="block text-ui-base font-semibold text-military-deep">Segundo apellido</span>
+        <Input
           value={editPersonal.apellido2}
           onChange={(event) => onChange("apellido2", event.target.value)}
           placeholder="Apellido 2"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </label>
       <label className="block">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Primer nombre *</span>
-        <input
+        <span className="block text-ui-base font-semibold text-military-deep">Primer nombre *</span>
+        <Input
           value={editPersonal.nombre1}
           onChange={(event) => onChange("nombre1", event.target.value)}
           placeholder="Nombre 1"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </label>
       <label className="block">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Segundo nombre</span>
-        <input
+        <span className="block text-ui-base font-semibold text-military-deep">Segundo nombre</span>
+        <Input
           value={editPersonal.nombre2}
           onChange={(event) => onChange("nombre2", event.target.value)}
           placeholder="Nombre 2"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </label>
       <div className="sm:col-span-2 lg:col-span-2">
-        <label className="block text-xs font-semibold text-stone-700 mb-1">
+        <label htmlFor={phoneId} className="block text-ui-base font-semibold text-military-deep">
           Celular de contacto
         </label>
-        <input
+        <Input
+          id={phoneId}
           value={editPersonal.telefonoContacto}
           onChange={(event) => onChange("telefonoContacto", event.target.value)}
           placeholder="Celular de contacto"
           inputMode="tel"
-          className={`w-full rounded-lg border px-3 py-2 text-sm ${telefonoContactoLooksValid ? "border-stone-300" : "border-rose-600 bg-rose-50"}`}
+          aria-invalid={!telefonoContactoLooksValid}
+          aria-describedby={`${phoneId}-hint`}
         />
         <p
-          className={`mt-1 text-xs ${telefonoContactoLooksValid ? "text-stone-500" : "font-medium text-rose-700"}`}
+          id={`${phoneId}-hint`}
+          className={`mt-1 text-ui-aux ${telefonoContactoLooksValid ? "text-military-muted" : "text-status-error"}`}
         >
           {telefonoContactoLooksValid
             ? "Opcional. Formato uruguayo."
@@ -89,59 +95,55 @@ export function PersonalInlineEditForm({
         </p>
       </div>
       <div className="flex items-end sm:col-span-2 lg:col-span-1">
-        <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm cursor-pointer hover:bg-stone-100 transition">
-          <input
-            type="checkbox"
+        <label className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-military-control-border bg-military-subtle px-3 py-2 text-ui-base">
+          <Checkbox
             checked={editPersonal.esReingreso}
             onChange={(event) => onChange("esReingreso", event.target.checked)}
-            className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-900"
           />
-          <span className="font-semibold text-stone-900">Es reingreso</span>
+          <span className="font-semibold text-military-deep">Es reingreso</span>
         </label>
       </div>
       <label className="block">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">{fechaActualLabel}</span>
+        <span className="block text-ui-base font-semibold text-military-deep">{fechaActualLabel}</span>
         <DateTextInput
           value={editPersonal.fechaIngreso}
           onChange={(value) => onChange("fechaIngreso", value)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+          className={fieldControlClass}
           ariaLabel={`${fechaActualLabel}. Formato ${maxFechaIngreso}`}
         />
       </label>
       {editPersonal.esReingreso ? (
         <label className="block">
-          <span className="block text-xs font-semibold text-stone-700 mb-1">
+          <span className="block text-ui-base font-semibold text-military-deep">
             Fecha Ingreso original
           </span>
           <DateTextInput
             value={editPersonal.fechaIngresoOriginal}
             onChange={(value) => onChange("fechaIngresoOriginal", value)}
             placeholder="DD/MM/AAAA"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className={fieldControlClass}
             ariaLabel="Fecha Ingreso original"
           />
         </label>
       ) : null}
       <label className="block sm:col-span-1">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Grado *</span>
-        <select
+        <span className="block text-ui-base font-semibold text-military-deep">Grado *</span>
+        <Select
           value={editPersonal.rangoId}
           onChange={(event) => onChange("rangoId", event.target.value)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
         >
           {rangos.map((rango) => (
             <option key={rango.rangoId} value={rango.rangoId}>
               {rangoLabel(rango)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label className="block sm:col-span-1">
-        <span className="block text-xs font-semibold text-stone-700 mb-1">Batería</span>
-        <select
+        <span className="block text-ui-base font-semibold text-military-deep">Batería</span>
+        <Select
           value={editPersonal.bateriaId}
           onChange={(event) => onChange("bateriaId", event.target.value)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white"
         >
           <option value="">Sin batería (pendiente)</option>
           {baterias.map((bateria) => (
@@ -149,18 +151,36 @@ export function PersonalInlineEditForm({
               {bateria.nombre}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
+      <PersonalSizeFields
+        editPersonal={editPersonal}
+        tallaOptionsByKey={tallaOptionsByKey}
+        onChange={onChange}
+      />
+      <Button onClick={onSave} className="sm:col-span-2 lg:col-span-1">
+        Guardar cambios
+      </Button>
+    </div>
+  );
+}
+
+function PersonalSizeFields({
+  editPersonal,
+  tallaOptionsByKey,
+  onChange,
+}: Pick<PersonalInlineEditFormProps, "editPersonal" | "tallaOptionsByKey" | "onChange">) {
+  return (
+    <>
       {TALLA_KEYS.map((key) => (
         <label
           key={`edit-${key}`}
-          className="rounded-xl border border-stone-200/90 bg-stone-50/60 p-3"
+          className="rounded-[var(--radius-md)] border border-military-border bg-military-subtle p-3"
         >
-          <span className="block text-xs font-semibold uppercase tracking-wide text-stone-700">{`Talla ${TALLA_LABELS[key]}`}</span>
-          <select
+          <span className="block text-ui-base font-semibold text-military-deep">{`Talla ${TALLA_LABELS[key]}`}</span>
+          <Select
             value={editPersonal[key]}
             onChange={(event) => onChange(key, event.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           >
             <option value="">Seleccionar</option>
             {tallaOptionsByKey[key].map((option) => (
@@ -168,16 +188,9 @@ export function PersonalInlineEditForm({
                 {option}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       ))}
-      <button
-        type="button"
-        onClick={onSave}
-        className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white sm:col-span-2 lg:col-span-1"
-      >
-        Guardar cambios
-      </button>
-    </div>
+    </>
   );
 }
