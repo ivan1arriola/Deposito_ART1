@@ -74,7 +74,12 @@ describe("Controles compartidos sin MUI", () => {
       />
     );
 
-    expect(screen.getByText("Mostrando 11 a 20 de 45 registros")).toBeTruthy();
+    expect(screen.getByText("Mostrando 11 a 20 de 45 registros").className).toContain(
+      "text-ui-base"
+    );
+    const pageSize = screen.getByRole("combobox", { name: "Elementos por página (registro)" });
+    expect(pageSize.className).toContain("min-h-11");
+    expect(pageSize.className).toContain("border-military-control-border");
     const currentPage = screen.getByRole("button", { name: "Página 2, actual" });
     expect(currentPage.getAttribute("aria-current")).toBe("page");
 

@@ -2,6 +2,7 @@
 
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
+import { Select } from "@/components/ui/Select";
 
 export { toast } from "sonner";
 export { ActionMenu } from "./ActionMenu";
@@ -76,27 +77,27 @@ export function PaginationControls(props: {
 
   return (
     <div
-      className={`flex flex-col items-stretch justify-between gap-4 rounded-[10px] border border-[rgba(95,86,61,0.2)] bg-[linear-gradient(180deg,rgba(247,244,234,0.84)_0%,rgba(230,226,211,0.92)_100%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] sm:flex-row sm:items-center ${props.className ?? ""}`}
+      className={`flex flex-col items-stretch justify-between gap-4 rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-3 lg:flex-row lg:items-center ${props.className ?? ""}`}
     >
-      <p className="text-xs leading-normal text-[var(--color-text-secondary)]">
+      <p className="text-ui-base text-military-muted">
         Mostrando {from} a {to} de {props.totalItems} {props.itemLabel}
         {props.totalItems !== 1 ? "s" : ""}
       </p>
 
-      <div className="flex flex-col items-center gap-3 sm:flex-row">
+      <div className="flex min-w-0 flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
         {props.onPageSizeChange && props.pageSizeOptions ? (
-          <select
+          <Select
             aria-label={`Elementos por página (${props.itemLabel})`}
             value={props.pageSize}
             onChange={(event) => props.onPageSizeChange?.(Number(event.target.value))}
-            className="min-h-9 min-w-[120px] rounded-lg border border-[var(--color-neutral-400)] bg-[linear-gradient(180deg,rgba(250,248,240,0.96)_0%,rgba(237,233,220,0.94)_100%)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-primary)] focus:border-[var(--color-ejercito-blue)] focus:outline-none focus:ring-2 focus:ring-[rgb(0_56_133/15%)]"
+            className="w-full sm:w-auto sm:min-w-[120px]"
           >
             {props.pageSizeOptions.map((size) => (
               <option key={size} value={size}>
                 {size}/página
               </option>
             ))}
-          </select>
+          </Select>
         ) : null}
 
         <Pagination
