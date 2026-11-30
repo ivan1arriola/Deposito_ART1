@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonalActions } from "@/app/components/personal/PersonalActions";
 import { PersonalHeader } from "@/app/components/personal/PersonalHeader";
 import { PersonalFilters } from "@/app/components/personal/PersonalFilters";
+import { PersonalTableDesktop } from "@/app/components/personal/PersonalTableDesktop";
+import type { Personal } from "@/types/entities";
 
 afterEach(cleanup);
 
@@ -88,6 +90,61 @@ describe("Directorio de personal subalterno", () => {
     expect(screen.getByRole("combobox", { name: "Batería" }).className).toContain(
       "border-military-control-border"
     );
+  });
+});
+
+describe("Tabla de personal", () => {
+  it("conserva columnas, cédula, identificación y acciones según permiso", () => {
+    const persona: Personal = {
+      ci: "12345678",
+      nombre1: "Juan",
+      nombre2: null,
+      apellido1: "Pérez",
+      apellido2: null,
+      rangoId: 1,
+      bateriaId: 1,
+      fechaIngreso: "2020-01-10",
+      esReingreso: false,
+      fechaIngresoOriginal: null,
+      telefonoContacto: null,
+      tallas: [],
+      rango: {
+        rangoId: 1,
+        abreviacion: "Sdo.",
+        nombreCompleto: "Soldado",
+        orden: 1,
+      },
+      bateria: { bateriaId: 1, nombre: "Batería A", orden: 1 },
+    };
+    const handlers = {
+      onToggleEdit: vi.fn(),
+      onDelete: vi.fn(),
+      onEntrega: vi.fn(),
+      onDevolucion: vi.fn(),
+      onObservacion: vi.fn(),
+      onViewMoves: vi.fn(),
+      onOpenProfile: vi.fn(),
+      onOpenSheet: vi.fn(),
+    };
+    const props = { personas: [persona], editPersonalCi: null, ...handlers };
+    const { rerender } = render(<PersonalTableDesktop {...props} canWrite />);
+    const region = screen.getByRole("region", { name: "Personal subalterno" });
+    expect(region.tabIndex).toBe(0);
+    expect(region.className).toContain("@min-[53rem]:block");
+    const table = within(region).getByRole("table", { name: "Personal subalterno" });
+    expect(table.className).toContain("min-w-[53rem]");
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(10);
+    expect(within(table).getByRole("columnheader", { name: "Camisaco" })).toBeTruthy();
+    expect(within(table).getByRole("rowheader", { name: /Pérez.*Juan/ })).toBeTruthy();
+    expect(within(table).getByRole("cell", { name: "Batería A" })).toBeTruthy();
+    fireEvent.click(within(table).getByRole("button", { name: /Ver ficha/ }));
+    fireEvent.click(within(table).getByRole("button", { name: /Entrega/ }));
+    expect(handlers.onOpenProfile).toHaveBeenCalledWith(persona);
+    expect(handlers.onEntrega).toHaveBeenCalledWith(persona.ci);
+
+    rerender(<PersonalTableDesktop {...props} canWrite={false} />);
+    expect(within(table).queryByRole("button", { name: /Entrega/ })).toBeNull();
+    expect(within(table).getByRole("button", { name: /Ver ficha/ })).toBeTruthy();
   });
 });
 
