@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SoldadoRecordatorioWidget } from "@/app/components/home/SoldadoRecordatorioWidget";
 import type { RecordatorioTarea } from "@/types/entities";
+import { ReminderTaskList } from "@/app/components/home/soldado-widget/ReminderTaskList";
 
 afterEach(() => {
   cleanup();
@@ -62,6 +63,42 @@ const sampleTasks: RecordatorioTarea[] = [
     updatedAt: "2026-11-21T10:00:00.000Z",
   },
 ];
+
+describe("Listado de recordatorios", () => {
+  it("preserva carga, mensajes vacíos, límites por dispositivo y reapertura", () => {
+    const onToggleTask = vi.fn();
+    const tasks = Array.from({ length: 9 }, (_, index) => ({
+      ...sampleTasks[1],
+      tareaId: String(index),
+      titulo: `Tarea ${index}`,
+    }));
+    const props = { todayKey: "2026-11-30", onToggleTask };
+    const { rerender } = render(
+      <ReminderTaskList {...props} tasks={tasks} filter="HECHAS" loading isMobile={false} />
+    );
+    expect(screen.getByText("Cargando tareas...")).toBeTruthy();
+    expect(screen.queryByText("Tarea 0")).toBeNull();
+
+    rerender(
+      <ReminderTaskList {...props} tasks={[]} filter="URGENTES" loading={false} isMobile={false} />
+    );
+    expect(screen.getByText("No hay tareas urgentes.")).toBeTruthy();
+
+    rerender(
+      <ReminderTaskList {...props} tasks={tasks} filter="HECHAS" loading={false} isMobile={false} />
+    );
+    expect(screen.getAllByRole("button", { name: "Reabrir" })).toHaveLength(6);
+    expect(screen.getByText("Mostrando 6 de 9. Ver el resto en Config.")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Reabrir" })[0]);
+    expect(onToggleTask).toHaveBeenCalledWith("0", false);
+
+    rerender(
+      <ReminderTaskList {...props} tasks={tasks} filter="HECHAS" loading={false} isMobile />
+    );
+    expect(screen.getAllByRole("button", { name: "Reabrir" })).toHaveLength(8);
+    expect(screen.getByText("Mostrando 8 de 9. Ver el resto en Config.")).toBeTruthy();
+  });
+});
 
 describe("SoldadoRecordatorioWidget sin MUI", () => {
   it("preserva los umbrales de 600, 900, 1200 y 1536 px para el tamaño del avatar", () => {

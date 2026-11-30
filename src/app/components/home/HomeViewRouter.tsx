@@ -4,9 +4,15 @@ import { CreationViews } from "@/app/components/home/router/CreationViews";
 import { PersonnelAndSummaryViews } from "@/app/components/home/router/PersonnelAndSummaryViews";
 import { StockPrestamoViews } from "@/app/components/home/router/StockPrestamoViews";
 import { EtiquetadoSection } from "@/app/components/home/router/EtiquetadoSection";
+import { CatalogoSieView } from "@/app/components/views/CatalogoSieView";
 import type { HomeViewRouterProps } from "@/app/components/home/router/types";
 
 export function HomeViewRouter(props: HomeViewRouterProps) {
+  if (props.activeView === "catalogo_sie") return <CatalogoSieView isAdmin={props.isAdmin} />;
+  return <StandardHomeViews {...props} />;
+}
+
+function StandardHomeViews(props: HomeViewRouterProps) {
   const {
     activeView,
     ciPlaceholder,
