@@ -1,8 +1,6 @@
 {
   "skill": "markdown-scanner",
-  "scope": [
-    "public/docs/manual-usuario-final.md"
-  ],
+  "scope": ["public/docs/manual-usuario-final.md"],
   "findings": [],
   "passed": [
     "link-text",
