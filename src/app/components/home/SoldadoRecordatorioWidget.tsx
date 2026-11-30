@@ -412,25 +412,23 @@ export function SoldadoRecordatorioWidget({
   };
 
   const smallBtnClass =
-    "inline-flex min-h-8 items-center justify-center rounded-lg border border-[var(--color-neutral-400)] bg-white/80 px-3 py-1 text-xs font-bold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-ejercito-blue)] hover:bg-[rgb(0_56_133/6%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]";
+    "inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base font-semibold text-military-deep transition-colors hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none";
 
   const panelContent = (
-    <div className="bg-[linear-gradient(180deg,rgba(250,251,247,0.98)_0%,rgba(240,244,235,0.95)_100%)] p-3">
-      <div className="flex items-center justify-between gap-2">
+    <div className="min-w-0 bg-military-surface p-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="inline-flex h-5 items-center rounded-full border border-[rgba(15,25,18,0.35)] bg-[#2a3d2f] px-2 text-xs font-extrabold uppercase tracking-[0.42px] text-[#f0f5ed]">
+          <span className="inline-flex rounded-[var(--radius-xs)] bg-military-nav px-2 py-1 text-ui-aux font-semibold text-military-on-action">
             Widget institucional
           </span>
-          <h3 className="mt-1.5 text-base font-black leading-tight text-[#253027]">
-            Recordatorios
-          </h3>
-          <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
+          <h3 className="mt-2 text-ui-h4 font-semibold text-military-deep">Recordatorios</h3>
+          <p className="text-ui-aux font-normal text-military-muted">
             {urgentCount > 0
               ? `${urgentCount} urgente(s) para resolver hoy.`
               : `${pendingTasks.length} pendiente(s) en seguimiento.`}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onOpenConfig} className={smallBtnClass}>
             Config
           </button>
@@ -446,10 +444,11 @@ export function SoldadoRecordatorioWidget({
             <button
               type="button"
               onClick={() => setFilter("PENDIENTES")}
-              className={`inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
+              aria-pressed={filter === "PENDIENTES"}
+              className={`inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none ${
                 filter === "PENDIENTES"
-                  ? "border-[var(--color-ejercito-blue)] bg-[var(--color-ejercito-blue)] text-white"
-                  : "border-[var(--color-neutral-400)] bg-white/80 text-[var(--color-text-primary)] hover:bg-stone-100"
+                  ? "border-military-action bg-military-action text-military-on-action"
+                  : "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle"
               }`}
             >
               {`Pendientes (${pendingTasks.length})`}
@@ -457,10 +456,11 @@ export function SoldadoRecordatorioWidget({
             <button
               type="button"
               onClick={() => setFilter("URGENTES")}
-              className={`inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
+              aria-pressed={filter === "URGENTES"}
+              className={`inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none ${
                 filter === "URGENTES"
-                  ? "border-[var(--color-ejercito-red)] bg-[var(--color-ejercito-red)] text-white"
-                  : "border-[var(--color-neutral-400)] bg-white/80 text-[var(--color-text-primary)] hover:bg-stone-100"
+                  ? "border-status-error bg-status-error text-military-on-action"
+                  : "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle"
               }`}
             >
               {`Urgentes (${urgentCount})`}
@@ -468,10 +468,11 @@ export function SoldadoRecordatorioWidget({
             <button
               type="button"
               onClick={() => setFilter("HECHAS")}
-              className={`inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
+              aria-pressed={filter === "HECHAS"}
+              className={`inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none ${
                 filter === "HECHAS"
-                  ? "border-[var(--color-ejercito-green)] bg-[var(--color-ejercito-green)] text-white"
-                  : "border-[var(--color-neutral-400)] bg-white/80 text-[var(--color-text-primary)] hover:bg-stone-100"
+                  ? "border-status-success bg-status-success text-military-on-action"
+                  : "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle"
               }`}
             >
               {`Hechas (${completedCount})`}
@@ -479,14 +480,14 @@ export function SoldadoRecordatorioWidget({
           </div>
 
           <div
-            className={`mt-2.5 overflow-y-auto pr-0.5 ${isMobile ? "max-h-[46vh]" : "max-h-[38vh]"}`}
+            className={`mt-3 overflow-y-auto overscroll-contain pr-1 ${isMobile ? "max-h-[46vh]" : "max-h-[38vh]"}`}
           >
             <div className="flex flex-col gap-2">
               {loading ? (
-                <p className="text-xs text-[var(--color-text-secondary)]">Cargando tareas...</p>
+                <p className="text-ui-aux text-military-muted">Cargando tareas...</p>
               ) : null}
               {!loading && visibleTasks.length === 0 ? (
-                <p className="rounded-md border border-[var(--color-neutral-300)] bg-[rgb(0_56_133/4%)] px-2.5 py-2 text-xs text-[var(--color-text-secondary)]">
+                <p className="rounded-[var(--radius-sm)] border border-military-border bg-military-subtle px-3 py-2 text-ui-aux text-military-muted">
                   {filter === "HECHAS"
                     ? "No hay tareas hechas."
                     : filter === "URGENTES"
@@ -503,39 +504,37 @@ export function SoldadoRecordatorioWidget({
                     return (
                       <div
                         key={task.tareaId}
-                        className={`rounded-md border px-2.5 py-2 ${
+                        className={`rounded-[var(--radius-sm)] border px-3 py-2 ${
                           taskUrgent && !isDone
-                            ? "border-rose-300 bg-[rgba(179,38,30,0.06)]"
-                            : "border-[var(--color-neutral-300)] bg-[rgb(0_56_133/4%)]"
+                            ? "border-status-error bg-status-error-soft"
+                            : "border-military-border bg-military-subtle"
                         }`}
                       >
-                        <div className="flex items-start gap-2">
-                          <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start gap-2">
+                          <div className="min-w-0 flex-1 basis-40">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
-                                className={`text-xs font-bold ${
-                                  taskUrgent && !isDone
-                                    ? "text-[var(--color-ejercito-red)]"
-                                    : "text-[var(--color-text-primary)]"
-                                } ${isDone ? "line-through opacity-80" : ""}`}
+                                className={`text-ui-base font-semibold ${
+                                  taskUrgent && !isDone ? "text-status-error" : "text-military-deep"
+                                } ${isDone ? "line-through" : ""}`}
                               >
                                 {task.titulo}
                               </span>
                               <span
-                                className={`inline-flex h-5 items-center rounded-full px-2 text-xs font-bold uppercase ${
+                                className={`inline-flex rounded-[var(--radius-xs)] px-2 py-1 text-ui-aux font-semibold ${
                                   task.prioridad === "URGENTE"
-                                    ? "bg-[var(--color-ejercito-red)] text-white"
-                                    : "border border-[var(--color-neutral-300)] bg-[var(--color-neutral-100)] text-[var(--color-text-primary)]"
+                                    ? "bg-status-error-soft text-status-error"
+                                    : "border border-military-border bg-military-surface text-military-muted"
                                 }`}
                               >
                                 {task.prioridad === "URGENTE" ? "Urgente" : "Normal"}
                               </span>
                               {task.fechaLimite ? (
                                 <span
-                                  className={`inline-flex h-5 items-center rounded-full border px-2 text-xs font-semibold ${
+                                  className={`inline-flex rounded-[var(--radius-xs)] border px-2 py-1 text-ui-aux font-normal ${
                                     taskUrgent && !isDone
-                                      ? "border-[var(--color-ejercito-red)] text-[var(--color-ejercito-red)]"
-                                      : "border-[var(--color-neutral-400)] text-[var(--color-text-secondary)]"
+                                      ? "border-status-error text-status-error"
+                                      : "border-military-border text-military-muted"
                                   }`}
                                 >
                                   {`Limite ${formatDateOnlyForDisplay(task.fechaLimite)}`}
@@ -544,8 +543,8 @@ export function SoldadoRecordatorioWidget({
                             </div>
                             {task.nota ? (
                               <p
-                                className={`mt-1 text-xs text-[var(--color-text-secondary)] ${
-                                  isDone ? "line-through opacity-80" : ""
+                                className={`mt-1 text-ui-aux text-military-muted ${
+                                  isDone ? "line-through" : ""
                                 }`}
                               >
                                 {task.nota}
@@ -555,10 +554,10 @@ export function SoldadoRecordatorioWidget({
                           <button
                             type="button"
                             onClick={() => void onToggleTask(task.tareaId, !isDone)}
-                            className={`inline-flex min-h-8 min-w-[88px] shrink-0 items-center justify-center rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] ${
+                            className={`inline-flex min-h-11 min-w-[88px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none ${
                               isDone
-                                ? "border border-[var(--color-neutral-400)] bg-white text-[var(--color-text-primary)] hover:bg-stone-100"
-                                : "bg-[var(--color-ejercito-green)] text-white hover:bg-[#174f1e]"
+                                ? "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle"
+                                : "border-military-action bg-military-action text-military-on-action hover:bg-military-nav"
                             }`}
                           >
                             {isDone ? "Reabrir" : "Hecha"}
@@ -570,7 +569,7 @@ export function SoldadoRecordatorioWidget({
                 : null}
 
               {!loading && hiddenCount > 0 ? (
-                <p className="text-xs text-[var(--color-text-secondary)]">
+                <p className="text-ui-aux text-military-muted">
                   {`Mostrando ${visibleTasks.length} de ${activeList.length}. Ver el resto en Config.`}
                 </p>
               ) : null}
@@ -593,10 +592,8 @@ export function SoldadoRecordatorioWidget({
       ) : null}
 
       {showComposer ? (
-        <div className="mt-2.5 rounded-lg border border-[var(--color-neutral-300)] bg-white p-2.5">
-          <p className="text-xs font-bold uppercase tracking-[0.6px] text-[var(--color-text-secondary)]">
-            Carga rapida
-          </p>
+        <div className="mt-3 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3">
+          <p className="text-ui-h4 font-semibold text-military-deep">Carga rapida</p>
           <div className="mt-2 flex flex-col gap-2">
             <input
               type="text"
@@ -605,7 +602,7 @@ export function SoldadoRecordatorioWidget({
               placeholder="Titulo"
               maxLength={140}
               aria-label="Título de tarea"
-              className="w-full rounded-md border border-[var(--color-neutral-400)] bg-white px-2.5 py-1.5 text-sm text-[var(--color-text-primary)]"
+              className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
             />
             <textarea
               value={nota}
@@ -614,14 +611,14 @@ export function SoldadoRecordatorioWidget({
               maxLength={2500}
               rows={2}
               aria-label="Nota breve"
-              className="w-full rounded-md border border-[var(--color-neutral-400)] bg-white px-2.5 py-1.5 text-sm text-[var(--color-text-primary)]"
+              className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
             />
             <input
               type="date"
               value={fechaLimite}
               onChange={(event) => setFechaLimite(event.target.value)}
               aria-label="Fecha límite"
-              className="w-full rounded-md border border-[var(--color-neutral-400)] bg-white px-2.5 py-1.5 text-sm text-[var(--color-text-primary)]"
+              className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
             />
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -655,7 +652,7 @@ export function SoldadoRecordatorioWidget({
               onChange={(event) =>
                 setPrioridad(event.target.value === "URGENTE" ? "URGENTE" : "NORMAL")
               }
-              className="w-full rounded-md border border-[var(--color-neutral-400)] bg-white px-2.5 py-1.5 text-sm text-[var(--color-text-primary)]"
+              className="min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface px-3 py-2 text-ui-base text-military-deep focus-visible:outline-2 focus-visible:outline-military-focus"
             >
               <option value="NORMAL">Prioridad: Normal</option>
               <option value="URGENTE">Prioridad: Urgente</option>
@@ -665,7 +662,7 @@ export function SoldadoRecordatorioWidget({
                 type="button"
                 disabled={!canSubmit}
                 onClick={() => void submit()}
-                className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-[var(--color-ejercito-blue)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#002f70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-military-action px-3 py-2 text-ui-base font-semibold text-military-on-action transition-colors hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-military-focus motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? "Guardando..." : "Guardar tarea"}
               </button>
@@ -988,7 +985,7 @@ export function SoldadoRecordatorioWidget({
       </div>
 
       {!isMobile && open ? (
-        <div className="relative mt-2 max-h-[72vh] w-[min(26rem,calc(100vw-1.4rem))] overflow-hidden rounded-2xl border border-[rgba(107,119,93,0.32)] bg-[linear-gradient(180deg,rgba(253,254,251,0.98)_0%,rgba(238,244,232,0.96)_100%)] shadow-[0_20px_46px_rgba(26,33,23,0.25)] backdrop-blur-[2px]">
+        <div className="relative mt-2 max-h-[72vh] w-[min(26rem,calc(100vw-1.4rem))] overflow-y-auto overscroll-contain rounded-[var(--radius-md)] border border-military-border bg-military-surface shadow-[var(--shadow-sm)]">
           {panelContent}
         </div>
       ) : null}
@@ -1006,7 +1003,7 @@ export function SoldadoRecordatorioWidget({
               Panel de tareas pendientes, urgentes y carga rápida
             </DialogDescription>
             <div className="flex justify-center py-1.5" aria-hidden="true">
-              <div className="h-1 w-11 rounded-full bg-stone-400/60" />
+              <div className="h-1 w-11 rounded-[var(--radius-xs)] bg-military-control-border" />
             </div>
             {panelContent}
           </DialogContent>

@@ -67,7 +67,7 @@ const CONTENT_CLASSES = {
   navigation:
     "fixed inset-y-0 left-0 z-[1250] flex w-[min(88vw,320px)] flex-col overflow-hidden border-r border-military-muted bg-military-nav pb-[env(safe-area-inset-bottom)] focus:outline-none",
   "drawer-bottom":
-    "fixed inset-x-0 bottom-0 z-[1250] max-h-[82vh] overflow-y-auto rounded-t-2xl border border-[rgba(107,119,93,0.3)] bg-[linear-gradient(180deg,rgba(252,254,249,0.98)_0%,rgba(236,242,228,0.96)_100%)] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(20,28,19,0.2)] focus:outline-none",
+    "fixed inset-x-0 bottom-0 z-[1250] max-h-[82vh] supports-[height:100dvh]:max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[var(--radius-lg)] border border-military-border bg-military-surface pb-[env(safe-area-inset-bottom)] text-military-deep shadow-[var(--shadow-sm)] focus:outline-none",
 };
 
 export const DialogContent = forwardRef<
@@ -83,7 +83,7 @@ export const DialogContent = forwardRef<
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
-        className={`fixed inset-0 ${overlayLayer} bg-[var(--color-overlay-dim)] ${variant === "navigation" || variant === "search" ? "" : "backdrop-blur-[2px]"}`}
+        className={`fixed inset-0 ${overlayLayer} bg-[var(--color-overlay-dim)] ${variant === "navigation" || variant === "search" || variant === "drawer-bottom" ? "" : "backdrop-blur-[2px]"}`}
       />
       <DialogPrimitive.Content
         ref={ref}
