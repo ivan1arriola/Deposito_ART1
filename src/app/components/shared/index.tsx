@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/Select";
 
@@ -10,56 +9,7 @@ export { Card } from "@/components/ui/Card";
 export { Badge } from "@/components/ui/Badge";
 export { LoadingInline, LoadingOverlay } from "./LoadingSpinner";
 
-export function SmallActionButton(props: {
-  text: string;
-  tone: "edit" | "delete" | "ok" | "neutral";
-  onClick: () => void;
-  className?: string;
-  icon?: "edit" | "trash" | "check" | "x";
-}) {
-  const toneClass = {
-    edit: "text-[var(--color-ejercito-white)] border-[#002f70] bg-[linear-gradient(180deg,rgba(0,56,133,0.98)_0%,rgba(0,42,102,0.98)_100%)] hover:bg-[linear-gradient(180deg,rgba(0,47,112,0.98)_0%,rgba(0,36,86,0.98)_100%)]",
-    delete:
-      "text-[var(--color-ejercito-white)] border-[rgba(94,26,21,0.95)] bg-[linear-gradient(180deg,rgba(149,46,36,0.98)_0%,rgba(107,31,24,0.98)_100%)] hover:bg-[linear-gradient(180deg,rgba(127,38,30,0.98)_0%,rgba(88,24,18,0.98)_100%)]",
-    ok: "text-[var(--color-ejercito-white)] border-[#184f1f] bg-[linear-gradient(180deg,rgba(31,103,40,0.98)_0%,rgba(22,76,30,0.98)_100%)] hover:bg-[linear-gradient(180deg,rgba(25,85,34,0.98)_0%,rgba(18,60,24,0.98)_100%)]",
-    neutral:
-      "text-[var(--color-text-primary)] border-[rgba(95,86,61,0.34)] bg-[linear-gradient(180deg,rgba(246,243,233,0.96)_0%,rgba(231,226,210,0.94)_100%)] hover:bg-[linear-gradient(180deg,rgba(237,233,219,0.96)_0%,rgba(223,217,198,0.94)_100%)]",
-  } as const;
-
-  const getIcon = () => {
-    const iconMap = {
-      edit: "edit",
-      delete: "trash",
-      ok: "check",
-      neutral: "x",
-    } as const;
-    const icon = props.icon || iconMap[props.tone];
-
-    switch (icon) {
-      case "edit":
-        return <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      case "trash":
-        return <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      case "check":
-        return <Check className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      case "x":
-        return <X className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      className={`inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md border px-3 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] disabled:pointer-events-none disabled:border-[rgba(95,86,61,0.18)] disabled:bg-[linear-gradient(180deg,rgba(234,230,216,0.7)_0%,rgba(219,214,198,0.76)_100%)] disabled:text-[rgba(23,33,43,0.56)] ${toneClass[props.tone]} ${props.className ?? ""}`}
-    >
-      {getIcon()}
-      <span>{props.text}</span>
-    </button>
-  );
-}
+export { SmallActionButton } from "./SmallActionButton";
 
 export function PaginationControls(props: {
   page: number;
