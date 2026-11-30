@@ -664,4 +664,92 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
     await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
   });
+
+  for (const role of ["ADMIN", "LECTURA"] as const) {
+    test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
+      page,
+    }) => {
+      await installSyntheticAppMocks(page, { role });
+      const metadata = {
+        revision: 5,
+        nombreArchivo: "referencias.xlsx",
+        extension: "xlsx",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        tamanoBytes: 1200,
+        sha256: "hash-sintetico",
+        subidoAt: "2026-11-29T12:00:00.000Z",
+        subidoPor: null,
+      };
+      await page.route("**/api/catalogo-sie", (route) =>
+        route.fulfill({ json: { catalogo: metadata } })
+      );
+      await page.route("**/api/catalogo-sie/vista?*", (route) =>
+        route.fulfill({
+          json: {
+            kind: "excel",
+            metadata,
+            sheets: [
+              {
+                name: "Referencias",
+                rows: Array.from({ length: 30 }, (_, index) => [`Referencia ${index + 1}`]),
+                totalRowsOriginal: 30,
+                totalColsOriginal: 1,
+                truncated: false,
+              },
+            ],
+            printTruncated: false,
+            printLimitReason: null,
+          },
+        })
+      );
+
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/#personal");
+      await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
+      const sidebar = page.locator('nav[data-home-sidebar="true"]');
+      const entry = sidebar.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(entry).toBeVisible();
+      const entries = await sidebar.getByRole("button").evaluateAll((buttons) =>
+        buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+      );
+      expect(entries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(entries.indexOf("Personal"));
+      await entry.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toBeVisible();
+      await expect(entry).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("link", { name: "Descargar original" })).toHaveAttribute(
+        "href",
+        "/api/catalogo-sie/archivo?revision=5"
+      );
+      await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
+      await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(role === "ADMIN" ? 1 : 0);
+
+      await page.getByRole("button", { name: "Página 2" }).click();
+      await expect(page.getByText("Referencia 30", { exact: true })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toHaveCount(0);
+
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+      expect(axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual(
+        []
+      );
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole("button", { name: "Abrir menú" }).click();
+      const mobile = page.getByRole("dialog", { name: "Menú principal móvil" });
+      await expect(mobile).toBeVisible();
+      const mobileEntry = mobile.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(mobileEntry).toBeVisible();
+      const mobileEntries = await mobile.getByRole("button").evaluateAll((buttons) =>
+        buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+      );
+      expect(mobileEntries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(mobileEntries.indexOf("Personal"));
+      await mobileEntry.click();
+      await expect(mobile).toBeHidden();
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+      ).toBe(true);
+    });
+  }
 });
