@@ -37,10 +37,8 @@ export function SoldierAvatarIndicators({
               minWidth: badgeSize,
               height: badgeSize,
             }}
-            className={`absolute bottom-[6%] right-[6%] inline-flex items-center justify-center rounded-full px-1 font-extrabold leading-none text-white shadow-[0_0_0_2px_rgba(240,244,234,0.97),0_6px_14px_rgba(17,31,20,0.22)] ${
-              urgentCount > 0
-                ? "bg-[var(--color-ejercito-red)]"
-                : "bg-[var(--color-ejercito-blue)]"
+            className={`absolute bottom-[6%] right-[6%] inline-flex items-center justify-center rounded-full px-1 font-semibold leading-none text-white shadow-[0_0_0_2px_rgba(240,244,234,0.97),0_6px_14px_rgba(17,31,20,0.22)] ${
+              urgentCount > 0 ? "bg-[var(--color-ejercito-red)]" : "bg-[var(--color-ejercito-blue)]"
             }`}
           >
             {pendingCount}
@@ -57,7 +55,7 @@ export function SoldierAvatarIndicators({
             fontSize: urgentPillFontSize,
             borderRadius: Math.round(urgentPillHeight / 2),
           }}
-          className="absolute inline-flex items-center justify-center border border-[rgba(153,27,27,0.42)] bg-[rgba(255,245,245,0.96)] px-1.5 font-extrabold leading-none text-[#7f1d1d]"
+          className="absolute inline-flex items-center justify-center border border-[rgba(153,27,27,0.42)] bg-[rgba(255,245,245,0.96)] px-1.5 font-semibold leading-none text-[#7f1d1d]"
         >
           {urgentIndicatorLabel}
         </span>
