@@ -83,51 +83,63 @@ export function OficialesSuboficialesResumenView({
                   Sin datos.
                 </p>
               ) : (
-                <OperationalTable label={section.label} className="mt-2" tableClassName="table-fixed">
-                  <colgroup>
-                    <col className="w-2/3" />
-                    <col className="w-1/3" />
-                  </colgroup>
-                  <thead>
-                    <tr className="bg-military-nav text-military-on-action">
-                      <th
-                        scope="col"
-                        className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
-                      >
-                        Talla
-                      </th>
-                      <th
-                        scope="col"
-                        className="border-b border-military-border px-3 py-2 text-right text-ui-aux font-semibold"
-                      >
-                        {typeColumnLabel}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {section.rows.map((row, index) => (
-                      <tr
-                        key={`${section.key}-${row.talla}`}
-                        className={index % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
-                      >
-                        <th
-                          scope="row"
-                          className="border-b border-military-border px-3 py-2 text-ui-base font-semibold text-military-deep"
-                        >
-                          {row.talla}
-                        </th>
-                        <td className="border-b border-military-border px-3 py-2 text-right text-ui-base font-semibold tabular-nums text-military-deep">
-                          {row.cantidad}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  </OperationalTable>
+                <TallesResumenTable section={section} typeColumnLabel={typeColumnLabel} />
               )}
             </article>
           ))}
         </div>
       </article>
     </section>
+  );
+}
+
+function TallesResumenTable({
+  section,
+  typeColumnLabel,
+}: {
+  section: { key: string; label: string; rows: { talla: string; cantidad: number }[] };
+  typeColumnLabel: string;
+}) {
+  return (
+    <OperationalTable label={section.label} className="mt-2" tableClassName="table-fixed">
+      <colgroup>
+        <col className="w-2/3" />
+        <col className="w-1/3" />
+      </colgroup>
+      <thead>
+        <tr className="bg-military-nav text-military-on-action">
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+          >
+            Talla
+          </th>
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-right text-ui-aux font-semibold"
+          >
+            {typeColumnLabel}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {section.rows.map((row, index) => (
+          <tr
+            key={`${section.key}-${row.talla}`}
+            className={index % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
+          >
+            <th
+              scope="row"
+              className="border-b border-military-border px-3 py-2 text-ui-base font-semibold text-military-deep"
+            >
+              {row.talla}
+            </th>
+            <td className="border-b border-military-border px-3 py-2 text-right text-ui-base font-semibold tabular-nums text-military-deep">
+              {row.cantidad}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </OperationalTable>
   );
 }

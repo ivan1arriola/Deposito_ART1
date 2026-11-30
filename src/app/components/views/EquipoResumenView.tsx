@@ -138,77 +138,91 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
             ))}
           </div>
 
-          <OperationalTable
-            label="Equipo por batería"
-            className="hidden md:block"
-            tableClassName="min-w-max"
-          >
-            <thead>
-              <tr className="bg-military-nav text-military-on-action">
-                <th
-                  scope="col"
-                  className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
-                >
-                  Equipo
-                </th>
-                {data.baterias.map((bateria) => (
-                  <th
-                    scope="col"
-                    key={`header-${bateria.key}`}
-                    className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
-                  >
-                    {bateria.nombre}
-                  </th>
-                ))}
-                <th
-                  scope="col"
-                  className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
-                >
-                  Unidad
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={data.baterias.length + 2}
-                    className="px-3 py-8 text-center text-ui-base text-military-muted"
-                  >
-                    No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
-                  </td>
-                </tr>
-              ) : null}
-              {rows.map((row, rowIndex) => (
-                <tr
-                  key={row.equipoId}
-                  className={rowIndex % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
-                >
-                  <th
-                    scope="row"
-                    className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
-                  >
-                    {row.nombre}
-                  </th>
-                  {row.valoresPorBateria.map((bateria) => (
-                    <td
-                      key={`cell-${row.equipoId}-${bateria.key}`}
-                      className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
-                    >
-                      {bateria.total}
-                    </td>
-                  ))}
-                  <td className="border-b border-military-border bg-military-subtle px-3 py-3 text-ui-base font-semibold tabular-nums text-military-deep">
-                    {row.totalUnidad}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            </OperationalTable>
+          <EquipoResumenTable data={data} rows={rows} searchTerm={searchTerm} />
 
           <p className="mt-3 text-xs text-stone-500">{`Generado: ${formatDateTimeForDisplay(data.generatedAt)}`}</p>
         </article>
       ) : null}
     </section>
+  );
+}
+
+function EquipoResumenTable({
+  data,
+  rows,
+  searchTerm,
+}: {
+  data: EquipoResumenData;
+  rows: EquipoResumenDisplayRow[];
+  searchTerm: string;
+}) {
+  return (
+    <OperationalTable
+      label="Equipo por batería"
+      className="hidden md:block"
+      tableClassName="min-w-max"
+    >
+      <thead>
+        <tr className="bg-military-nav text-military-on-action">
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+          >
+            Equipo
+          </th>
+          {data.baterias.map((bateria) => (
+            <th
+              scope="col"
+              key={`header-${bateria.key}`}
+              className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+            >
+              {bateria.nombre}
+            </th>
+          ))}
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+          >
+            Unidad
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr>
+            <td
+              colSpan={data.baterias.length + 2}
+              className="px-3 py-8 text-center text-ui-base text-military-muted"
+            >
+              No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
+            </td>
+          </tr>
+        ) : null}
+        {rows.map((row, rowIndex) => (
+          <tr
+            key={row.equipoId}
+            className={rowIndex % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
+          >
+            <th
+              scope="row"
+              className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+            >
+              {row.nombre}
+            </th>
+            {row.valoresPorBateria.map((bateria) => (
+              <td
+                key={`cell-${row.equipoId}-${bateria.key}`}
+                className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+              >
+                {bateria.total}
+              </td>
+            ))}
+            <td className="border-b border-military-border bg-military-subtle px-3 py-3 text-ui-base font-semibold tabular-nums text-military-deep">
+              {row.totalUnidad}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </OperationalTable>
   );
 }
