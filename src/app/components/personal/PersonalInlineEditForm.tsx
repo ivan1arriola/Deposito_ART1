@@ -41,7 +41,9 @@ export function PersonalInlineEditForm({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="block">
-        <span className="block text-ui-base font-semibold text-military-deep">Primer apellido *</span>
+        <span className="block text-ui-base font-semibold text-military-deep">
+          Primer apellido *
+        </span>
         <Input
           value={editPersonal.apellido1}
           onChange={(event) => onChange("apellido1", event.target.value)}
@@ -49,7 +51,9 @@ export function PersonalInlineEditForm({
         />
       </label>
       <label className="block">
-        <span className="block text-ui-base font-semibold text-military-deep">Segundo apellido</span>
+        <span className="block text-ui-base font-semibold text-military-deep">
+          Segundo apellido
+        </span>
         <Input
           value={editPersonal.apellido2}
           onChange={(event) => onChange("apellido2", event.target.value)}
@@ -104,7 +108,9 @@ export function PersonalInlineEditForm({
         </label>
       </div>
       <label className="block">
-        <span className="block text-ui-base font-semibold text-military-deep">{fechaActualLabel}</span>
+        <span className="block text-ui-base font-semibold text-military-deep">
+          {fechaActualLabel}
+        </span>
         <DateTextInput
           value={editPersonal.fechaIngreso}
           onChange={(value) => onChange("fechaIngreso", value)}
