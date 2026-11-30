@@ -13,7 +13,12 @@ import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
 import { SoldierQuickActions } from "./soldado-widget/SoldierQuickActions";
 import { SoldierDialogueBubble } from "./soldado-widget/SoldierDialogueBubble";
 import type { SoldadoRecordatorioWidgetProps, TaskFilter } from "./soldado-widget/types";
-import { isTaskUrgent, sortCompletedTasks, sortPendingTasks, todayIsoDate } from "./soldado-widget/utils";
+import {
+  isTaskUrgent,
+  sortCompletedTasks,
+  sortPendingTasks,
+  todayIsoDate,
+} from "./soldado-widget/utils";
 
 export function SoldadoRecordatorioWidget({
   tasks,

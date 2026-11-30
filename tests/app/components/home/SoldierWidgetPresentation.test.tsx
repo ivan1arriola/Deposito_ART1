@@ -12,7 +12,9 @@ describe("Presentación del widget", () => {
     const onOpenTasks = vi.fn();
     const onOpenComposer = vi.fn();
     const props = { isMobile: false, onOpenTasks, onOpenComposer };
-    const { rerender } = render(<SoldierQuickActions {...props} pendingCount={2} urgentCount={1} />);
+    const { rerender } = render(
+      <SoldierQuickActions {...props} pendingCount={2} urgentCount={1} />
+    );
     const urgent = screen.getByRole("button", { name: /1 urgente\(s\)/i });
     expect(urgent.className).toContain("bg-status-error");
     expect(urgent.className).toContain("min-h-11");
