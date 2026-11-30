@@ -11,9 +11,9 @@ if (process.env.CI !== "true" || process.env.DATABASE_URL !== isolatedUrl) {
 }
 
 async function main() {
-  const { prisma } = await import("../src/lib/prisma");
+  const { prisma } = await import("../src/lib/prisma.js");
   const { getCatalogoSieMetadata, getCatalogoSieBinary, publishCatalogoSie, renderPublishedCatalogoSie } =
-    await import("../src/lib/server/catalogo-sie/catalogo-sie-service");
+    await import("../src/lib/server/catalogo-sie/catalogo-sie-service.js");
   try {
     const actor = await prisma.usuario.create({
       data: {
@@ -65,7 +65,7 @@ async function main() {
         assert.equal(result.metadata.sha256, createHash("sha256").update(fixture.bytes).digest("hex"));
         const binary = await getCatalogoSieBinary(revision);
         if (binary.status !== "ok") throw new Error("No se recuperó el original");
-        assert.deepEqual(binary.bytes, fixture.bytes);
+        assert.equal(binary.bytes.equals(fixture.bytes), true);
         const view = await renderPublishedCatalogoSie({
           extension: fixture.extension,
           bytes: binary.bytes,
