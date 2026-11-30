@@ -145,6 +145,47 @@ describe("Controles compartidos sin MUI", () => {
     });
   });
 
+  it("conserva variantes de Card y Badge con tokens semánticos y texto flexible", () => {
+    render(
+      <div>
+        <Card variant="default">Superficie normal</Card>
+        <Card variant="outlined" padding="none">
+          Superficie delimitada
+        </Card>
+        <Card variant="elevated" hover>
+          Superficie elevada
+        </Card>
+        <Badge>Neutral</Badge>
+        <Badge variant="success" size="sm">
+          Activo
+        </Badge>
+        <Badge variant="error">Error</Badge>
+        <Badge variant="warning">Pendiente de selección</Badge>
+        <Badge variant="info" size="lg">
+          Información
+        </Badge>
+      </div>
+    );
+
+    expect(screen.getByText("Superficie normal").classList.contains("bg-military-surface")).toBe(
+      true
+    );
+    expect(screen.getByText("Superficie delimitada").className).toContain("border-2");
+    expect(screen.getByText("Superficie delimitada").className).toContain("p-0");
+    expect(screen.getByText("Superficie elevada").className).toContain(
+      "motion-reduce:transition-none"
+    );
+    expect(screen.getByText("Neutral").parentElement?.className).toContain("bg-military-subtle");
+    expect(screen.getByText("Activo").parentElement?.className).toContain("text-status-success");
+    expect(screen.getByText("Error").parentElement?.className).toContain("text-status-error");
+    const pending = screen.getByText("Pendiente de selección");
+    expect(pending.className).toContain("break-words");
+    expect(pending.className).not.toContain("truncate");
+    expect(pending.parentElement?.className).toContain("text-status-warning");
+    expect(pending.parentElement?.className).toContain("text-ui-aux");
+    expect(screen.getByText("Información").parentElement?.className).toContain("text-status-info");
+  });
+
   it("renderiza Card, Badge, SmallActionButton, LoadingOverlay y LoadingBootStatus", () => {
     const onClick = vi.fn();
     render(

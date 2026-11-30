@@ -6,7 +6,8 @@ import { Select } from "@/components/ui/Select";
 
 export { toast } from "sonner";
 export { ActionMenu } from "./ActionMenu";
-export { Card, Badge } from "./Cards";
+export { Card } from "@/components/ui/Card";
+export { Badge } from "@/components/ui/Badge";
 export { LoadingInline, LoadingOverlay } from "./LoadingSpinner";
 
 export function SmallActionButton(props: {
