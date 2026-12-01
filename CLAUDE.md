@@ -1,6 +1,6 @@
 # Claude Code: orquestador con presupuesto de tokens
 
-Las reglas del proyecto están en `AGENTS.md` y `agent.md`. Este archivo solo define cómo trabaja la sesión principal de Claude Code, que corre en Opus (el modelo más caro) y actúa como **Orchestrator**.
+Las reglas del proyecto están en `AGENTS.md` y `agent.md`. Este archivo solo define cómo trabaja la sesión principal de Claude Code, que actúa como **Orchestrator** sea cual sea su modelo (puede ser Opus, el más caro, u otro).
 
 ## Principio
 
@@ -13,7 +13,7 @@ La sesión principal decide, coordina e integra. El trabajo voluminoso (leer muc
    - Implementación → `scoped-implementer` (sonnet).
    - Gates y suites → `qa-verifier` (sonnet).
    - En la sesión principal, solo lecturas puntuales (`git status`, `gh pr checks`, un fragmento con offset/limit) y cambios triviales de 1–5 líneas.
-2. **Opus solo para riesgo alto.** `architect` y `reviewer` usan opus por defecto. Pasa `model: "sonnet"` cuando el cambio sea de bajo riesgo: solo tests, documentación, formato, configuración o refactor mecánico ya revisado. Opus queda para auth/permisos, stock y préstamos, descomposición de monolitos y revisión final de PR funcionales.
+2. **Opus solo para riesgo alto**, aunque la sesión principal use otro modelo. `architect` y `reviewer` usan opus por defecto. Pasa `model: "sonnet"` cuando el cambio sea de bajo riesgo: solo tests, documentación, formato, configuración o refactor mecánico ya revisado. Opus queda para auth/permisos, stock y préstamos, descomposición de monolitos y revisión final de PR funcionales.
 3. **No duplicar trabajo.**
    - Una revisión por diff. Tras correcciones, revisa solo el delta.
    - No repitas en la sesión principal lo que un agente ya verificó.
