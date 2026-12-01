@@ -36,3 +36,7 @@ Cada PR identifica pantalla y tarea, componentes reutilizados, estados, permisos
 Medir proporción de pantallas verificadas sobre inventario completo, controles comunes que usan componentes canónicos, desviaciones nuevas, flujos críticos cubiertos, incidencias críticas de accesibilidad y discrepancias documentales. Metas: 100 % de pantallas y flujos críticos verificados, cero nuevas desviaciones no autorizadas y cero discrepancias conocidas. No declarar los objetivos alcanzados sin evidencia.
 
 Este plan complementa [el plan de migración frontend](../frontend/MIGRATION-PLAN.md), sin duplicar su trabajo.
+
+## Propuestas pendientes de autorización
+
+El [rediseño del asistente del depósito](REMINDER-ASSISTANT-PROPOSAL.md) documenta la eliminación propuesta de la superposición del soldado en escritorio. Está relacionado con las fases 06, 11, 12 y 14. No autoriza implementación ni modifica el estado de las fases.
