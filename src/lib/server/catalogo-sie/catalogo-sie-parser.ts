@@ -31,6 +31,7 @@ export async function renderCatalogoSieVista(input: {
       kind: "excel",
       metadata: input.metadata,
       sheets: excel.sheets,
+      inventarioFisico: excel.inventarioFisico,
       printTruncated: excel.printTruncated,
       printLimitReason: excel.printLimitReason,
     };

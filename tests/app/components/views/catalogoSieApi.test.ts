@@ -39,4 +39,55 @@ describe("Contrato del cliente SIE", () => {
       status: 200,
     });
   });
+
+  describe("vista Excel con Inventario Físico", () => {
+    const metadata = {
+      revision: 1,
+      nombreArchivo: "c.xls",
+      extension: "xls",
+      mimeType: "application/vnd.ms-excel",
+      tamanoBytes: 1,
+      sha256: "x",
+      subidoAt: "2026-06-09T00:00:00.000Z",
+      subidoPor: null,
+    };
+    const inventario = {
+      format: "inventarioFisico",
+      organismo: "O",
+      titulo: "Inventario Físico",
+      fechaEmision: "f",
+      deposito: "d",
+      filtros: [{ etiqueta: "Rubro", valor: "v" }],
+      secciones: [
+        {
+          titulo: "S",
+          subtotal: 1,
+          items: [{ codigo: "00000001", presentacion: "U", detalle: "D", cantidad: 1 }],
+        },
+      ],
+      subtotalGeneral: 1,
+      total: 1,
+    };
+    const vista = (inventarioFisico: unknown) => ({
+      kind: "excel",
+      metadata,
+      sheets: [],
+      printTruncated: false,
+      printLimitReason: null,
+      inventarioFisico,
+    });
+
+    it("acepta la forma opcional válida, nula o ausente", async () => {
+      for (const valor of [inventario, null, undefined]) {
+        respond(vista(valor));
+        await expect(fetchCatalogoSieVista(1)).resolves.toMatchObject({ kind: "excel" });
+      }
+    });
+
+    it("rechaza cantidades no numéricas", async () => {
+      const secciones = [{ ...inventario.secciones[0], items: [{ codigo: "1", cantidad: "5" }] }];
+      respond(vista({ ...inventario, secciones }));
+      await expect(fetchCatalogoSieVista(1)).rejects.toMatchObject({ status: 200 });
+    });
+  });
 });
