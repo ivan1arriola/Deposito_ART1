@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import type { Bateria } from "@/types/entities";
-import { CatalogConfigRow } from "./CatalogConfigRow";
+import { CatalogConfigRow, CatalogOrdenField } from "./CatalogConfigRow";
 
 type BateriasConfigViewProps = {
   isAdmin: boolean;
@@ -108,15 +108,7 @@ function BateriaEditFields(props: BateriasConfigViewProps) {
           onChange={(event) => props.onEditBateriaNombreChange(event.target.value)}
         />
       </label>
-      <label className="block min-w-0">
-        <span className="text-ui-aux font-semibold text-military-deep">Orden</span>
-        <Input
-          type="number"
-          min="1"
-          value={props.editBateriaOrden}
-          onChange={(event) => props.onEditBateriaOrdenChange(event.target.value)}
-        />
-      </label>
+      <CatalogOrdenField value={props.editBateriaOrden} onChange={props.onEditBateriaOrdenChange} />
     </div>
   );
 }
