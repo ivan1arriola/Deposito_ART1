@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authorizeRequest } from "@/lib/auth";
+import { isAdminRole } from "@/lib/user-role";
 import {
   getCatalogoSieMetadata,
   publishCatalogoSie,
@@ -21,8 +22,9 @@ export async function POST(request: Request) {
   const auth = await authorizeRequest(request, "read_data");
   if (!auth.ok) return auth.response;
 
-  if (auth.user.rol !== "ADMIN") {
-    const error = "Solo los administradores pueden publicar o reemplazar el catálogo del SIE.";
+  if (!isAdminRole(auth.user.rol)) {
+    const error =
+      "Solo los administradores o desarrolladores pueden publicar o reemplazar el catálogo del SIE.";
     return NextResponse.json({ error }, { status: 403 });
   }
 
