@@ -70,7 +70,13 @@ export function CatalogoSieUpload({
               type="file"
               disabled={disabled || uploading}
               accept=".pdf,.xls,.xlsx,.docx,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              aria-describedby={`${fileInputId}-description catalogo-sie-upload-help`}
+              aria-describedby={[
+                `${fileInputId}-description`,
+                "catalogo-sie-upload-help",
+                uploadError ? `${fileInputId}-error` : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}
               aria-invalid={uploadError ? true : undefined}
               onChange={(event) => {
                 setFile(event.currentTarget.files?.[0] ?? null);
@@ -90,7 +96,11 @@ export function CatalogoSieUpload({
           </Button>
         </form>
       </details>
-      {uploadError ? <StateMessage kind="error">{uploadError}</StateMessage> : null}
+      {uploadError ? (
+        <StateMessage id={`${fileInputId}-error`} kind="error">
+          {uploadError}
+        </StateMessage>
+      ) : null}
     </>
   );
 }
