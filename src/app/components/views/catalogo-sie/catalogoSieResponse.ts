@@ -1,5 +1,6 @@
 import type {
   CatalogoSieExcelSheet,
+  CatalogoSieInventarioFisico,
   CatalogoSieExtension,
   CatalogoSieMetadata,
   CatalogoSieVistaPayload,
@@ -43,6 +44,49 @@ function isExcelSheet(value: unknown): value is CatalogoSieExcelSheet {
   );
 }
 
+function isStr(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isNum(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isNumOrNull(value: unknown): value is number | null {
+  return value === null || isNum(value);
+}
+
+function isInventarioFisico(value: unknown): value is CatalogoSieInventarioFisico {
+  return (
+    isRecord(value) &&
+    value.format === "inventarioFisico" &&
+    isStr(value.organismo) &&
+    isStr(value.titulo) &&
+    isStr(value.fechaEmision) &&
+    isStr(value.deposito) &&
+    Array.isArray(value.filtros) &&
+    value.filtros.every((f) => isRecord(f) && isStr(f.etiqueta) && isStr(f.valor)) &&
+    Array.isArray(value.secciones) &&
+    value.secciones.every(
+      (s) =>
+        isRecord(s) &&
+        isStr(s.titulo) &&
+        isNumOrNull(s.subtotal) &&
+        Array.isArray(s.items) &&
+        s.items.every(
+          (i) =>
+            isRecord(i) &&
+            isStr(i.codigo) &&
+            isStr(i.presentacion) &&
+            isStr(i.detalle) &&
+            isNum(i.cantidad)
+        )
+    ) &&
+    isNumOrNull(value.subtotalGeneral) &&
+    isNumOrNull(value.total)
+  );
+}
+
 function isCatalogoSieVistaPayload(value: unknown): value is CatalogoSieVistaPayload {
   if (!isRecord(value) || !isCatalogoSieMetadata(value.metadata)) return false;
 
@@ -52,6 +96,9 @@ function isCatalogoSieVistaPayload(value: unknown): value is CatalogoSieVistaPay
     return (
       Array.isArray(value.sheets) &&
       value.sheets.every(isExcelSheet) &&
+      (value.inventarioFisico === undefined ||
+        value.inventarioFisico === null ||
+        isInventarioFisico(value.inventarioFisico)) &&
       typeof value.printTruncated === "boolean" &&
       (typeof value.printLimitReason === "string" || value.printLimitReason === null)
     );

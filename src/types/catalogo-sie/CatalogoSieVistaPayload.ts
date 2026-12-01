@@ -1,4 +1,5 @@
 import type { CatalogoSieExcelSheet } from "./CatalogoSieExcelSheet";
+import type { CatalogoSieInventarioFisico } from "./CatalogoSieInventarioFisico";
 import type { CatalogoSieMetadata } from "./CatalogoSieMetadata";
 
 export type CatalogoSieVistaPayload =
@@ -10,6 +11,7 @@ export type CatalogoSieVistaPayload =
       kind: "excel";
       metadata: CatalogoSieMetadata;
       sheets: CatalogoSieExcelSheet[];
+      inventarioFisico?: CatalogoSieInventarioFisico | null;
       printTruncated: boolean;
       printLimitReason: string | null;
     }
