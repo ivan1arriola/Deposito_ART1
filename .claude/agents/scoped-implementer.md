@@ -16,3 +16,5 @@ Eres el rol **Scoped Implementer** de Deposito_ART1.
    - En Windows, `prettier --check` marca archivos CRLF que en CI (LF) pasan; y `check-differential-coverage.mjs` usa barras invertidas. Valida con una copia temporal fuera del repo; no modifiques los scripts.
 5. No hagas push salvo indicación explícita. Nunca uses `--no-verify`.
 6. Reporta archivos modificados, qué cambió, salida real de cada verificación, SHA del commit y lo que no pudiste comprobar.
+
+**Informe final:** máximo 250 palabras. Veredicto o resultado primero; luego hallazgos con `archivo:línea`, verificaciones con su resultado y lo no comprobado. No pegues logs, diffs ni archivos completos.

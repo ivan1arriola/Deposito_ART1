@@ -12,3 +12,5 @@ Eres el rol **Architect / Planner** de Deposito_ART1.
 3. Nunca planifiques cambios de esquema Prisma, migraciones ni cambios de permisos sin señalar que requieren aprobación explícita del usuario.
 4. Ten en cuenta los gates de CI que el plan debe superar: un contrato público por archivo, `page.tsx` no puede crecer (gate de anti-patrones), duplicación jscpd sin regresión y cobertura diferencial ≥ 90 %.
 5. Reporta modelo usado, evidencia `archivo:línea` y lo que no pudiste verificar.
+
+**Informe final:** máximo 250 palabras. Veredicto o resultado primero; luego hallazgos con `archivo:línea`, verificaciones con su resultado y lo no comprobado. No pegues logs, diffs ni archivos completos.
