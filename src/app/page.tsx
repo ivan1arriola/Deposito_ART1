@@ -6382,13 +6382,7 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <main
-        className={`relative min-h-screen min-w-0 flex-1 overflow-y-auto ${
-          activeView === "dashboard"
-            ? "bg-military-deep bg-cover bg-fixed bg-center bg-[linear-gradient(110deg,rgba(12,16,11,0.78)_0%,rgba(20,27,18,0.56)_46%,rgba(9,12,10,0.76)_100%),repeating-linear-gradient(115deg,rgba(255,255,255,0.04)_0_2px,rgba(0,0,0,0)_2px_7px),url('/assets/dashboard-foto.jpg')]"
-            : "bg-military-canvas"
-        }`}
-      >
+      <main className="relative min-h-screen min-w-0 flex-1 overflow-y-auto bg-military-canvas">
         <HomeMobileHeader
           mobileMenuOpen={mobileMenuOpen}
           onOpenSearch={openGlobalSearch}
