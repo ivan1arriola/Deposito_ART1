@@ -4,6 +4,7 @@ import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { LEGACY_CIRR_BATTERY_NAMES } from "@/lib/cirr-classification";
 import { moveCatalogId } from "@/lib/catalog-order";
+import { isAdminRole } from "@/lib/user-role";
 
 function parseOptionalOrden(value: unknown) {
   if (value === undefined || value === null || value === "") return undefined;
@@ -25,6 +26,12 @@ function parseBateriaId(raw: string) {
 export async function PUT(req: Request, context: { params: Promise<{ bateriaId: string }> }) {
   const auth = await authorizeRequest(req, "write_data");
   if (!auth.ok) return auth.response;
+  if (!isAdminRole(auth.user.rol)) {
+    return NextResponse.json(
+      { error: "Solo los administradores pueden editar baterías." },
+      { status: 403 }
+    );
+  }
 
   const { bateriaId: bateriaIdParam } = await context.params;
   const bateriaId = parseBateriaId(bateriaIdParam);
@@ -113,6 +120,12 @@ export async function PUT(req: Request, context: { params: Promise<{ bateriaId: 
 export async function DELETE(req: Request, context: { params: Promise<{ bateriaId: string }> }) {
   const auth = await authorizeRequest(req, "delete_data");
   if (!auth.ok) return auth.response;
+  if (!isAdminRole(auth.user.rol)) {
+    return NextResponse.json(
+      { error: "Solo los administradores pueden eliminar baterías." },
+      { status: 403 }
+    );
+  }
 
   const { bateriaId: bateriaIdParam } = await context.params;
   const bateriaId = parseBateriaId(bateriaIdParam);

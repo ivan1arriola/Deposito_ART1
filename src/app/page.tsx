@@ -1649,7 +1649,7 @@ export default function Home() {
 
   const updateBateria = useCallback(
     async (bateriaId: number) => {
-      if (!canWrite) {
+      if (!isAdmin) {
         setStatus("No tienes permisos para editar.");
         return;
       }
@@ -1673,12 +1673,12 @@ export default function Home() {
         // Error manejado en el handler
       }
     },
-    [canWrite, editBateriaNombre, editBateriaOrden, loadData]
+    [isAdmin, editBateriaNombre, editBateriaOrden, loadData]
   );
 
   const deleteBateria = useCallback(
     (bateriaId: number) => {
-      if (!canDelete) {
+      if (!isAdmin) {
         setStatus("No tienes permisos para eliminar.");
         return;
       }
@@ -1703,7 +1703,7 @@ export default function Home() {
         },
       });
     },
-    [canDelete, baterias, loadData]
+    [isAdmin, baterias, loadData]
   );
 
   const createArticulo = useCallback(async () => {
