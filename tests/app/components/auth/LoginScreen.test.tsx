@@ -45,6 +45,9 @@ describe("Acceso institucional", () => {
     const props = makeProps();
     const { rerender } = render(<LoginScreen {...props} />);
     expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeTruthy();
+    expect(
+      screen.getByText("Grupo «Brigadier General Manuel Oribe» de Artillería 105 mm N.º 1")
+    ).toBeTruthy();
     const username = screen.getByLabelText<HTMLInputElement>("Cédula de identidad");
     const password = screen.getByLabelText<HTMLInputElement>("Contraseña", { exact: true });
     expect(username.inputMode).toBe("numeric");

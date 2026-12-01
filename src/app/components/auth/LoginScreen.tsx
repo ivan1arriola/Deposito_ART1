@@ -82,7 +82,9 @@ function LoginIdentity() {
       />
       <div className="min-w-0">
         <p className="text-ui-h3 font-semibold lg:text-ui-h2">Depósito General</p>
-        <p className="mt-2 text-ui-base font-normal">Grupo de Artillería 105 mm N.º 1</p>
+        <p className="mt-2 text-ui-base font-normal">
+          Grupo «Brigadier General Manuel Oribe» de Artillería 105 mm N.º 1
+        </p>
         <p className="mt-2 hidden text-ui-base font-normal lg:block">Sistema de gestión interna</p>
       </div>
     </aside>
