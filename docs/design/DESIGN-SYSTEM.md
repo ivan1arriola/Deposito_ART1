@@ -1,6 +1,6 @@
-# Depósito ART1 — Sistema de diseño v1.1
+# Depósito ART1 — Sistema de diseño v1.2
 
-Fecha: 2026-11-29. Revisión de contraste y gobernanza aprobada para su formalización. No constituye certificación institucional externa ni auditoría WCAG de producción.
+Fecha: 2026-12-01. v1.2: incorpora reglas de interacción, formularios, contenido, rendimiento y tema del navegador, sin cambios de identidad, paleta, tokens, tipografía ni navegación. Revisión de contraste y gobernanza aprobada para su formalización. No constituye certificación institucional externa ni auditoría WCAG de producción.
 
 ## Identidad visual
 
@@ -95,7 +95,7 @@ Helvetica Neue, Helvetica, Arial, sans-serif. Base 1 rem; escala 1,25. Pesos exc
 | Base     | 1          | 1.5          |
 | Auxiliar | 0.8        | 1.5          |
 
-Jerarquía semántica de encabezados; tamaño visual independiente del nivel HTML. Texto largo de 45–75 caracteres por línea como orientación; tablas sin ancho editorial artificial. Evitar mayúsculas sostenidas en contenido.
+Jerarquía semántica de encabezados; tamaño visual independiente del nivel HTML. Texto largo de 45–75 caracteres por línea como orientación; tablas sin ancho editorial artificial. Evitar mayúsculas sostenidas en contenido (excepción aprobada: CATÁLOGO DEL SIE). Mayúscula inicial en títulos y etiquetas, no Title Case. Usar «…» tipográfico en lugar de «...», comillas tipográficas y espacio de no separación entre cifra y unidad (10 kg). Aplicar text-wrap: balance en títulos. Fechas y números con Intl.DateTimeFormat e Intl.NumberFormat (es-UY).
 
 ## Geometría y layout
 
@@ -107,22 +107,22 @@ Escala de espacio: 4, 8, 12, 16, 24, 32, 40, 48, 64 px (equivalentes rem). Base 
 | 768–1023 px | 8        | 24     | 16     | 24            |
 | >=1024 px   | 12       | 32     | 24     | 24            |
 
-Contenedores fluidos, navegación móvil accesible, orden visual y DOM coherentes. No ocultar categorías esenciales de inventario; scroll horizontal localizado en tablas cuando sea necesario. No desbordar la página a 320 px ni perder función con zoom/texto aumentado.
+Contenedores fluidos, navegación móvil accesible, orden visual y DOM coherentes. No ocultar categorías esenciales de inventario; scroll horizontal localizado en tablas cuando sea necesario. No desbordar la página a 320 px ni perder función con zoom/texto aumentado. Textos largos con break-words o truncate más valor completo accesible (title o detalle) y min-w-0 en hijos flex; nunca truncar columnas esenciales de inventario. Barras fijas o sticky usan env(safe-area-inset-*) y no tapan el foco (scroll-margin/scroll-padding). Aplicar touch-action: manipulation en controles y overscroll-behavior: contain en diálogos y paneles desplazables. autoFocus solo si está justificado y nunca en móvil. Listas en pantalla de más de 50 filas paginadas o virtualizadas (la impresión no se pagina y no omite filas); imágenes con ancho y alto; sin lecturas de layout durante el render.
 
 ## Componentes
 
 - Botones: primario oliva #4B5D3A con blanco; hover #34432C; active #252C21. Secundario con borde y texto oliva, terciario sin relleno; destructivo rojo con confirmación. Disabled sin interacción, loading con texto y prevención de duplicados. Una acción principal por grupo, salvo acciones hermanas justificadas (Guardar / Guardar e imprimir). Altura táctil 44 px; escritorio compacto 36 px solo si cumple accesibilidad y no reduce tareas esenciales.
-- Campos: etiqueta visible, ayuda y obligatoriedad explícitas, errores enlazados por aria-describedby y aria-invalid, primer error enfocado al enviar. Mantener datos tras fallo. Selectores con teclado y nombres accesibles; búsqueda con estado vacío, cargando y error.
+- Campos: etiqueta visible, ayuda y obligatoriedad explícitas, errores enlazados por aria-describedby y aria-invalid, primer error enfocado al enviar. Mantener datos tras fallo. Cada campo con name y autocomplete (off fuera de autenticación), type e inputmode correctos; no bloquear el pegado; spellcheck desactivado en cédula, códigos y usuarios. Placeholders con patrón de ejemplo abreviado terminan en «…»; no es obligatorio en cédulas ni códigos. autocomplete="off" es la política para campos no de autenticación. Mensajes de error indican la acción siguiente. El botón de envío permanece habilitado hasta iniciar la petición. Avisar de cambios sin guardar también al navegar fuera de un formulario. Selectores con teclado y nombres accesibles; <select> nativo con colores explícitos de fondo y texto; búsqueda con estado vacío, cargando y error.
 - Tablas: encabezados semánticos, orden y filtros visibles, alineación numérica, totales diferenciados, acciones nombradas, columnas esenciales conservadas. Encabezado fijo donde sea útil; no usar color como única señal. Mostrar cero real, sin dato y dato desactualizado de forma diferente.
 - Tarjetas: título, contenido y acción clara; indicadores accionables cuando exista vista de detalle. No inventar métricas ni presentar fallos de carga como cero.
 - Diálogos: reutilizar Radix Dialog del proyecto, título accesible, foco contenido y restaurado, Escape, control del cierre accidental y confirmación de cambios sin guardar.
 - Navegación: mantener ítems, aria-current, aria-expanded, foco visible, cerrar menú móvil al seleccionar, acceso a grupos contraídos.
-- Estados: texto e icono además de color. Alertas críticas persistentes hasta resolución; toast no sustituye errores de formulario. Vacío, carga, error, éxito, datos obsoletos, permisos insuficientes y disabled deben estar diferenciados.
-- Animación: transiciones 120–200 ms, sin parpadeos, respetar prefers-reduced-motion. Foco dorado sobre oscuro, verde profundo sobre claro, doble contorno en fondos variables.
+- Estados: texto e icono además de color. Alertas críticas persistentes hasta resolución; toast no sustituye errores de formulario. Carga, errores asíncronos y toasts se anuncian con aria-live="polite". Vacío, carga, error, éxito, datos obsoletos, permisos insuficientes y disabled deben estar diferenciados.
+- Animación: transiciones 120–200 ms, sin parpadeos, respetar prefers-reduced-motion. Prohibido transition: all; enumerar propiedades y preferir transform y opacity. Animaciones interrumpibles. Foco con :focus-visible (no :focus). Foco dorado sobre oscuro, verde profundo sobre claro, doble contorno en fondos variables.
 
 ## Patrones operativos
 
-Guardar de forma explícita cambios relevantes (incluido SIE); no persistir por blur. Evitar pérdida de datos, confirmar consecuencias al anular, preservar responsables y entidades al editar. Formularios de asignación: datos generales, beneficiario/responsable, equipos/artículos, resumen y acciones. Mostrar diferencias de inventario con signo y fórmula explícita; respetar la lógica de negocio existente. No modificar permisos, auditoría, borrado lógico ni modelo de datos como parte de un cambio visual.
+Guardar de forma explícita cambios relevantes (incluido SIE); no persistir por blur. Evitar pérdida de datos, confirmar consecuencias al anular, preservar responsables y entidades al editar. Formularios de asignación: datos generales, beneficiario/responsable, equipos/artículos, resumen y acciones. Mostrar diferencias de inventario con signo y fórmula explícita; respetar la lógica de negocio existente. No modificar permisos, auditoría, borrado lógico ni modelo de datos como parte de un cambio visual. Reflejar filtros, pestaña y página en la URL cuando la vista lo permita.
 
 ## Impresión
 
@@ -130,15 +130,15 @@ A4 con orientación apropiada al reporte, fondo blanco, texto oscuro, encabezado
 
 ## Accesibilidad y control de calidad
 
-Objetivo WCAG 2.2 AA: 4,5:1 texto normal, 3:1 texto grande y componentes gráficos necesarios; objetivo interno táctil 44 x 44 px (superior al mínimo AA general de 24 px, sujeto a excepciones). Usar la matriz de pares aprobados de esta norma; verificar cualquier combinación nueva antes de adoptarla. Teclado completo, nombres accesibles, foco visible no oculto, lectores de pantalla, texto a 200 %, reflow a 320 CSS px salvo excepciones de contenido bidimensional. No declarar conformidad solo por axe-core.
+Objetivo WCAG 2.2 AA: 4,5:1 texto normal, 3:1 texto grande y componentes gráficos necesarios; objetivo interno táctil 44 x 44 px (superior al mínimo AA general de 24 px, sujeto a excepciones). Usar la matriz de pares aprobados de esta norma; verificar cualquier combinación nueva antes de adoptarla. Teclado completo, nombres accesibles, foco visible no oculto, lectores de pantalla, texto a 200 %, reflow a 320 CSS px salvo excepciones de contenido bidimensional. No declarar conformidad solo por axe-core. Primer elemento enfocable: enlace «Saltar al contenido», visible al recibir foco. Tema del navegador: theme-color #252C21 (verde profundo, coherente con encabezado y navbar) y color-scheme: light.
 
 ## Gobernanza
 
-Esta norma se aplica a todo cambio UI nuevo o modificado. Migrar legado progresivamente sin refactorizaciones ajenas al alcance. No cambiar identidad, navegación o tokens sin aprobación explícita y actualización de esta norma. Reusar componentes antes de crear variantes. Toda excepción debe documentar razón, alcance, responsable y criterio de retirada. Versionado semántico del documento.
+Esta norma se aplica a todo cambio UI nuevo o modificado. Migrar legado progresivamente sin refactorizaciones ajenas al alcance. No cambiar identidad, navegación o tokens sin aprobación explícita y actualización de esta norma. Reusar componentes antes de crear variantes. Toda excepción debe documentar razón, alcance, responsable y criterio de retirada. Versionado semántico del documento. Excepción aprobada: mayúsculas de CATÁLOGO DEL SIE (SIE: Servicio de Intendencia del Ejército; nombre propio de la sección; alcance: entrada de navegación, título de CatalogoSieView mediante ScreenHeader y encabezado h1 impreso en catalogo-sie/printDocument.ts; responsable: mantenedores de la norma; retiro: rediseño de la navegación o renombre de la sección).
 
 ### Estado inicial de los controles
 
-Al aprobar esta versión, se asume que no existe ningún gate, baseline visual ni automatización de conformidad del sistema de diseño. Las herramientas o pruebas generales del repositorio no cuentan como gates de diseño hasta que estén configuradas para esta norma, conectadas a CI y verificadas. No presentar ningún control como activo antes de cumplir esas condiciones.
+Sin gate de conformidad completa ni baseline visual aprobados: el único control de diseño en CI es el escáner (design-conformance.mjs, ci-strict.yml), que bloquea regresiones respecto del SHA base sin bloquear la deuda existente, y el contrato de tokens (CI-GATES.md). Las demás herramientas o pruebas generales del repositorio no cuentan como gates de diseño hasta que estén configuradas para esta norma, conectadas a CI y verificadas. No presentar ningún control como activo antes de cumplir esas condiciones.
 
 ### Incorporación progresiva
 
@@ -149,7 +149,7 @@ Al aprobar esta versión, se asume que no existe ningún gate, baseline visual n
 
 Marcar cada control como **pendiente**, **en piloto** o **activo** en la documentación del proyecto. Solo marcarlo activo después de verificarlo en CI con criterios de aceptación explícitos. Ejecutar qa:strict según AGENTS.md para los cambios UI cuando corresponda; este gate general no sustituye los controles específicos del sistema de diseño. Referencias de backlog: #28, #29, #30, #31, #32, #34 y #35.
 
-Esta versión formaliza reglas; no modifica pantallas ni activa tema oscuro o gates nuevos.
+Esta versión formaliza reglas; no activa tema oscuro ni gates nuevos; solo cambia theme-color en código (layout y manifiesto) a #252C21.
 
 ### Catálogo del SIE
 
@@ -165,4 +165,4 @@ Comparte identidad institucional con el sidebar mediante AppShellBrand. Fondo pr
 
 ## Auditoría y plan de normalización
 
-Consultar [UI-UX-AUDIT.md](UI-UX-AUDIT.md) y [NORMALIZATION-PLAN.md](NORMALIZATION-PLAN.md). La adopción de [tokens semánticos](DESIGN-TOKENS.md) es incremental. El escáner estático se encuentra en piloto; no constituye un gate bloqueante por incumplimientos visuales.
+Consultar [UI-UX-AUDIT.md](UI-UX-AUDIT.md) y [NORMALIZATION-PLAN.md](NORMALIZATION-PLAN.md). La adopción de [tokens semánticos](DESIGN-TOKENS.md) es incremental. El escáner estático bloquea regresiones respecto del SHA base según [CI-GATES.md](CI-GATES.md); la deuda existente no se considera cumplida y no es un gate de conformidad completa.

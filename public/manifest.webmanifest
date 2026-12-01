@@ -10,7 +10,7 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#E9E5D2",
-  "theme_color": "#66704D",
+  "theme_color": "#252C21",
   "icons": [
     {
       "src": "/pwa-icons/android/icon-192.png",

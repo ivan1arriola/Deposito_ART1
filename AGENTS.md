@@ -23,7 +23,7 @@ App Next.js 16 / React 19 / TypeScript / Prisma 7. Tratar personal, inventario, 
 
 ## Norma de identidad visual y UX
 
-Antes de editar cualquier interfaz, estilo, componente o reporte imprimible, leer y respetar [Depósito ART1 Design System v1.0](./docs/design/DESIGN-SYSTEM.md). Es obligatorio preservar el fondo verde militar, la jerarquía cromática, los tokens semánticos, la escala tipográfica, los estados accesibles y los ítems actuales de navegación. No introducir excepciones ni cambiar la identidad sin aprobación explícita. Incluir evidencia y verificaciones UI/UX en el PR según la norma. Migrar legado progresivamente sin alterar lógica de negocio ni permisos.
+Antes de editar cualquier interfaz, estilo, componente o reporte imprimible, leer y respetar [Depósito ART1 Design System v1.2](./docs/design/DESIGN-SYSTEM.md). Es obligatorio preservar el fondo verde militar, la jerarquía cromática, los tokens semánticos, la escala tipográfica, los estados accesibles y los ítems actuales de navegación. No introducir excepciones ni cambiar la identidad sin aprobación explícita. Incluir evidencia y verificaciones UI/UX en el PR según la norma. Migrar legado progresivamente sin alterar lógica de negocio ni permisos.
 
 ## Manual de ingeniería
 
