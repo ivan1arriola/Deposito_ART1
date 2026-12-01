@@ -15,9 +15,7 @@ export function HomePageNotices({ activeView, currentUser }: HomePageNoticesProp
   return (
     <div
       className={
-        activeView === "personal"
-          ? "mb-3 flex flex-col gap-2 empty:hidden xl:flex-row"
-          : undefined
+        activeView === "personal" ? "mb-3 flex flex-col gap-2 empty:hidden xl:flex-row" : undefined
       }
     >
       {currentUser && isAdminRole(currentUser.rol) ? (
@@ -29,9 +27,7 @@ export function HomePageNotices({ activeView, currentUser }: HomePageNoticesProp
           <AdminPushNotifications compact={activeView === "personal"} />
         </div>
       ) : null}
-      {activeView !== "dashboard" ? (
-        <AppInstallCard compact={activeView === "personal"} />
-      ) : null}
+      {activeView !== "dashboard" ? <AppInstallCard compact={activeView === "personal"} /> : null}
     </div>
   );
 }
