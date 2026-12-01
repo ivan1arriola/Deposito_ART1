@@ -1,10 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Boxes, ClipboardList, PackageCheck, RefreshCw, Truck } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { LoadingInline } from "@/app/components/shared";
-import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
+import { Button } from "@/components/ui/Button";
 import type { MainView, MovimientoRecintoViewRow, StockDashboardData } from "@/types/views";
+import { DashboardQuickActions } from "./dashboard/DashboardQuickActions";
+import { DashboardStatusLedger } from "./dashboard/DashboardStatusLedger";
+import { RecentAssignments } from "./dashboard/RecentAssignments";
+import { RecentStockActivity } from "./dashboard/RecentStockActivity";
 
 type OperationalDashboardViewProps = {
   canWrite: boolean;
@@ -35,6 +39,14 @@ function calculateDashboardMetrics(
   };
 }
 
+const dateFormat = new Intl.DateTimeFormat("es-UY", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const timeFormat = new Intl.DateTimeFormat("es-UY", { hour: "2-digit", minute: "2-digit" });
+
 export function OperationalDashboardView({
   canWrite,
   isAdmin,
@@ -55,266 +67,91 @@ export function OperationalDashboardView({
 
   const recentHistorial = useMemo(() => (stockData?.historial ?? []).slice(0, 5), [stockData]);
   const recentAsignaciones = useMemo(() => recintosRows.slice(0, 5), [recintosRows]);
+  const generatedAt = stockData?.generatedAt ? new Date(stockData.generatedAt) : null;
+  const updatedLabel =
+    generatedAt && !Number.isNaN(generatedAt.getTime()) ? timeFormat.format(generatedAt) : null;
 
   return (
-    <section
-      className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8"
-      aria-label="Resumen operativo"
-    >
-      <div className="overflow-hidden rounded-lg border border-military-border bg-military-surface p-5 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-l-4 border-military-accent bg-military-deep px-5 py-6 text-white sm:px-8">
-          <div>
-            <p className="text-sm font-semibold text-military-accent">Operación del Depósito</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Panel Operativo Principal
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/80 sm:text-base">
-              Accesos rápidos, estado vigente del inventario y actividad reciente de movimientos.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void reloadSummary()}
-            disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-border bg-military-surface px-4 py-2.5 text-sm font-semibold text-military-deep transition hover:bg-military-subtle disabled:cursor-wait disabled:opacity-60"
-          >
-            <RefreshCw aria-hidden="true" size={16} className={loading ? "animate-spin" : ""} />
-            {loading ? "Actualizando..." : "Actualizar resumen"}
-          </button>
+    <section aria-label="Resumen operativo" className="pb-28 lg:pb-24">
+      {/* Banda oscura compacta; el filete dorado es el único acento. Sin camuflaje detrás del texto. */}
+      <header className="flex items-center justify-between gap-3 border-l-4 border-military-accent bg-military-deep px-4 py-3 text-white sm:px-6 lg:px-8">
+        <div className="min-w-0">
+          <h1 className="text-ui-h3 font-semibold md:text-ui-h2 lg:text-ui-h1">Panel operativo</h1>
+          <p className="text-ui-aux text-military-border">
+            <span className="first-letter:uppercase">{dateFormat.format(new Date())}</span>
+            {updatedLabel ? <span className="block">Actualizado {updatedLabel}</span> : null}
+          </p>
         </div>
-
-        <div
-          className="-mx-5 mb-5 flex flex-wrap gap-2.5 border-y border-military-border bg-military-subtle px-5 py-4 sm:-mx-8 sm:px-8"
-          role="group"
-          aria-label="Acciones rápidas"
+        <button
+          type="button"
+          onClick={() => void reloadSummary()}
+          disabled={loading}
+          aria-label="Actualizar resumen"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-military-border px-3 text-ui-base font-semibold text-white transition-colors hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-military-accent disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
         >
-          {canWrite ? (
-            <>
-              <button
-                type="button"
-                onClick={onOpenEntrega}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-military-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-military-nav"
-              >
-                <PackageCheck aria-hidden="true" size={17} />
-                Nueva entrega
-              </button>
-              <button
-                type="button"
-                onClick={onOpenAsignacion}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-muted bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-              >
-                Nueva asignación
-              </button>
-              <button
-                type="button"
-                onClick={onOpenPrestamo}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-muted bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-              >
-                <ClipboardList aria-hidden="true" size={17} />
-                Registrar préstamo
-              </button>
-            </>
-          ) : null}
-          <button
-            type="button"
-            onClick={() =>
-              window.open("/listado-equipos-unidad?autoprint=1", "_blank", "noopener,noreferrer")
-            }
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-muted bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-          >
-            <Truck aria-hidden="true" size={17} />
-            Imprimir stock unidad
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigateView("stock_total")}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-border bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-          >
-            <Boxes aria-hidden="true" size={17} />
-            Stock de equipos
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigateView("movimientos_recintos")}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-border bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-          >
-            Asignaciones a recintos
-          </button>
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => onNavigateView("auditoria")}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-military-border bg-military-surface px-4 py-2 text-sm font-semibold text-military-action transition hover:bg-military-canvas"
-            >
-              Auditoría detallada
-            </button>
-          ) : null}
-        </div>
+          <RefreshCw aria-hidden="true" size={18} className={loading ? "animate-spin" : ""} />
+          <span className="hidden md:inline">Actualizar</span>
+        </button>
+      </header>
 
+      <div className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6 lg:px-8">
         {loading && !stockData ? (
-          <div className="mt-6">
-            <LoadingInline
-              label="Cargando resumen operativo..."
-              textClassName="text-sm font-medium text-stone-700"
-            />
-          </div>
+          <LoadingInline
+            label="Cargando resumen operativo..."
+            textClassName="text-sm font-medium text-military-deep"
+          />
         ) : null}
 
         {error ? (
           <div
             role="alert"
-            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-error bg-status-error-soft p-4 text-sm text-status-error"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-status-error bg-status-error-soft p-4 text-ui-base text-status-error"
           >
             <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => void reloadSummary()}
-              className="min-h-[44px] rounded-md border border-status-error bg-military-surface px-3 py-1.5 text-sm font-semibold text-status-error hover:bg-status-error-soft"
-            >
+            <Button variant="secondary" onClick={() => void reloadSummary()}>
               Reintentar
-            </button>
+            </Button>
           </div>
         ) : null}
 
-        {stockData ? (
-          <>
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <article className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-5">
-                <p className="text-sm font-semibold text-military-muted">Asignaciones vigentes</p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums text-military-deep">
-                  {metrics.asignacionesVigentes}
-                </p>
-              </article>
-              <article className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-5">
-                <p className="text-sm font-semibold text-military-muted">Préstamos pendientes</p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums text-status-warning">
-                  {metrics.prestamosPendientes}
-                </p>
-              </article>
-              <article className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-5">
-                <p className="text-sm font-semibold text-military-muted">Diferencias SIE</p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums text-status-info">
-                  {metrics.diferenciasSie}
-                </p>
-              </article>
-              <article
-                className={`rounded-md border p-4 ${
-                  metrics.stockNegativo > 0
-                    ? "border-status-error bg-status-error-soft"
-                    : "border-military-border bg-military-surface"
-                }`}
-              >
-                <p className="text-sm font-semibold text-military-muted">
-                  Stock negativo en depósito
-                </p>
-                <p
-                  className={`mt-2 flex items-center gap-2 text-3xl font-semibold tabular-nums ${
-                    metrics.stockNegativo > 0 ? "text-status-error" : "text-military-deep"
-                  }`}
-                >
-                  {metrics.stockNegativo > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-status-error text-sm font-semibold text-white"
-                    >
-                      !
-                    </span>
-                  ) : null}
-                  <span>{metrics.stockNegativo}</span>
-                </p>
-              </article>
+        {/* Móvil: `contents` + order da estado, acciones, actividad, asignaciones. Escritorio: dos pilas. */}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-4">
+            {stockData ? (
+              <div className="order-1 lg:order-none">
+                <DashboardStatusLedger metrics={metrics} onNavigateView={onNavigateView} />
+              </div>
+            ) : null}
+            {stockData ? (
+              <div className="order-3 lg:order-none">
+                <RecentStockActivity
+                  entries={recentHistorial}
+                  onViewAll={() => onNavigateView("stock_historial")}
+                />
+              </div>
+            ) : null}
+          </div>
+          <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:gap-4">
+            <div className="order-2 lg:order-none">
+              <DashboardQuickActions
+                canWrite={canWrite}
+                isAdmin={isAdmin}
+                onNavigateView={onNavigateView}
+                onOpenEntrega={onOpenEntrega}
+                onOpenAsignacion={onOpenAsignacion}
+                onOpenPrestamo={onOpenPrestamo}
+              />
             </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <section className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-military-deep">
-                    Actividad reciente de stock
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateView("stock_historial")}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 text-sm font-semibold text-status-info transition hover:bg-status-info-soft hover:underline"
-                  >
-                    Ver historial
-                  </button>
-                </div>
-                {recentHistorial.length === 0 ? (
-                  <p className="mt-3 text-sm text-military-muted">
-                    No hay movimientos recientes registrados en el historial de stock.
-                  </p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-military-subtle">
-                    {recentHistorial.map((entry) => (
-                      <li
-                        key={entry.id}
-                        className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 text-sm transition hover:bg-military-subtle"
-                      >
-                        <div>
-                          <p className="font-semibold text-military-deep">
-                            {entry.tipo} · {entry.persona ?? "Sin destinatario"}
-                          </p>
-                          <p className="text-military-muted">
-                            {formatDateOnlyForDisplay(entry.fecha)}
-                          </p>
-                        </div>
-                        <span className="font-semibold tabular-nums text-military-deep">
-                          {entry.totalUnidades} u.
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-military-deep">
-                    Asignaciones recientes
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => onNavigateView("movimientos_recintos")}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-md px-2 text-sm font-semibold text-status-info transition hover:bg-status-info-soft hover:underline"
-                  >
-                    Ver todas
-                  </button>
-                </div>
-                {recentAsignaciones.length === 0 ? (
-                  <p className="mt-3 text-sm text-military-muted">
-                    No hay asignaciones registradas hasta el momento.
-                  </p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-military-subtle">
-                    {recentAsignaciones.map((row) => (
-                      <li
-                        key={row.movimientoId}
-                        className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 text-sm transition hover:bg-military-subtle"
-                      >
-                        <div>
-                          <p className="font-semibold text-military-deep">
-                            {row.nombre}
-                            {row.anulado ? (
-                              <span className="ml-2 rounded-full bg-status-error-soft px-2 py-0.5 text-sm font-semibold text-status-error">
-                                Anulada
-                              </span>
-                            ) : null}
-                          </p>
-                          <p className="text-military-muted">
-                            {row.clase} · {row.fecha}
-                          </p>
-                        </div>
-                        <span className="font-semibold tabular-nums text-military-deep">
-                          {row.equipos.length} eq. / {row.articulos?.length ?? 0} art.
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </div>
-          </>
-        ) : null}
+            {stockData ? (
+              <div className="order-4 lg:order-none">
+                <RecentAssignments
+                  rows={recentAsignaciones}
+                  onViewAll={() => onNavigateView("movimientos_recintos")}
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
       </div>
     </section>
   );
