@@ -40,6 +40,7 @@ import { OperationalDashboardView } from "./components/views/OperationalDashboar
 import { ActionMenu, toast } from "./components/shared";
 import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
+import { useBateriaActions } from "./hooks/useBateriaActions";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
 import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
@@ -131,8 +132,6 @@ import {
   updateRangoHandler,
   deleteRangoHandler,
   createBateriaHandler,
-  updateBateriaHandler,
-  deleteBateriaHandler,
   createArticuloHandler,
   updateArticuloHandler,
   deleteArticuloHandler,
@@ -1647,64 +1646,18 @@ export default function Home() {
     }
   }, [isAdmin, newBateria, newBateriaOrden, loadData]);
 
-  const updateBateria = useCallback(
-    async (bateriaId: number) => {
-      if (!isAdmin) {
-        setStatus("No tienes permisos para editar.");
-        return;
-      }
-      try {
-        await updateBateriaHandler(
-          bateriaId,
-          editBateriaNombre,
-          editBateriaOrden.trim() === "" ? undefined : Number(editBateriaOrden),
-          {
-            onSuccess: async () => {
-              setEditBateriaId(null);
-              setEditBateriaNombre("");
-              setEditBateriaOrden("");
-              setStatus("Batería actualizada.");
-              await loadData();
-            },
-            onError: (message) => setStatus(message),
-          }
-        );
-      } catch {
-        // Error manejado en el handler
-      }
-    },
-    [isAdmin, editBateriaNombre, editBateriaOrden, loadData]
-  );
-
-  const deleteBateria = useCallback(
-    (bateriaId: number) => {
-      if (!isAdmin) {
-        setStatus("No tienes permisos para eliminar.");
-        return;
-      }
-      const bateria = baterias.find((entry) => entry.bateriaId === bateriaId);
-      openConfirmDialog({
-        title: "Eliminar batería",
-        message: `Se eliminará ${bateria?.nombre ?? "esta batería"}.`,
-        confirmText: "Eliminar batería",
-        tone: "danger",
-        onConfirm: async () => {
-          try {
-            await deleteBateriaHandler(bateriaId, {
-              onSuccess: async () => {
-                setStatus("Batería eliminada.");
-                await loadData();
-              },
-              onError: (message) => setStatus(message),
-            });
-          } catch {
-            // Error manejado en el handler
-          }
-        },
-      });
-    },
-    [isAdmin, baterias, loadData]
-  );
+  const { updateBateria, deleteBateria } = useBateriaActions({
+    isAdmin,
+    baterias,
+    editBateriaNombre,
+    editBateriaOrden,
+    setEditBateriaId,
+    setEditBateriaNombre,
+    setEditBateriaOrden,
+    setStatus,
+    loadData,
+    openConfirmDialog,
+  });
 
   const createArticulo = useCallback(async () => {
     if (!isAdmin) {
