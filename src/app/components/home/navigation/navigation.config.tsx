@@ -318,28 +318,6 @@ export const navigationTree: readonly NavigationNode[] = [
     icon: icons.config,
     children: viewNodes(configViews),
   },
-  {
-    kind: "group",
-    id: "manuales",
-    label: "Manuales",
-    icon: icons.prestamos,
-    children: [
-      {
-        kind: "document",
-        id: "manual",
-        label: "Manual de Usuario Final",
-        icon: icons.prestamos,
-        href: "/docs/manual-usuario-final.pdf",
-      },
-      {
-        kind: "document",
-        id: "presentacion",
-        label: "Presentación del Producto",
-        icon: icons.prestamos,
-        href: "/docs/presentacion-producto-deposito-art1.pdf",
-      },
-    ],
-  },
 ];
 
 export const highlightedNavigation: NavigationNode = {

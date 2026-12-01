@@ -40,7 +40,10 @@ export function LoginRecovery(props: LoginRecoveryProps) {
             onSubmit={props.onResetRequestSubmit}
             className="mt-3 grid gap-3 rounded-[var(--radius-md)] border border-military-border bg-military-subtle p-3"
           >
-            <label htmlFor="reset-username" className="text-ui-base font-semibold text-military-deep">
+            <label
+              htmlFor="reset-username"
+              className="text-ui-base font-semibold text-military-deep"
+            >
               Usuario
               <Input
                 id="reset-username"

@@ -1,10 +1,9 @@
 {
   "name": "deposito-art1",
-  "version": "7.1.7",
+  "version": "7.2.8",
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
-    "prepare": "node scripts/install-git-hooks.mjs",
     "predev": "prisma generate",
     "dev": "cross-env NODE_OPTIONS=--max-old-space-size=8192 next dev",
     "prebuild": "npm run check:encoding && prisma generate && cross-env NODE_ENV=development vitest run",

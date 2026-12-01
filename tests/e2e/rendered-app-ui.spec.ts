@@ -662,7 +662,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Panel Operativo Principal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Panel operativo" })).toBeVisible();
     await expect.poll(() => requestPaths.filter((path) => path === "/api/stock").length).toBe(1);
     expect(requestPaths.filter((path) => path === "/api/personal")).toHaveLength(0);
 

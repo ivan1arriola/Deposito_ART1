@@ -1,110 +1,42 @@
-import { ClipboardList, Package, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
-import type { Articulo, TipoArticulo } from "@/types/entities";
+import type { Articulo } from "@/types/entities";
+import { ArticuloAdminActions } from "./ArticuloAdminActions";
+import { ArticuloEditor } from "./ArticuloEditor";
 import type { ArticuloEditingProps } from "./ArticuloEditingProps";
-import { ARTICULO_TIPO_LABEL } from "./articuloTipoLabel";
-import { CatalogConfigRow } from "./CatalogConfigRow";
+import { ArticuloStockActions } from "./ArticuloStockActions";
+import { ArticuloStockValue } from "./ArticuloStockValue";
 
 type ArticuloConfigRowProps = ArticuloEditingProps & { articulo: Articulo };
 
+/** Tarjeta compacta para móvil; en escritorio se usa ArticulosTable. */
 export function ArticuloConfigRow(props: ArticuloConfigRowProps) {
-  const { articulo, isAdmin } = props;
-  const startEdit = () => {
-    props.onEditArticuloIdChange(articulo.articuloId);
-    props.onEditArticuloNombreChange(articulo.nombre);
-    props.onEditArticuloTipoChange(articulo.tipo);
-  };
-  const cancelEdit = () => {
-    props.onEditArticuloIdChange(null);
-    props.onEditArticuloNombreChange("");
-    props.onEditArticuloTipoChange("OFICINA");
-  };
+  const { articulo } = props;
+  const editing = props.isAdmin && props.editArticuloId === articulo.articuloId;
 
   return (
-    <CatalogConfigRow
-      editing={isAdmin && props.editArticuloId === articulo.articuloId}
-      editor={<ArticuloEditFields {...props} />}
-      actions={
-        isAdmin
-          ? { onEdit: startEdit, onDelete: () => props.onDeleteArticulo(articulo.articuloId) }
-          : undefined
-      }
-      onSave={() => props.onUpdateArticulo(articulo.articuloId)}
-      onCancel={cancelEdit}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <Package className="h-4 w-4 shrink-0 text-military-muted" aria-hidden="true" />
-        <span className="min-w-0 break-words text-ui-base font-semibold text-military-deep">
-          {articulo.nombre}
-        </span>
-        <Badge variant={articulo.stockActual > 0 ? "success" : "error"}>
-          {`Stock: ${articulo.stockActual}`}
-        </Badge>
-        {props.canWrite ? <ArticuloStockActions {...props} /> : null}
-      </div>
-    </CatalogConfigRow>
-  );
-}
-
-function ArticuloEditFields(props: ArticuloConfigRowProps) {
-  return (
-    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_180px]">
-      <Input
-        aria-label="Nombre del artículo"
-        value={props.editArticuloNombre}
-        onChange={(event) => props.onEditArticuloNombreChange(event.target.value)}
-      />
-      <Select
-        aria-label="Tipo de artículo"
-        value={props.editArticuloTipo}
-        onChange={(event) => props.onEditArticuloTipoChange(event.target.value as TipoArticulo)}
-      >
-        {Object.entries(ARTICULO_TIPO_LABEL).map(([tipo, label]) => (
-          <option key={tipo} value={tipo}>
-            {label}
-          </option>
-        ))}
-      </Select>
-    </div>
-  );
-}
-
-function ArticuloStockActions(props: ArticuloConfigRowProps) {
-  const { articuloId } = props.articulo;
-
-  return (
-    <>
-      <Button
-        variant="secondary"
-        title="Sumar stock para este artículo"
-        onClick={() => {
-          if (props.onSumarStock) {
-            props.onSumarStock(articuloId);
-          } else {
-            props.onNavigateView("articulo_stock_ingreso");
-          }
-        }}
-      >
-        <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-        Sumar
-      </Button>
-      <Button
-        variant="secondary"
-        title="Entregar este artículo a un subalterno"
-        onClick={() => {
-          if (props.onEntregarArticulo) {
-            props.onEntregarArticulo(articuloId);
-          } else {
-            props.onNavigateView("articulo_entrega_personal");
-          }
-        }}
-      >
-        <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
-        Entregar
-      </Button>
-    </>
+    <li className="min-w-0 rounded-[var(--radius-sm)] border border-military-border bg-military-subtle p-3">
+      {editing ? (
+        <ArticuloEditor {...props} articuloId={articulo.articuloId} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 break-words text-ui-base font-semibold text-military-deep">
+              {articulo.nombre}
+            </p>
+            <div className="shrink-0 text-right">
+              <p className="text-ui-aux text-military-muted">Stock disponible</p>
+              <ArticuloStockValue articulo={articulo} />
+            </div>
+          </div>
+          {props.canWrite || props.isAdmin ? (
+            <div className="flex items-center gap-2">
+              <ArticuloStockActions {...props} />
+              <div className="ml-auto">
+                <ArticuloAdminActions {...props} />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </li>
   );
 }
