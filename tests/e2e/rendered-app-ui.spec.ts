@@ -387,7 +387,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(moreBtn).toBeFocused();
   });
 
-  test("Personal LECTURA: respeta permisos de solo lectura y oculta acciones de escritura", async ({
+  test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
     await installSyntheticAppMocks(page, { role: "READ_ONLY" });
@@ -727,7 +727,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
         "/api/catalogo-sie/archivo?revision=5"
       );
       await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
-      const upload = page.getByText("Subir o reemplazar catálogo", { exact: true });
+      const upload = page.locator("summary", { hasText: "Subir o reemplazar catálogo" });
       if (role === "ADMIN") {
         await expect(upload).toBeVisible();
         await expect(page.getByLabel("Archivo del catálogo")).toBeHidden();
