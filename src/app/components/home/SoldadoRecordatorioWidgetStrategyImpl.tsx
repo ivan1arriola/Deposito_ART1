@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { SoldadoRecordatorioWidget } from "./SoldadoRecordatorioWidget";
 import type {
   SoldadoRecordatorioWidgetRenderContext,
@@ -17,9 +18,11 @@ const hiddenInRecordatoriosViewStrategy: SoldadoWidgetRenderStrategy = {
   render: () => null,
 };
 
-const defaultVisibleStrategy: SoldadoWidgetRenderStrategy = {
-  canHandle: () => true,
-  render: (context) => (
+function DesktopReminderWidget({ context }: { context: SoldadoRecordatorioWidgetRenderContext }) {
+  const compactHeader = useMediaQuery("(max-width: 899.95px)");
+  if (compactHeader) return null;
+
+  return (
     <SoldadoRecordatorioWidget
       tasks={context.tasks}
       loading={context.loading}
@@ -30,7 +33,12 @@ const defaultVisibleStrategy: SoldadoWidgetRenderStrategy = {
       onToggleTask={context.onToggleTask}
       onOpenConfig={context.onOpenConfig}
     />
-  ),
+  );
+}
+
+const defaultVisibleStrategy: SoldadoWidgetRenderStrategy = {
+  canHandle: () => true,
+  render: (context) => <DesktopReminderWidget context={context} />,
 };
 
 class SoldadoWidgetStrategyFactory {
