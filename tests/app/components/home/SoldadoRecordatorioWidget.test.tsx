@@ -282,4 +282,53 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
       expect(screen.queryByRole("dialog", { name: "Recordatorios" })).toBeNull();
     });
   });
+
+  it("permite mover el widget con flechas del teclado sin arrastre (WCAG 2.5.7)", () => {
+    setWidth(1280);
+    window.localStorage.removeItem("soldado-recordatorio-widget-corner");
+    const { container } = render(
+      <SoldadoRecordatorioWidget
+        tasks={sampleTasks}
+        loading={false}
+        saving={false}
+        displayName="Juan Pérez"
+        onCreateTask={vi.fn()}
+        onToggleTask={vi.fn()}
+        onOpenConfig={vi.fn()}
+      />
+    );
+    const button = screen.getByRole("button", { name: "Recordatorios del soldado" });
+    const widget = container.firstElementChild as HTMLElement;
+    expect(widget.style.bottom).not.toBe("");
+    expect(widget.style.left).not.toBe("");
+
+    fireEvent.keyDown(button, { key: "ArrowUp" });
+    expect(widget.style.top).not.toBe("");
+    fireEvent.keyDown(button, { key: "ArrowRight" });
+    expect(widget.style.right).not.toBe("");
+    expect(window.localStorage.getItem("soldado-recordatorio-widget-corner")).toBe("TOP_RIGHT");
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+    expect(window.localStorage.getItem("soldado-recordatorio-widget-corner")).toBe("BOTTOM_RIGHT");
+  });
+
+  it("desactiva la transición de posición con prefers-reduced-motion", () => {
+    setWidth(1280);
+    const base = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      query.includes("prefers-reduced-motion")
+        ? { ...base(query), matches: true }
+        : base(query)) as typeof window.matchMedia;
+    const { container } = render(
+      <SoldadoRecordatorioWidget
+        tasks={sampleTasks}
+        loading={false}
+        saving={false}
+        displayName="Juan Pérez"
+        onCreateTask={vi.fn()}
+        onToggleTask={vi.fn()}
+        onOpenConfig={vi.fn()}
+      />
+    );
+    expect((container.firstElementChild as HTMLElement).style.transition).toBe("none");
+  });
 });

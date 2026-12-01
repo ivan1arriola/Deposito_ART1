@@ -12,7 +12,11 @@ import { useWidgetDrag } from "./soldado-widget/useWidgetDrag";
 import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
 import { SoldierQuickActions } from "./soldado-widget/SoldierQuickActions";
 import { SoldierDialogueBubble } from "./soldado-widget/SoldierDialogueBubble";
-import type { SoldadoRecordatorioWidgetProps, TaskFilter } from "./soldado-widget/types";
+import type {
+  SoldadoRecordatorioWidgetProps,
+  TaskFilter,
+  WidgetCorner,
+} from "./soldado-widget/types";
 import {
   isTaskUrgent,
   sortCompletedTasks,
@@ -34,6 +38,7 @@ export function SoldadoRecordatorioWidget({
   const isDesktop = useMediaQuery("(min-width: 900px)");
   const isLargeDesktop = useMediaQuery("(min-width: 1200px)");
   const isExtraLargeDesktop = useMediaQuery("(min-width: 1536px)");
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { setCorner, isRightCorner, isTopCorner, resolveLeftBoundary, widgetPositionStyle } =
     useWidgetPosition(isMobile);
 
@@ -150,6 +155,20 @@ export function SoldadoRecordatorioWidget({
       }
     : widgetPositionStyle;
 
+  // WCAG 2.5.7: alternativa al arrastre; las flechas mueven entre las esquinas ya permitidas.
+  const handleSoldierKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const horizontal =
+      event.key === "ArrowLeft" ? "LEFT" : event.key === "ArrowRight" ? "RIGHT" : null;
+    const vertical = event.key === "ArrowUp" ? "TOP" : event.key === "ArrowDown" ? "BOTTOM" : null;
+    if (!horizontal && !vertical) return;
+    event.preventDefault();
+    dismissDialogue();
+    setCorner(
+      `${vertical ?? (isTopCorner ? "TOP" : "BOTTOM")}_${horizontal ?? (isRightCorner ? "RIGHT" : "LEFT")}` as WidgetCorner
+    );
+    setControlsOpen(false);
+  };
+
   const handleSoldierClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     dismissDialogue();
     // Accesibilidad por teclado: Space/Enter generan click con detail=0.
@@ -198,9 +217,10 @@ export function SoldadoRecordatorioWidget({
         position: "fixed",
         zIndex: 360,
         ...widgetRuntimePositionStyle,
-        transition: isDragging
-          ? "none"
-          : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease",
+        transition:
+          isDragging || reduceMotion
+            ? "none"
+            : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease",
       }}
     >
       <SoldierAvatarAnimationStyles />
@@ -214,13 +234,15 @@ export function SoldadoRecordatorioWidget({
           <button
             type="button"
             onClick={handleSoldierClick}
+            onKeyDown={handleSoldierKeyDown}
             onPointerDown={handleSoldierPointerDown}
             onPointerMove={handleSoldierPointerMove}
             onPointerUp={handleSoldierPointerUp}
             onPointerCancel={handleSoldierPointerCancel}
             aria-expanded={controlsOpen}
             aria-label="Recordatorios del soldado"
-            title="Recordatorios del soldado (toque para acciones, arrastre para mover)"
+            aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+            title="Recordatorios del soldado (toque para acciones, arrastre o flechas del teclado para mover)"
             style={{
               touchAction: "none",
               ...(isDragging
