@@ -1,6 +1,6 @@
 # Configuración del catálogo de artículos
 
-ArticulosConfigView extrae la pestaña de ConfigViews y recibe solo artículos, estado de edición controlado, callbacks y permisos. ArticuloConfigRow presenta cada artículo sobre CatalogConfigRow. groupArticulosByTipo es común a pantalla e impresión. articulosCatalogHtml genera el documento como función pura y articulosPrintCatalog abre la ventana.
+ArticulosConfigView extrae la pestaña de ConfigViews y recibe solo artículos, estado de edición controlado, callbacks y permisos. ArticuloConfigRow presenta cada artículo sobre CatalogConfigRow. ArticuloEditingProps declara el contrato de edición, acciones y permisos que comparten vista y fila. groupArticulosByTipo es común a pantalla e impresión. articulosCatalogHtml genera el documento como función pura y articulosPrintCatalog abre la ventana.
 
 Se conservan textos, permisos (canWrite para movimientos de stock; isAdmin para alta, edición y borrado), navegación de respaldo, agrupado, orden alfabético y documento impreso, incluidas sus etiquetas propias ("Oficina y Papelería", "Limpieza e Higiene"). No cambia API, persistencia ni autorización.
 

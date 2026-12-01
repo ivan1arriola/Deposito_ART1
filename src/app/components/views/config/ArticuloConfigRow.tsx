@@ -4,26 +4,11 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import type { Articulo, TipoArticulo } from "@/types/entities";
-import type { MainView } from "@/types/views";
+import type { ArticuloEditingProps } from "./ArticuloEditingProps";
 import { ARTICULO_TIPO_LABEL } from "./articuloTipoLabel";
 import { CatalogConfigRow } from "./CatalogConfigRow";
 
-type ArticuloConfigRowProps = {
-  articulo: Articulo;
-  editArticuloId: number | null;
-  editArticuloNombre: string;
-  editArticuloTipo: TipoArticulo;
-  onEditArticuloIdChange: (id: number | null) => void;
-  onEditArticuloNombreChange: (value: string) => void;
-  onEditArticuloTipoChange: (value: TipoArticulo) => void;
-  onUpdateArticulo: (articuloId: number) => void;
-  onDeleteArticulo: (articuloId: number) => void;
-  onSumarStock?: (articuloId: number) => void;
-  onEntregarArticulo?: (articuloId: number) => void;
-  onNavigateView: (view: MainView) => void;
-  isAdmin: boolean;
-  canWrite: boolean;
-};
+type ArticuloConfigRowProps = ArticuloEditingProps & { articulo: Articulo };
 
 export function ArticuloConfigRow(props: ArticuloConfigRowProps) {
   const { articulo, isAdmin } = props;

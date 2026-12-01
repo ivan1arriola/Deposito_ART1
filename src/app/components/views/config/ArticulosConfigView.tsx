@@ -2,29 +2,14 @@ import { Info, Package, Plus, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
-import type { Articulo, TipoArticulo } from "@/types/entities";
-import type { MainView } from "@/types/views";
+import type { Articulo } from "@/types/entities";
+import type { ArticuloEditingProps } from "./ArticuloEditingProps";
 import { ArticuloConfigRow } from "./ArticuloConfigRow";
 import { ARTICULO_TIPO_LABEL } from "./articuloTipoLabel";
 import { printArticulosCatalog } from "./articulosPrintCatalog";
 import { groupArticulosByTipo } from "./groupArticulosByTipo";
 
-type ArticulosConfigViewProps = {
-  articulos: Articulo[];
-  editArticuloId: number | null;
-  editArticuloNombre: string;
-  editArticuloTipo: TipoArticulo;
-  onEditArticuloIdChange: (id: number | null) => void;
-  onEditArticuloNombreChange: (value: string) => void;
-  onEditArticuloTipoChange: (value: TipoArticulo) => void;
-  onUpdateArticulo: (articuloId: number) => void;
-  onDeleteArticulo: (articuloId: number) => void;
-  onSumarStock?: (articuloId: number) => void;
-  onEntregarArticulo?: (articuloId: number) => void;
-  onNavigateView: (view: MainView) => void;
-  isAdmin: boolean;
-  canWrite: boolean;
-};
+type ArticulosConfigViewProps = ArticuloEditingProps & { articulos: Articulo[] };
 
 export function ArticulosConfigView(props: ArticulosConfigViewProps) {
   return (
