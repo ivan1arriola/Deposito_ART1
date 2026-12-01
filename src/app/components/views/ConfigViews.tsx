@@ -26,6 +26,7 @@ import {
 } from "@/types/entities";
 import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
+import { ConfirmDialogModal } from "../modals/ConfirmDialog";
 import { ModalFrame } from "../modals/ModalFrame";
 import { FirmaConfigView } from "./config/FirmaConfigView";
 import type { RangoConfig } from "@/types/entities/RangoConfig";
@@ -276,14 +277,11 @@ export function ConfigViews(props: ConfigViewsProps) {
   const [undoError, setUndoError] = useState<string | null>(null);
   const [undoSuccess, setUndoSuccess] = useState<string | null>(null);
 
-  const handleUndo = async (auditoriaId: string) => {
-    if (
-      !confirm(
-        `¿Estás seguro de que deseas deshacer esta acción (#${auditoriaId})? Esto revertirá el estado de la base de datos.`
-      )
-    ) {
-      return;
-    }
+  const [undoConfirmId, setUndoConfirmId] = useState<string | null>(null);
+
+  const handleUndo = (auditoriaId: string) => setUndoConfirmId(auditoriaId);
+
+  const performUndo = async (auditoriaId: string) => {
     setUndoingId(auditoriaId);
     setUndoError(null);
     setUndoSuccess(null);
@@ -306,6 +304,7 @@ export function ConfigViews(props: ConfigViewsProps) {
       setUndoError(err instanceof Error ? err.message : "Error al intentar deshacer la acción.");
     } finally {
       setUndoingId(null);
+      setUndoConfirmId(null);
     }
   };
 
@@ -1215,6 +1214,24 @@ export function ConfigViews(props: ConfigViewsProps) {
               />
             </div>
           </div>
+          <ConfirmDialogModal
+            dialog={
+              undoConfirmId
+                ? {
+                    title: `Deshacer acción #${undoConfirmId}`,
+                    message:
+                      "Esto revertirá el estado de la base de datos al que tenía antes de esta acción. Los cambios posteriores sobre los mismos registros podrían perderse.",
+                    confirmText: "Deshacer cambio",
+                    cancelText: "Cancelar",
+                    tone: "danger",
+                    onConfirm: () => performUndo(undoConfirmId),
+                  }
+                : null
+            }
+            busy={undoingId !== null}
+            onClose={() => setUndoConfirmId(null)}
+            onConfirm={() => undoConfirmId && void performUndo(undoConfirmId)}
+          />
           {undoSuccess && (
             <div className="mt-3 p-3 bg-green-50 text-green-800 rounded-lg border border-green-200 text-xs font-semibold flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-green-600" aria-hidden="true" />
