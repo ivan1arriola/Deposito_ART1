@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
-import type { CatalogoSieExcelSheet } from "@/types/catalogo-sie";
+import type { CatalogoSieExcelSheet, CatalogoSieInventarioFisico } from "@/types/catalogo-sie";
+import { parseInventarioFisico } from "./parseInventarioFisico";
 
 const EXCEL_MAX_SHEETS = 20;
 const EXCEL_MAX_ROWS_PER_SHEET = 600;
@@ -97,6 +98,7 @@ function readSheet(name: string, worksheet: XLSX.WorkSheet, remainingCells: numb
 
 export function parseExcelWorkbook(bytes: Buffer): {
   sheets: CatalogoSieExcelSheet[];
+  inventarioFisico: CatalogoSieInventarioFisico | null;
   printTruncated: boolean;
   printLimitReason: string | null;
 } {
@@ -132,12 +134,20 @@ export function parseExcelWorkbook(bytes: Buffer): {
   }
 
   const sheets: CatalogoSieExcelSheet[] = [];
+  let inventarioFisico: CatalogoSieInventarioFisico | null = null;
   for (const name of limitedSheetNames) {
     const worksheet = workbook.Sheets[name];
     if (!worksheet) continue;
     const remainingCells = EXCEL_MAX_TOTAL_CELLS - totalCellsAccumulated;
     const parsed = readSheet(name, worksheet, remainingCells);
     sheets.push(parsed.sheet);
+    if (targetNames.length === 1) {
+      try {
+        inventarioFisico = parseInventarioFisico(worksheet, parsed.sheet);
+      } catch {
+        inventarioFisico = null; // ante cualquier error se conserva la grilla genérica
+      }
+    }
     totalCellsAccumulated += parsed.usedCells;
     reasons.push(...parsed.reasons);
   }
@@ -145,6 +155,7 @@ export function parseExcelWorkbook(bytes: Buffer): {
   const printTruncated = reasons.length > 0;
   return {
     sheets,
+    inventarioFisico,
     printTruncated,
     printLimitReason: printTruncated
       ? `Contenido acotado para impresión (${Array.from(new Set(reasons)).join("; ")}). Usa "Descargar original" para imprimirlo completo desde Excel.`

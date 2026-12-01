@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const PACKAGE_JSON = "package.json";
@@ -38,6 +37,9 @@ function writeJson(filePath, data) {
   writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
 }
 
+// Los hooks locales antiguos aun invocan este script sin argumentos: no deben subir la version.
+if (!process.argv.includes("--release") && !process.argv.includes("--dry-run")) process.exit(0);
+
 const pkg = readJson(PACKAGE_JSON);
 const oldVersion = String(pkg.version ?? "").trim();
 if (!oldVersion) {
@@ -60,5 +62,4 @@ if (lock.packages && lock.packages[""]) {
 }
 writeJson(LOCK_JSON, lock);
 
-execFileSync("git", ["add", PACKAGE_JSON, LOCK_JSON], { stdio: "ignore" });
 console.log(`Version actualizada: ${oldVersion} -> ${newVersion}`);

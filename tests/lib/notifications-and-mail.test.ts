@@ -32,10 +32,8 @@ vi.mock("nodemailer", () => ({
 }));
 
 vi.mock("web-push", () => ({
-  default: {
-    setVapidDetails: mockSetVapidDetails,
-    sendNotification: mockSendNotification,
-  },
+  setVapidDetails: mockSetVapidDetails,
+  sendNotification: mockSendNotification,
 }));
 
 vi.mock("@/lib/prisma", () => ({

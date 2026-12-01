@@ -2,9 +2,9 @@
 
 **Sistema:** Sistema de gestión del Depósito General del Grupo de Artillería 105 mm N.º 1
 
-**Versión de referencia:** 6.10.4
+**Versión de referencia:** 6.10.7
 
-**Fecha de actualización:** 29/11/2026
+**Fecha de actualización:** 30/11/2026
 
 **Dirigido a:** personal operativo, administrativo y usuarios de consulta.
 
@@ -70,9 +70,22 @@ Después de ingresar como usuario del sistema, utiliza el menú principal. En pa
 - **Préstamos:** registrar, consultar vigentes, revisar historial y administrar asignaciones a recintos.
 - **Artículos:** catálogo, ingresos, entregas a personal e historial.
 - **Configuración:** grados, baterías, firmas, usuarios, auditoría y papelera, según permisos.
-- **Manuales:** documentos disponibles para consulta.
 
 El acceso destacado **Alta de personal** agrupa las altas de subalternos, oficiales y suboficiales para cuentas con permiso de escritura. El menú puede variar según el rol.
+
+### Consultar el catálogo del SIE
+
+Abre **CATÁLOGO DEL SIE**, inmediatamente encima de **Personal**, tanto en el menú de escritorio como en el móvil. La pantalla muestra un único catálogo vigente, su nombre, fecha de carga y tamaño. El catálogo es una referencia documental independiente: no modifica las existencias, los saldos ni los movimientos de inventario.
+
+- **PDF:** usa los controles del visor para recorrer las páginas y ajustar el zoom. Imprime el documento completo en su formato original.
+- **Excel (.xls o .xlsx):** selecciona una hoja visible y recorre la tabla paginada. **Imprimir catálogo** prepara todas las hojas visibles y sus filas en A4 horizontal, no solo la página que estás consultando.
+- **Excel "Inventario Físico":** si el archivo es ese reporte del SIE, se muestra por secciones con su subtotal y el total general. Busca por código o detalle, filtra por sección y expande o pliega cada sección. Las cantidades son existencias de referencia del Servicio de Intendencia del Ejército (SIE), no mínimos; las negativas se marcan como **Negativo en SIE**. La impresión sale en A4 horizontal con las secciones expandidas.
+- **Word (.docx):** consulta títulos, párrafos, listas y tablas. La impresión se prepara en A4 vertical y puede diferir del diseño original de Word.
+- **Descargar original:** conserva el archivo tal como se publicó. Si el visor limita la impresión o no puede cargar la vista previa, descarga el original y ábrelo con la aplicación correspondiente.
+
+Los roles **ADMIN** y **DESARROLLADOR** disponen del desplegable **Subir o reemplazar catálogo**. Selecciona un PDF, XLS, XLSX o DOCX de hasta 4 MB y pulsa **Publicar catálogo**. Comprueba el nuevo nombre, la fecha y la vista previa. Una carga rechazada conserva el catálogo anterior. Si otra persona publicó una revisión simultáneamente, pulsa **Actualizar** antes de intentar reemplazarla.
+
+Los demás usuarios del sistema con permiso de lectura pueden consultar, imprimir y descargar, pero no publicar. Permite ventanas emergentes si el navegador bloquea el diálogo de impresión.
 
 ## 5. Gestionar personal
 
