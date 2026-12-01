@@ -23,7 +23,9 @@ type PersonalFiltersProps = {
 const labelClass = "block text-ui-base font-semibold text-military-deep";
 
 function countAdditionalFilters(cedula: string, nombres: string, bateria: string) {
-  return Number(Boolean(cedula.trim())) + Number(Boolean(nombres.trim())) + Number(bateria !== "ALL");
+  return (
+    Number(Boolean(cedula.trim())) + Number(Boolean(nombres.trim())) + Number(bateria !== "ALL")
+  );
 }
 
 export function PersonalFilters({

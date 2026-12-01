@@ -80,36 +80,14 @@ export function PersonalHeader({
               Entrega masiva
             </Button>
           ) : null}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="secondary"
-                className="min-w-0 flex-1 @min-[53rem]:flex-none"
-              >
-                <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
-                Documentos
-                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="border-military-border bg-military-surface">
-              <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintSheets}>
-                <Printer className="h-4 w-4" aria-hidden="true" />
-                Imprimir hojas de entrega
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={documentsDisabled || Boolean(emailDisabledReason) || emailBusy}
-                onSelect={onEmailSheets}
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                Enviar hojas por correo
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintList}>
-                <Rows3 className="h-4 w-4" aria-hidden="true" />
-                Imprimir lista por batería
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <PersonalDocumentsMenu
+            documentsDisabled={documentsDisabled}
+            emailBusy={emailBusy}
+            emailDisabledReason={emailDisabledReason}
+            onPrintSheets={onPrintSheets}
+            onEmailSheets={onEmailSheets}
+            onPrintList={onPrintList}
+          />
           {emailBusy ? (
             <Button
               type="button"
@@ -128,5 +106,50 @@ export function PersonalHeader({
         ) : null}
       </div>
     </>
+  );
+}
+
+function PersonalDocumentsMenu({
+  documentsDisabled,
+  emailBusy,
+  emailDisabledReason,
+  onPrintSheets,
+  onEmailSheets,
+  onPrintList,
+}: Pick<
+  PersonalHeaderProps,
+  "emailBusy" | "emailDisabledReason" | "onPrintSheets" | "onEmailSheets" | "onPrintList"
+> & { documentsDisabled: boolean }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="secondary"
+          className="min-w-0 flex-1 @min-[53rem]:flex-none"
+        >
+          <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
+          Documentos
+          <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="border-military-border bg-military-surface">
+        <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintSheets}>
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          Imprimir hojas de entrega
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={documentsDisabled || Boolean(emailDisabledReason) || emailBusy}
+          onSelect={onEmailSheets}
+        >
+          <Mail className="h-4 w-4" aria-hidden="true" />
+          Enviar hojas por correo
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintList}>
+          <Rows3 className="h-4 w-4" aria-hidden="true" />
+          Imprimir lista por batería
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
