@@ -45,5 +45,11 @@ export function useSoldierDialogue(
     return () => window.clearTimeout(greetingTimerId);
   }, [pendingCount, triggerDialogue]);
 
+  useEffect(() => {
+    if (!activeDialogue) return;
+    const timeout = window.setTimeout(dismissDialogue, 6000);
+    return () => window.clearTimeout(timeout);
+  }, [activeDialogue, dismissDialogue]);
+
   return { activeDialogue, dismissDialogue };
 }
