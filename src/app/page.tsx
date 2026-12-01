@@ -367,7 +367,7 @@ function isAbortError(error: unknown): boolean {
 
 export default function Home() {
   const { data: session } = useSession();
-  const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "6.1.0";
+  const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [status, setStatus] = useState(STATUS_VERIFYING_SESSION);
