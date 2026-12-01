@@ -5,7 +5,6 @@ import {
   publishCatalogoSie,
 } from "@/lib/server/catalogo-sie/catalogo-sie-service";
 import { CATALOGO_SIE_MAX_BYTES } from "@/lib/server/catalogo-sie/catalogo-sie-validation";
-import { isAdminRole } from "@/lib/user-role";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
   const auth = await authorizeRequest(request, "read_data");
   if (!auth.ok) return auth.response;
 
-  if (!isAdminRole(auth.user.rol)) {
+  if (auth.user.rol !== "ADMIN") {
     const error = "Solo los administradores pueden publicar o reemplazar el catálogo del SIE.";
     return NextResponse.json({ error }, { status: 403 });
   }
