@@ -65,7 +65,7 @@ const CONTENT_CLASSES = {
   "drawer-left":
     "fixed inset-y-0 left-0 z-[1250] flex w-[min(88vw,300px)] flex-col overflow-y-auto border-r border-white/10 bg-[rgba(15,20,15,0.98)] p-4 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl focus:outline-none",
   navigation:
-    "fixed inset-y-0 left-0 z-[1250] flex w-[min(88vw,320px)] flex-col overflow-hidden border-r border-military-muted bg-military-nav pb-[env(safe-area-inset-bottom)] focus:outline-none",
+    "fixed inset-y-0 right-0 z-[1250] flex w-[min(88vw,320px)] flex-col overflow-hidden border-l border-military-muted bg-military-nav pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] focus:outline-none",
   "drawer-bottom":
     "fixed inset-x-0 bottom-0 z-[1250] max-h-[82vh] supports-[height:100dvh]:max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[var(--radius-lg)] border border-military-border bg-military-surface pb-[env(safe-area-inset-bottom)] text-military-deep shadow-[var(--shadow-sm)] focus:outline-none",
 };

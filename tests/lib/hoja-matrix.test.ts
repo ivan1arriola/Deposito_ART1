@@ -13,8 +13,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: mockPrisma,
 }));
 
+import type { HojaMatrixRow } from "@/types/views";
 import { TipoPersonal } from "@/generated/prisma/client";
-import { getHojaMatrixData } from "@/lib/hoja-matrix";
+import { formatHojaMatrixNombre, getHojaMatrixData } from "@/lib/hoja-matrix";
 
 describe("getHojaMatrixData", () => {
   beforeEach(() => {
@@ -58,6 +59,23 @@ describe("getHojaMatrixData", () => {
           rango: { tipo: TipoPersonal.SUBALTERNO },
         },
       })
+    );
+  });
+});
+
+describe("formatHojaMatrixNombre", () => {
+  it("devuelve Apellidos, Nombres", () => {
+    const row = {
+      ci: "1",
+      apellido1: "Albarello",
+      apellido2: "Pérez",
+      nombre1: "Raul",
+      nombre2: "José",
+      gradoAbreviacion: "Sdo.",
+    } as unknown as HojaMatrixRow;
+    expect(formatHojaMatrixNombre(row)).toBe("Albarello Pérez, Raul José");
+    expect(formatHojaMatrixNombre({ ...row, apellido2: null, nombre2: null })).toBe(
+      "Albarello, Raul"
     );
   });
 });

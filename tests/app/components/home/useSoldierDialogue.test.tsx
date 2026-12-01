@@ -28,6 +28,17 @@ describe("useSoldierDialogue", () => {
     expect(result.current.activeDialogue).toBeNull();
   });
 
+  it("retira automáticamente el mensaje sin mantener un overlay permanente", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useSoldierDialogue("Juan", 0, 0));
+    act(() => vi.advanceTimersByTime(80));
+    expect(result.current.activeDialogue).not.toBeNull();
+    act(() => vi.advanceTimersByTime(5999));
+    expect(result.current.activeDialogue).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current.activeDialogue).toBeNull();
+  });
+
   it("saluda por nombre y limpia el temporizador al desmontar", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 30, 10));

@@ -153,7 +153,7 @@ Esta versión formaliza reglas; no modifica pantallas ni activa tema oscuro o ga
 
 ### Catálogo del SIE
 
-La entrada **CATÁLOGO DEL SIE** es una opción directa inmediatamente anterior a **Personal** en escritorio y móvil. Se mantiene la navegación común, con foco visible, estado de página activa y cierre del menú móvil al seleccionar. El encabezado usa ScreenHeader; la superficie de consulta presenta nombre, fecha, tamaño y las acciones Imprimir catálogo y Descargar original. El formulario de publicación se abre mediante un desplegable nativo, exclusivo de los roles ADMIN y DESARROLLADOR. Mantener paginación y desplazamiento localizado de tablas Excel, aislamiento de Word y estados de error accesibles. La impresión excluye la navegación y los controles: Excel A4 horizontal, Word A4 vertical, PDF en sus páginas originales. Si el contenido supera los límites del visor, informar y conservar la descarga original.
+La entrada **CATÁLOGO DEL SIE** es una opción directa inmediatamente anterior a **Personal** en escritorio y móvil. Se mantiene la navegación común, con foco visible, estado de página activa y cierre del menú móvil al seleccionar. El encabezado usa ScreenHeader; la superficie de consulta presenta nombre, fecha, tamaño y las acciones Imprimir catálogo y Descargar original. El formulario de publicación se abre mediante un desplegable nativo, exclusivo de los roles ADMIN y DESARROLLADOR. El reporte Excel "Inventario Físico" se presenta como vista estructurada (secciones con `details`/`summary` nativos, subtotales, búsqueda, filtro por sección, cantidades alineadas a la derecha con cifras tabulares y el aviso "Negativo en SIE" con texto e icono en el token de advertencia) y se imprime en A4 horizontal con encabezados repetidos. Mantener paginación y desplazamiento localizado de tablas Excel, aislamiento de Word y estados de error accesibles. La impresión excluye la navegación y los controles: Excel A4 horizontal, Word A4 vertical, PDF en sus páginas originales. Si el contenido supera los límites del visor, informar y conservar la descarga original.
 
 ### Navegación lateral: ajuste aprobado
 
@@ -161,7 +161,7 @@ Página principal al comienzo, Alta de personal en zona fija separada encima de 
 
 ### Navbar móvil
 
-Comparte identidad institucional con el sidebar mediante AppShellBrand. Fondo profundo, texto blanco y auxiliar militar claro, altura mínima 64 px, controles de 44 × 44 px con iconos Lucide de 24 px, radio de control y foco dorado. Visible por debajo de 900 px, sticky superior, sin sombras decorativas ni gradientes. Mantener identidad constante entre vistas, búsqueda y menú accesibles por teclado.
+Comparte identidad institucional con el sidebar mediante AppShellBrand. Fondo profundo, texto blanco y auxiliar militar claro, altura mínima 64 px, controles de 44 × 44 px con iconos Lucide de 24 px, radio de control y foco dorado. Visible por debajo de 900 px, sticky superior, sin sombras decorativas ni gradientes. Mantener identidad constante entre vistas, búsqueda y menú accesibles por teclado. El menú móvil se despliega desde la derecha, del mismo lado que el botón de menú (cambio aprobado 2026-12-01).
 
 ## Auditoría y plan de normalización
 

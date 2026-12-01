@@ -40,7 +40,7 @@ export function PersonalCardsMobile({
   onOpenSheet,
 }: PersonalCardsMobileProps) {
   return (
-    <div className="grid gap-3 bg-military-canvas p-3 @min-[53rem]:hidden">
+    <div className="grid gap-2 bg-military-canvas p-2 sm:p-3 @min-[53rem]:hidden">
       {personas.map((persona) => {
         const personLabel = [apellidosLabel(persona), nombresLabel(persona)]
           .filter(Boolean)
@@ -52,13 +52,13 @@ export function PersonalCardsMobile({
             key={persona.ci}
             className="min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-3"
           >
-            <div className="grid gap-3">
+            <div className="grid gap-2">
               <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
-                <h3 className="text-[1rem] font-semibold text-military-deep">{personLabel}</h3>
-                <p className="mt-0.5 text-[1rem] text-military-muted">
+                <h3 className="text-ui-base font-semibold text-military-deep">{personLabel}</h3>
+                <p className="mt-0.5 text-ui-base text-military-muted">
                   {persona.rango.nombreCompleto} · {persona.bateria?.nombre ?? "Sin batería"}
                 </p>
-                <p className="mt-0.5 text-[0.8rem] text-military-muted">
+                <p className="mt-0.5 text-ui-aux text-military-muted">
                   CI {formatUruguayanCi(persona.ci)}
                   {!isValidUruguayanCi(persona.ci) ? (
                     <span className="ml-2 font-semibold text-status-error">CI con error</span>
@@ -71,6 +71,7 @@ export function PersonalCardsMobile({
                 </p>
               </div>
               <PersonalActions
+                layout="mobile"
                 canWrite={canWrite}
                 editing={editPersonalCi === persona.ci}
                 tallasOpen={tallasOpen}
