@@ -10,7 +10,7 @@ type HomeMobileHeaderProps = {
   mobileMenuOpen: boolean;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
-  onOpenReminders?: () => void;
+  onOpenReminders?: (view: "recordatorios") => void;
   reminderTasks?: RecordatorioTarea[];
 };
 
@@ -34,7 +34,7 @@ export function HomeMobileHeader({
         {onOpenReminders ? (
           <NavigationIconButton
             aria-label={`Recordatorios: ${pending.length} pendientes, ${urgent} urgentes`}
-            onClick={onOpenReminders}
+            onClick={() => onOpenReminders("recordatorios")}
             className="relative"
           >
             <ClipboardList className="h-6 w-6" aria-hidden="true" />

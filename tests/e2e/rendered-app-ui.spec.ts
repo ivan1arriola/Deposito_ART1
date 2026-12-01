@@ -516,9 +516,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeHidden();
   });
 
-  test("Recordatorios: avatar en escritorio y acceso integrado en móvil", async ({
-    page,
-  }) => {
+  test("Recordatorios: avatar en escritorio y acceso integrado en móvil", async ({ page }) => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
