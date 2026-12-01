@@ -92,8 +92,7 @@ import {
   EMPTY_STOCK_OPERACION_DRAFT,
   EMPTY_PRESTAMO_DRAFT,
 } from "@/types/forms";
-import type { PersonalObservacionDraft } from "./types/home";
-import type { PersonalCurrentUser } from "./types/home";
+import type { PersonalObservacionDraft, PersonalCurrentUser } from "./types/home";
 
 // Importar utilidades desde archivos organizados
 import { api } from "@/lib/api";

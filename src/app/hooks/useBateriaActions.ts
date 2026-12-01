@@ -53,7 +53,7 @@ export function useBateriaActions({
           }
         );
       } catch {
-        // Error manejado en el handler
+        return; // Error manejado en el handler
       }
     },
     [
@@ -90,7 +90,7 @@ export function useBateriaActions({
               onError: (message) => setStatus(message),
             });
           } catch {
-            // Error manejado en el handler
+            return; // Error manejado en el handler
           }
         },
       });
