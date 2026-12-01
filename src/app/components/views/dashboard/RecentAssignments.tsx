@@ -18,7 +18,7 @@ export function RecentAssignments({
     <section className="rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-ui-h4 font-semibold text-military-deep">Asignaciones recientes</h2>
-        <Button variant="secondary" onClick={onViewAll}>
+        <Button variant="secondary" onClick={onViewAll} className="shrink-0 whitespace-nowrap">
           Ver todas
         </Button>
       </div>

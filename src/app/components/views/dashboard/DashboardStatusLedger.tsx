@@ -92,7 +92,7 @@ export function DashboardStatusLedger({
                   {value}
                 </span>
                 <Icon aria-hidden size={20} className={`shrink-0 ${t.icon}`} />
-                <span className="min-w-0 flex-1">{label}</span>
+                <span className="min-w-0 flex-1 text-left">{label}</span>
                 <span className={`shrink-0 text-ui-aux ${t.icon}`}>{t.text}</span>
               </Button>
             </li>
