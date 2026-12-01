@@ -1,6 +1,7 @@
 import type { CatalogoSieVistaPayload } from "@/types/catalogo-sie";
 import { catalogoSieFileUrl } from "./catalogoSieFileUrl";
 import { createExcelPrintDocument } from "./print";
+import { createInventarioFisicoPrintDocument } from "./printInventarioFisico";
 import { createWordPrintDocument } from "./createWordPrintDocument";
 
 function openPrintDocument(html: string): boolean {
@@ -37,7 +38,9 @@ export function printCatalogoSie(vista: CatalogoSieVistaPayload): boolean {
   if (vista.printTruncated) return false;
   const html =
     vista.kind === "excel"
-      ? createExcelPrintDocument(vista.sheets, vista.metadata)
+      ? vista.inventarioFisico
+        ? createInventarioFisicoPrintDocument(vista.inventarioFisico, vista.metadata)
+        : createExcelPrintDocument(vista.sheets, vista.metadata)
       : createWordPrintDocument(vista.html, vista.metadata);
   return openPrintDocument(html);
 }
