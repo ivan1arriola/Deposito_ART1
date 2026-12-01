@@ -224,6 +224,28 @@ describe("OperationalDashboardView (#31)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Auditoría detallada" }));
     expect(onNavigateView).toHaveBeenCalledWith("auditoria");
+
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir stock unidad" }));
+    expect(open).toHaveBeenCalledWith(
+      "/listado-equipos-unidad?autoprint=1",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    for (const [name, view] of [
+      ["Stock de equipos", "stock_total"],
+      ["Asignaciones a recintos", "movimientos_recintos"],
+      ["Ver historial", "stock_historial"],
+      ["Ver todas", "movimientos_recintos"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(onNavigateView).toHaveBeenLastCalledWith(view);
+    }
+    const fetchCalls = vi.mocked(globalThis.fetch).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar resumen" }));
+    await waitFor(() =>
+      expect(vi.mocked(globalThis.fetch).mock.calls.length).toBeGreaterThan(fetchCalls)
+    );
   });
 
   it("maneja estado vacío y error con botón Reintentar y oculta escritura sin permisos", async () => {
