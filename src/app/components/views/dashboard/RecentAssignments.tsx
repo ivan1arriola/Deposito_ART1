@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import type { MovimientoRecintoViewRow } from "@/types/views";
 
@@ -17,13 +18,9 @@ export function RecentAssignments({
     <section className="rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-ui-h4 font-semibold text-military-deep">Asignaciones recientes</h2>
-        <button
-          type="button"
-          onClick={onViewAll}
-          className="min-h-11 rounded-[var(--radius-sm)] px-2 text-ui-base font-semibold text-military-action underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-military-focus"
-        >
+        <Button variant="secondary" onClick={onViewAll}>
           Ver todas
-        </button>
+        </Button>
       </div>
       {rows.length === 0 ? (
         <StateMessage className="mt-3">

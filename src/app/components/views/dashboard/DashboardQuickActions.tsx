@@ -8,16 +8,16 @@ import {
   Printer,
   Truck,
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { MainView } from "@/types/views";
 
-const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-military-accent";
-const PRIMARY = `${BASE} col-span-2 border-military-surface bg-military-surface text-military-deep hover:bg-military-subtle md:col-span-3 lg:col-span-2`;
-const ITEM = `${BASE} border-military-border bg-transparent text-white hover:bg-military-action`;
 const GRID = "mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-2";
+const PRIMARY = "col-span-2 md:col-span-3 lg:col-span-2";
+
+const icon = (Icon: typeof Boxes) => <Icon aria-hidden size={18} className="shrink-0" />;
 
 function Item({
-  icon,
+  icon: glyph,
   onClick,
   children,
 }: {
@@ -26,14 +26,12 @@ function Item({
   children: ReactNode;
 }) {
   return (
-    <button type="button" onClick={onClick} className={ITEM}>
-      {icon}
+    <Button variant="secondary" onClick={onClick}>
+      {glyph}
       {children}
-    </button>
+    </Button>
   );
 }
-
-const icon = (Icon: typeof Boxes) => <Icon aria-hidden size={18} className="shrink-0" />;
 
 export function DashboardQuickActions({
   canWrite,
@@ -53,16 +51,16 @@ export function DashboardQuickActions({
   return (
     <section
       aria-label="Acciones rápidas"
-      className="rounded-[var(--radius-sm)] bg-military-nav p-4 text-white"
+      className="rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-4"
     >
       {canWrite ? (
         <>
-          <h2 className="text-ui-h4 font-semibold">Registrar</h2>
+          <h2 className="text-ui-h4 font-semibold text-military-deep">Registrar</h2>
           <div className={GRID}>
-            <button type="button" onClick={onOpenEntrega} className={PRIMARY}>
+            <Button onClick={onOpenEntrega} className={PRIMARY}>
               {icon(PackageCheck)}
               Nueva entrega
-            </button>
+            </Button>
             <Item icon={icon(MapPin)} onClick={onOpenAsignacion}>
               Nueva asignación
             </Item>
@@ -72,7 +70,9 @@ export function DashboardQuickActions({
           </div>
         </>
       ) : null}
-      <h2 className={`text-ui-h4 font-semibold ${canWrite ? "mt-4" : ""}`}>Consultar</h2>
+      <h2 className={`text-ui-h4 font-semibold text-military-deep ${canWrite ? "mt-4" : ""}`}>
+        Consultar
+      </h2>
       <div className={GRID}>
         <Item icon={icon(Boxes)} onClick={() => onNavigateView("stock_total")}>
           Stock de equipos

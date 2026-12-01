@@ -1,13 +1,8 @@
 import type { ComponentType } from "react";
 import { AlertTriangle, ClipboardList, Info, Layers } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { MainView } from "@/types/views";
-
-export type DashboardMetrics = {
-  stockNegativo: number;
-  prestamosPendientes: number;
-  diferenciasSie: number;
-  asignacionesVigentes: number;
-};
+import type { DashboardMetrics } from "./DashboardMetrics";
 
 type Tone = "error" | "warning" | "info" | "neutral";
 
@@ -83,25 +78,23 @@ export function DashboardStatusLedger({
       >
         Requiere atención
       </h2>
-      <ul className="divide-y divide-military-border">
+      <ul className="space-y-2 p-4 pt-0">
         {buildLedgerRows(metrics).map(({ key, label, value, tone, Icon, view }) => {
           const t = TONES[tone];
           return (
             <li key={key}>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={() => onNavigateView(view)}
-                className={`flex min-h-14 w-full items-center gap-4 border-l-4 ${t.border} px-4 py-3 text-left transition-colors hover:bg-military-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-military-focus motion-reduce:transition-none`}
+                className={`w-full gap-4 border-l-4 ${t.border} text-left`}
               >
-                <span className="w-16 shrink-0 text-right text-ui-h3 font-semibold tabular-nums text-military-deep">
+                <span className="w-14 shrink-0 text-right text-ui-h3 font-semibold tabular-nums">
                   {value}
                 </span>
                 <Icon aria-hidden size={20} className={`shrink-0 ${t.icon}`} />
-                <span className="min-w-0 flex-1 text-ui-base font-semibold text-military-deep">
-                  {label}
-                </span>
+                <span className="min-w-0 flex-1">{label}</span>
                 <span className={`shrink-0 text-ui-aux ${t.icon}`}>{t.text}</span>
-              </button>
+              </Button>
             </li>
           );
         })}

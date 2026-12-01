@@ -1,4 +1,5 @@
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
+import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import type { StockHistorialEntry } from "@/types/views/StockHistorialEntry";
 import { movementTypeLabel } from "./movementTypeLabel";
@@ -14,13 +15,9 @@ export function RecentStockActivity({
     <section className="rounded-[var(--radius-sm)] border border-military-border bg-military-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-ui-h4 font-semibold text-military-deep">Actividad reciente de stock</h2>
-        <button
-          type="button"
-          onClick={onViewAll}
-          className="min-h-11 rounded-[var(--radius-sm)] px-2 text-ui-base font-semibold text-military-action underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-military-focus"
-        >
+        <Button variant="secondary" onClick={onViewAll}>
           Ver historial
-        </button>
+        </Button>
       </div>
       {entries.length === 0 ? (
         <StateMessage className="mt-3">

@@ -24,10 +24,10 @@ Destinos de las filas: stock negativo y diferencias SIE a `stock_total`; présta
 ## Identidad visual aplicada
 
 - Fondo: canvas `#D7DDCC` (`bg-military-canvas`) en `<main>`. Se eliminó la foto/gradiente que solo aplicaba al dashboard; el camuflaje no va detrás de contenido operativo.
-- Estructura oscura: banda de encabezado en `military-deep` (#252C21), compacta, sin camuflaje; panel de acciones en `military-nav` (#34432C) con texto blanco (10,58:1) y foco dorado (7,00:1).
+- Estructura oscura: banda de encabezado en `military-deep` (#252C21), compacta, sin camuflaje; el panel de acciones va sobre superficie, no sobre oscuro.
 - Superficies de trabajo: `military-surface` (#F4F5F1) opacas para regla de estado, actividad y asignaciones; texto #252C21 (13,13:1) y secundario #4B5D3A (6,55:1).
-- Dorado #FFCC00: filete lateral del encabezado, y foco sobre oscuro (7,00:1 sobre #34432C). Nunca relleno ni texto dorado.
-- Botón primario "Nueva entrega" dentro del panel oscuro: superficie #F4F5F1 con texto #252C21 (13,13:1, par aprobado); los demás botones son contorno #B7C2AC con texto blanco sobre #34432C (10,58:1 en reposo; hover #4B5D3A con blanco 7,18:1).
+- Dorado #FFCC00: filete lateral del encabezado, y foco sobre la banda oscura (9,51:1). Nunca relleno ni texto dorado.
+- Botones: componente `Button` estándar. "Nueva entrega" es el primario oliva #4B5D3A con texto blanco (7,18:1; hover #34432C, activo #252C21); el resto son secundarios (borde #5C6B49, texto #252C21). Foco #252C21 sobre superficie.
 - Azul: solo la fila informativa "Diferencias SIE" (#003885, 9,01:1 sobre soft). Los enlaces "Ver historial/Ver todas" usan el oliva de acción.
 - Estados: pares texto/fondo de la norma (error 6,56:1, advertencia 6,10:1, información 9,01:1).
 - Tipografía Helvetica, pesos 400/600, escala 1,25; cifras con `tabular-nums`. Sin gradientes, vidrio ni sombras. Escudo y nombre permanecen en navegación.
