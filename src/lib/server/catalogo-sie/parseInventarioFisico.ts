@@ -12,6 +12,14 @@ const FILTER_ROWS = [3, 4, 5, 6];
 const HEADER_ROW = 8;
 const DEPOSITO_ROW = 9;
 
+type Fila = { a: string; b: string; c: string; d: number | null; hayD: boolean };
+type Cuerpo = {
+  secciones: CatalogoSieInventarioSeccion[];
+  actual: CatalogoSieInventarioSeccion | null;
+  subtotalGeneral: number | null;
+  total: number | null;
+};
+
 function parseFiltro(text: string) {
   const [etiqueta = "", ...rest] = text.split(/\s+/);
   return {
@@ -21,6 +29,50 @@ function parseFiltro(text: string) {
       .replace(/\s*:\s*/g, " ")
       .trim(),
   };
+}
+
+function aplicarTotal(cuerpo: Cuerpo, { d }: Fila): boolean {
+  if (d === null || cuerpo.subtotalGeneral === null) return false;
+  cuerpo.total = d;
+  return true;
+}
+
+function aplicarSubtotalGeneral(cuerpo: Cuerpo, { d }: Fila): boolean {
+  if (d === null || cuerpo.subtotalGeneral !== null) return false;
+  cuerpo.subtotalGeneral = d;
+  return true;
+}
+
+function aplicarSubtotal(cuerpo: Cuerpo, { d }: Fila): boolean {
+  if (!cuerpo.actual || d === null) return false;
+  cuerpo.actual.subtotal = d;
+  cuerpo.actual = null;
+  return true;
+}
+
+function aplicarSeccion(cuerpo: Cuerpo, { b }: Fila): boolean {
+  cuerpo.actual = { titulo: b, items: [], subtotal: null };
+  cuerpo.secciones.push(cuerpo.actual);
+  return true;
+}
+
+function aplicarItem(cuerpo: Cuerpo, { a, b, c, d }: Fila): boolean {
+  if (!/^\d{8}$/.test(a) || !cuerpo.actual || d === null || cuerpo.subtotalGeneral !== null) {
+    return false;
+  }
+  cuerpo.actual.items.push({ codigo: a, presentacion: b, detalle: c, cantidad: d });
+  return true;
+}
+
+/** Aplica una fila del cuerpo; false si no encaja en el formato. */
+function aplicarFila(cuerpo: Cuerpo, fila: Fila): boolean {
+  const { a, b, c, hayD } = fila;
+  if (cuerpo.total !== null) return false;
+  if (!a && !b && !c) return aplicarTotal(cuerpo, fila);
+  if (a === "Subtotal" && !b && !c) return aplicarSubtotalGeneral(cuerpo, fila);
+  if (!a && b === "Subtotal" && !c) return aplicarSubtotal(cuerpo, fila);
+  if (!a && b && !c && !hayD) return aplicarSeccion(cuerpo, fila);
+  return aplicarItem(cuerpo, fila);
 }
 
 /**
@@ -44,49 +96,26 @@ export function parseInventarioFisico(
   const titulo = text(2, 0)
     .replace(/<[^>]*>/g, "")
     .trim();
-  if (!/inventario\s+f[ií]sico/i.test(titulo)) return null;
-  if (
-    !HEADERS.every(
-      (header, c) => stripDiacritics(text(HEADER_ROW, c)).trim().toLowerCase() === header
-    )
-  )
-    return null;
+  const encabezadoOk = HEADERS.every(
+    (header, c) => stripDiacritics(text(HEADER_ROW, c)).trim().toLowerCase() === header
+  );
   const deposito = text(DEPOSITO_ROW, 0);
-  if (!deposito) return null;
+  if (!/inventario\s+f[ií]sico/i.test(titulo) || !encabezadoOk || !deposito) return null;
 
-  const secciones: CatalogoSieInventarioSeccion[] = [];
-  let actual: CatalogoSieInventarioSeccion | null = null;
-  let subtotalGeneral: number | null = null;
-  let total: number | null = null;
-
+  const cuerpo: Cuerpo = { secciones: [], actual: null, subtotalGeneral: null, total: null };
   for (let r = DEPOSITO_ROW + 1; r < rows.length; r += 1) {
-    const [a, b, c] = [text(r, 0), text(r, 1), text(r, 2)];
-    const d = numero(r);
-    const hayD = text(r, 3) !== "";
-    if (!a && !b && !c && !hayD) continue;
-    if (total !== null) return null;
-
-    if (a === "Subtotal" && !b && !c) {
-      if (d === null || subtotalGeneral !== null) return null;
-      subtotalGeneral = d;
-    } else if (!a && !b && !c) {
-      if (d === null || subtotalGeneral === null) return null;
-      total = d;
-    } else if (!a && b === "Subtotal" && !c) {
-      if (!actual || d === null) return null;
-      actual.subtotal = d;
-      actual = null;
-    } else if (!a && b && !c && !hayD) {
-      actual = { titulo: b, items: [], subtotal: null };
-      secciones.push(actual);
-    } else if (/^\d{8}$/.test(a) && actual && d !== null && subtotalGeneral === null) {
-      actual.items.push({ codigo: a, presentacion: b, detalle: c, cantidad: d });
-    } else {
-      return null;
-    }
+    const fila: Fila = {
+      a: text(r, 0),
+      b: text(r, 1),
+      c: text(r, 2),
+      d: numero(r),
+      hayD: text(r, 3) !== "",
+    };
+    if (!fila.a && !fila.b && !fila.c && !fila.hayD) continue;
+    if (!aplicarFila(cuerpo, fila)) return null;
   }
 
-  if (secciones.length === 0) return null;
+  if (cuerpo.secciones.length === 0) return null;
   return {
     format: "inventarioFisico",
     organismo: text(0, 0),
@@ -96,8 +125,8 @@ export function parseInventarioFisico(
     filtros: FILTER_ROWS.map((r) => text(r, 0))
       .filter(Boolean)
       .map(parseFiltro),
-    secciones,
-    subtotalGeneral,
-    total,
+    secciones: cuerpo.secciones,
+    subtotalGeneral: cuerpo.subtotalGeneral,
+    total: cuerpo.total,
   };
 }
