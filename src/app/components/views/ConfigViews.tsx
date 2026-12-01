@@ -28,7 +28,8 @@ import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
 import { ModalFrame } from "../modals/ModalFrame";
 import { FirmaConfigView } from "./config/FirmaConfigView";
-import { GradosConfigView, type RangoConfig } from "./config/GradosConfigView";
+import type { RangoConfig } from "@/types/entities/RangoConfig";
+import { GradosConfigView } from "./config/GradosConfigView";
 import { BateriasConfigView } from "./config/BateriasConfigView";
 
 import {

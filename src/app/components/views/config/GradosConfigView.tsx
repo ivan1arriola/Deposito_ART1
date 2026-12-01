@@ -1,11 +1,9 @@
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import type { Rango } from "@/types/entities";
-import { CatalogConfigRow, CatalogOrdenField } from "./CatalogConfigRow";
-
-export type RangoTipo = "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
-export type RangoConfig = Rango & { tipo?: RangoTipo };
+import type { RangoConfig } from "@/types/entities/RangoConfig";
+import { CatalogConfigRow } from "./CatalogConfigRow";
+import { CatalogOrdenField } from "./CatalogOrdenField";
 
 type GradosConfigViewProps = {
   isAdmin: boolean;
@@ -23,7 +21,7 @@ type GradosConfigViewProps = {
   rangoLabel: (rango: RangoConfig) => string;
 };
 
-const RANGO_TIPO_LABEL: Record<RangoTipo, string> = {
+const RANGO_TIPO_LABEL: Record<NonNullable<RangoConfig["tipo"]>, string> = {
   SUBALTERNO: "Personal Subalterno",
   OFICIAL: "Senores Oficiales",
   SUBOFICIAL: "Suboficiales",

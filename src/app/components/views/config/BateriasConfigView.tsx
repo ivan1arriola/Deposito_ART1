@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import type { Bateria } from "@/types/entities";
-import { CatalogConfigRow, CatalogOrdenField } from "./CatalogConfigRow";
+import { CatalogConfigRow } from "./CatalogConfigRow";
+import { CatalogOrdenField } from "./CatalogOrdenField";
 
 type BateriasConfigViewProps = {
   isAdmin: boolean;
