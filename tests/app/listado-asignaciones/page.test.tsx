@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import ListadoAsignacionesPage from "@/app/listado-asignaciones/page";
@@ -22,14 +23,20 @@ afterEach(() => {
   findMany.mockReset();
 });
 
-function movimiento(id: number, unidadDestino: string, recinto: { clase: string; nombre: string } | null = null) {
+function movimiento(
+  id: number,
+  unidadDestino: string,
+  recinto: { clase: string; nombre: string } | null = null
+) {
   return {
     movimientoId: BigInt(id),
     fecha: new Date("2026-11-27T12:00:00Z"),
     destinatarioRecinto: recinto,
-    destinatarioExterno: recinto ? null : {
-      personaExterna: { apellido: "Apellido", nombre: "Responsable", unidadDestino },
-    },
+    destinatarioExterno: recinto
+      ? null
+      : {
+          personaExterna: { apellido: "Apellido", nombre: "Responsable", unidadDestino },
+        },
     equipos: [{ equipo: { nombre: "Equipo de prueba" }, cantidad: 2 }],
     articulos: [],
     anulado: false,
@@ -42,14 +49,17 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     ["Interno a la Unidad - Recinto de prueba A", "INTERNO", "Recinto de prueba A"],
     ["Externo a la Unidad - Entidad de prueba B", "EXTERNO", "Entidad de prueba B"],
     ["Entidad histórica", "EXTERNO", "Entidad histórica"],
-  ])("interpreta %s según el destino y no según la relación técnica", async (unidad, clase, destino) => {
-    findMany.mockResolvedValue([movimiento(1, unidad)]);
-    render(await ListadoAsignacionesPage({}));
-    const row = screen.getAllByRole("row")[1];
-    const cells = within(row).getAllByRole("cell");
-    expect(cells[1]).toHaveTextContent(clase);
-    expect(cells[2]).toHaveTextContent(destino);
-  });
+  ])(
+    "interpreta %s según el destino y no según la relación técnica",
+    async (unidad, clase, destino) => {
+      findMany.mockResolvedValue([movimiento(1, unidad)]);
+      render(await ListadoAsignacionesPage({}));
+      const row = screen.getAllByRole("row")[1];
+      const cells = within(row).getAllByRole("cell");
+      expect(cells[1].textContent).toContain(clase);
+      expect(cells[2].textContent).toContain(destino);
+    }
+  );
 
   it("conserva recintos explícitos y destinos internos históricos en el mismo listado", async () => {
     findMany.mockResolvedValue([
@@ -59,9 +69,9 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
     render(await ListadoAsignacionesPage({}));
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    expect(within(rows[0]).getAllByRole("cell")[1]).toHaveTextContent("INTERNO");
-    expect(within(rows[1]).getAllByRole("cell")[1]).toHaveTextContent("INTERNO");
-    expect(within(rows[1]).getAllByRole("cell")[2]).toHaveTextContent("Recinto histórico");
+    expect(within(rows[0]).getAllByRole("cell")[1].textContent).toContain("INTERNO");
+    expect(within(rows[1]).getAllByRole("cell")[1].textContent).toContain("INTERNO");
+    expect(within(rows[1]).getAllByRole("cell")[2].textContent).toContain("Recinto histórico");
     expect(screen.getByText(/Movimientos listados: 2/)).toBeTruthy();
   });
 });

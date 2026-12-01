@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import { useUserAdminDialogs } from "@/app/hooks/home/useUserAdminDialogs";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   formatUruguayanCi,
@@ -18,13 +19,12 @@ import {
 } from "@/lib/tallas";
 import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
 import { AppShellSidebar } from "./components/home/AppShellSidebar";
-import { AdminPushNotifications } from "./components/home/AdminPushNotifications";
-import Image from "next/image";
+import { HomePageNotices } from "./components/home/HomePageNotices";
+import { HomeMobileHeader } from "./components/home/HomeMobileHeader";
 import { HomeOverlaysLayer } from "./components/home/overlays/HomeOverlaysLayer";
 import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
 import { LoginScreen } from "./components/auth/LoginScreen";
-import { AppInstallCard } from "./components/pwa/AppInstallCard";
 import {
   type PersonaProfileEquipmentRow,
   type PersonaProfileIdentity,
@@ -40,8 +40,11 @@ import { OperationalDashboardView } from "./components/views/OperationalDashboar
 import { ActionMenu, toast } from "./components/shared";
 import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
+import { useBateriaActions } from "./hooks/useBateriaActions";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
+import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
+import { useStockProfileData } from "./hooks/home/useStockProfileData";
 import { getEtiquetadoSection, useEtiquetado } from "./hooks/home/useEtiquetado";
 import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
@@ -81,7 +84,6 @@ import type {
   AuditFilter,
   PrestamoStockEntry,
 } from "@/types/views";
-import { ROLE_OPTIONS } from "@/types/entities";
 import {
   EMPTY_PERSONAL_FORM,
   EMPTY_OFICIAL_SUBOFICIAL_FORM,
@@ -90,13 +92,7 @@ import {
   EMPTY_STOCK_OPERACION_DRAFT,
   EMPTY_PRESTAMO_DRAFT,
 } from "@/types/forms";
-import type {
-  PersonalObservacionDraft,
-  UserPasswordDialogState,
-  UserProfileDialogState,
-  UserRoleDialogState,
-} from "./types/home";
-import type { PersonalCurrentUser } from "./types/home";
+import type { PersonalObservacionDraft, PersonalCurrentUser } from "./types/home";
 
 // Importar utilidades desde archivos organizados
 import { api } from "@/lib/api";
@@ -127,7 +123,6 @@ import { normalizeSearchTerm } from "@/lib/search";
 import { isAdminRole } from "@/lib/user-role";
 import { moveIdInOrder, compareTallaOptions } from "@/lib/array-utils";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
-import { isValidEmailAddress } from "@/lib/email-address";
 import type { HojasEntregaEmailJobSnapshot } from "@/lib/hojas-entrega-email-job";
 
 // Importar handlers de operaciones
@@ -136,8 +131,6 @@ import {
   updateRangoHandler,
   deleteRangoHandler,
   createBateriaHandler,
-  updateBateriaHandler,
-  deleteBateriaHandler,
   createArticuloHandler,
   updateArticuloHandler,
   deleteArticuloHandler,
@@ -167,9 +160,6 @@ import {
 } from "@/lib/handlers-personal";
 import {
   createUsuarioHandler,
-  updateUsuarioProfileHandler,
-  changeUserRoleHandler,
-  changeUserPasswordHandler,
   confirmUserEmailHandler,
   toggleUserActiveHandler,
   deleteUsuarioHandler,
@@ -184,15 +174,6 @@ import {
 
 // Importar utilidades de helpers
 import { auditActionLabel, auditEntityLabel, renderAuditDetalle } from "@/lib/audit-helpers";
-
-type StockLoadProfile = {
-  key: "summary" | "historial" | "prestamos";
-  options: {
-    includeHistorial?: boolean;
-    includePrestamos?: boolean;
-    limit?: number;
-  };
-};
 
 type DeleteTipoEquipoResult = {
   equiposReasignadosAGeneral?: number;
@@ -389,6 +370,7 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [status, setStatus] = useState(STATUS_VERIFYING_SESSION);
   const { activeView, setActiveView } = useHomeNavigation();
+  const authSessionGenerationRef = useRef(0);
   const {
     loading,
     initMessage,
@@ -398,6 +380,7 @@ export default function Home() {
     currentUser,
     coreDataLoaded,
     coreDataError,
+    specializedDataInvalidationVersion,
     setCurrentUser,
     rangos,
     rangosOficiales,
@@ -419,7 +402,6 @@ export default function Home() {
     setFirmaConfigSaving,
     firmaConfigError,
     setFirmaConfigError,
-    movimientosTotal,
     hojaMatrixData,
     hojaMatrixLoading,
     hojaMatrixError,
@@ -430,14 +412,26 @@ export default function Home() {
     equipoResumenLoading,
     equipoResumenError,
     loadEquipoResumen,
-    stockData,
-    stockLoading,
-    stockError,
-    setStockData,
-    setStockError,
-    loadStockData,
     clearLoadedData: clearLoadedDataState,
   } = useHomeData({ onStatusChange: setStatus, activeView });
+  const currentSessionKey = currentUser
+    ? `${currentUser.accountType}:${currentUser.usuarioId}:${currentUser.username}:${authSessionGenerationRef.current}`
+    : null;
+  const dashboardData = useOperationalDashboardData(currentSessionKey);
+  const reloadDashboardSummary = dashboardData.reloadSummary;
+  const stockProfileData = useStockProfileData({
+    activeView,
+    enabled: Boolean(currentUser),
+    invalidationKey: specializedDataInvalidationVersion,
+    sessionKey: currentSessionKey,
+  });
+  const {
+    profile: activeStockLoadProfile,
+    data: stockData,
+    loading: stockLoading,
+    error: stockError,
+    reload: reloadActiveStockData,
+  } = stockProfileData;
 
   const {
     records: papeleraRecords,
@@ -479,30 +473,9 @@ export default function Home() {
     handleSelectSystemLogin,
     handleToggleResetRequest,
   } = useLoginState();
-  const [showChangePassword, setShowChangePassword] = useState(false);
-  const [changeCurrentPassword, setChangeCurrentPassword] = useState("");
-  const [changeNewPassword, setChangeNewPassword] = useState("");
-  const [changeConfirmPassword, setChangeConfirmPassword] = useState("");
-  const [changeLoading, setChangeLoading] = useState(false);
-  const [showPersonalContactModal, setShowPersonalContactModal] = useState(false);
-  const [personalContactTelefono, setPersonalContactTelefono] = useState("");
-  const [personalContactMail, setPersonalContactMail] = useState("");
-  const [personalContactSaving, setPersonalContactSaving] = useState(false);
-  const [userRoleDialog, setUserRoleDialog] = useState<UserRoleDialogState | null>(null);
-  const [userRoleSaving, setUserRoleSaving] = useState(false);
-  const [userPasswordDialog, setUserPasswordDialog] = useState<UserPasswordDialogState | null>(
-    null
-  );
-  const [userPasswordSaving, setUserPasswordSaving] = useState(false);
-  const [usernameDialog, setUsernameDialog] = useState<UserProfileDialogState | null>(null);
-  const [usernameSaving, setUsernameSaving] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [pendingMassRegistro, setPendingMassRegistro] = useState<RegistroTipo | null>(null);
   const openMassRegistroRef = useRef<((tipo: RegistroTipo) => void) | null>(null);
-  const [stockDataProfileKey, setStockDataProfileKey] = useState<StockLoadProfile["key"] | null>(
-    null
-  );
-
   const [newUserRangoId, setNewUserRangoId] = useState("");
   const [newNombre, setNewNombre] = useState("");
   const [newApellido, setNewApellido] = useState("");
@@ -1468,74 +1441,12 @@ export default function Home() {
     openMassRegistroRef.current?.(tipo);
   }, [coreDataError, coreDataLoaded, loadData, loading, pendingMassRegistro]);
 
-  const getStockLoadProfile = useCallback((view: MainView): StockLoadProfile | null => {
-    if (view === "stock_historial") {
-      return {
-        key: "historial",
-        options: { includeHistorial: true, includePrestamos: false },
-      };
-    }
-    if (
-      view === "stock_prestamos" ||
-      view === "formularios" ||
-      view === "prestamos_registrar" ||
-      view === "prestamos_vigentes" ||
-      view === "prestamos_historial"
-    ) {
-      return {
-        key: "prestamos",
-        options: { includeHistorial: false, includePrestamos: true },
-      };
-    }
-    if (
-      view === "stock" ||
-      view === "stock_total" ||
-      view === "stock_actual" ||
-      view === "stock_alta" ||
-      view === "stock_baja"
-    ) {
-      return {
-        key: "summary",
-        options: { includeHistorial: false, includePrestamos: false },
-      };
-    }
-    return null;
-  }, []);
-
-  const activeStockLoadProfile = useMemo(
-    () => getStockLoadProfile(activeView),
-    [activeView, getStockLoadProfile]
-  );
-
-  const reloadActiveStockData = useCallback(async () => {
-    if (!activeStockLoadProfile) return;
-    await loadStockData(activeStockLoadProfile.options);
-    setStockDataProfileKey(activeStockLoadProfile.key);
-  }, [activeStockLoadProfile, loadStockData]);
-
   const reloadAdminData = useCallback(
     async (showSpinner = false) => {
       await Promise.all([loadData(showSpinner), loadAdminData()]);
     },
     [loadAdminData, loadData]
   );
-
-  useEffect(() => {
-    if (!activeStockLoadProfile) return;
-    if (stockLoading) return;
-    if (stockData && stockDataProfileKey === activeStockLoadProfile.key) return;
-    if (stockError) return;
-    void loadStockData(activeStockLoadProfile.options).then(() =>
-      setStockDataProfileKey(activeStockLoadProfile.key)
-    );
-  }, [
-    activeStockLoadProfile,
-    stockData,
-    stockDataProfileKey,
-    stockLoading,
-    stockError,
-    loadStockData,
-  ]);
 
   useEffect(() => {
     if (activeView === "stock_alta" && stockDraft.tipo !== "INGRESO") {
@@ -1549,34 +1460,27 @@ export default function Home() {
 
   const handleSelectMainView = useCallback(
     (view: MainView) => {
-      const currentProfile = getStockLoadProfile(activeView);
-      const nextProfile = getStockLoadProfile(view);
       const nextEtiquetadoSection = getEtiquetadoSection(view);
-      if (view !== activeView && nextProfile) {
-        setStockError(null);
-      }
       if (view !== activeView && nextEtiquetadoSection) {
         clearEtiquetadoError();
       }
-      if ((currentProfile?.key ?? null) !== (nextProfile?.key ?? null)) {
-        setStockData(null);
-      }
       setActiveView(view);
     },
-    [
-      activeView,
-      clearEtiquetadoError,
-      getStockLoadProfile,
-      setActiveView,
-      setStockData,
-      setStockError,
-    ]
+    [activeView, clearEtiquetadoError, setActiveView]
   );
 
   const reloadCurrentViewData = useCallback(
     async (showSpinner = false) => {
       if (!currentUser) {
         await loadData(showSpinner);
+        return;
+      }
+
+      if (activeView === "dashboard") {
+        await Promise.all([
+          reloadDashboardSummary(),
+          ...(coreDataLoaded ? [loadData(showSpinner)] : []),
+        ]);
         return;
       }
 
@@ -1617,6 +1521,8 @@ export default function Home() {
       activeStockLoadProfile,
       activeView,
       currentUser,
+      coreDataLoaded,
+      reloadDashboardSummary,
       inAdminConfigView,
       loadData,
       loadEquipoResumen,
@@ -1739,64 +1645,18 @@ export default function Home() {
     }
   }, [isAdmin, newBateria, newBateriaOrden, loadData]);
 
-  const updateBateria = useCallback(
-    async (bateriaId: number) => {
-      if (!canWrite) {
-        setStatus("No tienes permisos para editar.");
-        return;
-      }
-      try {
-        await updateBateriaHandler(
-          bateriaId,
-          editBateriaNombre,
-          editBateriaOrden.trim() === "" ? undefined : Number(editBateriaOrden),
-          {
-            onSuccess: async () => {
-              setEditBateriaId(null);
-              setEditBateriaNombre("");
-              setEditBateriaOrden("");
-              setStatus("Batería actualizada.");
-              await loadData();
-            },
-            onError: (message) => setStatus(message),
-          }
-        );
-      } catch {
-        // Error manejado en el handler
-      }
-    },
-    [canWrite, editBateriaNombre, editBateriaOrden, loadData]
-  );
-
-  const deleteBateria = useCallback(
-    (bateriaId: number) => {
-      if (!canDelete) {
-        setStatus("No tienes permisos para eliminar.");
-        return;
-      }
-      const bateria = baterias.find((entry) => entry.bateriaId === bateriaId);
-      openConfirmDialog({
-        title: "Eliminar batería",
-        message: `Se eliminará ${bateria?.nombre ?? "esta batería"}.`,
-        confirmText: "Eliminar batería",
-        tone: "danger",
-        onConfirm: async () => {
-          try {
-            await deleteBateriaHandler(bateriaId, {
-              onSuccess: async () => {
-                setStatus("Batería eliminada.");
-                await loadData();
-              },
-              onError: (message) => setStatus(message),
-            });
-          } catch {
-            // Error manejado en el handler
-          }
-        },
-      });
-    },
-    [canDelete, baterias, loadData]
-  );
+  const { updateBateria, deleteBateria } = useBateriaActions({
+    isAdmin,
+    baterias,
+    editBateriaNombre,
+    editBateriaOrden,
+    setEditBateriaId,
+    setEditBateriaNombre,
+    setEditBateriaOrden,
+    setStatus,
+    loadData,
+    openConfirmDialog,
+  });
 
   const createArticulo = useCallback(async () => {
     if (!isAdmin) {
@@ -3691,8 +3551,11 @@ export default function Home() {
     setActiveView(personaProfileReturnView);
   }
 
+  const personalSessionVersion = useRef(0);
+
   const loadPersonalSelfProfile = useCallback(async () => {
     if (!currentUser || currentUser.accountType !== "PERSONAL") return;
+    const sessionVersion = personalSessionVersion.current;
 
     setPersonalSelfProfile((previous) => ({
       identity: previous?.identity ?? {
@@ -3721,12 +3584,14 @@ export default function Home() {
 
     try {
       const profile = await api<PersonalSelfProfileResponse>("/api/personal/self/profile");
+      if (personalSessionVersion.current !== sessionVersion) return;
       setPersonalSelfProfile({
         ...profile,
         loading: false,
         error: null,
       });
     } catch (error: unknown) {
+      if (personalSessionVersion.current !== sessionVersion) return;
       const message =
         error instanceof Error ? error.message : "No se pudo cargar tu ficha personal.";
       setPersonalSelfProfile((previous) =>
@@ -3767,7 +3632,6 @@ export default function Home() {
   useEffect(() => {
     if (!currentUser || currentUser.accountType !== "PERSONAL") {
       setPersonalSelfProfile(null);
-      setShowPersonalContactModal(false);
       return;
     }
     void loadPersonalSelfProfile();
@@ -4780,6 +4644,7 @@ export default function Home() {
       try {
         await loginHandler(username, loginPassword, {
           onSuccess: async () => {
+            authSessionGenerationRef.current += 1;
             setLoginPassword("");
             setShowLoginPassword(false);
             setPersonalSelfProfile(null);
@@ -4799,7 +4664,7 @@ export default function Home() {
               return;
             }
 
-            await loadData(true);
+            await loadData(true, false);
           },
           onError: (message) => setStatus(message),
         });
@@ -4858,88 +4723,52 @@ export default function Home() {
     [loginMode, resetRequestLoading, resetUsername, setResetRequestLoading, setResetRequestMessage]
   );
 
-  const submitChangePassword = useCallback(async () => {
-    if (!canManageOwnAccount) {
-      setStatus("El rol Solo Lectura no puede cambiar credenciales ni datos.");
-      return;
-    }
-    if (changeNewPassword.trim() === "" || changeNewPassword !== changeConfirmPassword) {
-      setStatus("La nueva contraseña no coincide.");
-      return;
-    }
-    if (changeCurrentPassword.trim() === "") {
-      setStatus("Ingresa la contraseña actual.");
-      return;
-    }
-
-    setChangeLoading(true);
-    try {
-      await changePasswordHandler(
-        { currentPassword: changeCurrentPassword, newPassword: changeNewPassword },
-        {
-          onSuccess: () => {
-            setStatus("Contraseña actualizada.");
-            setChangeCurrentPassword("");
-            setChangeNewPassword("");
-            setChangeConfirmPassword("");
-            setShowChangePassword(false);
-          },
-          onError: (message) => setStatus(message),
-        }
-      );
-    } finally {
-      setChangeLoading(false);
-    }
-  }, [canManageOwnAccount, changeCurrentPassword, changeNewPassword, changeConfirmPassword]);
-
-  const submitPersonalContactUpdate = useCallback(async () => {
-    if (!currentUser || currentUser.accountType !== "PERSONAL") return;
-
-    const trimmedTelefono = personalContactTelefono.trim();
-    const trimmedMail = personalContactMail.trim();
-
-    if (trimmedTelefono !== "" && !isValidUruguayanMobileNumber(trimmedTelefono)) {
-      setStatus("El celular debe ser un número uruguayo válido.");
-      return;
-    }
-    if (trimmedMail !== "" && !isValidEmailAddress(trimmedMail)) {
-      setStatus("El correo electrónico no es válido.");
-      return;
-    }
-
-    setPersonalContactSaving(true);
-    try {
-      const updated = await api<PersonalSelfContactResponse>("/api/personal/self/contact", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          telefonoContacto: trimmedTelefono === "" ? null : trimmedTelefono,
-          mailReferencia: trimmedMail === "" ? null : trimmedMail,
-        }),
+  const savePersonalPassword = useCallback(
+    async (input: { currentPassword: string; newPassword: string }) => {
+      if (!currentUser || currentUser.accountType !== "PERSONAL" || !canManageOwnAccount)
+        throw new Error("No autorizado.");
+      const version = personalSessionVersion.current;
+      await changePasswordHandler(input, {
+        onSuccess: () => {
+          if (version === personalSessionVersion.current) setStatus("Contraseña actualizada.");
+        },
+        onError: () => {},
       });
+    },
+    [currentUser, canManageOwnAccount]
+  );
 
-      setPersonalSelfProfile((previous) =>
-        previous
-          ? {
-              ...previous,
-              identity: {
-                ...previous.identity,
-                telefonoContacto: updated.telefonoContacto,
-                mailReferencia: updated.mailReferencia,
-              },
-            }
-          : previous
-      );
-
-      setShowPersonalContactModal(false);
-      setStatus("Datos de contacto actualizados.");
-      await loadPersonalSelfProfile();
-    } catch (error: unknown) {
-      setStatus(error instanceof Error ? error.message : "No se pudo actualizar el contacto.");
-    } finally {
-      setPersonalContactSaving(false);
-    }
-  }, [currentUser, loadPersonalSelfProfile, personalContactMail, personalContactTelefono]);
+  const savePersonalContact = useCallback(
+    async (input: { telefonoContacto: string | null; mailReferencia: string | null }) => {
+      if (!currentUser || currentUser.accountType !== "PERSONAL") throw new Error("No autorizado.");
+      const version = personalSessionVersion.current;
+      try {
+        const updated = await api<PersonalSelfContactResponse>("/api/personal/self/contact", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        if (version !== personalSessionVersion.current) return;
+        setPersonalSelfProfile((previous) =>
+          previous
+            ? {
+                ...previous,
+                identity: {
+                  ...previous.identity,
+                  telefonoContacto: updated.telefonoContacto,
+                  mailReferencia: updated.mailReferencia,
+                },
+              }
+            : previous
+        );
+        setStatus("Datos de contacto actualizados.");
+        await loadPersonalSelfProfile();
+      } catch (error: unknown) {
+        throw error;
+      }
+    },
+    [currentUser, loadPersonalSelfProfile]
+  );
 
   const openOwnDeliverySheetPdf = useCallback(() => {
     if (!currentUser || currentUser.accountType !== "PERSONAL") return;
@@ -4959,7 +4788,39 @@ export default function Home() {
     setStatus("Abriendo hoja de entrega en PDF.");
   }, [currentUser]);
 
+  const {
+    userRoleDialog,
+    setUserRoleDialog,
+    userRoleSaving,
+    userPasswordDialog,
+    setUserPasswordDialog,
+    userPasswordSaving,
+    usernameDialog,
+    setUsernameDialog,
+    usernameSaving,
+    changeUserRole,
+    changeUserPassword,
+    editUsuario,
+    closeUserRoleDialog,
+    closeUserPasswordDialog,
+    closeUsernameDialog,
+    submitUserRoleChange,
+    submitUserPasswordChange,
+    submitUsernameChange,
+    resetUserAdminDialogs,
+  } = useUserAdminDialogs({
+    currentUser,
+    isAdmin,
+    canManageOwnAccount,
+    onStatusChange: setStatus,
+    loadAdminData,
+    loadData,
+    personalSessionVersion,
+  });
+
   const logout = useCallback(async () => {
+    personalSessionVersion.current += 1;
+    resetUserAdminDialogs();
     try {
       await logoutHandler({
         onSuccess: () => {
@@ -4967,9 +4828,6 @@ export default function Home() {
           clearLoadedData();
           setLoginPassword("");
           setShowLoginPassword(false);
-          setShowPersonalContactModal(false);
-          setPersonalContactTelefono("");
-          setPersonalContactMail("");
           setActiveView("personal");
           setStatus(STATUS_SESSION_CLOSED);
         },
@@ -4980,13 +4838,17 @@ export default function Home() {
       clearLoadedData();
       setLoginPassword("");
       setShowLoginPassword(false);
-      setShowPersonalContactModal(false);
-      setPersonalContactTelefono("");
-      setPersonalContactMail("");
       setActiveView("personal");
       setStatus(STATUS_SESSION_CLOSED);
     }
-  }, [clearLoadedData, setActiveView, setCurrentUser, setLoginPassword, setShowLoginPassword]);
+  }, [
+    clearLoadedData,
+    resetUserAdminDialogs,
+    setActiveView,
+    setCurrentUser,
+    setLoginPassword,
+    setShowLoginPassword,
+  ]);
 
   const createUsuario = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -5062,227 +4924,6 @@ export default function Home() {
       loadAdminData,
     ]
   );
-
-  const changeUserRole = useCallback(
-    (usuario: UsuarioAdmin) => {
-      if (!isAdmin) {
-        setStatus("Solo el administrador puede cambiar roles.");
-        return;
-      }
-      if (usuario.accountType === "PERSONAL") {
-        setStatus("Las cuentas de personal no admiten cambio de rol.");
-        return;
-      }
-      setUserRoleDialog({
-        usuarioId: usuario.usuarioId,
-        username: usuario.username,
-        currentRole: usuario.rol,
-        nextRole: usuario.rol,
-      });
-    },
-    [isAdmin]
-  );
-
-  const closeUserRoleDialog = useCallback(() => {
-    if (userRoleSaving) return;
-    setUserRoleDialog(null);
-  }, [userRoleSaving]);
-
-  const changeUserPassword = useCallback(
-    (usuario: UsuarioAdmin) => {
-      if (!isAdmin) {
-        setStatus("Solo el administrador puede cambiar contraseñas.");
-        return;
-      }
-      setUserPasswordDialog({
-        usuarioId: usuario.usuarioId,
-        username: usuario.username,
-        newPassword: "",
-        confirmPassword: "",
-      });
-    },
-    [isAdmin]
-  );
-
-  const closeUserPasswordDialog = useCallback(() => {
-    if (userPasswordSaving) return;
-    setUserPasswordDialog(null);
-  }, [userPasswordSaving]);
-
-  const openUsernameDialog = useCallback(
-    (
-      usuario: {
-        usuarioId: string;
-        rangoId?: number | null;
-        nombre?: string;
-        apellido?: string;
-        username: string;
-        mailReferencia?: string | null;
-      },
-      options?: { title?: string; description?: string }
-    ) => {
-      setUsernameDialog({
-        usuarioId: usuario.usuarioId,
-        rangoId: usuario.rangoId ? String(usuario.rangoId) : "",
-        nombre: usuario.nombre ?? "",
-        apellido: usuario.apellido ?? "",
-        username: usuario.username,
-        mailReferencia: usuario.mailReferencia ?? "",
-        title: options?.title ?? "Editar usuario",
-        description:
-          options?.description ?? "Actualiza el nombre con el que esta cuenta inicia sesión.",
-      });
-    },
-    []
-  );
-
-  const editUsuario = useCallback(
-    (usuario: UsuarioAdmin) => {
-      if (!isAdmin) {
-        setStatus("Solo el administrador puede editar usuarios ajenos.");
-        return;
-      }
-      if (usuario.accountType === "PERSONAL") {
-        setStatus("Las cuentas de personal no admiten edición de datos de usuario.");
-        return;
-      }
-
-      openUsernameDialog(usuario, {
-        title: "Editar usuario",
-        description: `Actualiza los datos de ${usuario.username}.`,
-      });
-    },
-    [isAdmin, openUsernameDialog]
-  );
-
-  const closeUsernameDialog = useCallback(() => {
-    if (usernameSaving) return;
-    setUsernameDialog(null);
-  }, [usernameSaving]);
-
-  const submitUserRoleChange = useCallback(async () => {
-    if (!userRoleDialog) return;
-    if (!ROLE_OPTIONS.includes(userRoleDialog.nextRole)) {
-      setStatus("Rol inválido.");
-      return;
-    }
-
-    setUserRoleSaving(true);
-    try {
-      await changeUserRoleHandler(userRoleDialog.usuarioId, userRoleDialog.nextRole, {
-        onSuccess: async () => {
-          setStatus("Rol actualizado.");
-          setUserRoleDialog(null);
-          await loadAdminData();
-        },
-        onError: (message) => setStatus(message),
-      });
-    } catch {
-      // Error manejado en el handler
-    } finally {
-      setUserRoleSaving(false);
-    }
-  }, [userRoleDialog, loadAdminData]);
-
-  const submitUserPasswordChange = useCallback(async () => {
-    if (!userPasswordDialog) return;
-
-    if (userPasswordDialog.newPassword.trim().length < 8) {
-      setStatus("La nueva contraseña debe tener al menos 8 caracteres.");
-      return;
-    }
-
-    if (userPasswordDialog.newPassword !== userPasswordDialog.confirmPassword) {
-      setStatus("La nueva contraseña no coincide.");
-      return;
-    }
-
-    setUserPasswordSaving(true);
-    try {
-      await changeUserPasswordHandler(
-        userPasswordDialog.usuarioId,
-        userPasswordDialog.newPassword,
-        {
-          onSuccess: async () => {
-            setStatus("Contraseña de usuario actualizada.");
-            setUserPasswordDialog(null);
-            await loadAdminData();
-          },
-          onError: (message) => setStatus(message),
-        }
-      );
-    } catch {
-      // Error manejado en el handler
-    } finally {
-      setUserPasswordSaving(false);
-    }
-  }, [userPasswordDialog, loadAdminData]);
-
-  const submitUsernameChange = useCallback(async () => {
-    if (!usernameDialog) return;
-    if (usernameDialog.usuarioId.startsWith("personal:")) {
-      setStatus("Las cuentas de personal no admiten edición de datos.");
-      return;
-    }
-    if (!canManageOwnAccount) {
-      setStatus("El rol Solo Lectura no puede cambiar credenciales ni datos.");
-      return;
-    }
-
-    const parsedRangoId = Number(usernameDialog.rangoId);
-    const nextRangoId = Number.isInteger(parsedRangoId) && parsedRangoId > 0 ? parsedRangoId : null;
-    const nextNombre = usernameDialog.nombre.trim();
-    const nextApellido = usernameDialog.apellido.trim();
-    const nextUsername = usernameDialog.username.trim();
-    const nextMailReferencia = usernameDialog.mailReferencia.trim();
-    if (!nextNombre || !nextApellido || !nextUsername) {
-      setStatus("Nombre, apellido y usuario son obligatorios.");
-      return;
-    }
-
-    setUsernameSaving(true);
-    try {
-      await updateUsuarioProfileHandler(
-        usernameDialog.usuarioId,
-        {
-          rangoId: nextRangoId,
-          nombre: nextNombre,
-          apellido: nextApellido,
-          usuario: nextUsername,
-          mailReferencia: nextMailReferencia,
-        },
-        {
-          onSuccess: async () => {
-            const isSelfUpdate = currentUser?.usuarioId === usernameDialog.usuarioId;
-            setStatus(
-              isSelfUpdate
-                ? `Tu usuario ahora es ${nextUsername}.`
-                : `Usuario actualizado a ${nextUsername}.`
-            );
-            setUsernameDialog(null);
-            if (isSelfUpdate && isAdmin) {
-              await Promise.all([loadData(true), loadAdminData()]);
-              return;
-            }
-            if (isSelfUpdate) {
-              await loadData(true);
-              return;
-            }
-            if (isAdmin) {
-              await loadAdminData();
-              return;
-            }
-            await loadData(false);
-          },
-          onError: (message) => setStatus(message),
-        }
-      );
-    } catch {
-      // Error manejado en el handler
-    } finally {
-      setUsernameSaving(false);
-    }
-  }, [canManageOwnAccount, usernameDialog, currentUser, isAdmin, loadAdminData, loadData]);
 
   const toggleUserActive = useCallback(
     async (usuario: UsuarioAdmin) => {
@@ -6507,7 +6148,6 @@ export default function Home() {
       editingPrestamoId !== null ||
       registroSaving ||
       personalObservacionSaving ||
-      changeLoading ||
       userRoleSaving ||
       userPasswordSaving ||
       usernameSaving ||
@@ -6558,7 +6198,6 @@ export default function Home() {
     if (editingPrestamoId !== null) return "Actualizando préstamo y validando consistencia...";
     if (registroSaving) return "Guardando movimiento y actualizando historial...";
     if (personalObservacionSaving) return "Guardando observación del personal...";
-    if (changeLoading) return "Actualizando tu contraseña...";
     if (userRoleSaving) return "Actualizando rol del usuario...";
     if (userPasswordSaving) return "Actualizando contraseña del usuario...";
     if (usernameSaving) return "Actualizando datos del usuario...";
@@ -6570,7 +6209,6 @@ export default function Home() {
     primaryLoadingLabel,
     activeEtiquetadoSection,
     activeStockLoadProfile?.key,
-    changeLoading,
     confirmDialogBusy,
     creatingOficialSuboficial,
     creatingPersonal,
@@ -6632,7 +6270,13 @@ export default function Home() {
     );
   }
 
+  const openGlobalSearch = () => {
+    if (!coreDataLoaded) void loadData(true);
+    setGlobalSearchOpen(true);
+  };
+
   if (isPersonalAccount && currentUser) {
+    const portalSessionVersion = personalSessionVersion.current;
     const normalizedPersonalCi =
       typeof currentUser.personalCi === "string" && /^\d+$/.test(currentUser.personalCi)
         ? Number.parseInt(currentUser.personalCi, 10)
@@ -6640,6 +6284,7 @@ export default function Home() {
 
     return (
       <PersonalPortalView
+        key={currentUser.usuarioId}
         currentUser={
           {
             accountType: "PERSONAL",
@@ -6653,27 +6298,14 @@ export default function Home() {
         }
         personalSelfProfile={personalSelfProfile}
         loading={loading}
-        changeLoading={changeLoading}
-        personalContactSaving={personalContactSaving}
-        showChangePassword={showChangePassword}
-        changeCurrentPassword={changeCurrentPassword}
-        changeNewPassword={changeNewPassword}
-        changeConfirmPassword={changeConfirmPassword}
-        showPersonalContactModal={showPersonalContactModal}
-        personalContactTelefono={personalContactTelefono}
-        personalContactMail={personalContactMail}
-        setChangeCurrentPassword={setChangeCurrentPassword}
-        setChangeNewPassword={setChangeNewPassword}
-        setChangeConfirmPassword={setChangeConfirmPassword}
-        setShowChangePassword={setShowChangePassword}
-        setPersonalContactTelefono={setPersonalContactTelefono}
-        setPersonalContactMail={setPersonalContactMail}
-        setShowPersonalContactModal={setShowPersonalContactModal}
+        onStatusChange={(message) => {
+          if (personalSessionVersion.current === portalSessionVersion) setStatus(message);
+        }}
+        onSavePassword={savePersonalPassword}
+        onSaveContact={savePersonalContact}
         onReloadProfile={loadPersonalSelfProfile}
         onOpenOwnDeliverySheetPdf={openOwnDeliverySheetPdf}
         onLogout={logout}
-        onSubmitChangePassword={submitChangePassword}
-        onSubmitPersonalContactUpdate={submitPersonalContactUpdate}
       />
     );
   }
@@ -6692,231 +6324,350 @@ export default function Home() {
         configMenuRef={configMenuRef}
         currentUser={currentUser}
         roleLabel={currentUser ? roleLabel(currentUser.rol) : "---"}
-        metrics={{
-          personalCount: coreDataLoaded ? personal.length : null,
-          oficialesSuboficialesCount: coreDataLoaded ? oficialesSuboficiales.length : null,
-          equiposCount: coreDataLoaded ? equipos.length : null,
-          movimientosTotal: coreDataLoaded ? movimientosTotal : null,
-        }}
         onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onSelectView={handleSelectMainView}
-        onOpenSearch={() => {
-          if (!coreDataLoaded) void loadData(true);
-          setGlobalSearchOpen(true);
-        }}
+        onOpenSearch={openGlobalSearch}
         onSetConfigViews={setShowConfigViews}
         onReload={() => reloadCurrentViewData(true)}
         onLogout={() => void logout()}
       />
 
       {/* Main Content Area */}
-      <main
-        className={`relative min-h-screen min-w-0 flex-1 overflow-y-auto bg-cover bg-fixed bg-center ${
-          activeView === "dashboard" ? "bg-[#2f3a2a] p-0" : "bg-[#5f6c46] p-4 sm:p-6 lg:p-8"
-        }`}
-        style={{
-          backgroundImage:
-            activeView === "dashboard"
-              ? "linear-gradient(110deg, rgba(12,16,11,0.78) 0%, rgba(20,27,18,0.56) 46%, rgba(9,12,10,0.76) 100%), repeating-linear-gradient(115deg, rgba(255,255,255,0.04) 0 2px, rgba(0,0,0,0) 2px 7px), url('/assets/dashboard-foto.jpg')"
-              : "linear-gradient(90deg, rgba(24,27,21,0.5) 0%, rgba(255,255,255,0.04) 40%, rgba(24,27,21,0.45) 100%), repeating-linear-gradient(115deg, rgba(255,255,255,0.03) 0 2px, rgba(0,0,0,0) 2px 7px)",
-        }}
-      >
-        {/* Mobile Header */}
-        <header className="sticky top-0 z-40 flex items-center justify-between border-b border-stone-300/80 bg-white px-4 py-3 shadow-md backdrop-blur-md min-[900px]:hidden -mx-2 sm:-mx-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-stone-100 to-stone-200 shadow-inner">
-              <Image
-                src="/assets/logo-deposito.png"
-                alt="Escudo"
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain drop-shadow-sm"
+      <main className="relative min-h-screen min-w-0 flex-1 overflow-y-auto bg-military-canvas">
+        <HomeMobileHeader
+          mobileMenuOpen={mobileMenuOpen}
+          onOpenSearch={openGlobalSearch}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenReminders={handleSelectMainView}
+          reminderTasks={recordatorios.tasks}
+        />
+        <div className={activeView === "dashboard" ? undefined : "p-4 sm:p-6 lg:p-8"}>
+          <HomePageNotices activeView={activeView} currentUser={currentUser} />
+
+          <div>
+            {activeView === "dashboard" ? (
+              <OperationalDashboardView
+                canWrite={canWrite}
+                isAdmin={isAdmin}
+                {...dashboardData}
+                onNavigateView={(view) => handleSelectMainView(view)}
+                onOpenEntrega={() => openMassRegistro("ENTREGA")}
+                onOpenAsignacion={() => handleSelectMainView("asignacion_recinto_nueva")}
+                onOpenPrestamo={() => handleSelectMainView("prestamos_registrar")}
               />
-            </div>
-            <div className="flex flex-col">
-              <h1
-                className={
-                  activeView === "personal"
-                    ? "whitespace-nowrap text-sm font-bold text-[var(--color-ejercito-blue)]"
-                    : "text-sm font-black tracking-tight text-[var(--color-ejercito-gold)] drop-shadow-sm"
+            ) : null}
+
+            {inReminderConfigView ? (
+              <RecordatoriosConfigView
+                tasks={recordatorios.tasks}
+                config={recordatorios.config}
+                isAdmin={isAdmin}
+                currentUserId={currentUser?.usuarioId ?? null}
+                userOptions={usuarios.filter((usuario) => usuario.accountType === "SISTEMA")}
+                loading={recordatorios.loading}
+                saving={recordatorios.saving}
+                error={recordatorios.error}
+                onCreateTask={recordatorios.create}
+                onUpdateTask={recordatorios.update}
+                onDeleteTask={recordatorios.remove}
+                onToggleWidget={recordatorios.updateConfig}
+                soldadoVariant={recordatorios.soldadoWidgetVariant}
+                onToggleSoldadoVariant={recordatorios.toggleSoldadoWidgetVariant}
+                onReload={recordatorios.load}
+              />
+            ) : null}
+
+            {activeView === "equipos_unificar" ? (
+              <EquiposUnificarView
+                canWrite={canWrite}
+                equipos={equipos}
+                mergeEquipoOrigenId={mergeEquipoOrigenId}
+                mergeEquipoDestinoId={mergeEquipoDestinoId}
+                onMergeEquipoOrigenIdChange={handleMergeEquipoOrigenChange}
+                onMergeEquipoDestinoIdChange={handleMergeEquipoDestinoChange}
+                onMergeEquipos={mergeEquipos}
+              />
+            ) : null}
+
+            {inCatalogView || (isAdmin && inAdminConfigView) ? (
+              <ConfigViews
+                activeView={
+                  activeView as
+                    | "grados"
+                    | "baterias"
+                    | "articulos"
+                    | "equipos"
+                    | "tipos_equipo"
+                    | "firmas"
+                    | "usuarios"
+                    | "auditoria"
+                    | "papelera"
                 }
-              >
-                DEPÓSITO GENERAL
-              </h1>
-              <div className={activeView === "personal" ? "hidden" : "flex items-center gap-1.5"}>
-                <span className="text-xs font-black uppercase tracking-wider text-stone-700">
-                  Grupo &quot;Brigadier General Manuel Oribe&quot; de Artillería 105mm No. 1
-                </span>
-                <span className="h-1 w-1 rounded-full bg-stone-400"></span>
-                <span className="text-xs font-bold text-stone-600">v{appVersion}</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (!coreDataLoaded) void loadData(true);
-                setGlobalSearchOpen(true);
-              }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus:bg-stone-100 focus:outline-none"
-            >
-              <span className="sr-only">Buscar personal</span>
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-expanded={mobileMenuOpen}
-              aria-label="Abrir menú"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus:bg-stone-100 focus:outline-none"
-            >
-              <span className="sr-only">Abrir menú</span>
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          </div>
-        </header>
+                isAdmin={isAdmin}
+                canWrite={canWrite}
+                rangos={rangosConfigView}
+                newRangoAbreviacion={newRangoAbreviacion}
+                newRangoNombreCompleto={newRangoNombreCompleto}
+                newRangoOrden={newRangoOrden}
+                editRangoId={editRangoId}
+                editRangoAbreviacion={editRangoAbreviacion}
+                editRangoNombreCompleto={editRangoNombreCompleto}
+                editRangoOrden={editRangoOrden}
+                baterias={baterias}
+                newBateria={newBateria}
+                newBateriaOrden={newBateriaOrden}
+                editBateriaId={editBateriaId}
+                editBateriaNombre={editBateriaNombre}
+                editBateriaOrden={editBateriaOrden}
+                articulos={articulos}
+                editArticuloId={editArticuloId}
+                editArticuloNombre={editArticuloNombre}
+                editArticuloTipo={editArticuloTipo}
+                tiposEquipo={tiposEquipoOptions}
+                newTipoEquipoNombre={newTipoEquipoNombre}
+                newTipoEquipoOrden={newTipoEquipoOrden}
+                editTipoEquipoId={editTipoEquipoId}
+                editTipoEquipoNombre={editTipoEquipoNombre}
+                editTipoEquipoOrden={editTipoEquipoOrden}
+                equipos={equiposOrdenados}
+                newEquipo={newEquipo}
+                editEquipoId={editEquipoId}
+                editEquipo={editEquipo}
+                equiposInactivos={equiposInactivos}
+                equiposInactivosEnPantalla={equiposInactivosEnPantalla}
+                equiposActivosEnPantalla={equiposActivosEnPantalla}
+                hasEquipoOrderDraftChanges={hasEquipoOrderDraftChanges}
+                hasEquipoInactivoOrderDraftChanges={hasEquipoInactivoOrderDraftChanges}
+                mergeEquipoOrigenId={mergeEquipoOrigenId}
+                mergeEquipoDestinoId={mergeEquipoDestinoId}
+                usuarios={usuarios}
+                newUserRangoId={newUserRangoId}
+                userRangoOptions={rangosConfigView}
+                newNombre={newNombre}
+                newApellido={newApellido}
+                newUsername={newUsername}
+                newPassword={newPassword}
+                newPasswordConfirm={newPasswordConfirm}
+                newMailReferencia={newMailReferencia}
+                newRole={newRole}
+                firmaConfig={firmaConfig}
+                firmaConfigDraft={firmaConfigDraft}
+                firmaConfigLoading={firmaConfigLoading}
+                firmaConfigSaving={firmaConfigSaving}
+                firmaConfigError={firmaConfigError}
+                auditFilter={auditFilter}
+                auditUserFilter={auditUserFilter}
+                auditUserOptions={auditUserOptions}
+                auditPage={auditPage}
+                auditPageSize={auditPageSize}
+                auditoriaFiltradaPaginada={auditoriaFiltradaPaginada}
+                auditoriaFiltrada={auditoriaFiltrada}
+                onNewRangoAbreviacionChange={setNewRangoAbreviacion}
+                onNewRangoNombreCompletoChange={setNewRangoNombreCompleto}
+                onNewRangoOrdenChange={setNewRangoOrden}
+                onEditRangoIdChange={setEditRangoId}
+                onEditRangoAbreviacionChange={setEditRangoAbreviacion}
+                onEditRangoNombreCompletoChange={setEditRangoNombreCompleto}
+                onEditRangoOrdenChange={setEditRangoOrden}
+                onCreateRango={() => void createRango()}
+                onUpdateRango={(rangoId) => void updateRango(rangoId)}
+                onDeleteRango={(rangoId) => void deleteRango(rangoId)}
+                onNewBateriaChange={setNewBateria}
+                onNewBateriaOrdenChange={setNewBateriaOrden}
+                onEditBateriaIdChange={setEditBateriaId}
+                onEditBateriaNombreChange={setEditBateriaNombre}
+                onEditBateriaOrdenChange={setEditBateriaOrden}
+                onCreateBateria={() => void createBateria()}
+                onUpdateBateria={(bateriaId) => void updateBateria(bateriaId)}
+                onDeleteBateria={(bateriaId) => void deleteBateria(bateriaId)}
+                onEditArticuloIdChange={setEditArticuloId}
+                onEditArticuloNombreChange={setEditArticuloNombre}
+                onEditArticuloTipoChange={setEditArticuloTipo}
+                onUpdateArticulo={(articuloId) => void updateArticulo(articuloId)}
+                onDeleteArticulo={(articuloId) => void deleteArticulo(articuloId)}
+                onNewTipoEquipoNombreChange={setNewTipoEquipoNombre}
+                onNewTipoEquipoOrdenChange={setNewTipoEquipoOrden}
+                onEditTipoEquipoIdChange={setEditTipoEquipoId}
+                onEditTipoEquipoNombreChange={setEditTipoEquipoNombre}
+                onEditTipoEquipoOrdenChange={setEditTipoEquipoOrden}
+                onCreateTipoEquipo={() => void createTipoEquipo()}
+                onUpdateTipoEquipo={(tipoEquipoId) => void updateTipoEquipo(tipoEquipoId)}
+                onDeleteTipoEquipo={(tipoEquipoId) => void deleteTipoEquipo(tipoEquipoId)}
+                onSumarStock={(articuloId) => {
+                  setArticuloStockIngresoId(String(articuloId));
+                  setActiveView("articulo_stock_ingreso");
+                }}
+                onEntregarArticulo={(articuloId) => {
+                  setArticuloEntregaPersonalItems([
+                    { articuloId: String(articuloId), cantidad: "1" },
+                  ]);
+                  setActiveView("articulo_entrega_personal");
+                }}
+                onNewEquipoChange={(value, key) =>
+                  setNewEquipo((prev) => ({ ...prev, [key]: value }))
+                }
+                onEditEquipoIdChange={setEditEquipoId}
+                onEditEquipoChange={(value, key) =>
+                  setEditEquipo((prev) => ({ ...prev, [key]: value }))
+                }
+                onCreateEquipo={(event) => void createEquipo(event)}
+                onUpdateEquipo={(equipoId) => void updateEquipo(equipoId)}
+                onToggleEquipoActivo={(equipo) => void toggleEquipoActivo(equipo)}
+                onDeleteEquipo={(equipoId) => void deleteEquipo(equipoId)}
+                onMergeEquipoOrigenIdChange={handleMergeEquipoOrigenChange}
+                onMergeEquipoDestinoIdChange={handleMergeEquipoDestinoChange}
+                onMergeEquipos={mergeEquipos}
+                onSaveEquipoOrder={() => {
+                  if (!equipoOrderDraftIds) return;
+                  void saveActiveEquiposOrder(equipoOrderDraftIds);
+                }}
+                onResetEquipoOrderDraft={() => setEquipoOrderDraftIds(null)}
+                onSaveEquipoInactivoOrder={() => {
+                  if (!equipoInactivoOrderDraftIds) return;
+                  void saveInactivoEquiposOrder(equipoInactivoOrderDraftIds);
+                }}
+                onResetEquipoInactivoOrderDraft={() => setEquipoInactivoOrderDraftIds(null)}
+                renderEquipoCard={renderEquipoCard}
+                onNewUserRangoIdChange={setNewUserRangoId}
+                onNewNombreChange={setNewNombre}
+                onNewApellidoChange={setNewApellido}
+                onNewUsernameChange={setNewUsername}
+                onNewPasswordChange={setNewPassword}
+                onNewPasswordConfirmChange={setNewPasswordConfirm}
+                onNewMailReferenciaChange={setNewMailReferencia}
+                onNewRoleChange={setNewRole}
+                onCreateUsuario={(event) => void createUsuario(event)}
+                onEditUsuario={(usuario) => void editUsuario(usuario)}
+                onChangeUserRole={(usuario) => void changeUserRole(usuario)}
+                onChangeUserPassword={(usuario) => void changeUserPassword(usuario)}
+                onConfirmUserEmail={(usuario) => void confirmUserEmail(usuario)}
+                onToggleUserActive={(usuario) => void toggleUserActive(usuario)}
+                onDeleteUsuario={(usuario) => void deleteUsuario(usuario)}
+                onFirmaConfigDraftChange={(key, value) =>
+                  setFirmaConfigDraft((prev) => ({ ...prev, [key]: value }))
+                }
+                onSaveFirmaConfig={(event) => void saveFirmaConfig(event)}
+                onAuditFilterChange={setAuditFilter}
+                onAuditUserFilterChange={setAuditUserFilter}
+                onAuditPageChange={setAuditPage}
+                onAuditPageSizeChange={setAuditPageSize}
+                onNavigateView={(view) => setActiveView(view)}
+                roleLabel={roleLabel}
+                roleDescription={roleDescription}
+                roleScope={roleScope}
+                rangoLabel={rangoLabel}
+                auditActionLabel={auditActionLabel}
+                auditEntityLabel={auditEntityLabel}
+                renderAuditDetalle={renderAuditDetalle}
+                papelera={{
+                  records: papeleraRecords,
+                  loading: papeleraLoading,
+                  restore: restorePapelera,
+                  removePermanent: removePapeleraPermanent,
+                }}
+                reloadCurrentViewData={reloadCurrentViewData}
+              />
+            ) : null}
 
-        <div
-          className={
-            activeView === "personal"
-              ? "mb-3 flex flex-col gap-2 empty:hidden xl:flex-row"
-              : undefined
-          }
-        >
-          {currentUser && isAdminRole(currentUser.rol) ? (
-            <div
-              className={`relative ${activeView === "personal" ? "empty:hidden xl:flex-1" : ""} ${
-                activeView === "dashboard" ? "mt-6 px-6" : ""
-              }`}
-            >
-              <AdminPushNotifications compact={activeView === "personal"} />
-            </div>
-          ) : null}
-          {activeView !== "dashboard" ? (
-            <AppInstallCard compact={activeView === "personal"} />
-          ) : null}
-        </div>
-
-        <div>
-          {activeView === "dashboard" ? (
-            <OperationalDashboardView
-              canWrite={canWrite}
-              isAdmin={isAdmin}
-              onNavigateView={(view) => handleSelectMainView(view)}
-              onOpenEntrega={() => openMassRegistro("ENTREGA")}
-              onOpenAsignacion={() => handleSelectMainView("asignacion_recinto_nueva")}
-              onOpenPrestamo={() => handleSelectMainView("prestamos_registrar")}
-            />
-          ) : null}
-
-          {inReminderConfigView ? (
-            <RecordatoriosConfigView
-              tasks={recordatorios.tasks}
-              config={recordatorios.config}
-              isAdmin={isAdmin}
-              currentUserId={currentUser?.usuarioId ?? null}
-              userOptions={usuarios.filter((usuario) => usuario.accountType === "SISTEMA")}
-              loading={recordatorios.loading}
-              saving={recordatorios.saving}
-              error={recordatorios.error}
-              onCreateTask={recordatorios.create}
-              onUpdateTask={recordatorios.update}
-              onDeleteTask={recordatorios.remove}
-              onToggleWidget={recordatorios.updateConfig}
-              soldadoVariant={recordatorios.soldadoWidgetVariant}
-              onToggleSoldadoVariant={recordatorios.toggleSoldadoWidgetVariant}
-              onReload={recordatorios.load}
-            />
-          ) : null}
-
-          {activeView === "equipos_unificar" ? (
-            <EquiposUnificarView
-              canWrite={canWrite}
-              equipos={equipos}
-              mergeEquipoOrigenId={mergeEquipoOrigenId}
-              mergeEquipoDestinoId={mergeEquipoDestinoId}
-              onMergeEquipoOrigenIdChange={handleMergeEquipoOrigenChange}
-              onMergeEquipoDestinoIdChange={handleMergeEquipoDestinoChange}
-              onMergeEquipos={mergeEquipos}
-            />
-          ) : null}
-
-          {inCatalogView || (isAdmin && inAdminConfigView) ? (
-            <ConfigViews
-              activeView={
-                activeView as
-                  | "grados"
-                  | "baterias"
-                  | "articulos"
-                  | "equipos"
-                  | "tipos_equipo"
-                  | "firmas"
-                  | "usuarios"
-                  | "auditoria"
-                  | "papelera"
-              }
-              isAdmin={isAdmin}
-              canWrite={canWrite}
+            <HomeViewRouter
+              {...permissions}
+              onRectifyRegistro={fetchAndRectifyRegistro}
+              activeView={activeView}
+              ciPlaceholder={ciPlaceholder}
+              newPersonal={newPersonal}
+              duplicatePersonal={duplicatePersonal}
+              ciHasError={ciHasError}
+              ciLooksValid={ciLooksValid}
+              ciAlreadyExists={ciAlreadyExists}
+              canRegisterPersonal={canRegisterPersonal}
+              requiredPersonalCompleted={requiredPersonalCompleted}
+              requiredPersonalFields={requiredPersonalFields}
+              canSubmitPersonal={canSubmitPersonal}
+              creatingPersonal={creatingPersonal}
               rangos={rangosConfigView}
+              baterias={baterias}
+              equiposActivos={equiposActivos}
+              tallaOptionsByKey={tallaOptionsByKey}
+              maxFechaIngreso={maxFechaIngreso}
+              newPersonalMovimientos={newPersonalMovimientos}
+              newPersonalMovimientoDraft={newPersonalMovimientoDraft}
+              newPersonalMovimientoEditIndex={newPersonalMovimientoEditIndex}
+              setActiveView={setActiveView}
+              createPersonal={createPersonal}
+              updateNewPersonalField={updateNewPersonalField}
+              openNewPersonalMovimientoModal={openNewPersonalMovimientoModal}
+              closeNewPersonalMovimientoModal={closeNewPersonalMovimientoModal}
+              saveNewPersonalMovimientoFromModal={saveNewPersonalMovimientoFromModal}
+              editNewPersonalMovimiento={editNewPersonalMovimiento}
+              removeNewPersonalMovimiento={removeNewPersonalMovimiento}
+              updateNewPersonalMovimientoDraft={updateNewPersonalMovimientoDraft}
+              updateNewPersonalMovimientoDraftItem={updateNewPersonalMovimientoDraftItem}
+              addNewPersonalMovimientoDraftItem={addNewPersonalMovimientoDraftItem}
+              removeNewPersonalMovimientoDraftItem={removeNewPersonalMovimientoDraftItem}
+              editingOficialSuboficialCi={editingOficialSuboficialCi}
+              newOficialSuboficial={newOficialSuboficial}
+              duplicateOficialSuboficialLabel={duplicateOficialSuboficialLabel}
+              oficialSuboficialCiLooksValid={oficialSuboficialCiLooksValid}
+              oficialSuboficialCiAlreadyExists={oficialSuboficialCiAlreadyExists}
+              canRegisterOficialSuboficial={canRegisterOficialSuboficial}
+              oficialSuboficialRequiredCompleted={oficialSuboficialRequiredCompleted}
+              oficialSuboficialRequiredFields={oficialSuboficialRequiredFields}
+              canSubmitOficialSuboficial={canSubmitOficialSuboficial}
+              creatingOficialSuboficial={creatingOficialSuboficial}
+              rangosOficialSuboficialDisponibles={rangosOficialSuboficialDisponibles}
+              cancelOficialSuboficialForm={cancelOficialSuboficialForm}
+              createOficialSuboficial={createOficialSuboficial}
+              updateNewOficialSuboficialField={updateNewOficialSuboficialField}
+              tiposEquipo={tiposEquipoOptions}
+              newEquipo={newEquipo}
+              loading={loading}
+              creatingEquipo={creatingEquipo}
+              creatingArticulo={creatingArticulo}
+              createEquipo={createEquipo}
+              setNewEquipo={setNewEquipo}
+              newArticuloNombre={newArticuloNombre}
+              newArticuloTipo={newArticuloTipo}
+              createArticulo={createArticulo}
+              setNewArticuloNombre={setNewArticuloNombre}
+              setNewArticuloTipo={setNewArticuloTipo}
+              articulos={articulos}
+              articuloStockIngresoId={articuloStockIngresoId}
+              articuloStockIngresoCantidad={articuloStockIngresoCantidad}
+              articuloStockIngresoComentarios={articuloStockIngresoComentarios}
+              articuloStockIngresoSaving={articuloStockIngresoSaving}
+              submitArticuloStockIngreso={submitArticuloStockIngreso}
+              setArticuloStockIngresoId={setArticuloStockIngresoId}
+              setArticuloStockIngresoCantidad={setArticuloStockIngresoCantidad}
+              setArticuloStockIngresoComentarios={setArticuloStockIngresoComentarios}
+              articuloEntregaPersonalCi={articuloEntregaPersonalCi}
+              articuloEntregaPersonalOrdenanteCi={articuloEntregaPersonalOrdenanteCi}
+              articuloEntregaPersonalFecha={articuloEntregaPersonalFecha}
+              articuloEntregaPersonalComentarios={articuloEntregaPersonalComentarios}
+              articuloEntregaPersonalItems={articuloEntregaPersonalItems}
+              articuloEntregaPersonalSaving={articuloEntregaPersonalSaving}
+              submitArticuloEntregaPersonal={submitArticuloEntregaPersonal}
+              setArticuloEntregaPersonalCi={setArticuloEntregaPersonalCi}
+              setArticuloEntregaPersonalOrdenanteCi={setArticuloEntregaPersonalOrdenanteCi}
+              setArticuloEntregaPersonalFecha={setArticuloEntregaPersonalFecha}
+              setArticuloEntregaPersonalComentarios={setArticuloEntregaPersonalComentarios}
+              updateArticuloEntregaPersonalItem={updateArticuloEntregaPersonalItem}
+              addArticuloEntregaPersonalItem={addArticuloEntregaPersonalItem}
+              removeArticuloEntregaPersonalItem={removeArticuloEntregaPersonalItem}
+              newBateria={newBateria}
+              newBateriaOrden={newBateriaOrden}
+              createBateria={createBateria}
+              setNewBateria={setNewBateria}
+              setNewBateriaOrden={setNewBateriaOrden}
               newRangoAbreviacion={newRangoAbreviacion}
               newRangoNombreCompleto={newRangoNombreCompleto}
               newRangoOrden={newRangoOrden}
-              editRangoId={editRangoId}
-              editRangoAbreviacion={editRangoAbreviacion}
-              editRangoNombreCompleto={editRangoNombreCompleto}
-              editRangoOrden={editRangoOrden}
-              baterias={baterias}
-              newBateria={newBateria}
-              newBateriaOrden={newBateriaOrden}
-              editBateriaId={editBateriaId}
-              editBateriaNombre={editBateriaNombre}
-              editBateriaOrden={editBateriaOrden}
-              articulos={articulos}
-              editArticuloId={editArticuloId}
-              editArticuloNombre={editArticuloNombre}
-              editArticuloTipo={editArticuloTipo}
-              tiposEquipo={tiposEquipoOptions}
-              newTipoEquipoNombre={newTipoEquipoNombre}
-              newTipoEquipoOrden={newTipoEquipoOrden}
-              editTipoEquipoId={editTipoEquipoId}
-              editTipoEquipoNombre={editTipoEquipoNombre}
-              editTipoEquipoOrden={editTipoEquipoOrden}
-              equipos={equiposOrdenados}
-              newEquipo={newEquipo}
-              editEquipoId={editEquipoId}
-              editEquipo={editEquipo}
-              equiposInactivos={equiposInactivos}
-              equiposInactivosEnPantalla={equiposInactivosEnPantalla}
-              equiposActivosEnPantalla={equiposActivosEnPantalla}
-              hasEquipoOrderDraftChanges={hasEquipoOrderDraftChanges}
-              hasEquipoInactivoOrderDraftChanges={hasEquipoInactivoOrderDraftChanges}
-              mergeEquipoOrigenId={mergeEquipoOrigenId}
-              mergeEquipoDestinoId={mergeEquipoDestinoId}
-              usuarios={usuarios}
+              createRango={createRango}
+              setNewRangoAbreviacion={setNewRangoAbreviacion}
+              setNewRangoNombreCompleto={setNewRangoNombreCompleto}
+              setNewRangoOrden={setNewRangoOrden}
               newUserRangoId={newUserRangoId}
-              userRangoOptions={rangosConfigView}
+              rangosConfigView={rangosConfigView}
               newNombre={newNombre}
               newApellido={newApellido}
               newUsername={newUsername}
@@ -6924,436 +6675,202 @@ export default function Home() {
               newPasswordConfirm={newPasswordConfirm}
               newMailReferencia={newMailReferencia}
               newRole={newRole}
-              firmaConfig={firmaConfig}
-              firmaConfigDraft={firmaConfigDraft}
-              firmaConfigLoading={firmaConfigLoading}
-              firmaConfigSaving={firmaConfigSaving}
-              firmaConfigError={firmaConfigError}
-              auditFilter={auditFilter}
-              auditUserFilter={auditUserFilter}
-              auditUserOptions={auditUserOptions}
-              auditPage={auditPage}
-              auditPageSize={auditPageSize}
-              auditoriaFiltradaPaginada={auditoriaFiltradaPaginada}
-              auditoriaFiltrada={auditoriaFiltrada}
-              onNewRangoAbreviacionChange={setNewRangoAbreviacion}
-              onNewRangoNombreCompletoChange={setNewRangoNombreCompleto}
-              onNewRangoOrdenChange={setNewRangoOrden}
-              onEditRangoIdChange={setEditRangoId}
-              onEditRangoAbreviacionChange={setEditRangoAbreviacion}
-              onEditRangoNombreCompletoChange={setEditRangoNombreCompleto}
-              onEditRangoOrdenChange={setEditRangoOrden}
-              onCreateRango={() => void createRango()}
-              onUpdateRango={(rangoId) => void updateRango(rangoId)}
-              onDeleteRango={(rangoId) => void deleteRango(rangoId)}
-              onNewBateriaChange={setNewBateria}
-              onNewBateriaOrdenChange={setNewBateriaOrden}
-              onEditBateriaIdChange={setEditBateriaId}
-              onEditBateriaNombreChange={setEditBateriaNombre}
-              onEditBateriaOrdenChange={setEditBateriaOrden}
-              onCreateBateria={() => void createBateria()}
-              onUpdateBateria={(bateriaId) => void updateBateria(bateriaId)}
-              onDeleteBateria={(bateriaId) => void deleteBateria(bateriaId)}
-              onEditArticuloIdChange={setEditArticuloId}
-              onEditArticuloNombreChange={setEditArticuloNombre}
-              onEditArticuloTipoChange={setEditArticuloTipo}
-              onUpdateArticulo={(articuloId) => void updateArticulo(articuloId)}
-              onDeleteArticulo={(articuloId) => void deleteArticulo(articuloId)}
-              onNewTipoEquipoNombreChange={setNewTipoEquipoNombre}
-              onNewTipoEquipoOrdenChange={setNewTipoEquipoOrden}
-              onEditTipoEquipoIdChange={setEditTipoEquipoId}
-              onEditTipoEquipoNombreChange={setEditTipoEquipoNombre}
-              onEditTipoEquipoOrdenChange={setEditTipoEquipoOrden}
-              onCreateTipoEquipo={() => void createTipoEquipo()}
-              onUpdateTipoEquipo={(tipoEquipoId) => void updateTipoEquipo(tipoEquipoId)}
-              onDeleteTipoEquipo={(tipoEquipoId) => void deleteTipoEquipo(tipoEquipoId)}
-              onSumarStock={(articuloId) => {
-                setArticuloStockIngresoId(String(articuloId));
-                setActiveView("articulo_stock_ingreso");
-              }}
-              onEntregarArticulo={(articuloId) => {
-                setArticuloEntregaPersonalItems([
-                  { articuloId: String(articuloId), cantidad: "1" },
-                ]);
-                setActiveView("articulo_entrega_personal");
-              }}
-              onNewEquipoChange={(value, key) =>
-                setNewEquipo((prev) => ({ ...prev, [key]: value }))
-              }
-              onEditEquipoIdChange={setEditEquipoId}
-              onEditEquipoChange={(value, key) =>
-                setEditEquipo((prev) => ({ ...prev, [key]: value }))
-              }
-              onCreateEquipo={(event) => void createEquipo(event)}
-              onUpdateEquipo={(equipoId) => void updateEquipo(equipoId)}
-              onToggleEquipoActivo={(equipo) => void toggleEquipoActivo(equipo)}
-              onDeleteEquipo={(equipoId) => void deleteEquipo(equipoId)}
-              onMergeEquipoOrigenIdChange={handleMergeEquipoOrigenChange}
-              onMergeEquipoDestinoIdChange={handleMergeEquipoDestinoChange}
-              onMergeEquipos={mergeEquipos}
-              onSaveEquipoOrder={() => {
-                if (!equipoOrderDraftIds) return;
-                void saveActiveEquiposOrder(equipoOrderDraftIds);
-              }}
-              onResetEquipoOrderDraft={() => setEquipoOrderDraftIds(null)}
-              onSaveEquipoInactivoOrder={() => {
-                if (!equipoInactivoOrderDraftIds) return;
-                void saveInactivoEquiposOrder(equipoInactivoOrderDraftIds);
-              }}
-              onResetEquipoInactivoOrderDraft={() => setEquipoInactivoOrderDraftIds(null)}
-              renderEquipoCard={renderEquipoCard}
-              onNewUserRangoIdChange={setNewUserRangoId}
-              onNewNombreChange={setNewNombre}
-              onNewApellidoChange={setNewApellido}
-              onNewUsernameChange={setNewUsername}
-              onNewPasswordChange={setNewPassword}
-              onNewPasswordConfirmChange={setNewPasswordConfirm}
-              onNewMailReferenciaChange={setNewMailReferencia}
-              onNewRoleChange={setNewRole}
-              onCreateUsuario={(event) => void createUsuario(event)}
-              onEditUsuario={(usuario) => void editUsuario(usuario)}
-              onChangeUserRole={(usuario) => void changeUserRole(usuario)}
-              onChangeUserPassword={(usuario) => void changeUserPassword(usuario)}
-              onConfirmUserEmail={(usuario) => void confirmUserEmail(usuario)}
-              onToggleUserActive={(usuario) => void toggleUserActive(usuario)}
-              onDeleteUsuario={(usuario) => void deleteUsuario(usuario)}
-              onFirmaConfigDraftChange={(key, value) =>
-                setFirmaConfigDraft((prev) => ({ ...prev, [key]: value }))
-              }
-              onSaveFirmaConfig={(event) => void saveFirmaConfig(event)}
-              onAuditFilterChange={setAuditFilter}
-              onAuditUserFilterChange={setAuditUserFilter}
-              onAuditPageChange={setAuditPage}
-              onAuditPageSizeChange={setAuditPageSize}
-              onNavigateView={(view) => setActiveView(view)}
+              createUsuario={createUsuario}
+              setNewUserRangoId={setNewUserRangoId}
+              setNewNombre={setNewNombre}
+              setNewApellido={setNewApellido}
+              setNewUsername={setNewUsername}
+              setNewPassword={setNewPassword}
+              setNewPasswordConfirm={setNewPasswordConfirm}
+              setNewMailReferencia={setNewMailReferencia}
+              setNewRole={setNewRole}
               roleLabel={roleLabel}
               roleDescription={roleDescription}
               roleScope={roleScope}
-              rangoLabel={rangoLabel}
-              auditActionLabel={auditActionLabel}
-              auditEntityLabel={auditEntityLabel}
-              renderAuditDetalle={renderAuditDetalle}
-              papelera={{
-                records: papeleraRecords,
-                loading: papeleraLoading,
-                restore: restorePapelera,
-                removePermanent: removePapeleraPermanent,
-              }}
+              personal={personal}
+              personalFiltrado={personalFiltrado}
+              personalFiltradoPaginado={personalFiltradoPaginado}
+              searchCedula={searchCedula}
+              searchApellidos={searchApellidos}
+              searchNombres={searchNombres}
+              bateriaFilter={bateriaFilter}
+              hasPersonalFilters={hasPersonalFilters}
+              personalPage={personalPage}
+              personalPageSize={personalPageSize}
+              expandedTallasByCi={expandedTallasByCi}
+              editPersonalCi={editPersonalCi}
+              editPersonal={editPersonal}
+              setSearchCedula={setSearchCedula}
+              setSearchApellidos={setSearchApellidos}
+              setSearchNombres={setSearchNombres}
+              setBateriaFilter={setBateriaFilter}
+              setPersonalPage={setPersonalPage}
+              setPersonalPageSize={setPersonalPageSize}
+              printAllDeliverySheets={printAllDeliverySheets}
+              emailAllDeliverySheets={emailAllDeliverySheets}
+              cancelBulkDeliveryEmailJob={cancelBulkDeliveryEmailJob}
+              bulkDeliveryEmailBusy={bulkDeliveryEmailBusy}
+              bulkDeliveryEmailDisabledReason={bulkDeliveryEmailDisabledReason}
+              printPersonnelByBattery={printPersonnelByBattery}
+              openMassRegistro={openMassRegistro}
+              openRecintoRegistro={openRecintoRegistro}
+              toggleTallas={toggleTallas}
+              deletePersonal={deletePersonal}
+              openRegistro={openRegistro}
+              deleteRecintoRegistro={deleteRecintoRegistro}
+              openPersonalObservacion={openPersonalObservacion}
+              openRegistroViewer={openRegistroViewer}
+              openPersonaProfileFromPersonal={openPersonaProfileFromPersonal}
+              setFichaViewingCi={setFichaViewingCi}
+              startEditPersonal={startEditPersonal}
+              setEditPersonalCi={setEditPersonalCi}
+              setEditPersonal={setEditPersonal}
+              updatePersonal={updatePersonal}
+              canPromoteEditPersonalToSuboficial={canPromoteEditPersonalToSuboficial}
+              promotingSubalternoCi={promotingSubalternoCi}
+              promoteSargentoToSuboficial={promoteSargentoToSuboficial}
+              openAscensoDeliverySheet={openAscensoDeliverySheet}
+              oficialesSuboficiales={oficialesSuboficiales}
+              startEditOficialSuboficial={startEditOficialSuboficial}
+              openOficialSuboficialCreate={openOficialSuboficialCreate}
+              openPersonaProfileFromOficialSuboficial={openPersonaProfileFromOficialSuboficial}
               reloadCurrentViewData={reloadCurrentViewData}
+              hojaMatrixData={hojaMatrixData}
+              hojaMatrixLoading={hojaMatrixLoading}
+              hojaMatrixError={hojaMatrixError}
+              loadHojaMatrix={loadHojaMatrix}
+              equipoResumenData={equipoResumenData}
+              equipoResumenLoading={equipoResumenLoading}
+              equipoResumenError={equipoResumenError}
+              loadEquipoResumen={loadEquipoResumen}
+              stockData={stockData}
+              stockLoading={stockLoading}
+              stockError={stockError}
+              equiposOrdenados={equiposOrdenados}
+              stockDraft={stockDraft}
+              stockSaving={stockSaving}
+              setStockDraft={setStockDraft}
+              updateStockDraftItem={updateStockDraftItem}
+              addStockDraftItem={addStockDraftItem}
+              removeStockDraftItem={removeStockDraftItem}
+              saveStockOperation={saveStockOperation}
+              prestamoDraft={prestamoDraft}
+              prestamoSaving={prestamoSaving}
+              returningPrestamoId={returningPrestamoId}
+              setPrestamoDraft={setPrestamoDraft}
+              updatePrestamoDraftItem={updatePrestamoDraftItem}
+              addPrestamoDraftItem={addPrestamoDraftItem}
+              removePrestamoDraftItem={removePrestamoDraftItem}
+              savePrestamo={savePrestamo}
+              returnPrestamo={returnPrestamo}
+              reloadActiveStockData={reloadActiveStockData}
+              editingPrestamoId={editingPrestamoId}
+              editPrestamo={editPrestamo}
+              deletePrestamo={deletePrestamo}
+              openPersonaProfileByCi={openPersonaProfileByCi}
+              inEtiquetadoView={inEtiquetadoView}
+              activeEtiquetadoSection={activeEtiquetadoSection}
+              etiquetadoData={etiquetadoData}
+              etiquetadoLoading={etiquetadoLoading}
+              etiquetadoError={etiquetadoError}
+              reloadEtiquetadoData={reloadEtiquetadoData}
+              createEtiquetadoItem={createEtiquetadoItem}
+              createEtiquetadoEstanteria={createEtiquetadoEstanteria}
+              deleteEtiquetadoEstanteria={deleteEtiquetadoEstanteria}
+              createEtiquetadoCodigoSIE={createEtiquetadoCodigoSIE}
+              updateEtiquetadoCodigoSIE={updateEtiquetadoCodigoSIE}
+              deleteEtiquetadoCodigoSIE={deleteEtiquetadoCodigoSIE}
+              createEtiquetadoCaja={createEtiquetadoCaja}
+              deleteEtiquetadoCaja={deleteEtiquetadoCaja}
+              printEtiquetaCaja={printEtiquetaCaja}
+              printListadoCajas={printListadoCajas}
+              printTodasEtiquetas={printTodasEtiquetas}
+              EMPTY_PERSONAL_FORM={EMPTY_PERSONAL_FORM}
             />
-          ) : null}
 
-          <HomeViewRouter
-            onRectifyRegistro={fetchAndRectifyRegistro}
-            activeView={activeView}
-            ciPlaceholder={ciPlaceholder}
-            newPersonal={newPersonal}
-            duplicatePersonal={duplicatePersonal}
-            ciHasError={ciHasError}
-            ciLooksValid={ciLooksValid}
-            ciAlreadyExists={ciAlreadyExists}
-            canRegisterPersonal={canRegisterPersonal}
-            requiredPersonalCompleted={requiredPersonalCompleted}
-            requiredPersonalFields={requiredPersonalFields}
-            canSubmitPersonal={canSubmitPersonal}
-            creatingPersonal={creatingPersonal}
-            rangos={rangosConfigView}
-            baterias={baterias}
-            equiposActivos={equiposActivos}
-            tallaOptionsByKey={tallaOptionsByKey}
-            maxFechaIngreso={maxFechaIngreso}
-            newPersonalMovimientos={newPersonalMovimientos}
-            newPersonalMovimientoDraft={newPersonalMovimientoDraft}
-            newPersonalMovimientoEditIndex={newPersonalMovimientoEditIndex}
-            setActiveView={setActiveView}
-            createPersonal={createPersonal}
-            updateNewPersonalField={updateNewPersonalField}
-            openNewPersonalMovimientoModal={openNewPersonalMovimientoModal}
-            closeNewPersonalMovimientoModal={closeNewPersonalMovimientoModal}
-            saveNewPersonalMovimientoFromModal={saveNewPersonalMovimientoFromModal}
-            editNewPersonalMovimiento={editNewPersonalMovimiento}
-            removeNewPersonalMovimiento={removeNewPersonalMovimiento}
-            updateNewPersonalMovimientoDraft={updateNewPersonalMovimientoDraft}
-            updateNewPersonalMovimientoDraftItem={updateNewPersonalMovimientoDraftItem}
-            addNewPersonalMovimientoDraftItem={addNewPersonalMovimientoDraftItem}
-            removeNewPersonalMovimientoDraftItem={removeNewPersonalMovimientoDraftItem}
-            editingOficialSuboficialCi={editingOficialSuboficialCi}
-            newOficialSuboficial={newOficialSuboficial}
-            duplicateOficialSuboficialLabel={duplicateOficialSuboficialLabel}
-            oficialSuboficialCiLooksValid={oficialSuboficialCiLooksValid}
-            oficialSuboficialCiAlreadyExists={oficialSuboficialCiAlreadyExists}
-            canRegisterOficialSuboficial={canRegisterOficialSuboficial}
-            oficialSuboficialRequiredCompleted={oficialSuboficialRequiredCompleted}
-            oficialSuboficialRequiredFields={oficialSuboficialRequiredFields}
-            canSubmitOficialSuboficial={canSubmitOficialSuboficial}
-            creatingOficialSuboficial={creatingOficialSuboficial}
-            rangosOficialSuboficialDisponibles={rangosOficialSuboficialDisponibles}
-            cancelOficialSuboficialForm={cancelOficialSuboficialForm}
-            createOficialSuboficial={createOficialSuboficial}
-            updateNewOficialSuboficialField={updateNewOficialSuboficialField}
-            tiposEquipo={tiposEquipoOptions}
-            newEquipo={newEquipo}
-            loading={loading}
-            creatingEquipo={creatingEquipo}
-            creatingArticulo={creatingArticulo}
-            createEquipo={createEquipo}
-            setNewEquipo={setNewEquipo}
-            newArticuloNombre={newArticuloNombre}
-            newArticuloTipo={newArticuloTipo}
-            createArticulo={createArticulo}
-            setNewArticuloNombre={setNewArticuloNombre}
-            setNewArticuloTipo={setNewArticuloTipo}
-            articulos={articulos}
-            articuloStockIngresoId={articuloStockIngresoId}
-            articuloStockIngresoCantidad={articuloStockIngresoCantidad}
-            articuloStockIngresoComentarios={articuloStockIngresoComentarios}
-            articuloStockIngresoSaving={articuloStockIngresoSaving}
-            submitArticuloStockIngreso={submitArticuloStockIngreso}
-            setArticuloStockIngresoId={setArticuloStockIngresoId}
-            setArticuloStockIngresoCantidad={setArticuloStockIngresoCantidad}
-            setArticuloStockIngresoComentarios={setArticuloStockIngresoComentarios}
-            articuloEntregaPersonalCi={articuloEntregaPersonalCi}
-            articuloEntregaPersonalOrdenanteCi={articuloEntregaPersonalOrdenanteCi}
-            articuloEntregaPersonalFecha={articuloEntregaPersonalFecha}
-            articuloEntregaPersonalComentarios={articuloEntregaPersonalComentarios}
-            articuloEntregaPersonalItems={articuloEntregaPersonalItems}
-            articuloEntregaPersonalSaving={articuloEntregaPersonalSaving}
-            submitArticuloEntregaPersonal={submitArticuloEntregaPersonal}
-            setArticuloEntregaPersonalCi={setArticuloEntregaPersonalCi}
-            setArticuloEntregaPersonalOrdenanteCi={setArticuloEntregaPersonalOrdenanteCi}
-            setArticuloEntregaPersonalFecha={setArticuloEntregaPersonalFecha}
-            setArticuloEntregaPersonalComentarios={setArticuloEntregaPersonalComentarios}
-            updateArticuloEntregaPersonalItem={updateArticuloEntregaPersonalItem}
-            addArticuloEntregaPersonalItem={addArticuloEntregaPersonalItem}
-            removeArticuloEntregaPersonalItem={removeArticuloEntregaPersonalItem}
-            newBateria={newBateria}
-            newBateriaOrden={newBateriaOrden}
-            createBateria={createBateria}
-            setNewBateria={setNewBateria}
-            setNewBateriaOrden={setNewBateriaOrden}
-            newRangoAbreviacion={newRangoAbreviacion}
-            newRangoNombreCompleto={newRangoNombreCompleto}
-            newRangoOrden={newRangoOrden}
-            createRango={createRango}
-            setNewRangoAbreviacion={setNewRangoAbreviacion}
-            setNewRangoNombreCompleto={setNewRangoNombreCompleto}
-            setNewRangoOrden={setNewRangoOrden}
-            isAdmin={isAdmin}
-            newUserRangoId={newUserRangoId}
-            rangosConfigView={rangosConfigView}
-            newNombre={newNombre}
-            newApellido={newApellido}
-            newUsername={newUsername}
-            newPassword={newPassword}
-            newPasswordConfirm={newPasswordConfirm}
-            newMailReferencia={newMailReferencia}
-            newRole={newRole}
-            createUsuario={createUsuario}
-            setNewUserRangoId={setNewUserRangoId}
-            setNewNombre={setNewNombre}
-            setNewApellido={setNewApellido}
-            setNewUsername={setNewUsername}
-            setNewPassword={setNewPassword}
-            setNewPasswordConfirm={setNewPasswordConfirm}
-            setNewMailReferencia={setNewMailReferencia}
-            setNewRole={setNewRole}
-            roleLabel={roleLabel}
-            roleDescription={roleDescription}
-            roleScope={roleScope}
-            personal={personal}
-            personalFiltrado={personalFiltrado}
-            personalFiltradoPaginado={personalFiltradoPaginado}
-            canWrite={canWrite}
-            searchCedula={searchCedula}
-            searchApellidos={searchApellidos}
-            searchNombres={searchNombres}
-            bateriaFilter={bateriaFilter}
-            hasPersonalFilters={hasPersonalFilters}
-            personalPage={personalPage}
-            personalPageSize={personalPageSize}
-            expandedTallasByCi={expandedTallasByCi}
-            editPersonalCi={editPersonalCi}
-            editPersonal={editPersonal}
-            setSearchCedula={setSearchCedula}
-            setSearchApellidos={setSearchApellidos}
-            setSearchNombres={setSearchNombres}
-            setBateriaFilter={setBateriaFilter}
-            setPersonalPage={setPersonalPage}
-            setPersonalPageSize={setPersonalPageSize}
-            printAllDeliverySheets={printAllDeliverySheets}
-            emailAllDeliverySheets={emailAllDeliverySheets}
-            cancelBulkDeliveryEmailJob={cancelBulkDeliveryEmailJob}
-            bulkDeliveryEmailBusy={bulkDeliveryEmailBusy}
-            bulkDeliveryEmailDisabledReason={bulkDeliveryEmailDisabledReason}
-            printPersonnelByBattery={printPersonnelByBattery}
-            openMassRegistro={openMassRegistro}
-            openRecintoRegistro={openRecintoRegistro}
-            toggleTallas={toggleTallas}
-            deletePersonal={deletePersonal}
-            openRegistro={openRegistro}
-            deleteRecintoRegistro={deleteRecintoRegistro}
-            openPersonalObservacion={openPersonalObservacion}
-            openRegistroViewer={openRegistroViewer}
-            openPersonaProfileFromPersonal={openPersonaProfileFromPersonal}
-            setFichaViewingCi={setFichaViewingCi}
-            startEditPersonal={startEditPersonal}
-            setEditPersonalCi={setEditPersonalCi}
-            setEditPersonal={setEditPersonal}
-            updatePersonal={updatePersonal}
-            canPromoteEditPersonalToSuboficial={canPromoteEditPersonalToSuboficial}
-            promotingSubalternoCi={promotingSubalternoCi}
-            promoteSargentoToSuboficial={promoteSargentoToSuboficial}
-            openAscensoDeliverySheet={openAscensoDeliverySheet}
-            oficialesSuboficiales={oficialesSuboficiales}
-            startEditOficialSuboficial={startEditOficialSuboficial}
-            openOficialSuboficialCreate={openOficialSuboficialCreate}
-            openPersonaProfileFromOficialSuboficial={openPersonaProfileFromOficialSuboficial}
-            reloadCurrentViewData={reloadCurrentViewData}
-            hojaMatrixData={hojaMatrixData}
-            hojaMatrixLoading={hojaMatrixLoading}
-            hojaMatrixError={hojaMatrixError}
-            loadHojaMatrix={loadHojaMatrix}
-            equipoResumenData={equipoResumenData}
-            equipoResumenLoading={equipoResumenLoading}
-            equipoResumenError={equipoResumenError}
-            loadEquipoResumen={loadEquipoResumen}
-            stockData={stockData}
-            stockLoading={stockLoading}
-            stockError={stockError}
-            equiposOrdenados={equiposOrdenados}
-            stockDraft={stockDraft}
-            stockSaving={stockSaving}
-            setStockDraft={setStockDraft}
-            updateStockDraftItem={updateStockDraftItem}
-            addStockDraftItem={addStockDraftItem}
-            removeStockDraftItem={removeStockDraftItem}
-            saveStockOperation={saveStockOperation}
-            prestamoDraft={prestamoDraft}
-            prestamoSaving={prestamoSaving}
-            returningPrestamoId={returningPrestamoId}
-            setPrestamoDraft={setPrestamoDraft}
-            updatePrestamoDraftItem={updatePrestamoDraftItem}
-            addPrestamoDraftItem={addPrestamoDraftItem}
-            removePrestamoDraftItem={removePrestamoDraftItem}
-            savePrestamo={savePrestamo}
-            returnPrestamo={returnPrestamo}
-            reloadActiveStockData={reloadActiveStockData}
-            editingPrestamoId={editingPrestamoId}
-            editPrestamo={editPrestamo}
-            deletePrestamo={deletePrestamo}
-            openPersonaProfileByCi={openPersonaProfileByCi}
-            inEtiquetadoView={inEtiquetadoView}
-            activeEtiquetadoSection={activeEtiquetadoSection}
-            etiquetadoData={etiquetadoData}
-            etiquetadoLoading={etiquetadoLoading}
-            etiquetadoError={etiquetadoError}
-            reloadEtiquetadoData={reloadEtiquetadoData}
-            createEtiquetadoItem={createEtiquetadoItem}
-            createEtiquetadoEstanteria={createEtiquetadoEstanteria}
-            deleteEtiquetadoEstanteria={deleteEtiquetadoEstanteria}
-            createEtiquetadoCodigoSIE={createEtiquetadoCodigoSIE}
-            updateEtiquetadoCodigoSIE={updateEtiquetadoCodigoSIE}
-            deleteEtiquetadoCodigoSIE={deleteEtiquetadoCodigoSIE}
-            createEtiquetadoCaja={createEtiquetadoCaja}
-            deleteEtiquetadoCaja={deleteEtiquetadoCaja}
-            printEtiquetaCaja={printEtiquetaCaja}
-            printListadoCajas={printListadoCajas}
-            printTodasEtiquetas={printTodasEtiquetas}
-            EMPTY_PERSONAL_FORM={EMPTY_PERSONAL_FORM}
-          />
-
-          <HomeOverlaysLayer
-            activeView={activeView}
-            mergeEquipoDialog={mergeEquipoDialog}
-            mergeEquipoSource={mergeEquipoSource}
-            mergeEquipoDialogTargetId={mergeEquipoDialogTargetId}
-            mergeEquipoTargetOptions={mergeEquipoTargetOptions}
-            mergeEquipoSaving={mergeEquipoSaving}
-            updateMergeEquipoDialogTarget={updateMergeEquipoDialogTarget}
-            closeMergeEquipoDialog={closeMergeEquipoDialog}
-            submitMergeEquipoDialog={submitMergeEquipoDialog}
-            showChangePassword={showChangePassword}
-            changeCurrentPassword={changeCurrentPassword}
-            changeNewPassword={changeNewPassword}
-            changeConfirmPassword={changeConfirmPassword}
-            changeLoading={changeLoading}
-            setChangeCurrentPassword={setChangeCurrentPassword}
-            setChangeNewPassword={setChangeNewPassword}
-            setChangeConfirmPassword={setChangeConfirmPassword}
-            setShowChangePassword={setShowChangePassword}
-            submitChangePassword={submitChangePassword}
-            userRoleDialog={userRoleDialog}
-            userRoleSaving={userRoleSaving}
-            setUserRoleDialog={setUserRoleDialog}
-            closeUserRoleDialog={closeUserRoleDialog}
-            submitUserRoleChange={submitUserRoleChange}
-            userPasswordDialog={userPasswordDialog}
-            userPasswordSaving={userPasswordSaving}
-            setUserPasswordDialog={setUserPasswordDialog}
-            closeUserPasswordDialog={closeUserPasswordDialog}
-            submitUserPasswordChange={submitUserPasswordChange}
-            usernameDialog={usernameDialog}
-            usernameSaving={usernameSaving}
-            rangosConfigView={rangosConfigView}
-            setUsernameDialog={setUsernameDialog}
-            closeUsernameDialog={closeUsernameDialog}
-            submitUsernameChange={submitUsernameChange}
-            confirmDialog={confirmDialog}
-            confirmDialogBusy={confirmDialogBusy}
-            closeConfirmDialog={closeConfirmDialog}
-            confirmDialogAccept={confirmDialogAccept}
-            registroViewer={registroViewer}
-            registroViewerRowsPaginados={registroViewerRowsPaginados}
-            registroViewerPage={registroViewerPage}
-            registroViewerPageSize={registroViewerPageSize}
-            canWrite={canWrite}
-            canDeleteRegistros={canDeleteRegistros}
-            rectifyRegistro={rectifyRegistro}
-            setRegistroViewerPage={setRegistroViewerPage}
-            setRegistroViewerPageSize={setRegistroViewerPageSize}
-            setRegistroViewer={setRegistroViewer}
-            registroDraft={registroDraft}
-            personaRegistro={personaRegistro}
-            personalFiltrado={personalOrdenado}
-            oficialesSuboficiales={oficialesSuboficiales}
-            equiposOrdenados={equiposOrdenados}
-            maxFechaIngreso={maxFechaIngreso}
-            registroSaving={registroSaving}
-            setRegistroDraft={setRegistroDraft}
-            toggleRegistroDestinatario={toggleRegistroDestinatario}
-            selectAllRegistroDestinatarios={selectAllRegistroDestinatarios}
-            clearRegistroDestinatarios={clearRegistroDestinatarios}
-            updateRegistroItem={updateRegistroItem}
-            addRegistroItem={addRegistroItem}
-            removeRegistroItem={removeRegistroItem}
-            deleteRegistro={deleteRegistro}
-            saveRegistro={saveRegistro}
-            personalObservacionDraft={personalObservacionDraft}
-            personalObservacionSaving={personalObservacionSaving}
-            setPersonalObservacionDraft={setPersonalObservacionDraft}
-            resetPersonalObservacionForm={resetPersonalObservacionForm}
-            editPersonalObservacion={editPersonalObservacion}
-            deletePersonalObservacion={deletePersonalObservacion}
-            savePersonalObservacion={savePersonalObservacion}
-            personaProfile={personaProfile}
-            closePersonaProfileView={closePersonaProfileView}
-            reloadPersonaProfile={reloadPersonaProfile}
-            printDeliverySheetFromProfile={printDeliverySheetFromProfile}
-            printPrestamosFromProfile={printPrestamosFromProfile}
-            onPrintMovementsSummary={printMovementsSummaryFromProfile}
-            fichaViewingCi={fichaViewingCi}
-            setActiveView={setActiveView}
-            recordatorioConfig={recordatorios.config}
-            recordatorioTasks={recordatorios.tasks}
-            recordatoriosLoading={recordatorios.loading}
-            recordatoriosSaving={recordatorios.saving}
-            currentUser={currentUser}
-            soldadoWidgetVariant={recordatorios.soldadoWidgetVariant}
-            createRecordatorioTask={recordatorios.create}
-            updateRecordatorioTask={recordatorios.update}
-            isAppGlobalBusy={isAppGlobalBusy}
-            appBusyLabel={appBusyLabel}
-          />
+            <HomeOverlaysLayer
+              activeView={activeView}
+              mergeEquipoDialog={mergeEquipoDialog}
+              mergeEquipoSource={mergeEquipoSource}
+              mergeEquipoDialogTargetId={mergeEquipoDialogTargetId}
+              mergeEquipoTargetOptions={mergeEquipoTargetOptions}
+              mergeEquipoSaving={mergeEquipoSaving}
+              updateMergeEquipoDialogTarget={updateMergeEquipoDialogTarget}
+              closeMergeEquipoDialog={closeMergeEquipoDialog}
+              submitMergeEquipoDialog={submitMergeEquipoDialog}
+              userRoleDialog={userRoleDialog}
+              userRoleSaving={userRoleSaving}
+              setUserRoleDialog={setUserRoleDialog}
+              closeUserRoleDialog={closeUserRoleDialog}
+              submitUserRoleChange={submitUserRoleChange}
+              userPasswordDialog={userPasswordDialog}
+              userPasswordSaving={userPasswordSaving}
+              setUserPasswordDialog={setUserPasswordDialog}
+              closeUserPasswordDialog={closeUserPasswordDialog}
+              submitUserPasswordChange={submitUserPasswordChange}
+              usernameDialog={usernameDialog}
+              usernameSaving={usernameSaving}
+              rangosConfigView={rangosConfigView}
+              setUsernameDialog={setUsernameDialog}
+              closeUsernameDialog={closeUsernameDialog}
+              submitUsernameChange={submitUsernameChange}
+              confirmDialog={confirmDialog}
+              confirmDialogBusy={confirmDialogBusy}
+              closeConfirmDialog={closeConfirmDialog}
+              confirmDialogAccept={confirmDialogAccept}
+              registroViewer={registroViewer}
+              registroViewerRowsPaginados={registroViewerRowsPaginados}
+              registroViewerPage={registroViewerPage}
+              registroViewerPageSize={registroViewerPageSize}
+              canWrite={canWrite}
+              canDeleteRegistros={canDeleteRegistros}
+              rectifyRegistro={rectifyRegistro}
+              setRegistroViewerPage={setRegistroViewerPage}
+              setRegistroViewerPageSize={setRegistroViewerPageSize}
+              setRegistroViewer={setRegistroViewer}
+              registroDraft={registroDraft}
+              personaRegistro={personaRegistro}
+              personalFiltrado={personalOrdenado}
+              oficialesSuboficiales={oficialesSuboficiales}
+              equiposOrdenados={equiposOrdenados}
+              maxFechaIngreso={maxFechaIngreso}
+              registroSaving={registroSaving}
+              setRegistroDraft={setRegistroDraft}
+              toggleRegistroDestinatario={toggleRegistroDestinatario}
+              selectAllRegistroDestinatarios={selectAllRegistroDestinatarios}
+              clearRegistroDestinatarios={clearRegistroDestinatarios}
+              updateRegistroItem={updateRegistroItem}
+              addRegistroItem={addRegistroItem}
+              removeRegistroItem={removeRegistroItem}
+              deleteRegistro={deleteRegistro}
+              saveRegistro={saveRegistro}
+              personalObservacionDraft={personalObservacionDraft}
+              personalObservacionSaving={personalObservacionSaving}
+              setPersonalObservacionDraft={setPersonalObservacionDraft}
+              resetPersonalObservacionForm={resetPersonalObservacionForm}
+              editPersonalObservacion={editPersonalObservacion}
+              deletePersonalObservacion={deletePersonalObservacion}
+              savePersonalObservacion={savePersonalObservacion}
+              personaProfile={personaProfile}
+              closePersonaProfileView={closePersonaProfileView}
+              reloadPersonaProfile={reloadPersonaProfile}
+              printDeliverySheetFromProfile={printDeliverySheetFromProfile}
+              printPrestamosFromProfile={printPrestamosFromProfile}
+              onPrintMovementsSummary={printMovementsSummaryFromProfile}
+              fichaViewingCi={fichaViewingCi}
+              setActiveView={setActiveView}
+              recordatorioConfig={recordatorios.config}
+              recordatorioTasks={recordatorios.tasks}
+              recordatoriosLoading={recordatorios.loading}
+              recordatoriosSaving={recordatorios.saving}
+              currentUser={currentUser}
+              soldadoWidgetVariant={recordatorios.soldadoWidgetVariant}
+              createRecordatorioTask={recordatorios.create}
+              updateRecordatorioTask={recordatorios.update}
+              isAppGlobalBusy={isAppGlobalBusy}
+              appBusyLabel={appBusyLabel}
+            />
+          </div>
         </div>
       </main>
 

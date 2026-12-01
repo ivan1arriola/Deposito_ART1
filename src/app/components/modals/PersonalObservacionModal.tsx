@@ -1,12 +1,16 @@
 "use client";
 
+import { FormField } from "@/components/ui/FormField";
+import { Textarea } from "@/components/ui/Textarea";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { formatUruguayanCi } from "@/lib/ci";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { LoadingInline, SmallActionButton } from "@/app/components/shared";
 import type { PersonalObservacion } from "@/types/entities";
 import type { PersonalObservacionDraft } from "@/app/types/home";
-import { ModalFrame } from "./ModalFrame";
+import { OperationalDialog } from "./OperationalDialog";
+import { OperationalDialogHeader } from "./OperationalDialogHeader";
 
 type PersonalObservacionModalProps = {
   draft: PersonalObservacionDraft | null;
@@ -36,24 +40,22 @@ export function PersonalObservacionModal({
   if (!draft) return null;
 
   return (
-    <ModalFrame onClose={onClose} size="lg" closeOnBackdrop={false}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold text-stone-900">
-            {draft.observacionId ? "Editar Observación" : "Registrar Observación"}
-          </h3>
-          <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
-          <p className="text-xs font-medium text-stone-700">{`Subalterno: ${draft.nombre}`}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="rounded bg-stone-600 px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Cerrar
-        </button>
-      </div>
+    <OperationalDialog
+      description="Observaciones registradas de la persona"
+      onClose={onClose}
+      size="lg"
+      busy={saving}
+      closeOnBackdrop={false}
+      closeOnEscape={false}
+    >
+      <OperationalDialogHeader
+        title={draft.observacionId ? "Editar Observación" : "Registrar Observación"}
+        onClose={onClose}
+        busy={saving}
+      >
+        <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(draft.ci)}`}</p>
+        <p className="text-xs font-medium text-stone-700">{`Subalterno: ${draft.nombre}`}</p>
+      </OperationalDialogHeader>
 
       {saving || draft.loading ? (
         <div className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2">
@@ -66,9 +68,9 @@ export function PersonalObservacionModal({
       ) : null}
 
       {draft.error ? (
-        <p className="mt-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+        <StateMessage kind="error" className="mt-2">
           {draft.error}
-        </p>
+        </StateMessage>
       ) : null}
 
       <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -90,9 +92,7 @@ export function PersonalObservacionModal({
           </div>
           <div className="max-h-[320px] space-y-2 overflow-y-auto pr-1">
             {!draft.loading && draft.observaciones.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-stone-300 bg-stone-50 px-3 py-4 text-sm text-stone-500">
-                Sin observaciones registradas.
-              </div>
+              <StateMessage>Sin observaciones registradas.</StateMessage>
             ) : null}
             {draft.observaciones.map((observacion) => (
               <article
@@ -154,17 +154,15 @@ export function PersonalObservacionModal({
                 className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
               />
             </label>
-            <label className="block text-xs text-stone-700">
-              Observación
-              <textarea
+            <FormField label="Observación">
+              <Textarea
                 rows={7}
                 value={draft.texto}
                 disabled={saving}
                 onChange={(event) => onTextChange(event.target.value)}
                 placeholder="Detalle asociado a la persona"
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
               />
-            </label>
+            </FormField>
           </div>
 
           <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -198,6 +196,6 @@ export function PersonalObservacionModal({
           </div>
         </div>
       </div>
-    </ModalFrame>
+    </OperationalDialog>
   );
 }

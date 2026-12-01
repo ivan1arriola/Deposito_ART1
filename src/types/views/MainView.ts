@@ -1,5 +1,6 @@
 export type MainView =
   | "dashboard"
+  | "catalogo_sie"
   | "personal"
   | "oficiales"
   | "suboficiales"

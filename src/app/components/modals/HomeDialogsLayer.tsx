@@ -23,7 +23,6 @@ import type {
   UserProfileDialogState,
   UserRoleDialogState,
 } from "@/app/types/home";
-import { ChangePasswordModal } from "./ChangePasswordModal";
 import { ConfirmDialogModal } from "./ConfirmDialog";
 import { PersonalObservacionModal } from "./PersonalObservacionModal";
 import { RegistroEditorModal } from "./RegistroEditorModal";
@@ -33,16 +32,6 @@ import { UserRoleModal } from "./UserRoleModal";
 import { UsernameModal } from "./UsernameModal";
 
 type HomeDialogsLayerProps = {
-  showChangePassword: boolean;
-  changeCurrentPassword: string;
-  changeNewPassword: string;
-  changeConfirmPassword: string;
-  changeLoading: boolean;
-  onChangeCurrentPassword: (value: string) => void;
-  onChangeNewPassword: (value: string) => void;
-  onChangeConfirmPassword: (value: string) => void;
-  onCloseChangePassword: () => void;
-  onSubmitChangePassword: () => void;
   userRoleDialog: UserRoleDialogState | null;
   userRoleSaving: boolean;
   onUserRoleChange: (role: Role) => void;
@@ -127,16 +116,6 @@ type HomeDialogsLayerProps = {
 };
 
 export function HomeDialogsLayer({
-  showChangePassword,
-  changeCurrentPassword,
-  changeNewPassword,
-  changeConfirmPassword,
-  changeLoading,
-  onChangeCurrentPassword,
-  onChangeNewPassword,
-  onChangeConfirmPassword,
-  onCloseChangePassword,
-  onSubmitChangePassword,
   userRoleDialog,
   userRoleSaving,
   onUserRoleChange,
@@ -198,19 +177,6 @@ export function HomeDialogsLayer({
 }: HomeDialogsLayerProps) {
   return (
     <>
-      <ChangePasswordModal
-        isOpen={showChangePassword}
-        currentPassword={changeCurrentPassword}
-        newPassword={changeNewPassword}
-        confirmPassword={changeConfirmPassword}
-        loading={changeLoading}
-        onCurrentPasswordChange={onChangeCurrentPassword}
-        onNewPasswordChange={onChangeNewPassword}
-        onConfirmPasswordChange={onChangeConfirmPassword}
-        onClose={onCloseChangePassword}
-        onSubmit={onSubmitChangePassword}
-      />
-
       <UserRoleModal
         dialog={userRoleDialog}
         saving={userRoleSaving}

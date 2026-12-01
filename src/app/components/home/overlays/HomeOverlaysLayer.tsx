@@ -20,16 +20,6 @@ export function HomeOverlaysLayer(props: HomeOverlaysLayerProps) {
     updateMergeEquipoDialogTarget,
     closeMergeEquipoDialog,
     submitMergeEquipoDialog,
-    showChangePassword,
-    changeCurrentPassword,
-    changeNewPassword,
-    changeConfirmPassword,
-    changeLoading,
-    setChangeCurrentPassword,
-    setChangeNewPassword,
-    setChangeConfirmPassword,
-    setShowChangePassword,
-    submitChangePassword,
     userRoleDialog,
     userRoleSaving,
     setUserRoleDialog,
@@ -122,16 +112,6 @@ export function HomeOverlaysLayer(props: HomeOverlaysLayerProps) {
       />
 
       <HomeDialogsLayer
-        showChangePassword={showChangePassword}
-        changeCurrentPassword={changeCurrentPassword}
-        changeNewPassword={changeNewPassword}
-        changeConfirmPassword={changeConfirmPassword}
-        changeLoading={changeLoading}
-        onChangeCurrentPassword={setChangeCurrentPassword}
-        onChangeNewPassword={setChangeNewPassword}
-        onChangeConfirmPassword={setChangeConfirmPassword}
-        onCloseChangePassword={() => setShowChangePassword(false)}
-        onSubmitChangePassword={() => void submitChangePassword()}
         userRoleDialog={userRoleDialog}
         userRoleSaving={userRoleSaving}
         onUserRoleChange={(role: Role) =>

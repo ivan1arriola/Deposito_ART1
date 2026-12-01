@@ -5,7 +5,8 @@ import {
   INSTITUTIONAL_PRINT_HEADER_STYLES,
 } from "@/app/components/print/InstitutionalPrintHeader";
 import { FirmaLineasHtml } from "@/app/components/shared/FirmaLineasHtml";
-import { formatDateOnlyFromDate, formatDateTimeForDisplay } from "@/lib/date-helpers";
+import { formatDateTimeForDisplay } from "@/lib/date-helpers";
+import { buildAsignacionPrintRows } from "./buildAsignacionPrintRows";
 import { TEXTO_ENCARGADO, TEXTO_OFICIAL, getFirmaConfig } from "@/lib/firma-config";
 import { buildFirmasInstitucionalesLineas } from "@/lib/firma-lineas";
 import { prisma } from "@/lib/prisma";
@@ -175,10 +176,11 @@ function buildStyles() {
 export default async function ListadoAsignacionesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ autoprint?: string }>;
+  searchParams?: Promise<{ autoprint?: string; soloEquipos?: string }>;
 }) {
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const shouldAutoPrint = resolvedSearchParams?.autoprint === "1";
+  const soloEquipos = resolvedSearchParams?.soloEquipos === "1";
 
   const [movimientos, firmas] = await Promise.all([
     prisma.movimiento.findMany({
@@ -203,39 +205,19 @@ export default async function ListadoAsignacionesPage({
             },
           },
         },
+        articulos: {
+          include: {
+            articulo: {
+              select: { nombre: true, tipo: true },
+            },
+          },
+        },
       },
     }),
     getFirmaConfig(),
   ]);
 
-  const rows = movimientos
-    .map((movimiento) => {
-      let clase = "INTERNO";
-      let nombre = "";
-
-      if (movimiento.destinatarioRecinto) {
-        clase = movimiento.destinatarioRecinto.clase;
-        nombre = movimiento.destinatarioRecinto.nombre;
-      } else if (movimiento.destinatarioExterno) {
-        clase = "EXTERNO";
-        nombre = movimiento.destinatarioExterno.personaExterna
-          ? `${movimiento.destinatarioExterno.personaExterna.apellido} ${movimiento.destinatarioExterno.personaExterna.nombre}`.trim()
-          : "Persona Externa";
-      }
-
-      return {
-        movimientoId: movimiento.movimientoId.toString(),
-        fecha: formatDateOnlyFromDate(movimiento.fecha) ?? "",
-        clase,
-        nombre,
-        equipos: movimiento.equipos.map((detail) => ({
-          equipo: detail.equipo.nombre,
-          cantidad: detail.cantidad,
-        })),
-        observaciones: movimiento.observaciones,
-      };
-    })
-    .filter((row) => row.nombre !== "");
+  const rows = buildAsignacionPrintRows(movimientos, soloEquipos);
 
   const printedAt = new Date();
   const generatedAt = formatDateTimeForDisplay(printedAt);
@@ -256,7 +238,11 @@ export default async function ListadoAsignacionesPage({
       <main className="sheet">
         <InstitutionalPrintHeader printedAt={institutionalPrintDate} />
         <h1 className="title">Listado de Asignaciones a Recintos y Externos</h1>
-        <p className="subtitle">Historial cronológico de asignaciones activas</p>
+        <p className="subtitle">
+          {soloEquipos
+            ? "Solo equipos — sin artículos de oficina y limpieza"
+            : "Historial cronológico de asignaciones activas"}
+        </p>
         <p className="meta">{`Generado: ${generatedAt} | Movimientos listados: ${rows.length}`}</p>
 
         {rows.length === 0 ? (
@@ -275,7 +261,7 @@ export default async function ListadoAsignacionesPage({
                   <th>Fecha</th>
                   <th>Clase</th>
                   <th>Destino</th>
-                  <th>Equipos (Cant)</th>
+                  <th>{soloEquipos ? "Equipos (Cant)" : "Equipos y artículos (Cant)"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -293,7 +279,7 @@ export default async function ListadoAsignacionesPage({
                     </td>
                     <td>
                       <ul className="equipos-list">
-                        {row.equipos.map((equipo, idx) => (
+                        {[...row.equipos, ...row.articulos].map((equipo, idx) => (
                           <li key={idx} className="equipos-equipo">
                             {equipo.cantidad > 0 ? `+${equipo.cantidad}` : equipo.cantidad}{" "}
                             {equipo.equipo}

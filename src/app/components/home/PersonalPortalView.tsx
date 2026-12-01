@@ -1,6 +1,5 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
 import { formatUruguayanCi } from "@/lib/ci";
 import type { PersonalCurrentUser } from "@/app/types/home";
 import type { PersonaProfileState } from "../views/PersonaProfileView";
@@ -8,60 +7,54 @@ import { PersonaProfileView } from "../views/PersonaProfileView";
 import { ChangePasswordModal } from "../modals/ChangePasswordModal";
 import { PersonalContactModal } from "../modals/PersonalContactModal";
 import { LoadingOverlay } from "../shared";
+import { usePersonalPortalDialogs } from "./usePersonalPortalDialogs";
 
 type PersonalPortalViewProps = {
   currentUser: PersonalCurrentUser;
   personalSelfProfile: PersonaProfileState | null;
   loading: boolean;
-  changeLoading: boolean;
-  personalContactSaving: boolean;
-  showChangePassword: boolean;
-  changeCurrentPassword: string;
-  changeNewPassword: string;
-  changeConfirmPassword: string;
-  showPersonalContactModal: boolean;
-  personalContactTelefono: string;
-  personalContactMail: string;
-  setChangeCurrentPassword: Dispatch<SetStateAction<string>>;
-  setChangeNewPassword: Dispatch<SetStateAction<string>>;
-  setChangeConfirmPassword: Dispatch<SetStateAction<string>>;
-  setShowChangePassword: Dispatch<SetStateAction<boolean>>;
-  setPersonalContactTelefono: Dispatch<SetStateAction<string>>;
-  setPersonalContactMail: Dispatch<SetStateAction<string>>;
-  setShowPersonalContactModal: Dispatch<SetStateAction<boolean>>;
+  onStatusChange: (message: string) => void;
   onReloadProfile: () => Promise<void>;
   onOpenOwnDeliverySheetPdf: () => void;
   onLogout: () => Promise<void>;
-  onSubmitChangePassword: () => Promise<void>;
-  onSubmitPersonalContactUpdate: () => Promise<void>;
+  onSavePassword: (input: { currentPassword: string; newPassword: string }) => Promise<void>;
+  onSaveContact: (input: {
+    telefonoContacto: string | null;
+    mailReferencia: string | null;
+  }) => Promise<void>;
 };
 
 export function PersonalPortalView({
   currentUser,
   personalSelfProfile,
   loading,
-  changeLoading,
-  personalContactSaving,
-  showChangePassword,
-  changeCurrentPassword,
-  changeNewPassword,
-  changeConfirmPassword,
-  showPersonalContactModal,
-  personalContactTelefono,
-  personalContactMail,
-  setChangeCurrentPassword,
-  setChangeNewPassword,
-  setChangeConfirmPassword,
-  setShowChangePassword,
-  setPersonalContactTelefono,
-  setPersonalContactMail,
-  setShowPersonalContactModal,
+  onStatusChange,
   onReloadProfile,
   onOpenOwnDeliverySheetPdf,
   onLogout,
-  onSubmitChangePassword,
-  onSubmitPersonalContactUpdate,
+  onSavePassword,
+  onSaveContact,
 }: PersonalPortalViewProps) {
+  const {
+    showChangePassword,
+    setShowChangePassword,
+    changeCurrentPassword,
+    setChangeCurrentPassword,
+    changeNewPassword,
+    setChangeNewPassword,
+    changeConfirmPassword,
+    setChangeConfirmPassword,
+    changeLoading,
+    showPersonalContactModal,
+    setShowPersonalContactModal,
+    personalContactTelefono,
+    setPersonalContactTelefono,
+    personalContactMail,
+    setPersonalContactMail,
+    personalContactSaving,
+    submitChangePassword,
+    submitPersonalContactUpdate,
+  } = usePersonalPortalDialogs({ onStatusChange, onSavePassword, onSaveContact });
   const fallbackCiDigits = currentUser.username.replace(/\D+/g, "");
   const fallbackCi = fallbackCiDigits !== "" ? Number.parseInt(fallbackCiDigits, 10) : null;
   const personalCi = currentUser.personalCi ?? (Number.isFinite(fallbackCi) ? fallbackCi : null);
@@ -189,7 +182,7 @@ export function PersonalPortalView({
         onNewPasswordChange={setChangeNewPassword}
         onConfirmPasswordChange={setChangeConfirmPassword}
         onClose={() => setShowChangePassword(false)}
-        onSubmit={() => void onSubmitChangePassword()}
+        onSubmit={() => void submitChangePassword()}
       />
 
       <PersonalContactModal
@@ -200,7 +193,7 @@ export function PersonalPortalView({
         onTelefonoContactoChange={setPersonalContactTelefono}
         onMailReferenciaChange={setPersonalContactMail}
         onClose={() => setShowPersonalContactModal(false)}
-        onSubmit={() => void onSubmitPersonalContactUpdate()}
+        onSubmit={() => void submitPersonalContactUpdate()}
       />
 
       <LoadingOverlay

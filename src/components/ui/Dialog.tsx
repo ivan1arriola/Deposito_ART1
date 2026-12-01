@@ -44,21 +44,30 @@ export function Dialog({ open, ...props }: ComponentPropsWithoutRef<typeof Dialo
 export const DialogTitle = DialogPrimitive.Title;
 export const DialogDescription = DialogPrimitive.Description;
 
-type DialogVariant = "modal" | "search" | "drawer-left" | "drawer-bottom";
+type DialogVariant = keyof typeof CONTENT_CLASSES;
 
 type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   variant?: DialogVariant;
 };
 
-const CONTENT_CLASSES: Record<DialogVariant, string> = {
+const OPERATIONAL_CLASSES =
+  "fixed inset-x-2 bottom-2 max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-military-border bg-military-surface p-4 text-military-deep focus:outline-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-24px)] sm:-translate-x-1/2 sm:-translate-y-1/2";
+
+const CONTENT_CLASSES = {
   modal:
     "fixed left-1/2 top-1/2 z-[1250] w-[calc(100%-24px)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--color-neutral-300)] bg-white p-5 shadow-[var(--shadow-md)] focus:outline-none",
+  operational: `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-md`,
+  "operational-wide": `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-2xl`,
+  "operational-extra-wide": `${OPERATIONAL_CLASSES} z-[1250] sm:max-w-3xl`,
+  confirmation: `${OPERATIONAL_CLASSES} z-[1350] sm:max-w-md`,
   search:
-    "fixed left-1/2 top-8 z-[1250] w-[calc(100%-24px)] max-w-[600px] -translate-x-1/2 overflow-hidden rounded-[20px] border border-black/10 bg-white/95 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.02)] backdrop-blur-xl focus:outline-none sm:top-20",
+    "fixed left-1/2 top-8 z-[1250] w-[calc(100%-24px)] max-w-[600px] max-h-[calc(100vh-3rem)] supports-[height:100dvh]:max-h-[calc(100dvh-3rem)] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-military-border bg-military-surface text-military-deep shadow-[var(--shadow-sm)] focus:outline-none sm:top-20 sm:max-h-[calc(100vh-6rem)] sm:supports-[height:100dvh]:max-h-[calc(100dvh-6rem)]",
   "drawer-left":
     "fixed inset-y-0 left-0 z-[1250] flex w-[min(88vw,300px)] flex-col overflow-y-auto border-r border-white/10 bg-[rgba(15,20,15,0.98)] p-4 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-xl focus:outline-none",
+  navigation:
+    "fixed inset-y-0 right-0 z-[1250] flex w-[min(88vw,320px)] flex-col overflow-hidden border-l border-military-muted bg-military-nav pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] focus:outline-none",
   "drawer-bottom":
-    "fixed inset-x-0 bottom-0 z-[1250] max-h-[82vh] overflow-y-auto rounded-t-2xl border border-[rgba(107,119,93,0.3)] bg-[linear-gradient(180deg,rgba(252,254,249,0.98)_0%,rgba(236,242,228,0.96)_100%)] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(20,28,19,0.2)] focus:outline-none",
+    "fixed inset-x-0 bottom-0 z-[1250] max-h-[82vh] supports-[height:100dvh]:max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[var(--radius-lg)] border border-military-border bg-military-surface pb-[env(safe-area-inset-bottom)] text-military-deep shadow-[var(--shadow-sm)] focus:outline-none",
 };
 
 export const DialogContent = forwardRef<
@@ -69,10 +78,13 @@ export const DialogContent = forwardRef<
   ref
 ) {
   const focusContext = useContext(DialogFocusContext);
+  const overlayLayer = variant === "confirmation" ? "z-[1340]" : "z-[1240]";
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-[1240] bg-[var(--color-overlay-dim)] backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay
+        className={`fixed inset-0 ${overlayLayer} bg-[var(--color-overlay-dim)] ${variant === "navigation" || variant === "search" || variant === "drawer-bottom" ? "" : "backdrop-blur-[2px]"}`}
+      />
       <DialogPrimitive.Content
         ref={ref}
         onCloseAutoFocus={(event) => {

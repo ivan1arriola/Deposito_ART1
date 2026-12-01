@@ -31,18 +31,34 @@ jobs:
         run: npm ci
 
       - name: Generate Prisma client
+        id: prisma
         run: npm run prisma:generate
 
       - name: TypeScript strict check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run typecheck
 
       - name: ESLint (zero warnings)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run lint
 
       - name: Prettier format check
-        run: npm run format:check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: |
+          if npm run format:check; then
+            exit 0
+          fi
+          files="$(npx prettier --list-different . 2>/dev/null || true)"
+          printf "%s\n" "$files" | head -n 10 | while IFS= read -r file; do
+            if [ -f "$file" ]; then
+              echo "Formatting diff: $file"
+              npx prettier "$file" | diff -u "$file" - | head -n 100 || true
+            fi
+          done
+          exit 1
 
       - name: Architecture anti-pattern regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -51,17 +67,104 @@ jobs:
           fi
           node scripts/check-antipatterns.mjs "$BASE_SHA"
 
+      - name: Component inventory self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run components:scan:test
+
+      - name: Component inventory (diagnostic)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        id: component_inventory
+        run: |
+          node scripts/component-inventory.mjs --out reports/components.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload component inventory
+        if: ${{ !cancelled() && steps.component_inventory.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-inventory
+          path: reports/components.json
+          if-no-files-found: error
+
+      - name: Design conformance self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run design:scan:test
+
+      - name: Design conformance inventory (pilot)
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        id: design_inventory
+        run: |
+          node scripts/design-conformance.mjs --out reports/design-conformance.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload design conformance inventory
+        if: ${{ !cancelled() && steps.design_inventory.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-conformance
+          path: reports/design-conformance.json
+          if-no-files-found: error
+
+      - name: Design regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          node scripts/design-conformance.mjs --gate "$BASE_SHA"
+
+      - name: Design token and contrast contract
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run design:contract
+
+      - name: Quality regression self-test
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: node scripts/check-quality-regressions.mjs --self-test
+
+      - name: Test integrity regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          node scripts/check-quality-regressions.mjs tests "$BASE_SHA"
+
+      - name: Type safety regression gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          node scripts/check-quality-regressions.mjs types "$BASE_SHA"
+
       - name: Dependency Cruiser architecture check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run dep:check
 
       - name: Knip dead code check
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npm run knip
 
-      - name: UTF-8 and Spanish integrity
-        run: npm run check:encoding && npm run check:spanish
+      - name: UTF-8 integrity
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:encoding
 
-      - name: Refactor risk and security hygiene gates
-        run: npm run refactor:gate && npm run check:security
+      - name: Spanish integrity
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:spanish
+
+      - name: Refactor risk gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run refactor:gate
+
+      - name: Security hygiene gate
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
+        run: npm run check:security
 
       - name: Vitest suite with 90% coverage threshold
+        if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
         run: npx vitest run --coverage

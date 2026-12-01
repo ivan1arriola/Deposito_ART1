@@ -46,6 +46,7 @@ describe("MainNavigation (#13, #21, #22)", () => {
       />
     );
 
+    expect(screen.queryByRole("button", { name: "Manuales" })).toBeNull();
     const stockTrigger = screen.getByRole("button", { name: "Stock" });
     expect(stockTrigger.getAttribute("aria-expanded")).toBe("false");
     expect(stockTrigger.getAttribute("aria-controls")).toBeNull();
@@ -53,7 +54,8 @@ describe("MainNavigation (#13, #21, #22)", () => {
     fireEvent.click(stockTrigger);
     expect(stockTrigger.getAttribute("aria-expanded")).toBe("true");
     const panelId = stockTrigger.getAttribute("aria-controls");
-    expect(panelId).toBe("submenu-stock");
+    expect(panelId).toBeTruthy();
+    expect(document.getElementById(panelId ?? "")).toBeTruthy();
 
     const stockTotalBtn = await screen.findByRole("button", { name: "Stock de Equipos" });
     expect(stockTotalBtn.getAttribute("aria-current")).toBe("page");
@@ -91,9 +93,54 @@ describe("MainNavigation (#13, #21, #22)", () => {
     );
 
     expect(onToggleCollapsed).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Manuales" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Manual de Usuario Final" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Presentación del Producto" })).toBeNull();
     const homeButton = screen.getByRole("button", { name: "Página Principal" });
     expect(homeButton.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(screen.getByRole("button", { name: /^Personal$/ }));
     expect(screen.getByRole("button", { name: "Personal subalterno" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Préstamos$/ }));
     expect(screen.getByRole("button", { name: "Asignaciones a Recintos" })).toBeTruthy();
+  });
+});
+
+describe("Alta de personal destacada", () => {
+  it.each([true, false])("conserva permisos de escritura (%s)", (canWrite) => {
+    setViewportMatch(false);
+    const onSelectView = vi.fn();
+    render(
+      <MainNavigation
+        activeView="personal"
+        canWrite={canWrite}
+        isAdmin={false}
+        showConfigViews={false}
+        isConfigView={false}
+        configMenuRef={createRef<HTMLDivElement>()}
+        onSelectView={onSelectView}
+        onSetConfigViews={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: "Personal subalterno" }).getAttribute("aria-current")
+    ).toBe("page");
+    const alta = screen.queryByRole("button", { name: /^Alta de personal$/ });
+    if (canWrite) {
+      expect(alta).toBeTruthy();
+      expect(alta?.className).toContain("bg-military-action");
+      expect(alta?.className).not.toContain("border-military-accent");
+      const configuracion = screen.getByRole("button", { name: "Configuración" });
+      if (!alta) throw new Error("Falta Alta de personal");
+      expect(
+        configuracion.compareDocumentPosition(alta) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      fireEvent.click(alta);
+      fireEvent.click(screen.getByRole("button", { name: "Alta de subalterno" }));
+      expect(onSelectView).toHaveBeenCalledWith("personal_nuevo");
+      expect(screen.getByRole("button", { name: "Alta de oficial" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Alta de suboficial" })).toBeTruthy();
+    } else {
+      expect(alta).toBeNull();
+    }
   });
 });

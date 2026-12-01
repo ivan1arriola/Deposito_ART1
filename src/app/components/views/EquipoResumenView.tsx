@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import type { EquipoResumenData } from "@/types/views";
 import { LoadingInline } from "@/app/components/shared";
+import { SummaryRefreshButton } from "@/app/components/shared/SummaryRefreshButton";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { OperationalTable } from "@/components/ui/OperationalTable";
+import { StateMessage } from "@/components/ui/StateMessage";
 
 type EquipoResumenViewProps = {
   data: EquipoResumenData | null;
@@ -43,41 +47,22 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
 
   return (
     <section className="mt-6 space-y-4">
-      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-stone-900">
-              Resumen de equipo en baterías
-            </h2>
-            <p className="mt-1 text-xs text-stone-600">
-              Muestra cómo está distribuido cada equipo entre las baterías. Filas por equipo y
-              columnas por batería, con una última columna para el total de la unidad.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void onReload()}
-            disabled={loading}
-            className="rounded bg-stone-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
-          >
-            {loading ? (
-              <LoadingInline
-                label="Actualizando..."
-                size="xs"
-                tone="light"
-                textClassName="text-xs font-semibold text-white"
-              />
-            ) : data ? (
-              "Actualizar resumen"
-            ) : (
-              "Cargar resumen"
-            )}
-          </button>
-        </div>
+      <article className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4 sm:p-6">
+        <ScreenHeader
+          title="Resumen de equipo en baterías"
+          description="Muestra cómo está distribuido cada equipo entre las baterías. Filas por equipo y columnas por batería, con una última columna para el total de la unidad."
+          actions={
+            <SummaryRefreshButton
+              loading={loading}
+              onReload={onReload}
+              label={data ? "Actualizar resumen" : "Cargar resumen"}
+            />
+          }
+        />
         {error ? (
-          <p className="mt-3 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+          <StateMessage kind="error" className="mt-3">
             {error}
-          </p>
+          </StateMessage>
         ) : null}
         {!data && !loading ? (
           <p className="mt-3 text-xs text-stone-600">
@@ -153,65 +138,91 @@ export function EquipoResumenView({ data, loading, error, onReload }: EquipoResu
             ))}
           </div>
 
-          <div className="hidden overflow-auto rounded-xl border border-stone-200 md:block">
-            <table className="w-full min-w-max border-collapse text-left text-xs">
-              <thead>
-                <tr className="bg-stone-100">
-                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                    Equipo
-                  </th>
-                  {data.baterias.map((bateria) => (
-                    <th
-                      key={`header-${bateria.key}`}
-                      className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600"
-                    >
-                      {bateria.nombre}
-                    </th>
-                  ))}
-                  <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                    Unidad
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={data.baterias.length + 2}
-                      className="px-3 py-8 text-center text-sm text-stone-500 italic"
-                    >
-                      No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
-                    </td>
-                  </tr>
-                ) : null}
-                {rows.map((row, rowIndex) => (
-                  <tr
-                    key={row.equipoId}
-                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-stone-50/70"}
-                  >
-                    <td className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900">
-                      {row.nombre}
-                    </td>
-                    {row.valoresPorBateria.map((bateria) => (
-                      <td
-                        key={`cell-${row.equipoId}-${bateria.key}`}
-                        className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900"
-                      >
-                        {bateria.total}
-                      </td>
-                    ))}
-                    <td className="border-b border-emerald-200 bg-emerald-50 px-3 py-3 text-sm font-bold text-emerald-900">
-                      {row.totalUnidad}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <EquipoResumenTable data={data} rows={rows} searchTerm={searchTerm} />
 
           <p className="mt-3 text-xs text-stone-500">{`Generado: ${formatDateTimeForDisplay(data.generatedAt)}`}</p>
         </article>
       ) : null}
     </section>
+  );
+}
+
+function EquipoResumenTable({
+  data,
+  rows,
+  searchTerm,
+}: {
+  data: EquipoResumenData;
+  rows: EquipoResumenDisplayRow[];
+  searchTerm: string;
+}) {
+  return (
+    <OperationalTable
+      label="Equipo por batería"
+      className="hidden md:block"
+      tableClassName="min-w-max"
+    >
+      <thead>
+        <tr className="bg-military-nav text-military-on-action">
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+          >
+            Equipo
+          </th>
+          {data.baterias.map((bateria) => (
+            <th
+              scope="col"
+              key={`header-${bateria.key}`}
+              className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+            >
+              {bateria.nombre}
+            </th>
+          ))}
+          <th
+            scope="col"
+            className="border-b border-military-border px-3 py-2 text-ui-aux font-semibold"
+          >
+            Unidad
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr>
+            <td
+              colSpan={data.baterias.length + 2}
+              className="px-3 py-8 text-center text-ui-base text-military-muted"
+            >
+              No se encontraron equipos que coincidan con &quot;{searchTerm}&quot;.
+            </td>
+          </tr>
+        ) : null}
+        {rows.map((row, rowIndex) => (
+          <tr
+            key={row.equipoId}
+            className={rowIndex % 2 === 0 ? "bg-military-surface" : "bg-military-subtle"}
+          >
+            <th
+              scope="row"
+              className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+            >
+              {row.nombre}
+            </th>
+            {row.valoresPorBateria.map((bateria) => (
+              <td
+                key={`cell-${row.equipoId}-${bateria.key}`}
+                className="border-b border-military-border px-3 py-3 text-ui-base font-semibold text-military-deep"
+              >
+                {bateria.total}
+              </td>
+            ))}
+            <td className="border-b border-military-border bg-military-subtle px-3 py-3 text-ui-base font-semibold tabular-nums text-military-deep">
+              {row.totalUnidad}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </OperationalTable>
   );
 }

@@ -1,0 +1,91 @@
+"use client";
+
+import { useId } from "react";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { PersonalCiField } from "./PersonalCiField";
+import type { PersonalIdentityFieldsProps } from "./PersonalIdentityFieldsProps";
+
+export function PersonalIdentityFields({
+  values,
+  ciPlaceholder,
+  ciHasError,
+  phoneValid,
+  duplicateMessage,
+  disableCi = false,
+  onChange,
+}: PersonalIdentityFieldsProps) {
+  const id = useId();
+  const phoneId = `${id}-phone`;
+
+  return (
+    <fieldset className="rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4">
+      <legend className="px-1 text-base font-semibold text-military-deep">Identidad</legend>
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <PersonalCiField
+          value={values.ci}
+          placeholder={ciPlaceholder}
+          invalid={ciHasError}
+          duplicateMessage={duplicateMessage}
+          disabled={disableCi}
+          onChange={(value) => onChange("ci", value)}
+        />
+
+        <FormField label="Primer apellido *">
+          <Input
+            value={values.apellido1}
+            onChange={(event) => onChange("apellido1", event.target.value)}
+            placeholder="Primer apellido"
+          />
+        </FormField>
+
+        <FormField label="Segundo apellido">
+          <Input
+            value={values.apellido2}
+            onChange={(event) => onChange("apellido2", event.target.value)}
+            placeholder="Segundo apellido"
+          />
+        </FormField>
+
+        <FormField label="Nombre 1 *">
+          <Input
+            value={values.nombre1}
+            onChange={(event) => onChange("nombre1", event.target.value)}
+            placeholder="Primer nombre"
+          />
+        </FormField>
+
+        <FormField label="Nombre 2">
+          <Input
+            value={values.nombre2}
+            onChange={(event) => onChange("nombre2", event.target.value)}
+            placeholder="Segundo nombre"
+          />
+        </FormField>
+
+        <div className="sm:col-span-2 xl:col-span-4">
+          <FormField
+            label="Celular de contacto"
+            message={{
+              id: `${phoneId}-help`,
+              text: phoneValid
+                ? "Opcional. Se guarda normalizado como celular uruguayo."
+                : "Ingresa un celular uruguayo válido.",
+              invalid: !phoneValid,
+            }}
+          >
+            <Input
+              id={phoneId}
+              value={values.telefonoContacto}
+              onChange={(event) => onChange("telefonoContacto", event.target.value)}
+              placeholder="099123456 o +59899123456"
+              inputMode="tel"
+              aria-invalid={!phoneValid}
+              aria-describedby={`${phoneId}-help`}
+            />
+          </FormField>
+        </div>
+      </div>
+    </fieldset>
+  );
+}

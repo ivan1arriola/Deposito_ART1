@@ -5,7 +5,8 @@ import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { LoadingInline, PaginationControls } from "@/app/components/shared";
 import type { Role } from "@/types/entities";
 import type { RegistroView, RegistroViewerState } from "@/types/views";
-import { ModalFrame } from "./ModalFrame";
+import { OperationalDialogHeader } from "./OperationalDialogHeader";
+import { OperationalDialog } from "./OperationalDialog";
 
 type RegistroViewerModalProps = {
   viewer: RegistroViewerState | null;
@@ -41,21 +42,16 @@ export function RegistroViewerModal({
   if (!viewer) return null;
 
   return (
-    <ModalFrame onClose={onClose} size="xl" closeOnBackdrop={false}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-semibold text-stone-900">Visualizador de movimientos</h3>
-          <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(viewer.ci)}`}</p>
-          <p className="text-xs font-medium text-stone-700">{`Subalterno: ${viewer.nombre}`}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded bg-stone-600 px-2 py-1 text-xs font-semibold text-white"
-        >
-          Cerrar
-        </button>
-      </div>
+    <OperationalDialog
+      description={`Movimientos registrados de ${viewer.nombre}`}
+      onClose={onClose}
+      size="xl"
+      closeOnBackdrop={false}
+    >
+      <OperationalDialogHeader title="Visualizador de movimientos" onClose={onClose}>
+        <p className="text-xs text-stone-600">{`CI: ${formatUruguayanCi(viewer.ci)}`}</p>
+        <p className="text-xs font-medium text-stone-700">{`Subalterno: ${viewer.nombre}`}</p>
+      </OperationalDialogHeader>
 
       <div className="mt-3 max-h-[60vh] space-y-2 overflow-auto pr-1">
         {viewer.loading ? (
@@ -158,6 +154,6 @@ export function RegistroViewerModal({
           className="mt-3"
         />
       ) : null}
-    </ModalFrame>
+    </OperationalDialog>
   );
 }

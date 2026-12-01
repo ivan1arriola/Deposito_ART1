@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma, TipoMovimiento } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getMovimientoStrategy } from "@/lib/movimientos/movimiento-strategy";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { isValidUruguayanCi } from "@/lib/ci";
@@ -298,13 +299,8 @@ function validateDestinatarioTipoForMovimiento(
   tipo: TipoMovimiento,
   destinatarioPayload: ParsedDestinatarioPayload
 ) {
-  if (tipo === MOVIMIENTO_TIPO_ENTREGA || tipo === MOVIMIENTO_TIPO_DEVOLUCION) {
-    return destinatarioPayload.destinatarioTipo === "PERSONAL";
-  }
-  if (tipo === MOVIMIENTO_TIPO_ASIGNACION) {
-    return true;
-  }
-  return false;
+  const strategy = getMovimientoStrategy(tipo);
+  return strategy?.acceptsRecipient(destinatarioPayload.destinatarioTipo) ?? false;
 }
 
 function isValidPayload(body: unknown): body is UpdateMovimientoPayload {
@@ -320,10 +316,11 @@ function isValidPayload(body: unknown): body is UpdateMovimientoPayload {
   }
   const hasEquipos = Array.isArray(candidate.equipos) && candidate.equipos.length > 0;
   const hasArticulos = Array.isArray(candidate.articulos) && candidate.articulos.length > 0;
-  if (tipo === MOVIMIENTO_TIPO_ASIGNACION) {
-    return Array.isArray(candidate.equipos) || hasArticulos;
-  }
-  return hasEquipos;
+  const strategy = getMovimientoStrategy(tipo);
+  return (
+    strategy?.acceptsUpdatePayload(hasEquipos, Array.isArray(candidate.equipos), hasArticulos) ??
+    false
+  );
 }
 
 function readRequestMeta(request: Request) {
@@ -730,7 +727,8 @@ export async function PUT(req: Request, context: { params: Promise<{ registroId:
   }
   const parsedArticulos = parsedArticulosResult.items;
 
-  if (hasExplicitArticulos && parsedArticulos.length > 0 && tipo !== MOVIMIENTO_TIPO_ASIGNACION) {
+  const strategy = getMovimientoStrategy(tipo);
+  if (hasExplicitArticulos && parsedArticulos.length > 0 && !strategy?.acceptsArticles) {
     return NextResponse.json(
       { error: "Solo las asignaciones permiten incluir artículos." },
       { status: 400 }
@@ -769,10 +767,7 @@ export async function PUT(req: Request, context: { params: Promise<{ registroId:
     ? parsedArticulos.length
     : existingArticulos.length;
 
-  if (
-    parsedEquipos.length === 0 &&
-    !(tipo === MOVIMIENTO_TIPO_ASIGNACION && effectiveArticulosCount > 0)
-  ) {
+  if (!strategy?.acceptsItems(parsedEquipos.length, effectiveArticulosCount)) {
     return NextResponse.json({ error: "Debes enviar al menos un equipo valido." }, { status: 400 });
   }
 

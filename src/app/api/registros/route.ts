@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma, TipoMovimiento, TipoPersonal } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getMovimientoStrategy } from "@/lib/movimientos/movimiento-strategy";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { notifyAdminOnMovement } from "@/lib/notify-admins";
@@ -236,13 +237,8 @@ function validateDestinatarioTipoForMovimiento(
   tipo: TipoMovimiento,
   destinatarioPayload: ParsedDestinatarioPayload
 ) {
-  if (tipo === MOVIMIENTO_TIPO_ENTREGA || tipo === MOVIMIENTO_TIPO_DEVOLUCION) {
-    return destinatarioPayload.destinatarioTipo === "PERSONAL";
-  }
-  if (tipo === MOVIMIENTO_TIPO_ASIGNACION) {
-    return true;
-  }
-  return false;
+  const strategy = getMovimientoStrategy(tipo);
+  return strategy?.acceptsRecipient(destinatarioPayload.destinatarioTipo) ?? false;
 }
 
 function readRequestMeta(request: Request) {
@@ -338,10 +334,7 @@ function isValidPayload(body: unknown): body is MovimientoPayload {
   if (!validateDestinatarioTipoForMovimiento(tipo, destinatarioPayload)) return false;
   const hasEquipos = Array.isArray(candidate.equipos) && candidate.equipos.length > 0;
   const hasArticulos = Array.isArray(candidate.articulos) && candidate.articulos.length > 0;
-  if (tipo === MOVIMIENTO_TIPO_ASIGNACION) {
-    return hasEquipos || hasArticulos;
-  }
-  return hasEquipos;
+  return getMovimientoStrategy(tipo)?.acceptsCreatePayload(hasEquipos, hasArticulos) ?? false;
 }
 
 export async function GET(req: Request) {
@@ -599,17 +592,15 @@ export async function POST(req: Request) {
   }
   const parsedArticulos: ArticuloMovimientoInput[] = parsedArticulosResult.items;
 
-  if (parsedArticulos.length > 0 && tipo !== MOVIMIENTO_TIPO_ASIGNACION) {
+  const strategy = getMovimientoStrategy(tipo);
+  if (parsedArticulos.length > 0 && !strategy?.acceptsArticles) {
     return NextResponse.json(
       { error: "Solo las asignaciones permiten incluir artículos." },
       { status: 400 }
     );
   }
 
-  if (
-    parsedEquipos.length === 0 &&
-    !(tipo === MOVIMIENTO_TIPO_ASIGNACION && parsedArticulos.length > 0)
-  ) {
+  if (!strategy?.acceptsItems(parsedEquipos.length, parsedArticulos.length)) {
     return NextResponse.json({ error: "Debes enviar al menos un equipo valido." }, { status: 400 });
   }
 

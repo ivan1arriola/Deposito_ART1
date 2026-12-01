@@ -3,6 +3,8 @@ import { formatDateOnlyFromDate } from "@/lib/date-helpers";
 import { rangoAbreviacionLabel } from "@/lib/formatters";
 import { resolveDestinatarioMovimiento } from "@/lib/movimiento-destinatario";
 import type { PrestamoStockEntry } from "@/types/views";
+import { resolvePrestamoState } from "./prestamos/resolvePrestamoState";
+import { mapPrestamoEquipo } from "./prestamos/mapPrestamoEquipo";
 
 export type PrestamoActuanteByMovimientoId = Map<string, { ci: string; label: string }>;
 
@@ -165,7 +167,7 @@ export function serializePrestamoWithActuante(
   actuanteByMovimientoId?: PrestamoActuanteByMovimientoId
 ): PrestamoStockEntry {
   const destinatario = formatPrestamoDestinatario(prestamo);
-  const estado = prestamo.prestamoHistorial ? "DEVUELTO" : "PENDIENTE";
+  const { estado } = resolvePrestamoState(prestamo.prestamoActivo, prestamo.prestamoHistorial);
   const reciboNumero =
     prestamo.prestamoHistorial?.reciboNumero ??
     prestamo.prestamoActivo?.reciboNumero ??
@@ -199,15 +201,7 @@ export function serializePrestamoWithActuante(
       : null,
     comentarios: prestamo.observaciones,
     estado,
-    equipos: prestamo.equipos.map((equipo) => ({
-      equipoId: equipo.equipo.equipoId.toString(),
-      nombre: equipo.equipo.nombre,
-      cantidad: equipo.cantidad,
-      estadoEntrega: equipo.estadoEntrega,
-      comentarioEntrega: equipo.comentarioEntrega,
-      estadoDevolucion: equipo.estadoDevolucion,
-      comentarioDevolucion: equipo.comentarioDevolucion,
-    })),
+    equipos: prestamo.equipos.map(mapPrestamoEquipo),
   };
 }
 
