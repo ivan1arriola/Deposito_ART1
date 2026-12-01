@@ -7,8 +7,10 @@ import type {
 } from "@/types/catalogo-sie";
 
 const HEADERS = ["articulo", "presentacion", "detalle", "cantidad"];
-// Filas 4 a 7 (índices 3..6): filtros. La fila 8 (usuario emisor) se descarta a propósito.
-const FILTER_ROWS = [3, 4, 5, 6];
+// Filas 4 a 8 (índices 3..7): solo entran las que empiezan con una etiqueta conocida,
+// así la fila del usuario emisor nunca puede pasar como filtro.
+const FILTER_ROWS = [3, 4, 5, 6, 7];
+const FILTER_LABELS = new Set(["rubro", "familia", "deposito", "articulo"]);
 const HEADER_ROW = 8;
 const DEPOSITO_ROW = 9;
 
@@ -122,9 +124,9 @@ export function parseInventarioFisico(
     titulo,
     fechaEmision: text(1, 0).replace(/^Fecha de Emisi[oó]n\s*:\s*/i, ""),
     deposito,
-    filtros: FILTER_ROWS.map((r) => text(r, 0))
-      .filter(Boolean)
-      .map(parseFiltro),
+    filtros: FILTER_ROWS.map((r) => parseFiltro(text(r, 0))).filter((f) =>
+      FILTER_LABELS.has(stripDiacritics(f.etiqueta).toLowerCase())
+    ),
     secciones: cuerpo.secciones,
     subtotalGeneral: cuerpo.subtotalGeneral,
     total: cuerpo.total,

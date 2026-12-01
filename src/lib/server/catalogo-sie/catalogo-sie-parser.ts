@@ -30,7 +30,8 @@ export async function renderCatalogoSieVista(input: {
     return {
       kind: "excel",
       metadata: input.metadata,
-      sheets: excel.sheets,
+      // Con inventario no se envían las filas crudas: incluyen al usuario emisor.
+      sheets: excel.inventarioFisico ? [] : excel.sheets,
       inventarioFisico: excel.inventarioFisico,
       printTruncated: excel.printTruncated,
       printLimitReason: excel.printLimitReason,

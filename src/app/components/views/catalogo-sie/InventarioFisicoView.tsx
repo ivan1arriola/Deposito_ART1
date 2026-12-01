@@ -19,9 +19,11 @@ export function InventarioFisicoView({ inventario }: { inventario: CatalogoSieIn
   const visibles = useMemo(
     () =>
       inventario.secciones
-        .filter((s) => !seccion || s.titulo === seccion)
-        .map((s) => ({
+        .map((s, index) => ({ s, index }))
+        .filter(({ index }) => !seccion || String(index) === seccion)
+        .map(({ s, index }) => ({
           ...s,
+          index,
           items: needle
             ? s.items.filter((i) =>
                 `${i.codigo} ${i.detalle}`.toLocaleLowerCase("es").includes(needle)
@@ -48,7 +50,7 @@ export function InventarioFisicoView({ inventario }: { inventario: CatalogoSieIn
         {inventario.filtros.length > 0 ? (
           <dl className="text-ui-aux text-military-muted">
             {inventario.filtros.map((f) => (
-              <div key={f.etiqueta} className="flex flex-wrap gap-x-2">
+              <div key={`${f.etiqueta}-${f.valor}`} className="flex flex-wrap gap-x-2">
                 <dt className="font-semibold">{f.etiqueta}:</dt>
                 <dd>{f.valor}</dd>
               </div>
@@ -81,8 +83,8 @@ export function InventarioFisicoView({ inventario }: { inventario: CatalogoSieIn
             className="mt-1 w-full"
           >
             <option value="">Todas las secciones</option>
-            {inventario.secciones.map((s) => (
-              <option key={s.titulo} value={s.titulo}>
+            {inventario.secciones.map((s, index) => (
+              <option key={index} value={String(index)}>
                 {s.titulo}
               </option>
             ))}
@@ -93,14 +95,15 @@ export function InventarioFisicoView({ inventario }: { inventario: CatalogoSieIn
       {visibles.length === 0 ? (
         <StateMessage>No hay artículos que coincidan con la búsqueda.</StateMessage>
       ) : (
-        visibles.map((s) => <InventarioSeccion key={s.titulo} s={s} />)
+        visibles.map((s) => <InventarioSeccion key={s.index} s={s} />)
       )}
 
-      {inventario.total !== null ? (
-        <p className="text-right text-ui-base font-semibold tabular-nums text-military-deep">
-          Total general {formatCantidad(inventario.total)}
-        </p>
-      ) : null}
+      <div className="text-right text-ui-base font-semibold tabular-nums text-military-deep">
+        {inventario.subtotalGeneral !== null ? (
+          <p>Subtotal general {formatCantidad(inventario.subtotalGeneral)}</p>
+        ) : null}
+        {inventario.total !== null ? <p>Total general {formatCantidad(inventario.total)}</p> : null}
+      </div>
     </section>
   );
 }

@@ -23,6 +23,7 @@ describe("InventarioFisicoView", () => {
     expect(screen.getByText("Existencias SIE (referencia)")).toBeTruthy();
     expect(screen.getByText("Subtotal 3,01")).toBeTruthy();
     expect(screen.getByText("Total general 5,51")).toBeTruthy();
+    expect(screen.getByText("Subtotal general 5,51")).toBeTruthy();
     expect(screen.getAllByText("Negativo en SIE")).toHaveLength(1);
     expect(container.querySelectorAll("details")).toHaveLength(2);
     expect(container.querySelector("th[scope='row']")?.textContent).toBe("00000006");
@@ -39,7 +40,7 @@ describe("InventarioFisicoView", () => {
     fireEvent.change(screen.getByLabelText("Buscar por código o detalle"), {
       target: { value: "" },
     });
-    fireEvent.change(screen.getByLabelText("Sección"), { target: { value: "Aceites" } });
+    fireEvent.change(screen.getByLabelText("Sección"), { target: { value: "0" } });
     expect(container.querySelectorAll("details")).toHaveLength(1);
     fireEvent.change(screen.getByLabelText("Buscar por código o detalle"), {
       target: { value: "zzz" },

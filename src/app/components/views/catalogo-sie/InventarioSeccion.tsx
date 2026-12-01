@@ -36,8 +36,8 @@ export function InventarioSeccion({ s }: { s: CatalogoSieInventarioSeccion }) {
             </tr>
           </thead>
           <tbody>
-            {s.items.map((i) => (
-              <tr key={i.codigo} className="odd:bg-military-canvas">
+            {s.items.map((i, index) => (
+              <tr key={`${i.codigo}-${index}`} className="odd:bg-military-canvas">
                 <th scope="row" className={`${cellClass} font-semibold tabular-nums`}>
                   {i.codigo}
                 </th>

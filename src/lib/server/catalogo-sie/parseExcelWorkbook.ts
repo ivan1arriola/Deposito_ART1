@@ -141,7 +141,13 @@ export function parseExcelWorkbook(bytes: Buffer): {
     const remainingCells = EXCEL_MAX_TOTAL_CELLS - totalCellsAccumulated;
     const parsed = readSheet(name, worksheet, remainingCells);
     sheets.push(parsed.sheet);
-    if (targetNames.length === 1) inventarioFisico = parseInventarioFisico(worksheet, parsed.sheet);
+    if (targetNames.length === 1) {
+      try {
+        inventarioFisico = parseInventarioFisico(worksheet, parsed.sheet);
+      } catch {
+        inventarioFisico = null; // ante cualquier error se conserva la grilla genérica
+      }
+    }
     totalCellsAccumulated += parsed.usedCells;
     reasons.push(...parsed.reasons);
   }

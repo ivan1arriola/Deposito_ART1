@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { renderCatalogoSieVista } from "@/lib/server/catalogo-sie/catalogo-sie-parser";
 import { parseExcelWorkbook } from "@/lib/server/catalogo-sie/parseExcelWorkbook";
 import {
   inventarioFisicoRows,
@@ -52,5 +53,36 @@ describe("Inventario Físico del SIE", () => {
     const result = parseExcelWorkbook(inventarioFisicoWorkbook(larga));
     expect(result.printTruncated).toBe(true);
     expect(result.inventarioFisico).toBeNull();
+  });
+
+  it("no envía al cliente las filas crudas con el usuario emisor", async () => {
+    const payload = await renderCatalogoSieVista({
+      extension: "xls",
+      bytes: inventarioFisicoWorkbook(),
+      metadata: {
+        revision: 1,
+        nombreArchivo: "c.xls",
+        extension: "xls",
+        mimeType: "application/vnd.ms-excel",
+        tamanoBytes: 1,
+        sha256: "h",
+        subidoAt: "2026-06-09T00:00:00.000Z",
+        subidoPor: null,
+      },
+    });
+    const json = JSON.stringify(payload);
+    expect(json).toContain("inventarioFisico");
+    expect(json).not.toContain("NOMBRE SECRETO");
+    expect(json).not.toContain("martes");
+  });
+
+  it("solo toma como filtros las filas con etiqueta conocida", () => {
+    const inv = parseExcelWorkbook(inventarioFisicoWorkbook()).inventarioFisico;
+    expect(inv?.filtros.map((f) => f.etiqueta)).toEqual([
+      "Rubro",
+      "Familia",
+      "Deposito",
+      "Articulo",
+    ]);
   });
 });
