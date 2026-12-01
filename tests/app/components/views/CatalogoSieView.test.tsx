@@ -176,7 +176,11 @@ describe("CatalogoSieView", () => {
     fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     await screen.findByText(/Todavía no hay un catálogo/);
     fireEvent.click(screen.getByRole("button", { name: "Publicar catálogo" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Selecciona un archivo");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Selecciona un archivo");
+    const input = screen.getByLabelText("Archivo del catálogo");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toContain(alert.id);
     const file = new File([new Uint8Array(4 * 1024 * 1024 + 1)], "grande.xlsx");
     fireEvent.change(screen.getByLabelText("Archivo del catálogo"), {
       target: { files: [file] },

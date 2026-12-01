@@ -8,6 +8,8 @@ import { SoldierAvatarAnimationStyles } from "./soldado-widget/SoldierAvatarAnim
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
 import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
+import { useAvatarSize } from "./soldado-widget/useAvatarSize";
+import { useWidgetKeyboardMove } from "./soldado-widget/useWidgetKeyboardMove";
 import { useWidgetDrag } from "./soldado-widget/useWidgetDrag";
 import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
 import { SoldierQuickActions } from "./soldado-widget/SoldierQuickActions";
@@ -31,11 +33,14 @@ export function SoldadoRecordatorioWidget({
   onOpenConfig,
 }: SoldadoRecordatorioWidgetProps) {
   const isMobile = useMediaQuery("(max-width: 599.95px)");
-  const isDesktop = useMediaQuery("(min-width: 900px)");
-  const isLargeDesktop = useMediaQuery("(min-width: 1200px)");
-  const isExtraLargeDesktop = useMediaQuery("(min-width: 1536px)");
-  const { setCorner, isRightCorner, isTopCorner, resolveLeftBoundary, widgetPositionStyle } =
-    useWidgetPosition(isMobile);
+  const {
+    setCorner,
+    isRightCorner,
+    isTopCorner,
+    resolveLeftBoundary,
+    widgetPositionStyle,
+    positionTransition,
+  } = useWidgetPosition(isMobile);
 
   const [open, setOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -66,15 +71,7 @@ export function SoldadoRecordatorioWidget({
     pendingTasks.length,
     urgentCount
   );
-  const avatarSize = isMobile
-    ? 82
-    : isExtraLargeDesktop
-      ? 132
-      : isLargeDesktop
-        ? 120
-        : isDesktop
-          ? 108
-          : 96;
+  const avatarSize = useAvatarSize(isMobile);
 
   const canSubmit = !saving && titulo.trim().length >= 2;
 
@@ -150,6 +147,11 @@ export function SoldadoRecordatorioWidget({
       }
     : widgetPositionStyle;
 
+  const handleSoldierKeyDown = useWidgetKeyboardMove(
+    { isTopCorner, isRightCorner, setCorner },
+    dismissDialogue
+  );
+
   const handleSoldierClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     dismissDialogue();
     // Accesibilidad por teclado: Space/Enter generan click con detail=0.
@@ -198,9 +200,7 @@ export function SoldadoRecordatorioWidget({
         position: "fixed",
         zIndex: 360,
         ...widgetRuntimePositionStyle,
-        transition: isDragging
-          ? "none"
-          : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease",
+        transition: isDragging ? "none" : positionTransition,
       }}
     >
       <SoldierAvatarAnimationStyles />
@@ -214,13 +214,15 @@ export function SoldadoRecordatorioWidget({
           <button
             type="button"
             onClick={handleSoldierClick}
+            onKeyDown={handleSoldierKeyDown}
             onPointerDown={handleSoldierPointerDown}
             onPointerMove={handleSoldierPointerMove}
             onPointerUp={handleSoldierPointerUp}
             onPointerCancel={handleSoldierPointerCancel}
             aria-expanded={controlsOpen}
             aria-label="Recordatorios del soldado"
-            title="Recordatorios del soldado (toque para acciones, arrastre para mover)"
+            aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+            title="Recordatorios del soldado (toque para acciones, arrastre o flechas del teclado para mover)"
             style={{
               touchAction: "none",
               ...(isDragging

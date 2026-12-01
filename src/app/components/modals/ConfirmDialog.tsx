@@ -61,7 +61,7 @@ export function ConfirmDialogModal({ dialog, busy, onClose, onConfirm }: Confirm
         </DialogDescription>
         {isDestructive ? (
           <p className="mt-2 rounded-[var(--radius-sm)] border border-status-error bg-status-error-soft p-2 text-sm font-semibold text-status-error">
-            Advertencia: esta acción es irreversible y no se puede deshacer.
+            {dialog.warning ?? "Advertencia: esta acción es irreversible y no se puede deshacer."}
           </p>
         ) : null}
         <div className="mt-4 flex flex-wrap justify-end gap-2">

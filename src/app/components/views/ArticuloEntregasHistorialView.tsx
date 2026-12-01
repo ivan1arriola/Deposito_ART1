@@ -23,6 +23,9 @@ import {
   type ArticuloEntregaHistorialEntry as ArticuloEntregaPersonalEntry,
 } from "@/lib/articulo-entregas-history";
 import { api } from "@/lib/api";
+import { OperationalDialog } from "@/app/components/modals/OperationalDialog";
+import { DialogTitle } from "@/components/ui/Dialog";
+import { ArticuloEntregaDeleteConfirm } from "./articulo-entregas/ArticuloEntregaDeleteConfirm";
 
 interface ArticuloEntregasHistorialViewProps {
   isAdmin?: boolean;
@@ -48,6 +51,7 @@ export function ArticuloEntregasHistorialView({
   // Confirmación de eliminación
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -77,6 +81,7 @@ export function ArticuloEntregasHistorialView({
   // Procedimiento de eliminación
   const handleDelete = async (id: string) => {
     setDeleteLoading(true);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/articulos/entregas/${id}`, {
         method: "DELETE",
@@ -91,7 +96,7 @@ export function ArticuloEntregasHistorialView({
       setConfirmDeleteId(null);
       setSelectedEntrega(null);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Error al eliminar el registro.");
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el registro.");
     } finally {
       setDeleteLoading(false);
     }
@@ -383,160 +388,138 @@ export function ArticuloEntregasHistorialView({
 
       {/* Modal / Diálogo de Detalle */}
       {selectedEntrega && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-stone-200 max-h-[90vh] overflow-y-auto animate-scale-up">
-            {/* Cabecera */}
-            <header className="border-b border-stone-100 pb-3 mb-4">
-              <span className="text-xs font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
-                Entrega #{selectedEntrega.articuloEntregaPersonalId}
-              </span>
-              <h3 className="mt-1 text-lg font-extrabold text-stone-950">
-                Constancia Detallada de Entrega
-              </h3>
-              <p className="text-xs text-stone-600">
-                Registrado en sistema el {formatDateOnlyForDisplay(selectedEntrega.fecha)}
-              </p>
-            </header>
+        <OperationalDialog
+          size="lg"
+          description="Detalle de la entrega de artículos al personal"
+          busy={deleteLoading}
+          onClose={() => setSelectedEntrega(null)}
+        >
+          {/* Cabecera */}
+          <header className="border-b border-stone-100 pb-3 mb-4">
+            <span className="text-xs font-bold text-stone-600 bg-stone-100 rounded px-2 py-0.5">
+              Entrega #{selectedEntrega.articuloEntregaPersonalId}
+            </span>
+            <DialogTitle className="mt-1 text-lg font-semibold text-stone-950">
+              Constancia Detallada de Entrega
+            </DialogTitle>
+            <p className="text-xs text-stone-600">
+              Registrado en sistema el {formatDateOnlyForDisplay(selectedEntrega.fecha)}
+            </p>
+          </header>
 
-            {/* Datos Clave */}
-            <div className="space-y-3 text-sm text-stone-800 mb-5">
-              <div className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 space-y-2">
-                <p>
-                  <strong className="text-stone-600">Recibe (Personal):</strong>{" "}
-                  <span className="font-semibold text-stone-900">
-                    {selectedEntrega.personalLabel}
-                  </span>
-                  <br />
-                  <span className="text-xs text-stone-600">
-                    C.I. {formatUruguayanCi(selectedEntrega.personalCi)}
-                  </span>
-                </p>
-                <div className="border-t border-stone-200/60 my-2" />
-                <p>
-                  <strong className="text-stone-600">Autoriza (Ordenante):</strong>{" "}
-                  <span className="font-semibold text-stone-900">
-                    {selectedEntrega.ordenanteLabel}
-                  </span>
-                  <br />
-                  <span className="text-xs text-stone-600">
-                    C.I. {formatUruguayanCi(selectedEntrega.ordenanteCi)}
-                  </span>
-                </p>
-                <div className="border-t border-stone-200/60 my-2" />
-                <p>
-                  <strong className="text-stone-600">Registra (Operador):</strong>{" "}
-                  <span className="font-semibold text-stone-900">
-                    {selectedEntrega.usuarioEntregaLabel}
-                  </span>
-                </p>
-              </div>
-
-              {/* Equipos */}
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-600 block mb-2">
-                  Artículos Entregados
+          {/* Datos Clave */}
+          <div className="space-y-3 text-sm text-stone-800 mb-5">
+            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 space-y-2">
+              <p>
+                <strong className="text-stone-600">Recibe (Personal):</strong>{" "}
+                <span className="font-semibold text-stone-900">
+                  {selectedEntrega.personalLabel}
                 </span>
-                <div className="border border-stone-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-stone-50 text-xs font-bold uppercase tracking-wider text-stone-600 border-b border-stone-200">
-                        <th className="px-3 py-2">Artículo</th>
-                        <th className="px-3 py-2 text-center">Tipo</th>
-                        <th className="px-3 py-2 text-right">Cant.</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedEntrega.equipos.map((equipo) => (
-                        <tr key={equipo.articuloId} className="border-b border-stone-100 text-xs">
-                          <td className="px-3 py-2 font-semibold text-stone-900">
-                            {equipo.nombre}
-                          </td>
-                          <td className="px-3 py-2 text-center text-xs text-stone-600 uppercase">
-                            {equipo.tipo}
-                          </td>
-                          <td className="px-3 py-2 text-right font-bold text-stone-900">
-                            {equipo.cantidad}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Comentarios */}
-              {selectedEntrega.comentario && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                  <h4 className="text-xs font-bold text-amber-900">Observaciones</h4>
-                  <p className="mt-1 text-xs text-amber-800 italic">
-                    &quot;{selectedEntrega.comentario}&quot;
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Acciones */}
-            <div className="flex gap-2 justify-end border-t border-stone-100 pt-3">
-              {isAdmin && (
-                <button
-                  onClick={() => setConfirmDeleteId(selectedEntrega.articuloEntregaPersonalId)}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 mr-auto"
-                >
-                  <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Eliminar
-                </button>
-              )}
-              <button
-                onClick={() => handlePrintReceipt(selectedEntrega)}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 text-sm font-bold text-stone-700 transition hover:bg-stone-50 active:scale-95"
-              >
-                <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Imprimir Recibo
-              </button>
-              <button
-                onClick={() => setSelectedEntrega(null)}
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-stone-900 px-4 text-sm font-bold text-white transition hover:bg-stone-800 active:scale-95"
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal de Confirmación de Eliminación */}
-      {confirmDeleteId && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-stone-200 text-center space-y-4 animate-scale-up">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-              <Trash2 className="h-6 w-6 shrink-0" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-stone-950">¿Eliminar registro de entrega?</h3>
-              <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">
-                Esta acción eliminará el registro de forma permanente, descontará la entrega y{" "}
-                <strong>reabastecerá el stock</strong> de los artículos involucrados inmediatamente.
+                <br />
+                <span className="text-xs text-stone-600">
+                  C.I. {formatUruguayanCi(selectedEntrega.personalCi)}
+                </span>
+              </p>
+              <div className="border-t border-stone-200/60 my-2" />
+              <p>
+                <strong className="text-stone-600">Autoriza (Ordenante):</strong>{" "}
+                <span className="font-semibold text-stone-900">
+                  {selectedEntrega.ordenanteLabel}
+                </span>
+                <br />
+                <span className="text-xs text-stone-600">
+                  C.I. {formatUruguayanCi(selectedEntrega.ordenanteCi)}
+                </span>
+              </p>
+              <div className="border-t border-stone-200/60 my-2" />
+              <p>
+                <strong className="text-stone-600">Registra (Operador):</strong>{" "}
+                <span className="font-semibold text-stone-900">
+                  {selectedEntrega.usuarioEntregaLabel}
+                </span>
               </p>
             </div>
-            <div className="flex gap-2 justify-center pt-2">
-              <button
-                onClick={() => setConfirmDeleteId(null)}
-                disabled={deleteLoading}
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-stone-200 bg-white px-4 text-xs font-bold text-stone-700 transition hover:bg-stone-50 active:scale-95"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={() => void handleDelete(confirmDeleteId)}
-                disabled={deleteLoading}
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-rose-600 px-4 text-xs font-bold text-white transition hover:bg-rose-700 active:scale-95 disabled:opacity-50"
-              >
-                {deleteLoading ? "Eliminando..." : "Sí, Eliminar"}
-              </button>
+
+            {/* Equipos */}
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-600 block mb-2">
+                Artículos Entregados
+              </span>
+              <div className="border border-stone-200 rounded-xl overflow-hidden">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-stone-50 text-xs font-bold uppercase tracking-wider text-stone-600 border-b border-stone-200">
+                      <th className="px-3 py-2">Artículo</th>
+                      <th className="px-3 py-2 text-center">Tipo</th>
+                      <th className="px-3 py-2 text-right">Cant.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedEntrega.equipos.map((equipo) => (
+                      <tr key={equipo.articuloId} className="border-b border-stone-100 text-xs">
+                        <td className="px-3 py-2 font-semibold text-stone-900">{equipo.nombre}</td>
+                        <td className="px-3 py-2 text-center text-xs text-stone-600 uppercase">
+                          {equipo.tipo}
+                        </td>
+                        <td className="px-3 py-2 text-right font-bold text-stone-900">
+                          {equipo.cantidad}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            {/* Comentarios */}
+            {selectedEntrega.comentario && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <h4 className="text-xs font-bold text-amber-900">Observaciones</h4>
+                <p className="mt-1 text-xs text-amber-800 italic">
+                  &quot;{selectedEntrega.comentario}&quot;
+                </p>
+              </div>
+            )}
           </div>
-        </div>
+
+          {/* Acciones */}
+          <div className="flex gap-2 justify-end border-t border-stone-100 pt-3">
+            {isAdmin && (
+              <button
+                onClick={() => setConfirmDeleteId(selectedEntrega.articuloEntregaPersonalId)}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 mr-auto"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Eliminar
+              </button>
+            )}
+            <button
+              onClick={() => handlePrintReceipt(selectedEntrega)}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 text-sm font-bold text-stone-700 transition hover:bg-stone-50 active:scale-95"
+            >
+              <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Imprimir Recibo
+            </button>
+            <button
+              onClick={() => setSelectedEntrega(null)}
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-stone-900 px-4 text-sm font-bold text-white transition hover:bg-stone-800 active:scale-95"
+            >
+              Cerrar
+            </button>
+          </div>
+        </OperationalDialog>
       )}
+
+      <ArticuloEntregaDeleteConfirm
+        entregaId={confirmDeleteId}
+        error={deleteError}
+        busy={deleteLoading}
+        onClose={() => {
+          setConfirmDeleteId(null);
+          setDeleteError(null);
+        }}
+        onConfirm={(id) => void handleDelete(id)}
+      />
     </div>
   );
 }

@@ -176,7 +176,7 @@ export function OperationalDashboardView({
           </div>
         ) : null}
 
-        {!loading || stockData ? (
+        {stockData ? (
           <>
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <article className="rounded-lg border border-military-border bg-military-surface p-4 shadow-sm sm:p-5">
