@@ -15,9 +15,7 @@ export function useCatalogoSie() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
+  const fetchCatalog = useCallback(async (signal?: AbortSignal) => {
     try {
       const current = await fetchCatalogoSieMetadata(signal);
       if (signal?.aborted) return;
@@ -34,11 +32,17 @@ export function useCatalogoSie() {
     }
   }, []);
 
+  const refresh = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError(null);
+    await fetchCatalog(signal);
+  }, [fetchCatalog]);
+
   useEffect(() => {
     const controller = new AbortController();
-    void refresh(controller.signal);
+    void fetchCatalog(controller.signal);
     return () => controller.abort();
-  }, [refresh]);
+  }, [fetchCatalog]);
 
   async function publish(file: File) {
     if (loading || uploading || !hasLoaded) return false;

@@ -95,8 +95,7 @@ describe("Catálogos de configuración", () => {
     expect(props.onCreateBateria).toHaveBeenCalledTimes(1);
   });
 
-  // Fija el comportamiento actual (discrepancia documentada en el issue #149).
-  it("con isAdmin=false muestra el aviso y mantiene visibles Editar y Borrar en baterías", () => {
+  it("con isAdmin=false muestra el aviso y oculta Editar y Borrar en baterías", () => {
     render(
       <BateriasConfigView
         isAdmin={false}
@@ -117,7 +116,7 @@ describe("Catálogos de configuración", () => {
       />
     );
     expect(screen.getByText(/Modo solo lectura/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Borrar" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Borrar" })).toBeNull();
   });
 });

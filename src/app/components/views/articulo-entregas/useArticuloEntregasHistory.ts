@@ -18,9 +18,7 @@ export function useArticuloEntregasHistory() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchHistory = useCallback(async () => {
     try {
       setEntregas(await api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas"));
     } catch (err: unknown) {
@@ -30,9 +28,15 @@ export function useArticuloEntregasHistory() {
     }
   }, []);
 
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    await fetchHistory();
+  }, [fetchHistory]);
+
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void fetchHistory();
+  }, [fetchHistory]);
 
   const filtered = useMemo(
     () => filterArticuloEntregasHistorial(entregas, { searchTerm, startDate, endDate }),
