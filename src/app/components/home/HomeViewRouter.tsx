@@ -8,7 +8,8 @@ import { CatalogoSieView } from "@/app/components/views/CatalogoSieView";
 import type { HomeViewRouterProps } from "@/app/components/home/router/types";
 
 export function HomeViewRouter(props: HomeViewRouterProps) {
-  if (props.activeView === "catalogo_sie") return <CatalogoSieView isAdmin={props.canPublishCatalogoSie} />;
+  if (props.activeView === "catalogo_sie")
+    return <CatalogoSieView isAdmin={props.canPublishCatalogoSie} />;
   return <StandardHomeViews {...props} />;
 }
 

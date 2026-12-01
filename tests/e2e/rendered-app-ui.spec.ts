@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-type MockRole = "ADMIN" | "DESARROLLADOR" | "LECTURA";
+type MockRole = "ADMIN" | "DESARROLLADOR" | "READ_ONLY";
 
 function buildPersonalList(count: number) {
   return Array.from({ length: count }, (_, index) => {
@@ -390,7 +390,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Personal LECTURA: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
     await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
@@ -667,7 +667,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
   });
 
-  for (const role of ["ADMIN", "DESARROLLADOR", "LECTURA"] as const) {
+  for (const role of ["ADMIN", "DESARROLLADOR", "READ_ONLY"] as const) {
     test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
       page,
     }) => {
@@ -772,7 +772,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Catálogo Word: vista aislada y PDF A4 vertical con todas las filas", async ({
     page,
   }, testInfo) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     const metadata = {
       revision: 6,
       nombreArchivo: "referencias.docx",
@@ -843,7 +843,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Catálogo PDF: descarga la revisión original sin alterar bytes ni páginas", async ({
     page,
   }) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     const original = await PDFDocument.create();
     original.addPage([595, 842]);
     original.addPage([842, 595]);

@@ -10,6 +10,7 @@ export type HomePermissions = {
   canDelete: boolean;
   canDeleteRegistros: boolean;
   canManageOwnAccount: boolean;
+  canPublishCatalogoSie: boolean;
 };
 
 export function useHomePermissions(currentUser: CurrentUser | null | undefined): HomePermissions {
@@ -27,6 +28,7 @@ export function useHomePermissions(currentUser: CurrentUser | null | undefined):
       canDelete: canWrite,
       canDeleteRegistros: isAdmin,
       canManageOwnAccount: canWrite || isPersonalAccount,
+      canPublishCatalogoSie: currentUser?.rol === "ADMIN",
     };
   }, [currentUser]);
 }
