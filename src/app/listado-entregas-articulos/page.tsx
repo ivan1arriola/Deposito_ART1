@@ -11,7 +11,6 @@ import { TEXTO_ENCARGADO, TEXTO_OFICIAL, getFirmaConfig } from "@/lib/firma-conf
 import {
   filterArticuloEntregasHistorial,
   summarizeArticuloEntregas,
-  totalUnidadesEntrega,
 } from "@/lib/articulo-entregas-history";
 import { buildFirmasInstitucionalesLineas } from "@/lib/firma-lineas";
 import { listArticuloEntregasHistorial } from "@/lib/server/articulo-entregas-history-data";
@@ -418,6 +417,10 @@ export default async function ListadoEntregasArticulosPage({
               </thead>
               <tbody>
                 {entregas.map((entrega) => {
+                  const totalUnidadesEntrega = entrega.equipos.reduce(
+                    (total, equipo) => total + equipo.cantidad,
+                    0
+                  );
                   return (
                     <tr key={`print-entrega-articulos-${entrega.articuloEntregaPersonalId}`}>
                       <td>
@@ -461,7 +464,7 @@ export default async function ListadoEntregasArticulosPage({
                       <td className="comment-cell">
                         {entrega.comentario?.trim() ? entrega.comentario : "Sin comentario"}
                       </td>
-                      <td className="unidades">{totalUnidadesEntrega(entrega)}</td>
+                      <td className="unidades">{totalUnidadesEntrega}</td>
                     </tr>
                   );
                 })}
