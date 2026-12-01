@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonalPagination } from "@/app/components/personal/PersonalPagination";
+import { usePersonalResultsFocus } from "@/app/components/personal/usePersonalResultsFocus";
 
 afterEach(cleanup);
 
@@ -26,7 +27,11 @@ describe("Paginación de personal", () => {
 
     rerender(<PersonalPagination {...props} page={10} />);
     expect(screen.getByText("Mostrando 226 a 235 de 235 subalternos")).toBeTruthy();
-    expect(mobile.getByRole<HTMLButtonElement>("button", { name: "Siguiente" }).disabled).toBe(true);
+    expect(mobile.getByRole<HTMLButtonElement>("button", { name: "Siguiente" }).disabled).toBe(
+      true
+    );
+    fireEvent.click(mobile.getByRole("button", { name: "Anterior" }));
+    expect(onPageChange).toHaveBeenLastCalledWith(9);
     fireEvent.change(screen.getByRole("combobox", { name: "Por página" }), {
       target: { value: "50" },
     });
@@ -36,5 +41,20 @@ describe("Paginación de personal", () => {
     rerender(<PersonalPagination {...props} total={0} page={1} />);
     expect(screen.getByText("Mostrando 0 a 0 de 0 subalternos")).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
+  });
+});
+
+describe("Foco de resultados", () => {
+  it("desplaza y enfoca el encabezado al navegar y tolera que no esté montado", () => {
+    const { result } = renderHook(() => usePersonalResultsFocus());
+    result.current.focusResults();
+    const heading = document.createElement("h3");
+    const focus = vi.spyOn(heading, "focus");
+    const scrollIntoView = vi.fn();
+    heading.scrollIntoView = scrollIntoView;
+    result.current.resultsRef.current = heading;
+    result.current.focusResults();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
   });
 });

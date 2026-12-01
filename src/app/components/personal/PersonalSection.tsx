@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import type { TallaKey } from "@/lib/tallas";
@@ -14,6 +14,7 @@ import { PersonalHeader } from "./PersonalHeader";
 import { PersonalInlineEditForm } from "./PersonalInlineEditForm";
 import { PersonalPagination } from "./PersonalPagination";
 import { PersonalTableDesktop } from "./PersonalTableDesktop";
+import { usePersonalResultsFocus } from "./usePersonalResultsFocus";
 
 type PersonalSectionProps = {
   loading: boolean;
@@ -137,11 +138,7 @@ export function PersonalSection({
   );
 
   const total = personalFiltrado.length;
-  const resultsRef = useRef<HTMLHeadingElement>(null);
-  const focusResults = () => {
-    resultsRef.current?.focus({ preventScroll: true });
-    resultsRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  };
+  const { resultsRef, focusResults } = usePersonalResultsFocus();
   return (
     <section
       aria-labelledby="personal-title"
