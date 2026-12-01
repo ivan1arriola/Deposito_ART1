@@ -1,6 +1,5 @@
 import { EyeOff } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { StateMessage } from "@/components/ui/StateMessage";
+import { EquiposEstadoSections } from "./EquiposEstadoSections";
 import { EquiposOrderDraftActions } from "./EquiposOrderDraftActions";
 import type { EquiposConfigViewProps } from "./EquiposConfigViewProps";
 import type { buildEquiposTipoSections } from "./buildEquiposTipoSections";
@@ -36,31 +35,11 @@ export function EquiposOcultosPorEstado(
           />
         ) : null}
       </div>
-      <div className="mt-4 space-y-6">
-        {props.sections.map((section) => (
-          <div key={`inactive-${section.key}`}>
-            <h4 className="mb-2 flex items-center gap-2 text-ui-base font-semibold text-military-muted">
-              {`${section.label} (Ocultos)`}
-              <Badge size="sm">{String(section.inactiveItems.length)}</Badge>
-            </h4>
-            {section.inactiveItems.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {section.inactiveItems.map((equipo) =>
-                  props.renderEquipoCard(equipo, {
-                    reorderableInActiveList: false,
-                    reorderableInInactiveList: true,
-                    orderGroupType: section.key,
-                    orderIndex: section.inactiveOrderById.get(equipo.equipoId) ?? -1,
-                    orderCount: section.inactiveItems.length,
-                  })
-                )}
-              </div>
-            ) : (
-              <StateMessage>Ningún equipo oculto en esta categoría.</StateMessage>
-            )}
-          </div>
-        ))}
-      </div>
+      <EquiposEstadoSections
+        sections={props.sections}
+        hidden={true}
+        renderEquipoCard={props.renderEquipoCard}
+      />
     </div>
   );
 }

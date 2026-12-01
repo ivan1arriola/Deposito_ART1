@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
-import { StateMessage } from "@/components/ui/StateMessage";
+import { EquiposEstadoSections } from "./EquiposEstadoSections";
 import { EquiposOrderDraftActions } from "./EquiposOrderDraftActions";
 import type { EquiposConfigViewProps } from "./EquiposConfigViewProps";
 import type { buildEquiposTipoSections } from "./buildEquiposTipoSections";
@@ -35,30 +34,11 @@ export function EquiposActivosPorEstado(
           />
         ) : null}
       </div>
-      <div className="mt-4 space-y-6">
-        {props.sections.map((section) => (
-          <div key={`active-${section.key}`}>
-            <h4 className="mb-2 flex items-center gap-2 text-ui-base font-semibold text-military-muted">
-              {section.label}
-              <Badge size="sm">{String(section.activeItems.length)}</Badge>
-            </h4>
-            {section.activeItems.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {section.activeItems.map((equipo) =>
-                  props.renderEquipoCard(equipo, {
-                    reorderableInActiveList: true,
-                    orderGroupType: section.key,
-                    orderIndex: section.activeOrderById.get(equipo.equipoId) ?? -1,
-                    orderCount: section.activeItems.length,
-                  })
-                )}
-              </div>
-            ) : (
-              <StateMessage>Ningún equipo activo en esta categoría.</StateMessage>
-            )}
-          </div>
-        ))}
-      </div>
+      <EquiposEstadoSections
+        sections={props.sections}
+        hidden={false}
+        renderEquipoCard={props.renderEquipoCard}
+      />
     </div>
   );
 }
