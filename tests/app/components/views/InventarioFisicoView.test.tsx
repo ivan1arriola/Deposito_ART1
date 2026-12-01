@@ -20,7 +20,9 @@ describe("InventarioFisicoView", () => {
   it("muestra encabezado, rótulo de referencia, subtotales, total y negativos", () => {
     const { container } = renderView();
     expect(screen.getByRole("heading", { name: "Inventario Físico" })).toBeTruthy();
-    expect(screen.getByText("Existencias SIE (referencia)")).toBeTruthy();
+    expect(
+      screen.getByText("Existencias del Servicio de Intendencia del Ejército (SIE) — referencia")
+    ).toBeTruthy();
     expect(screen.getByText("Subtotal 3,01")).toBeTruthy();
     expect(screen.getByText("Total general 5,51")).toBeTruthy();
     expect(screen.getByText("Subtotal general 5,51")).toBeTruthy();

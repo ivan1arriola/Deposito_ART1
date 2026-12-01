@@ -25,7 +25,9 @@ describe("impresión del Inventario Físico", () => {
 
   it("imprime A4 horizontal con secciones, subtotales y total, sin el usuario emisor", () => {
     expect(html).toContain("size: A4 landscape");
-    expect(html).toContain("Existencias SIE (referencia)");
+    expect(html).toContain(
+      "Existencias del Servicio de Intendencia del Ejército (SIE) — referencia"
+    );
     expect(html).toContain("Negativo en SIE");
     expect(html).toContain("Subtotal general 5,51");
     expect(html.match(/<thead>/g)).toHaveLength(2);

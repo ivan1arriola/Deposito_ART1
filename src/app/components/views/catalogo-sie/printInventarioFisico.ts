@@ -32,7 +32,7 @@ export function createInventarioFisicoPrintDocument(
     .join("");
   const content = `<header>
     <p>${escapeHtml(inventario.organismo)}</p>
-    <h2>${escapeHtml(inventario.titulo)} — Existencias SIE (referencia)</h2>
+    <h2>${escapeHtml(inventario.titulo)} — Existencias del Servicio de Intendencia del Ejército (SIE) — referencia</h2>
     <p>${escapeHtml(inventario.fechaEmision)} · Depósito ${escapeHtml(inventario.deposito)}</p>
     <ul>${filtros}</ul>
   </header>

@@ -4,7 +4,7 @@
 
 Agregar **CATÁLOGO DEL SIE**, todo en mayúsculas, como opción propia del menú principal, **justo encima de Personal**, en escritorio y móvil. La pantalla mostrará el catálogo vigente, su nombre y la fecha de carga, con dos botones visibles: **Imprimir catálogo** y **Descargar original**.
 
-El catálogo será la referencia oficial para consultar los mínimos del depósito. Funcionará como un documento de consulta independiente. Las cantidades del archivo se mostrarán tal como figuran en el documento, sin incorporarlas a las existencias S.I.E. ni usarlas para calcular saldos, entregas o devoluciones. En el formato **Inventario Físico** las cantidades son existencias de referencia del SIE, no mínimos del depósito, y se rotulan como "Existencias SIE (referencia)".
+El catálogo será la referencia oficial para consultar los mínimos del depósito. Funcionará como un documento de consulta independiente. Las cantidades del archivo se mostrarán tal como figuran en el documento, sin incorporarlas a las existencias S.I.E. ni usarlas para calcular saldos, entregas o devoluciones. En el formato **Inventario Físico** las cantidades son existencias de referencia del SIE, no mínimos del depósito, y se rotulan como "Existencias del Servicio de Intendencia del Ejército (SIE) — referencia" (SIE: Servicio de Intendencia del Ejército; el nombre del organismo se escribe con tilde en el rótulo propio de la app y los datos del archivo no se alteran).
 
 Solo los roles `ADMIN` y `DESARROLLADOR` verán el desplegable **Subir o reemplazar catálogo**. Los usuarios del sistema con permiso de lectura podrán ver, imprimir y descargar. Se mostrará un único catálogo vigente. Una carga correcta abrirá la nueva vista previa. Una carga fallida conservará el catálogo anterior.
 

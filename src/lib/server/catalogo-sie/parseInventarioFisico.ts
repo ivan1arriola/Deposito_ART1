@@ -95,14 +95,11 @@ export function parseInventarioFisico(
     return cell?.t === "n" && Number.isFinite(cell.v) ? (cell.v as number) : null;
   };
 
-  const titulo = text(2, 0)
-    .replace(/<[^>]*>/g, "")
-    .trim();
   const encabezadoOk = HEADERS.every(
     (header, c) => stripDiacritics(text(HEADER_ROW, c)).trim().toLowerCase() === header
   );
   const deposito = text(DEPOSITO_ROW, 0);
-  if (!/inventario\s+f[ií]sico/i.test(titulo) || !encabezadoOk || !deposito) return null;
+  if (!/inventario\s+f[ií]sico/i.test(text(2, 0)) || !encabezadoOk || !deposito) return null;
 
   const cuerpo: Cuerpo = { secciones: [], actual: null, subtotalGeneral: null, total: null };
   for (let r = DEPOSITO_ROW + 1; r < rows.length; r += 1) {
@@ -121,7 +118,7 @@ export function parseInventarioFisico(
   return {
     format: "inventarioFisico",
     organismo: text(0, 0),
-    titulo,
+    titulo: "Inventario Físico",
     fechaEmision: text(1, 0).replace(/^Fecha de Emisi[oó]n\s*:\s*/i, ""),
     deposito,
     filtros: FILTER_ROWS.map((r) => parseFiltro(text(r, 0))).filter((f) =>

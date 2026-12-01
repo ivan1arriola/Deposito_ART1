@@ -42,7 +42,7 @@ export function InventarioFisicoView({ inventario }: { inventario: CatalogoSieIn
           {inventario.titulo}
         </h4>
         <p className="text-ui-base font-semibold text-status-warning">
-          Existencias SIE (referencia)
+          Existencias del Servicio de Intendencia del Ejército (SIE) — referencia
         </p>
         <p className="text-ui-aux text-military-muted">
           {inventario.fechaEmision} · Depósito {inventario.deposito}
