@@ -114,6 +114,14 @@ describe("métricas", () => {
   });
 });
 
+describe("límite superior de fecha", () => {
+  it("excluye entregas posteriores a la fecha hasta", () => {
+    expect(filterArticuloEntregasHistorial(SAMPLE_ENTREGAS, { endDate: "2026-05-15" })).toEqual([
+      SAMPLE_ENTREGAS[1],
+    ]);
+  });
+});
+
 describe("describeDateRange", () => {
   const f = (v: string) => `<${v}>`;
   it("resume el rango", () => {

@@ -181,4 +181,41 @@ describe("ArticuloEntregasHistorialView", () => {
     expect(alert.textContent).toBe("No se pudo eliminar el registro.");
     expect(nativeAlert).not.toHaveBeenCalled();
   });
+
+  it("imprime el listado con los filtros activos y la constancia desde la tarjeta", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    mockFetch([entrega, otra]);
+    render(<ArticuloEntregasHistorialView />);
+    await screen.findAllByText("Entrega #7");
+    fireEvent.change(screen.getByLabelText("Buscar entregas"), { target: { value: " nunez " } });
+    fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-09-01" } });
+    fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-10-31" } });
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir listado" }));
+    expect(open).toHaveBeenCalledWith(
+      "/listado-entregas-articulos?autoprint=1&search=nunez&startDate=2026-09-01&endDate=2026-10-31",
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    const imprimir = screen.getAllByRole("button", { name: "Imprimir constancia de entrega #8" });
+    fireEvent.click(imprimir[0]);
+    expect(open).toHaveBeenLastCalledWith(
+      "/api/articulos/entregas/8/constancia",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
+
+  it("actualiza el historial y vuelve con el botón Volver", async () => {
+    const onBack = vi.fn();
+    mockFetch([entrega]);
+    render(<ArticuloEntregasHistorialView onBack={onBack} />);
+    await screen.findAllByText("Entrega #7");
+    const calls = () => vi.mocked(globalThis.fetch).mock.calls.length;
+    const before = calls();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    await waitFor(() => expect(calls()).toBe(before + 1));
+    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
 });
