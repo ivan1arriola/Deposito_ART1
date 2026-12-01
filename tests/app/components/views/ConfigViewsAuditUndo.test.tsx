@@ -55,7 +55,9 @@ describe("Deshacer en Auditoría", () => {
     fireEvent.click(screen.getByRole("button", { name: "Deshacer Cambio" }));
     expect(fetchMock).not.toHaveBeenCalled();
     const dialog = screen.getByRole("alertdialog");
-    expect(dialog.textContent).toContain("revertirá el estado de la base de datos");
+    expect(dialog.textContent).toContain("revertirá la acción seleccionada");
+    expect(dialog.textContent).toContain("quedará constancia de esta reversión en la auditoría");
+    expect(dialog.textContent).not.toContain("irreversible");
 
     fireEvent.click(screen.getByRole("button", { name: "Deshacer cambio" }));
     await waitFor(() =>

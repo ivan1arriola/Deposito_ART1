@@ -23,10 +23,12 @@ export function AuditUndoConfirmDialog({
           ? {
               title: `Deshacer acción #${auditoriaId}`,
               message:
-                "Esto revertirá el estado de la base de datos al que tenía antes de esta acción. Los cambios posteriores sobre los mismos registros podrían perderse.",
+                "Esto revertirá la acción seleccionada. Los cambios posteriores sobre los mismos registros podrían perderse.",
               confirmText: "Deshacer cambio",
               cancelText: "Cancelar",
               tone: "danger",
+              warning:
+                "Se restaurará el estado anterior del registro y quedará constancia de esta reversión en la auditoría.",
               onConfirm: confirm,
             }
           : null
