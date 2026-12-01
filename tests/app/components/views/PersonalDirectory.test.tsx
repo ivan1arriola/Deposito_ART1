@@ -61,7 +61,10 @@ describe("Directorio de personal subalterno", () => {
   });
 
   it("ofrece acciones de consulta a un rol de solo lectura", () => {
-    actions(false);
+    actions(false, "mobile");
+    expect(screen.getByRole("button", { name: "Ver ficha" }).parentElement?.className).toContain(
+      "grid-cols-[minmax(0,1fr)_44px]"
+    );
     expect(screen.queryByRole("button", { name: "Entrega" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Más acciones" }));
     expect(screen.getByRole("menuitem", { name: "Hoja de entrega" })).toBeTruthy();

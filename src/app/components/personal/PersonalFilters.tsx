@@ -22,6 +22,10 @@ type PersonalFiltersProps = {
 
 const labelClass = "block text-ui-base font-semibold text-military-deep";
 
+function countAdditionalFilters(cedula: string, nombres: string, bateria: string) {
+  return Number(Boolean(cedula.trim())) + Number(Boolean(nombres.trim())) + Number(bateria !== "ALL");
+}
+
 export function PersonalFilters({
   searchCedula,
   searchApellidos,
@@ -40,11 +44,7 @@ export function PersonalFilters({
     Boolean(searchCedula || searchNombres || bateriaFilter !== "ALL")
   );
 
-  const additionalFilterCount =
-    Number(Boolean(searchCedula.trim())) +
-    Number(Boolean(searchNombres.trim())) +
-    Number(bateriaFilter !== "ALL");
-
+  const additionalFilterCount = countAdditionalFilters(searchCedula, searchNombres, bateriaFilter);
   return (
     <section
       aria-label="Filtros de subalternos"

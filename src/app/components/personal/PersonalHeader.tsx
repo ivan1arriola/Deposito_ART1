@@ -56,24 +56,25 @@ export function PersonalHeader({
             : `${total} subalterno${total === 1 ? "" : "s"}${hasFilters ? " de " + totalPersonal : ""}`}
         </p>
         {canWrite ? (
-          <Button
-            type="button"
-            onClick={onCreate}
-            className="w-full @min-[53rem]:w-auto"
-          >
+          <Button type="button" onClick={onCreate} className="w-full @min-[53rem]:w-auto">
             <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
             Registrar subalterno
           </Button>
         ) : null}
       </header>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-military-border px-3 py-3 sm:px-4">
-        <div role="group" aria-label="Operaciones de personal" className="flex w-full flex-wrap gap-2 @min-[53rem]:w-auto">
+        <div
+          role="group"
+          aria-label="Operaciones de personal"
+          className="flex w-full flex-wrap gap-2 @min-[53rem]:w-auto"
+        >
           {canWrite ? (
             <Button
               type="button"
               onClick={onMassDelivery}
               disabled={loading || total === 0}
-              variant="secondary" className="min-w-0 flex-1 @min-[53rem]:flex-none"
+              variant="secondary"
+              className="min-w-0 flex-1 @min-[53rem]:flex-none"
             >
               <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
               Entrega masiva
@@ -81,7 +82,11 @@ export function PersonalHeader({
           ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="secondary" className="min-w-0 flex-1 @min-[53rem]:flex-none">
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-w-0 flex-1 @min-[53rem]:flex-none"
+              >
                 <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Documentos
                 <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -106,7 +111,12 @@ export function PersonalHeader({
             </DropdownMenuContent>
           </DropdownMenu>
           {emailBusy ? (
-            <Button type="button" onClick={onCancelEmail} variant="secondary" className="min-w-0 flex-1 @min-[53rem]:flex-none">
+            <Button
+              type="button"
+              onClick={onCancelEmail}
+              variant="secondary"
+              className="min-w-0 flex-1 @min-[53rem]:flex-none"
+            >
               Cancelar envío de hojas
             </Button>
           ) : null}
