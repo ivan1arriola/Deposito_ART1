@@ -516,7 +516,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeHidden();
   });
 
-  test("Recordatorios: acciones en escritorio y panel inferior en móvil (< 600 px)", async ({
+  test("Recordatorios: avatar en escritorio y acceso integrado en móvil", async ({
     page,
   }) => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
@@ -531,11 +531,15 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await page.getByRole("button", { name: /pendiente\(s\)/i }).click();
     await expect(page.getByText("Revisar botas Batería A")).toBeVisible();
 
-    // Vista móvil (< 600 px) abre panel inferior Dialog
+    // El acceso móvil no debe superponer el listado ni la paginación.
     await page.setViewportSize({ width: 390, height: 844 });
-    const drawerDialog = page.getByRole("dialog", { name: "Recordatorios" });
-    await expect(drawerDialog).toBeVisible();
-    await expect(drawerDialog.getByText("Revisar botas Batería A")).toBeVisible();
+    await expect(widgetBtn).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Recordatorios" })).toBeHidden();
+    const mobileReminder = page.getByRole("button", { name: /^Recordatorios: / });
+    await expect(mobileReminder).toBeVisible();
+    await mobileReminder.click();
+    await expect(page.getByRole("heading", { name: "Recordatorios", exact: true })).toBeVisible();
+    await expect(page.getByText("Revisar botas Batería A")).toBeVisible();
     const drawerOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1
     );

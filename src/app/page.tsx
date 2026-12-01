@@ -6394,6 +6394,8 @@ export default function Home() {
           mobileMenuOpen={mobileMenuOpen}
           onOpenSearch={openGlobalSearch}
           onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenReminders={() => setActiveView("recordatorios")}
+          reminderTasks={recordatorios.tasks}
         />
         <div className={activeView === "dashboard" ? undefined : "p-4 sm:p-6 lg:p-8"}>
           <div

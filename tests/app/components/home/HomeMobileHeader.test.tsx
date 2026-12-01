@@ -6,6 +6,22 @@ import { HomeMobileHeader } from "@/app/components/home/HomeMobileHeader";
 afterEach(cleanup);
 
 describe("HomeMobileHeader", () => {
+  it("abre recordatorios desde el encabezado sin depender del avatar", () => {
+    const onOpenReminders = vi.fn();
+    render(
+      <HomeMobileHeader
+        mobileMenuOpen={false}
+        onOpenMenu={vi.fn()}
+        onOpenSearch={vi.fn()}
+        onOpenReminders={onOpenReminders}
+      />
+    );
+    const trigger = screen.getByRole("button", { name: "Recordatorios: 0 pendientes, 0 urgentes" });
+    expect(trigger.className).toContain("h-11");
+    fireEvent.click(trigger);
+    expect(onOpenReminders).toHaveBeenCalledOnce();
+  });
+
   it("comparte la identidad y permite abrir la búsqueda y el menú", () => {
     const onOpenMenu = vi.fn();
     const onOpenSearch = vi.fn();
