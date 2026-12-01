@@ -19,7 +19,6 @@ import {
   type Equipo,
   type EquipoTipo,
   type FirmaConfig,
-  type Rango,
   type Role,
   type TipoArticulo,
   type TipoEquipo,
@@ -29,6 +28,7 @@ import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
 import { ModalFrame } from "../modals/ModalFrame";
 import { FirmaConfigView } from "./config/FirmaConfigView";
+import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { GradosConfigView } from "./config/GradosConfigView";
 import { BateriasConfigView } from "./config/BateriasConfigView";
 import { TiposEquipoConfigView } from "./config/TiposEquipoConfigView";
@@ -44,8 +44,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-type RangoTipo = "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
-type RangoConfig = Rango & { tipo?: RangoTipo };
 type BateriaConfig = { bateriaId: number; nombre: string; orden: number };
 type ArticuloConfig = Articulo;
 type EquipoConfig = Equipo;

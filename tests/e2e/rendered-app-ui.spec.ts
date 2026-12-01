@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-type MockRole = "ADMIN" | "LECTURA";
+type MockRole = "ADMIN" | "DESARROLLADOR" | "READ_ONLY";
 
 function buildPersonalList(count: number) {
   return Array.from({ length: count }, (_, index) => {
@@ -47,6 +47,8 @@ async function installSyntheticAppMocks(
     onPersonal?: (fulfillDefault: () => Promise<void>) => Promise<void>;
   }
 ) {
+  // Fecha fija: los mocks (fechaLimite) no deben depender del día real de ejecución.
+  await page.clock.setFixedTime(new Date("2026-11-27T12:00:00.000Z"));
   const role: MockRole = options?.role ?? "ADMIN";
   const personalList = buildPersonalList(27);
   const tareas: Array<{
@@ -387,10 +389,10 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(moreBtn).toBeFocused();
   });
 
-  test("Personal LECTURA: respeta permisos de solo lectura y oculta acciones de escritura", async ({
+  test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
     await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
@@ -667,7 +669,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
   });
 
-  for (const role of ["ADMIN", "LECTURA"] as const) {
+  for (const role of ["ADMIN", "DESARROLLADOR", "READ_ONLY"] as const) {
     test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
       page,
     }) => {
@@ -727,7 +729,17 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
         "/api/catalogo-sie/archivo?revision=5"
       );
       await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
-      await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(role === "ADMIN" ? 1 : 0);
+      const upload = page.locator("summary", { hasText: "Subir o reemplazar catálogo" });
+      if (role === "ADMIN") {
+        await expect(upload).toBeVisible();
+        await expect(page.getByLabel("Archivo del catálogo")).toBeHidden();
+        await upload.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByLabel("Archivo del catálogo")).toBeVisible();
+      } else {
+        await expect(upload).toHaveCount(0);
+        await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(0);
+      }
 
       await page.getByRole("button", { name: "Página 2" }).click();
       await expect(page.getByText("Referencia 30", { exact: true })).toBeVisible();
@@ -762,7 +774,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Catálogo Word: vista aislada y PDF A4 vertical con todas las filas", async ({
     page,
   }, testInfo) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     const metadata = {
       revision: 6,
       nombreArchivo: "referencias.docx",
@@ -833,7 +845,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Catálogo PDF: descarga la revisión original sin alterar bytes ni páginas", async ({
     page,
   }) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     const original = await PDFDocument.create();
     original.addPage([595, 842]);
     original.addPage([842, 595]);

@@ -1,11 +1,9 @@
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import type { Rango } from "@/types/entities";
+import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { CatalogConfigRow } from "./CatalogConfigRow";
-
-type RangoTipo = "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
-type RangoConfig = Rango & { tipo?: RangoTipo };
+import { CatalogOrdenField } from "./CatalogOrdenField";
 
 type GradosConfigViewProps = {
   isAdmin: boolean;
@@ -23,7 +21,7 @@ type GradosConfigViewProps = {
   rangoLabel: (rango: RangoConfig) => string;
 };
 
-const RANGO_TIPO_LABEL: Record<RangoTipo, string> = {
+const RANGO_TIPO_LABEL: Record<NonNullable<RangoConfig["tipo"]>, string> = {
   SUBALTERNO: "Personal Subalterno",
   OFICIAL: "Senores Oficiales",
   SUBOFICIAL: "Suboficiales",
@@ -107,15 +105,7 @@ function GradoEditFields(props: GradosConfigViewProps) {
           onChange={(event) => props.onEditRangoNombreCompletoChange(event.target.value)}
         />
       </label>
-      <label className="block min-w-0">
-        <span className="text-ui-aux font-semibold text-military-deep">Orden</span>
-        <Input
-          type="number"
-          min="1"
-          value={props.editRangoOrden}
-          onChange={(event) => props.onEditRangoOrdenChange(event.target.value)}
-        />
-      </label>
+      <CatalogOrdenField value={props.editRangoOrden} onChange={props.onEditRangoOrdenChange} />
     </div>
   );
 }
