@@ -730,7 +730,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       );
       await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
       const upload = page.locator("summary", { hasText: "Subir o reemplazar catálogo" });
-      if (role === "ADMIN") {
+      if (role !== "READ_ONLY") {
         await expect(upload).toBeVisible();
         await expect(page.getByLabel("Archivo del catálogo")).toBeHidden();
         await upload.focus();
