@@ -2,7 +2,6 @@
 
 import { AlertTriangle } from "lucide-react";
 import { useMemo } from "react";
-import { Pagination } from "@/components/ui/Pagination";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import type { TallaKey } from "@/lib/tallas";
@@ -13,7 +12,9 @@ import { PersonalCardsMobile } from "./PersonalCardsMobile";
 import { PersonalFilters } from "./PersonalFilters";
 import { PersonalHeader } from "./PersonalHeader";
 import { PersonalInlineEditForm } from "./PersonalInlineEditForm";
+import { PersonalPagination } from "./PersonalPagination";
 import { PersonalTableDesktop } from "./PersonalTableDesktop";
+import { usePersonalResultsFocus } from "./usePersonalResultsFocus";
 
 type PersonalSectionProps = {
   loading: boolean;
@@ -96,6 +97,7 @@ export function PersonalSection({
   onBateriaFilterChange,
   onClearFilters,
   onPersonalPageChange,
+  onPersonalPageSizeChange,
   onPrintAllDeliverySheets,
   onEmailAllDeliverySheets,
   onCancelEmailAllDeliverySheets,
@@ -136,10 +138,7 @@ export function PersonalSection({
   );
 
   const total = personalFiltrado.length;
-  const pages = Math.max(1, Math.ceil(total / personalPageSize));
-  const page = Math.min(Math.max(1, personalPage), pages);
-  const from = (page - 1) * personalPageSize + 1;
-  const to = Math.min(page * personalPageSize, total);
+  const { resultsRef, focusResults } = usePersonalResultsFocus();
   return (
     <section
       aria-labelledby="personal-title"
@@ -187,6 +186,13 @@ export function PersonalSection({
 
       {personalFiltradoPaginado.length > 0 ? (
         <>
+          <h3
+            ref={resultsRef}
+            tabIndex={-1}
+            className="scroll-mt-24 px-4 pt-3 text-ui-aux font-semibold text-military-muted focus-visible:outline-2 focus-visible:outline-military-focus"
+          >
+            Resultados
+          </h3>
           <PersonalCardsMobile
             personas={personalFiltradoPaginado}
             canWrite={canWrite}
@@ -215,21 +221,14 @@ export function PersonalSection({
             onOpenProfile={onOpenProfile}
             onOpenSheet={onOpenDeliverySheet}
           />
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-military-border px-4 py-3">
-            <p className="text-[0.8rem] text-military-muted">
-              Mostrando {from} a {to} de {total} subalternos
-            </p>
-            {pages > 1 ? (
-              <Pagination
-                ariaLabel="Páginas de personal subalterno"
-                count={pages}
-                page={page}
-                onChange={onPersonalPageChange}
-                siblingCount={0}
-                variant="compact"
-              />
-            ) : null}
-          </footer>
+          <PersonalPagination
+            total={total}
+            page={personalPage}
+            pageSize={personalPageSize}
+            onPageChange={onPersonalPageChange}
+            onPageSizeChange={onPersonalPageSizeChange}
+            onNavigate={focusResults}
+          />
         </>
       ) : loading ? null : (
         <p className="border-t border-military-border px-4 py-8 text-center text-sm text-military-muted">

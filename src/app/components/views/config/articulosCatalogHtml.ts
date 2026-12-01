@@ -1,4 +1,5 @@
 import type { Articulo, TipoArticulo } from "@/types/entities";
+import { escapeHtml } from "../catalogo-sie/escapeHtml";
 import { groupArticulosByTipo } from "./groupArticulosByTipo";
 
 // Etiquetas propias del documento impreso; difieren de las de pantalla a propósito.
@@ -118,7 +119,7 @@ export function buildArticulosCatalogHtml(articulos: Articulo[], fecha = new Dat
                       .map(
                         (art) => `
                       <tr>
-                        <td>${art.nombre}</td>
+                        <td>${escapeHtml(art.nombre)}</td>
                         <td class="text-right ${art.stockActual > 0 ? "stock-positive" : "stock-zero"}">
                           ${art.stockActual}
                         </td>

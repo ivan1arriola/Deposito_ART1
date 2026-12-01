@@ -5,6 +5,7 @@ import type { CatalogoSieMetadata, CatalogoSieVistaPayload } from "@/types/catal
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import { formatFileSize } from "./formatFileSize";
 import { catalogoSieFileUrl } from "./catalogoSieFileUrl";
+import { InventarioFisicoView } from "./InventarioFisicoView";
 import { ExcelPreview } from "./ExcelPreview";
 import { WordPreview } from "./WordPreview";
 import { printCatalogoSie } from "./printCatalogoSie";
@@ -82,7 +83,11 @@ export function CatalogoSieCurrent({
         />
       ) : null}
 
-      {vista?.kind === "excel" ? (
+      {vista?.kind === "excel" && vista.inventarioFisico ? (
+        <InventarioFisicoView key={metadata.revision} inventario={vista.inventarioFisico} />
+      ) : null}
+
+      {vista?.kind === "excel" && !vista.inventarioFisico ? (
         <ExcelPreview key={metadata.revision} sheets={vista.sheets} />
       ) : null}
 

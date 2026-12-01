@@ -3,6 +3,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SoldadoRecordatorioWidget } from "@/app/components/home/SoldadoRecordatorioWidget";
+import { renderSoldadoRecordatorioWidget } from "@/app/components/home/SoldadoRecordatorioWidgetStrategyImpl";
+import type { SoldadoRecordatorioWidgetRenderContext } from "@/app/components/home/SoldadoRecordatorioWidgetStrategy";
 import type { RecordatorioTarea } from "@/types/entities";
 import { ReminderTaskList } from "@/app/components/home/soldado-widget/ReminderTaskList";
 
@@ -16,7 +18,9 @@ function setWidth(width: number) {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => {
       let matches = false;
-      if (query.includes("max-width: 599.95px")) {
+      if (query.includes("max-width: 899.95px")) {
+        matches = width <= 899.95;
+      } else if (query.includes("max-width: 599.95px")) {
         matches = width <= 599.95;
       } else if (query.includes("min-width: 1536px")) {
         matches = width >= 1536;
@@ -281,5 +285,86 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "Recordatorios" })).toBeNull();
     });
+  });
+
+  it("permite mover el widget con flechas del teclado sin arrastre (WCAG 2.5.7)", () => {
+    setWidth(1280);
+    window.localStorage.removeItem("soldado-recordatorio-widget-corner");
+    const { container } = render(
+      <SoldadoRecordatorioWidget
+        tasks={sampleTasks}
+        loading={false}
+        saving={false}
+        displayName="Juan Pérez"
+        onCreateTask={vi.fn()}
+        onToggleTask={vi.fn()}
+        onOpenConfig={vi.fn()}
+      />
+    );
+    const button = screen.getByRole("button", { name: "Recordatorios del soldado" });
+    const widget = container.firstElementChild as HTMLElement;
+    expect(widget.style.bottom).not.toBe("");
+    expect(widget.style.left).not.toBe("");
+
+    fireEvent.keyDown(button, { key: "a" });
+    expect(widget.style.bottom).not.toBe("");
+    fireEvent.keyDown(button, { key: "ArrowUp" });
+    expect(widget.style.top).not.toBe("");
+    fireEvent.keyDown(button, { key: "ArrowRight" });
+    expect(widget.style.right).not.toBe("");
+    expect(window.localStorage.getItem("soldado-recordatorio-widget-corner")).toBe("TOP_RIGHT");
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+    expect(window.localStorage.getItem("soldado-recordatorio-widget-corner")).toBe("BOTTOM_RIGHT");
+  });
+
+  it("desactiva la transición de posición con prefers-reduced-motion", () => {
+    setWidth(1280);
+    const base = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      query.includes("prefers-reduced-motion")
+        ? { ...base(query), matches: true }
+        : base(query)) as typeof window.matchMedia;
+    const { container } = render(
+      <SoldadoRecordatorioWidget
+        tasks={sampleTasks}
+        loading={false}
+        saving={false}
+        displayName="Juan Pérez"
+        onCreateTask={vi.fn()}
+        onToggleTask={vi.fn()}
+        onOpenConfig={vi.fn()}
+      />
+    );
+    expect((container.firstElementChild as HTMLElement).style.transition).toBe("none");
+  });
+});
+
+describe("Presentación de recordatorios en el AppShell", () => {
+  it("oculta el avatar en móvil y conserva preferencias y escritorio", () => {
+    const context: SoldadoRecordatorioWidgetRenderContext = {
+      activeView: "personal",
+      config: { mostrarMuneco: true },
+      tasks: sampleTasks,
+      loading: false,
+      saving: false,
+      displayName: "Usuario",
+      soldadoVariant: "CLASICO",
+      onCreateTask: vi.fn(),
+      onToggleTask: vi.fn(),
+      onOpenConfig: vi.fn(),
+    };
+    setWidth(390);
+    const { rerender } = render(renderSoldadoRecordatorioWidget(context));
+    expect(screen.queryByRole("button", { name: "Recordatorios del soldado" })).toBeNull();
+
+    setWidth(1280);
+    rerender(renderSoldadoRecordatorioWidget(context));
+    expect(screen.getByRole("button", { name: "Recordatorios del soldado" })).toBeTruthy();
+
+    rerender(renderSoldadoRecordatorioWidget({ ...context, activeView: "recordatorios" }));
+    expect(screen.queryByRole("button", { name: "Recordatorios del soldado" })).toBeNull();
+
+    rerender(renderSoldadoRecordatorioWidget({ ...context, config: { mostrarMuneco: false } }));
+    expect(screen.queryByRole("button", { name: "Recordatorios del soldado" })).toBeNull();
   });
 });

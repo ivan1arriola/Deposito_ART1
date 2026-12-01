@@ -19,13 +19,12 @@ import {
 } from "@/lib/tallas";
 import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
 import { AppShellSidebar } from "./components/home/AppShellSidebar";
-import { AdminPushNotifications } from "./components/home/AdminPushNotifications";
+import { HomePageNotices } from "./components/home/HomePageNotices";
 import { HomeMobileHeader } from "./components/home/HomeMobileHeader";
 import { HomeOverlaysLayer } from "./components/home/overlays/HomeOverlaysLayer";
 import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
 import { LoginScreen } from "./components/auth/LoginScreen";
-import { AppInstallCard } from "./components/pwa/AppInstallCard";
 import {
   type PersonaProfileEquipmentRow,
   type PersonaProfileIdentity,
@@ -6383,39 +6382,16 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <main
-        className={`relative min-h-screen min-w-0 flex-1 overflow-y-auto ${
-          activeView === "dashboard"
-            ? "bg-military-deep bg-cover bg-fixed bg-center bg-[linear-gradient(110deg,rgba(12,16,11,0.78)_0%,rgba(20,27,18,0.56)_46%,rgba(9,12,10,0.76)_100%),repeating-linear-gradient(115deg,rgba(255,255,255,0.04)_0_2px,rgba(0,0,0,0)_2px_7px),url('/assets/dashboard-foto.jpg')]"
-            : "bg-military-canvas"
-        }`}
-      >
+      <main className="relative min-h-screen min-w-0 flex-1 overflow-y-auto bg-military-canvas">
         <HomeMobileHeader
           mobileMenuOpen={mobileMenuOpen}
           onOpenSearch={openGlobalSearch}
           onOpenMenu={() => setMobileMenuOpen(true)}
+          onOpenReminders={handleSelectMainView}
+          reminderTasks={recordatorios.tasks}
         />
         <div className={activeView === "dashboard" ? undefined : "p-4 sm:p-6 lg:p-8"}>
-          <div
-            className={
-              activeView === "personal"
-                ? "mb-3 flex flex-col gap-2 empty:hidden xl:flex-row"
-                : undefined
-            }
-          >
-            {currentUser && isAdminRole(currentUser.rol) ? (
-              <div
-                className={`relative ${activeView === "personal" ? "empty:hidden xl:flex-1" : ""} ${
-                  activeView === "dashboard" ? "mt-6 px-6" : ""
-                }`}
-              >
-                <AdminPushNotifications compact={activeView === "personal"} />
-              </div>
-            ) : null}
-            {activeView !== "dashboard" ? (
-              <AppInstallCard compact={activeView === "personal"} />
-            ) : null}
-          </div>
+          <HomePageNotices activeView={activeView} currentUser={currentUser} />
 
           <div>
             {activeView === "dashboard" ? (
