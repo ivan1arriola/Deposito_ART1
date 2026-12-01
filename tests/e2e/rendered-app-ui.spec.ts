@@ -500,6 +500,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const sidebar = page.locator('nav[data-home-sidebar="true"]');
     await page.setViewportSize({ width: 900, height: 800 });
     await expect(sidebar).toBeVisible();
+    expect(Math.round((await sidebar.boundingBox())!.x)).toBe(0);
 
     await page.setViewportSize({ width: 899, height: 800 });
     await expect(sidebar).toBeHidden();
@@ -507,7 +508,10 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const mobileTrigger = page.getByRole("button", { name: "Abrir menú" });
     await expect(mobileTrigger).toBeVisible();
     await mobileTrigger.click();
-    await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeVisible();
+    const drawer = page.getByRole("dialog", { name: "Menú principal móvil" });
+    await expect(drawer).toBeVisible();
+    const box = (await drawer.boundingBox())!;
+    expect(Math.round(box.x + box.width)).toBe(899);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeHidden();
   });
