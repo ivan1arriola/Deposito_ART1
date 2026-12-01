@@ -8,7 +8,11 @@ import { FirmaLineasHtml } from "@/app/components/shared/FirmaLineasHtml";
 import { formatUruguayanCi } from "@/lib/ci";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { TEXTO_ENCARGADO, TEXTO_OFICIAL, getFirmaConfig } from "@/lib/firma-config";
-import { filterArticuloEntregasHistorial } from "@/lib/articulo-entregas-history";
+import {
+  filterArticuloEntregasHistorial,
+  summarizeArticuloEntregas,
+  totalUnidadesEntrega,
+} from "@/lib/articulo-entregas-history";
 import { buildFirmasInstitucionalesLineas } from "@/lib/firma-lineas";
 import { listArticuloEntregasHistorial } from "@/lib/server/articulo-entregas-history-data";
 
@@ -322,15 +326,11 @@ export default async function ListadoEntregasArticulosPage({
     endDate: normalizedEndDate,
   });
 
-  const totalUnidades = entregas.reduce(
-    (total, entrega) =>
-      total + entrega.equipos.reduce((subtotal, equipo) => subtotal + equipo.cantidad, 0),
-    0
-  );
-  const totalPersonas = new Set(entregas.map((entrega) => entrega.personalCi)).size;
-  const totalArticulosDistintos = new Set(
-    entregas.flatMap((entrega) => entrega.equipos.map((equipo) => equipo.articuloId))
-  ).size;
+  const {
+    unidades: totalUnidades,
+    personas: totalPersonas,
+    articulosDistintos: totalArticulosDistintos,
+  } = summarizeArticuloEntregas(entregas);
 
   const now = new Date();
   const generatedAt = formatGeneratedAt(now);
@@ -418,10 +418,6 @@ export default async function ListadoEntregasArticulosPage({
               </thead>
               <tbody>
                 {entregas.map((entrega) => {
-                  const totalUnidadesEntrega = entrega.equipos.reduce(
-                    (total, equipo) => total + equipo.cantidad,
-                    0
-                  );
                   return (
                     <tr key={`print-entrega-articulos-${entrega.articuloEntregaPersonalId}`}>
                       <td>
@@ -465,7 +461,7 @@ export default async function ListadoEntregasArticulosPage({
                       <td className="comment-cell">
                         {entrega.comentario?.trim() ? entrega.comentario : "Sin comentario"}
                       </td>
-                      <td className="unidades">{totalUnidadesEntrega}</td>
+                      <td className="unidades">{totalUnidadesEntrega(entrega)}</td>
                     </tr>
                   );
                 })}
