@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { Bateria } from "@/types/entities";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
@@ -39,6 +40,11 @@ export function PersonalFilters({
     Boolean(searchCedula || searchNombres || bateriaFilter !== "ALL")
   );
 
+  const additionalFilterCount =
+    Number(Boolean(searchCedula.trim())) +
+    Number(Boolean(searchNombres.trim())) +
+    Number(bateriaFilter !== "ALL");
+
   return (
     <section
       aria-label="Filtros de subalternos"
@@ -54,15 +60,15 @@ export function PersonalFilters({
           className="min-w-0"
         />
       </label>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={() => setExpanded((current) => !current)}
-        className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] font-semibold text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep @min-[44rem]:hidden"
+        className="@min-[44rem]:hidden"
       >
-        Filtros
-      </button>
+        Filtros{additionalFilterCount > 0 ? ` (${additionalFilterCount})` : ""}
+      </Button>
       <div
         id={panelId}
         className={
@@ -105,17 +111,17 @@ export function PersonalFilters({
           </Select>
         </label>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={onClear}
         disabled={!hasFilters}
         className={
           (hasFilters ? "block" : "hidden") +
-          " col-span-full min-h-11 w-fit rounded-[var(--radius-sm)] px-2 text-[1rem] font-semibold whitespace-nowrap text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep disabled:text-stone-500 @min-[44rem]:col-span-1 @min-[44rem]:block"
+          " col-span-full w-fit @min-[44rem]:col-span-1 @min-[44rem]:inline-flex"
         }
       >
         Limpiar filtros
-      </button>
+      </Button>
     </section>
   );
 }

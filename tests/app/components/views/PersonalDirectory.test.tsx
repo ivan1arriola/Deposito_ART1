@@ -10,7 +10,7 @@ import type { Personal } from "@/types/entities";
 
 afterEach(cleanup);
 
-function actions(canWrite: boolean) {
+function actions(canWrite: boolean, layout: "mobile" | "desktop" = "desktop") {
   const handlers = {
     onToggleEdit: vi.fn(),
     onDelete: vi.fn(),
@@ -22,7 +22,15 @@ function actions(canWrite: boolean) {
     onOpenProfile: vi.fn(),
     onOpenSheet: vi.fn(),
   };
-  render(<PersonalActions canWrite={canWrite} editing={false} tallasOpen={false} {...handlers} />);
+  render(
+    <PersonalActions
+      canWrite={canWrite}
+      editing={false}
+      tallasOpen={false}
+      layout={layout}
+      {...handlers}
+    />
+  );
   return handlers;
 }
 
@@ -40,6 +48,16 @@ describe("Directorio de personal subalterno", () => {
     expect(more.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(screen.getByRole("menuitem", { name: "Devolución" }));
     expect(handlers.onDevolucion).toHaveBeenCalledOnce();
+  });
+
+  it("distribuye acciones móviles sin perder el objetivo táctil", () => {
+    actions(true, "mobile");
+    const profile = screen.getByRole("button", { name: "Ver ficha" });
+    expect(profile.parentElement?.className).toContain(
+      "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]"
+    );
+    expect(profile.className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Más acciones" }).className).toContain("min-w-11");
   });
 
   it("ofrece acciones de consulta a un rol de solo lectura", () => {

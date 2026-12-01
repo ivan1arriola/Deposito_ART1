@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ui/DropdownMenu";
 
 type PersonalActionsProps = {
+  layout?: "mobile" | "desktop";
   canWrite: boolean;
   editing: boolean;
   tallasOpen: boolean;
@@ -26,9 +28,10 @@ type PersonalActionsProps = {
 };
 
 const actionClass =
-  "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-1.5 text-[0.8rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
+  "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-sm)] px-1.5 text-ui-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
 
 export function PersonalActions({
+  layout = "desktop",
   canWrite,
   editing,
   tallasOpen,
@@ -60,27 +63,29 @@ export function PersonalActions({
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <button
-        type="button"
-        className={
-          actionClass +
-          " border border-[var(--military-600)] text-military-action hover:bg-military-subtle"
-        }
+    <div
+      className={
+        layout === "mobile"
+          ? `grid items-center gap-2 ${canWrite ? "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]" : "grid-cols-[minmax(0,1fr)_44px]"}`
+          : "flex flex-wrap items-center gap-1"
+      }
+    >
+      <Button
+        variant="secondary"
+        className="min-w-0 !px-1.5 !text-ui-aux"
         onClick={onOpenProfile}
         aria-label={personLabel ? "Ver ficha de " + personLabel : undefined}
       >
         Ver ficha
-      </button>
+      </Button>
       {canWrite ? (
-        <button
-          type="button"
-          className={actionClass + " bg-military-action text-white hover:bg-military-nav"}
+        <Button
+          className="min-w-0 !px-1.5 !text-ui-aux"
           onClick={onEntrega}
           aria-label={personLabel ? "Entrega a " + personLabel : undefined}
         >
           Entrega
-        </button>
+        </Button>
       ) : null}
       <PersonalActionsMenu actions={actions} personLabel={personLabel} />
     </div>
@@ -131,10 +136,10 @@ function PersonalActionsMenu({
           }}
           className={
             actionClass +
-            " min-w-11 justify-center border border-stone-300 bg-white text-stone-800 hover:bg-stone-100"
+            " min-w-11 justify-center border border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle"
           }
         >
-          <span aria-hidden="true" className="text-lg leading-none">
+          <span aria-hidden="true" className="text-ui-base leading-none">
             ···
           </span>
         </button>
