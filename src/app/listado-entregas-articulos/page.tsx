@@ -325,11 +325,10 @@ export default async function ListadoEntregasArticulosPage({
     endDate: normalizedEndDate,
   });
 
-  const {
-    unidades: totalUnidades,
-    personas: totalPersonas,
-    articulosDistintos: totalArticulosDistintos,
-  } = summarizeArticuloEntregas(entregas);
+  const resumen = summarizeArticuloEntregas(entregas);
+  const totalUnidades = resumen.unidades;
+  const totalPersonas = resumen.personas;
+  const totalArticulosDistintos = resumen.articulosDistintos;
 
   const now = new Date();
   const generatedAt = formatGeneratedAt(now);
