@@ -6643,6 +6643,7 @@ export default function Home() {
             ) : null}
 
             <HomeViewRouter
+              {...permissions}
               onRectifyRegistro={fetchAndRectifyRegistro}
               activeView={activeView}
               ciPlaceholder={ciPlaceholder}
@@ -6737,7 +6738,6 @@ export default function Home() {
               setNewRangoAbreviacion={setNewRangoAbreviacion}
               setNewRangoNombreCompleto={setNewRangoNombreCompleto}
               setNewRangoOrden={setNewRangoOrden}
-              isAdmin={isAdmin}
               newUserRangoId={newUserRangoId}
               rangosConfigView={rangosConfigView}
               newNombre={newNombre}
@@ -6762,7 +6762,6 @@ export default function Home() {
               personal={personal}
               personalFiltrado={personalFiltrado}
               personalFiltradoPaginado={personalFiltradoPaginado}
-              canWrite={canWrite}
               searchCedula={searchCedula}
               searchApellidos={searchApellidos}
               searchNombres={searchNombres}

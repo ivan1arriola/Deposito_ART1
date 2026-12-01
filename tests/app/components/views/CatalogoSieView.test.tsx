@@ -81,6 +81,7 @@ describe("CatalogoSieView", () => {
       .mockResolvedValueOnce(jsonResponse(excelVista(nextMetadata, [["Nuevo valor"]])));
 
     render(<CatalogoSieView isAdmin />);
+    fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     expect(await screen.findByText("Valor vigente")).toBeTruthy();
 
     const file = new File(["contenido"], "nuevo.xlsx", {
@@ -111,6 +112,7 @@ describe("CatalogoSieView", () => {
       .mockResolvedValueOnce(jsonResponse({ error: "Archivo inválido o dañado." }, 400));
 
     render(<CatalogoSieView isAdmin />);
+    fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     expect(await screen.findByText("Valor vigente")).toBeTruthy();
 
     const file = new File(["inválido"], "nuevo.xlsx");
@@ -161,6 +163,7 @@ describe("CatalogoSieView", () => {
       .mockResolvedValueOnce(jsonResponse(excelVista(metadata, [["Actualizado"]])));
 
     render(<CatalogoSieView isAdmin />);
+    fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     expect(await screen.findByText(/Todavía no hay un catálogo/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
     expect(await screen.findByText("Actualizado")).toBeTruthy();
@@ -170,6 +173,7 @@ describe("CatalogoSieView", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ catalogo: null }));
     vi.stubGlobal("fetch", fetchMock);
     render(<CatalogoSieView isAdmin />);
+    fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     await screen.findByText(/Todavía no hay un catálogo/);
     fireEvent.click(screen.getByRole("button", { name: "Publicar catálogo" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Selecciona un archivo");
@@ -192,6 +196,7 @@ describe("CatalogoSieView", () => {
       .mockResolvedValueOnce(jsonResponse({ catalogo: next }))
       .mockResolvedValueOnce(jsonResponse({ error: "Ocupado" }, 503));
     render(<CatalogoSieView isAdmin />);
+    fireEvent.click(screen.getByText("Subir o reemplazar catálogo"));
     await screen.findByText("Anterior");
     fireEvent.change(screen.getByLabelText("Archivo del catálogo"), {
       target: { files: [new File(["nuevo"], "nuevo.xlsx")] },

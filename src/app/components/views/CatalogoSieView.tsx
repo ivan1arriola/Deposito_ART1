@@ -73,7 +73,7 @@ export function CatalogoSieView({ isAdmin }: { isAdmin: boolean }) {
         <StateMessage>
           Todavía no hay un catálogo del SIE publicado.{" "}
           {isAdmin
-            ? "Puedes subirlo desde el formulario anterior."
+            ? "Puedes subirlo desde «Subir o reemplazar catálogo»."
             : "Solicita a un administrador que lo publique."}
         </StateMessage>
       ) : loading ? (
