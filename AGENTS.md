@@ -12,6 +12,7 @@ App Next.js 16 / React 19 / TypeScript / Prisma 7. Tratar personal, inventario, 
 - Preservar autorización, trazabilidad de auditoría, registros históricos y borrado lógico.
 - Nunca modificar datos de base de datos productiva ni ejecutar migraciones sin autorización explícita.
 - En reportes de personal activo, excluir registros con `baja: true`, manteniendo accesibles las transacciones históricas.
+- En todo cambio frontend, leer [Modern Web Guidance](./docs/frontend/MODERN-WEB-GUIDANCE.md), consultar las guías upstream pertinentes y documentar compatibilidad, fallback y evidencia. Esta norma complementa —no sustituye— el estándar frontend y el Design System.
 
 ### Verificación y dependencias
 
@@ -22,4 +23,8 @@ App Next.js 16 / React 19 / TypeScript / Prisma 7. Tratar personal, inventario, 
 
 ## Norma de identidad visual y UX
 
-Antes de editar cualquier interfaz, estilo, componente o reporte imprimible, leer y respetar [Depósito ART1 Design System v1.0](./docs/design/DESIGN-SYSTEM.md). Es obligatorio preservar el fondo verde militar, la jerarquía cromática, los tokens semánticos, la escala tipográfica, los estados accesibles y los ítems actuales de navegación. No introducir excepciones ni cambiar la identidad sin aprobación explícita. Incluir evidencia y verificaciones UI/UX en el PR según la norma. Migrar legado progresivamente sin alterar lógica de negocio ni permisos.
+Antes de editar cualquier interfaz, estilo, componente o reporte imprimible, leer y respetar [Depósito ART1 Design System v1.2](./docs/design/DESIGN-SYSTEM.md). Es obligatorio preservar el fondo verde militar, la jerarquía cromática, los tokens semánticos, la escala tipográfica, los estados accesibles y los ítems actuales de navegación. No introducir excepciones ni cambiar la identidad sin aprobación explícita. Incluir evidencia y verificaciones UI/UX en el PR según la norma. Migrar legado progresivamente sin alterar lógica de negocio ni permisos.
+
+## Manual de ingeniería
+
+Leer [docs/README.md](./docs/README.md) y las normas aplicables antes de iniciar cualquier cambio. La arquitectura objetivo, capas, contratos API, frontend, datos, seguridad, documentos, calidad y operación son requisitos para código nuevo o modificado una vez integrado el manual. Preservar contratos existentes y migrar de forma incremental; las excepciones requieren justificación y aprobación. No confundir la arquitectura objetivo con el estado actual ni declarar controles activos sin evidencia. Actualizar documentación y ADR junto con el código afectado.

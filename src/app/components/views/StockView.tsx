@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
-import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
 import { LoadingInline } from "@/app/components/shared";
 import { api } from "@/lib/api";
 import {
@@ -10,9 +9,15 @@ import {
   compareEquiposByTipoAndOrder,
   groupEquiposByTipo,
 } from "@/lib/equipo-sort";
-import { formatDateOnlyForDisplay, getTodayDateInput } from "@/lib/date-helpers";
+import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { formatUruguayanCi } from "@/lib/ci";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
+import { PrestamoReturnDialog } from "@/app/components/modals/PrestamoReturnDialog";
+import { usePrestamoReturn } from "./prestamos/usePrestamoReturn";
+import { PrestamoGeneralFields } from "./prestamos/PrestamoGeneralFields";
+import { PrestamoEquipmentRows } from "./prestamos/PrestamoEquipmentRows";
+import { PrestamoSubmitActions } from "./prestamos/PrestamoSubmitActions";
+import { PrestamoRecipientFields } from "./prestamos/PrestamoRecipientFields";
 import { ArrowDownAZ, Printer, RefreshCw } from "lucide-react";
 import type { StockDashboardData, StockEquipoTraceData } from "@/types/views";
 import type { PrestamoEstadoEquipo } from "@/types/forms";
@@ -73,14 +78,16 @@ export function StockView({
   const actuanteOptions = useMemo(() => {
     return buildActuanteOptions(oficialesSuboficiales, personal);
   }, [oficialesSuboficiales, personal]);
-  const [returnDateByPrestamo, setReturnDateByPrestamo] = useState<Record<string, string>>({});
   const [prestamoIdFilter, setPrestamoIdFilter] = useState("");
-  const [returnItemsByPrestamo, setReturnItemsByPrestamo] = useState<
-    Record<
-      string,
-      Record<string, { estadoDevolucion: PrestamoEstadoEquipo; comentarioDevolucion: string }>
-    >
-  >({});
+  const {
+    returnDialog,
+    openReturnDialog,
+    closeReturnDialog,
+    changeReturnDate,
+    getReturnItemData,
+    changeReturnItem,
+    submitReturnDialog,
+  } = usePrestamoReturn(maxDate, onReturnPrestamo);
   const [sieDraftByItemId, setSieDraftByItemId] = useState<Record<string, string>>({});
   const [sieSavingItemId, setSieSavingItemId] = useState<string | null>(null);
   const [sieSavedItemId, setSieSavedItemId] = useState<string | null>(null);
@@ -91,10 +98,6 @@ export function StockView({
   const [sieError, setSieError] = useState<string | null>(null);
   const [searchTermEquipos, setSearchTermEquipos] = useState("");
   const [ordenAlfabetico, setOrdenAlfabetico] = useState(false);
-  const [returnDialog, setReturnDialog] = useState<{
-    prestamo: StockDashboardData["prestamos"][number];
-    fechaDevolucion: string;
-  } | null>(null);
   const [equipoTraceDialog, setEquipoTraceDialog] = useState<{
     equipo: StockDashboardData["resumen"][number];
     column: "SUBALTERNOS" | "PRESTAMO" | "RECINTO";
@@ -108,18 +111,6 @@ export function StockView({
     normalizedPrestamoIdFilter === ""
       ? prestamos
       : prestamos.filter((prestamo) => prestamo.prestamoId.includes(normalizedPrestamoIdFilter));
-
-  const getReturnDate = (prestamoId: string) => {
-    const saved = returnDateByPrestamo[prestamoId];
-    return saved !== undefined ? saved : maxDate;
-  };
-
-  function openReturnDialog(prestamo: StockDashboardData["prestamos"][number]) {
-    setReturnDialog({
-      prestamo,
-      fechaDevolucion: getReturnDate(prestamo.prestamoId) || getTodayDateInput(),
-    });
-  }
 
   function closeItemTraceDialog() {
     equipoTraceRequestIdRef.current += 1;
@@ -167,40 +158,6 @@ export function StockView({
     });
     window.open(`/trazabilidad-equipos?${query.toString()}`, "_blank", "noopener,noreferrer");
   }
-
-  function submitReturnDialog() {
-    if (!returnDialog) return;
-    const fechaDevolucion = returnDialog.fechaDevolucion.trim() || getTodayDateInput();
-    setReturnDateByPrestamo((prev) => ({
-      ...prev,
-      [returnDialog.prestamo.prestamoId]: fechaDevolucion,
-    }));
-    onReturnPrestamo(
-      returnDialog.prestamo.prestamoId,
-      fechaDevolucion,
-      returnDialog.prestamo.equipos.map((equipo) => {
-        const itemData = getReturnItemData(returnDialog.prestamo.prestamoId, equipo);
-        return {
-          equipoId: equipo.equipoId,
-          estadoDevolucion: itemData.estadoDevolucion,
-          comentarioDevolucion: itemData.comentarioDevolucion.trim() || undefined,
-        };
-      })
-    );
-    setReturnDialog(null);
-  }
-
-  const getReturnItemData = (
-    prestamoId: string,
-    equipo: StockDashboardData["prestamos"][number]["equipos"][number]
-  ) => {
-    const byPrestamo = returnItemsByPrestamo[prestamoId];
-    if (byPrestamo && byPrestamo[equipo.equipoId]) return byPrestamo[equipo.equipoId];
-    return {
-      estadoDevolucion: equipo.estadoEntrega,
-      comentarioDevolucion: "",
-    };
-  };
 
   const getSieInputValue = (equipo: StockDashboardData["resumen"][number]) => {
     const draftValue = sieDraftByItemId[equipo.equipoId];
@@ -630,156 +587,21 @@ export function StockView({
             <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
               <h3 className="text-sm font-semibold text-stone-900">Registrar prestamo</h3>
               <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
-                <label className="text-xs text-stone-700 md:col-span-2">
-                  Clase de préstamo
-                  <select
-                    value={prestamoDraft.clasePrestamo}
-                    disabled={prestamoSaving}
-                    onChange={(event) => onPrestamoDraftChange("clasePrestamo", event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  >
-                    <option value="INTERNO">Interno</option>
-                    <option value="EXTERNO">Externo</option>
-                    <option value="PENDIENTE">Completar después</option>
-                  </select>
-                </label>
-                {prestamoDraft.clasePrestamo === "INTERNO" ? (
-                  <>
-                    <label className="text-xs text-stone-700">
-                      Tipo destinatario
-                      <select
-                        value={prestamoDraft.destinatarioTipo}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioTipo", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      >
-                        <option value="PERSONAL">Subalternos</option>
-                        <option value="OFICIAL">Oficiales</option>
-                        <option value="SUBOFICIAL">Suboficiales</option>
-                      </select>
-                    </label>
-                    <div className="text-xs text-stone-700">
-                      Destinatario interno
-                      <DestinatarioSearchSelect
-                        key={prestamoDraft.destinatarioTipo}
-                        options={destinatarioOptions}
-                        value={prestamoDraft.destinatarioCi}
-                        disabled={prestamoSaving}
-                        onChange={(ci) => onPrestamoDraftChange("destinatarioCi", ci)}
-                      />
-                    </div>
-                  </>
-                ) : null}
-                {prestamoDraft.clasePrestamo === "EXTERNO" ? (
-                  <>
-                    <label className="text-xs text-stone-700">
-                      Grado
-                      <input
-                        value={prestamoDraft.destinatarioExternoGrado}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoGrado", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Cédula de identidad
-                      <input
-                        value={prestamoDraft.destinatarioExternoCi}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoCi", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Nombre
-                      <input
-                        value={prestamoDraft.destinatarioExternoNombre}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoNombre", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700">
-                      Apellido
-                      <input
-                        value={prestamoDraft.destinatarioExternoApellido}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange("destinatarioExternoApellido", event.target.value)
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                    <label className="text-xs text-stone-700 md:col-span-2">
-                      Unidad de destino
-                      <input
-                        value={prestamoDraft.destinatarioExternoUnidadDestino}
-                        disabled={prestamoSaving}
-                        onChange={(event) =>
-                          onPrestamoDraftChange(
-                            "destinatarioExternoUnidadDestino",
-                            event.target.value
-                          )
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                      />
-                    </label>
-                  </>
-                ) : null}
-                {prestamoDraft.clasePrestamo === "PENDIENTE" ? (
-                  <p className="rounded-lg border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 md:col-span-2">
-                    Este préstamo se guardará sin destinatario hasta completarlo después.
-                  </p>
-                ) : null}
-                <div className="text-xs text-stone-700">
-                  Por oden de
-                  <DestinatarioSearchSelect
-                    key="stock-prestamo-actuante"
-                    options={actuanteOptions}
-                    value={prestamoDraft.actuanteCi}
-                    disabled={prestamoSaving}
-                    onChange={(ci) => onPrestamoDraftChange("actuanteCi", ci)}
-                  />
-                </div>
-                <label className="text-xs text-stone-700">
-                  Fecha prestamo
-                  <DateTextInput
-                    value={prestamoDraft.fechaPrestamo}
-                    disabled={prestamoSaving}
-                    onChange={(value) => onPrestamoDraftChange("fechaPrestamo", value)}
-                    ariaLabel={`Fecha del préstamo. Maximo ${maxDate}`}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
-                <label className="text-xs text-stone-700">
-                  Fecha estimada devolución (texto)
-                  <input
-                    value={prestamoDraft.fechaEstimadaDevolucionTexto}
-                    disabled={prestamoSaving}
-                    onChange={(event) =>
-                      onPrestamoDraftChange("fechaEstimadaDevolucionTexto", event.target.value)
-                    }
-                    placeholder="Ej: 10 dias, fin de campana, 2 semanas"
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
-                <label className="text-xs text-stone-700">
-                  Comentarios
-                  <input
-                    value={prestamoDraft.comentarios}
-                    disabled={prestamoSaving}
-                    onChange={(event) => onPrestamoDraftChange("comentarios", event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  />
-                </label>
+                <PrestamoRecipientFields
+                  draft={prestamoDraft}
+                  destinatarioOptions={destinatarioOptions}
+                  actuanteOptions={actuanteOptions}
+                  saving={prestamoSaving}
+                  onChange={onPrestamoDraftChange}
+                />
+                <PrestamoGeneralFields
+                  fechaPrestamo={prestamoDraft.fechaPrestamo}
+                  fechaEstimadaDevolucionTexto={prestamoDraft.fechaEstimadaDevolucionTexto}
+                  comentarios={prestamoDraft.comentarios}
+                  maxDate={maxDate}
+                  saving={prestamoSaving}
+                  onChange={onPrestamoDraftChange}
+                />
               </div>
 
               <div className="mt-3 space-y-2">
@@ -796,109 +618,22 @@ export function StockView({
                     Agregar equipo
                   </button>
                 </div>
-                {prestamoDraft.equipos.map((equipo, index) => (
-                  <div
-                    key={`prestamo-equipo-${index}`}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 md:grid-cols-[minmax(0,1fr)_120px_140px_minmax(0,1fr)_auto]"
-                  >
-                    <select
-                      value={equipo.equipoId}
-                      disabled={prestamoSaving}
-                      onChange={(event) =>
-                        onPrestamoItemChange(index, "equipoId", event.target.value)
-                      }
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    >
-                      <option value="">Seleccionar equipo</option>
-                      {equiposOrdenados
-                        .filter((catalogItem) => {
-                          if (catalogItem.equipoId === equipo.equipoId) return true;
-                          return !prestamoDraft.equipos.some(
-                            (selectedItem, selectedIndex) =>
-                              selectedIndex !== index &&
-                              selectedItem.equipoId === catalogItem.equipoId
-                          );
-                        })
-                        .map((catalogItem) => (
-                          <option key={catalogItem.equipoId} value={catalogItem.equipoId}>
-                            {catalogItem.nombre}
-                            {catalogItem.tipoLabel && catalogItem.tipoLabel !== "General"
-                              ? ` (${catalogItem.tipoLabel})`
-                              : ""}
-                          </option>
-                        ))}
-                    </select>
-                    <input
-                      type="number"
-                      min={1}
-                      value={equipo.cantidad}
-                      disabled={prestamoSaving}
-                      onChange={(event) =>
-                        onPrestamoItemChange(index, "cantidad", event.target.value)
-                      }
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                    <select
-                      value={equipo.estadoEntrega}
-                      disabled={prestamoSaving}
-                      onChange={(event) =>
-                        onPrestamoItemChange(index, "estadoEntrega", event.target.value)
-                      }
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    >
-                      {ESTADO_OPTIONS.map((estado) => (
-                        <option key={estado} value={estado}>
-                          {estado}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      value={equipo.comentarioEntrega}
-                      disabled={prestamoSaving}
-                      onChange={(event) =>
-                        onPrestamoItemChange(index, "comentarioEntrega", event.target.value)
-                      }
-                      placeholder="Comentario del equipo (opcional)"
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => onRemovePrestamoItem(index)}
-                      disabled={prestamoSaving || prestamoDraft.equipos.length <= 1}
-                      className="rounded bg-rose-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                ))}
+                <PrestamoEquipmentRows
+                  items={prestamoDraft.equipos}
+                  catalog={equiposOrdenados}
+                  saving={prestamoSaving}
+                  showTypeLabel
+                  onItemChange={onPrestamoItemChange}
+                  onRemove={onRemovePrestamoItem}
+                />
               </div>
 
               <div className="mt-3 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={onSubmitPrestamo}
-                  disabled={prestamoSaving}
-                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 disabled:opacity-50"
-                >
-                  Solo guardar
-                </button>
-                <button
-                  type="button"
-                  onClick={onSubmitPrestamoAndPrint}
-                  disabled={prestamoSaving}
-                  className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50"
-                >
-                  {prestamoSaving ? (
-                    <LoadingInline
-                      label="Guardando..."
-                      size="xs"
-                      tone="light"
-                      textClassName="text-xs font-semibold text-white"
-                    />
-                  ) : (
-                    "Guardar e imprimir"
-                  )}
-                </button>
+                <PrestamoSubmitActions
+                  saving={prestamoSaving}
+                  onSave={onSubmitPrestamo}
+                  onSaveAndPrint={onSubmitPrestamoAndPrint}
+                />
               </div>
             </article>
           ) : null}
@@ -1020,16 +755,9 @@ export function StockView({
                               }
                               disabled={returningPrestamoId === prestamo.prestamoId}
                               onChange={(event) =>
-                                setReturnItemsByPrestamo((prev) => ({
-                                  ...prev,
-                                  [prestamo.prestamoId]: {
-                                    ...(prev[prestamo.prestamoId] ?? {}),
-                                    [equipo.equipoId]: {
-                                      ...getReturnItemData(prestamo.prestamoId, equipo),
-                                      estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
-                                    },
-                                  },
-                                }))
+                                changeReturnItem(prestamo.prestamoId, equipo, {
+                                  estadoDevolucion: event.target.value as PrestamoEstadoEquipo,
+                                })
                               }
                               className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
                             >
@@ -1048,16 +776,9 @@ export function StockView({
                               }
                               disabled={returningPrestamoId === prestamo.prestamoId}
                               onChange={(event) =>
-                                setReturnItemsByPrestamo((prev) => ({
-                                  ...prev,
-                                  [prestamo.prestamoId]: {
-                                    ...(prev[prestamo.prestamoId] ?? {}),
-                                    [equipo.equipoId]: {
-                                      ...getReturnItemData(prestamo.prestamoId, equipo),
-                                      comentarioDevolucion: event.target.value,
-                                    },
-                                  },
-                                }))
+                                changeReturnItem(prestamo.prestamoId, equipo, {
+                                  comentarioDevolucion: event.target.value,
+                                })
                               }
                               placeholder="Comentario devolución (opcional)"
                               className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700"
@@ -1715,14 +1436,14 @@ export function StockView({
         <ModalFrame onClose={closeItemTraceDialog} size="xl">
           <div className="space-y-4">
             <header>
-              <h3 className="text-lg font-semibold text-stone-900">
+              <ModalFrame.Title className="text-lg font-semibold text-military-deep">
                 Detalle de{" "}
                 {equipoTraceDialog.column === "SUBALTERNOS"
                   ? "Subalternos"
                   : equipoTraceDialog.column === "RECINTO"
                     ? "Recintos"
                     : "Préstamos"}
-              </h3>
+              </ModalFrame.Title>
               <p className="text-sm text-stone-600">{equipoTraceDialog.equipo.nombre}</p>
             </header>
 
@@ -1948,77 +1669,18 @@ export function StockView({
       ) : null}
 
       {returnDialog ? (
-        <ModalFrame onClose={() => setReturnDialog(null)} size="md">
-          <div className="space-y-4">
-            <header>
-              <h3 className="text-lg font-semibold text-stone-900">Confirmar devolucion</h3>
-              <p className="text-sm text-stone-600">
-                {returnDialog.prestamo.reciboNumero} | {returnDialog.prestamo.destinatarioEtiqueta}
-              </p>
-            </header>
-
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-xs text-stone-600">
-                Fecha prestamo: {formatDateOnlyForDisplay(returnDialog.prestamo.fechaPrestamo)}
-              </p>
-              <p className="mt-1 text-xs text-stone-600">
-                Por oden de: {returnDialog.prestamo.actuanteNombre ?? "No registrado"}
-              </p>
-              <label className="mt-3 block text-xs text-stone-700">
-                Fecha devolucion
-                <DateTextInput
-                  value={returnDialog.fechaDevolucion}
-                  disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                  onChange={(value) =>
-                    setReturnDialog((current) =>
-                      current ? { ...current, fechaDevolucion: value } : current
-                    )
-                  }
-                  ariaLabel={`Fecha de devolución. Maximo ${maxDate}`}
-                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-              </label>
-              <button
-                type="button"
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                onClick={() =>
-                  setReturnDialog((current) =>
-                    current
-                      ? {
-                          ...current,
-                          fechaDevolucion: getTodayDateInput(),
-                        }
-                      : current
-                  )
-                }
-                className="mt-2 rounded border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
-              >
-                Hoy
-              </button>
-            </div>
-
-            <footer className="flex justify-end gap-2 border-t border-stone-200 pt-3">
-              <button
-                type="button"
-                onClick={() => setReturnDialog(null)}
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={submitReturnDialog}
-                disabled={returningPrestamoId === returnDialog.prestamo.prestamoId}
-                className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {returningPrestamoId === returnDialog.prestamo.prestamoId
-                  ? "Guardando..."
-                  : "Confirmar devolución"}
-              </button>
-            </footer>
-          </div>
-        </ModalFrame>
+        <PrestamoReturnDialog
+          reciboNumero={returnDialog.prestamo.reciboNumero}
+          destinatarioEtiqueta={returnDialog.prestamo.destinatarioEtiqueta}
+          fechaPrestamo={returnDialog.prestamo.fechaPrestamo}
+          fechaDevolucion={returnDialog.fechaDevolucion}
+          actuanteLabel={returnDialog.prestamo.actuanteNombre ?? "No registrado"}
+          maxDate={maxDate}
+          saving={returningPrestamoId === returnDialog.prestamo.prestamoId}
+          onDateChange={changeReturnDate}
+          onClose={closeReturnDialog}
+          onSubmit={submitReturnDialog}
+        />
       ) : null}
     </section>
   );

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { authorizeRequest } from "@/lib/auth";
+import { authorizeAdminRequest } from "@/lib/admin-auth";
 import { logAudit } from "@/lib/audit";
 import { LEGACY_CIRR_BATTERY_NAMES } from "@/lib/cirr-classification";
 import { moveCatalogId } from "@/lib/catalog-order";
@@ -23,7 +23,11 @@ function parseBateriaId(raw: string) {
 }
 
 export async function PUT(req: Request, context: { params: Promise<{ bateriaId: string }> }) {
-  const auth = await authorizeRequest(req, "write_data");
+  const auth = await authorizeAdminRequest(
+    req,
+    "write_data",
+    "Solo los administradores pueden editar baterías."
+  );
   if (!auth.ok) return auth.response;
 
   const { bateriaId: bateriaIdParam } = await context.params;
@@ -111,7 +115,11 @@ export async function PUT(req: Request, context: { params: Promise<{ bateriaId: 
 }
 
 export async function DELETE(req: Request, context: { params: Promise<{ bateriaId: string }> }) {
-  const auth = await authorizeRequest(req, "delete_data");
+  const auth = await authorizeAdminRequest(
+    req,
+    "delete_data",
+    "Solo los administradores pueden eliminar baterías."
+  );
   if (!auth.ok) return auth.response;
 
   const { bateriaId: bateriaIdParam } = await context.params;

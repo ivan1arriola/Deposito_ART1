@@ -102,6 +102,7 @@ model Usuario {
   devolucionesPrestamoRegistradas PrestamoHistorial[] @relation("prestamo_historial_usuario_recepcion")
   recordatorioConfig              UsuarioRecordatorioConfig?
   recordatorioTareas              UsuarioRecordatorioTarea[]
+  catalogosSieSubidos             CatalogoSie[]
 
   @@index([rangoId])
   @@map("usuario")
@@ -621,4 +622,22 @@ model EntidadBeneficiaria {
   @@unique([clase, nombreNormalizado])
   @@index([clase, activo])
   @@map("entidad_beneficiaria")
+}
+
+model CatalogoSie {
+  catalogoId    Int      @id @default(1) @map("catalogo_id") @db.SmallInt
+  revision      Int      @default(1)
+  nombreArchivo String   @map("nombre_archivo")
+  extension     String   @db.VarChar(8)
+  mimeType      String   @map("mime_type")
+  tamanoBytes   Int      @map("tamano_bytes")
+  sha256        String   @db.VarChar(64)
+  contenido     Bytes
+  subidoPorId   String?  @map("subido_por_id")
+  subidoAt      DateTime @default(now()) @map("subido_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subidoPor     Usuario? @relation(fields: [subidoPorId], references: [usuarioId], onDelete: SetNull)
+
+  @@index([subidoPorId])
+  @@map("catalogo_sie")
 }

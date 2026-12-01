@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
-import { Prisma, TipoMovimiento } from "@/generated/prisma/client";
+import { TipoMovimiento } from "@/generated/prisma/client";
+import { executeRegistrarDevolucion } from "@/lib/prestamos/registrar-devolucion";
+import { createPrestamoDevolucionRepository } from "@/lib/prestamos/createPrestamoDevolucionRepository";
+import type { DevolucionEquipoInput } from "@/lib/prestamos/DevolucionEquipoInput";
 import { prisma } from "@/lib/prisma";
 import { authorizeRequest } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { notifyAdminOnMovement } from "@/lib/notify-admins";
-import { sendPersonalMovementEmailNotification } from "@/lib/personal-email-notifications";
+import { notificarMovimiento } from "@/lib/notificaciones/notificarMovimiento";
+import { resolvePrestamoState } from "@/lib/prestamos/resolvePrestamoState";
 import {
   dateInputToDate,
   formatDateOnlyForDisplay,
@@ -97,13 +100,11 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
     return NextResponse.json({ error: "Préstamo no encontrado." }, { status: 404 });
   }
 
-  if (existing.prestamoHistorial) {
-    return NextResponse.json({ error: "El préstamo ya fue devuelto." }, { status: 409 });
+  const state = resolvePrestamoState(existing.prestamoActivo, existing.prestamoHistorial);
+  if (state.kind !== "ACTIVO") {
+    return NextResponse.json({ error: state.errorDevolucion }, { status: 409 });
   }
-
-  if (!existing.prestamoActivo) {
-    return NextResponse.json({ error: "El préstamo no tiene estado activo." }, { status: 409 });
-  }
+  const activo = state.activo;
 
   const fechaPrestamoDisplay = formatDateOnlyFromDate(existing.fecha);
   if (fechaPrestamoDisplay && isDateInputAfter(fechaPrestamoDisplay, fechaDevolucionInput)) {
@@ -113,10 +114,7 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
     );
   }
 
-  const devolucionInputByEquipoId = new Map<
-    string,
-    { estadoDevolucion: "NUEVO" | "BUENO" | "REGULAR" | "MALO"; comentarioDevolucion: string }
-  >();
+  const devolucionInputByEquipoId = new Map<string, DevolucionEquipoInput>();
   if (Array.isArray(body.equipos)) {
     for (const equipo of body.equipos) {
       const equipoId = parseBigIntId(equipo.equipoId);
@@ -133,61 +131,11 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
   try {
     await prisma.$transaction(
       async (tx) => {
-        const equipoUpdates = existing.equipos.map((equipo) => {
-          const equipoId = equipo.equipoId.toString();
-          const equipoUpdate = devolucionInputByEquipoId.get(equipoId) ?? {
-            estadoDevolucion: equipo.estadoEntrega,
-            comentarioDevolucion: "",
-          };
-          return {
-            movimientoId: existing.movimientoId,
-            equipoId: equipo.equipoId,
-            estadoDevolucion: equipoUpdate.estadoDevolucion,
-            comentarioDevolucion: equipoUpdate.comentarioDevolucion || null,
-          };
-        });
-
-        if (equipoUpdates.length > 0) {
-          const values = Prisma.join(
-            equipoUpdates.map(
-              (entry) =>
-                Prisma.sql`(
-                CAST(${entry.movimientoId} AS bigint),
-                CAST(${entry.equipoId} AS bigint),
-                CAST(${entry.estadoDevolucion} AS text),
-                CAST(${entry.comentarioDevolucion} AS text)
-              )`
-            )
-          );
-
-          await tx.$executeRaw`
-          UPDATE "movimiento_equipo" AS mi
-          SET
-            "estado_devolucion" = CAST(v."estado_devolucion" AS "public"."estado_equipo_prestamo"),
-            "comentario_devolucion" = v."comentario_devolucion"
-          FROM (
-            VALUES ${values}
-          ) AS v("movimiento_id", "equipo_id", "estado_devolucion", "comentario_devolucion")
-          WHERE mi."movimiento_id" = v."movimiento_id"
-            AND mi."equipo_id" = v."equipo_id"
-        `;
-        }
-
-        await tx.prestamoHistorial.create({
-          data: {
-            movimientoId: existing.movimientoId,
-            reciboNumero:
-              existing.prestamoActivo?.reciboNumero ??
-              `PR-${existing.movimientoId.toString().padStart(8, "0")}`,
-            fechaDevolucion,
-            fechaEstimadaDevolucionTexto:
-              existing.prestamoActivo?.fechaEstimadaDevolucionTexto ?? null,
-            usuarioRecibeDevolucionId: auth.user.usuarioId,
-          },
-        });
-
-        await tx.prestamoActivo.delete({
-          where: { movimientoId: existing.movimientoId },
+        await executeRegistrarDevolucion(createPrestamoDevolucionRepository(tx), {
+          existing,
+          devolucionInputByEquipoId,
+          fechaDevolucion,
+          usuarioId: auth.user.usuarioId,
         });
       },
       { timeout: 15_000 }
@@ -205,12 +153,11 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
       entidadId: updated.movimientoId.toString(),
       detalle: {
         evento: "PRESTAMO_DEVUELTO",
-        reciboNumero:
-          updated.prestamoHistorial?.reciboNumero ?? existing.prestamoActivo.reciboNumero,
+        reciboNumero: updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero,
         fechaPrestamo: formatDateOnlyFromDate(updated.fecha),
         fechaEstimadaDevolucionTexto:
           updated.prestamoHistorial?.fechaEstimadaDevolucionTexto ??
-          existing.prestamoActivo.fechaEstimadaDevolucionTexto ??
+          activo.fechaEstimadaDevolucionTexto ??
           null,
         fechaDevolucion: formatDateOnlyForDisplay(fechaDevolucionInput),
         totalEquipos: updated.equipos.length,
@@ -228,22 +175,6 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
       },
     });
 
-    try {
-      await notifyAdminOnMovement(
-        {
-          usuarioId: auth.user.usuarioId,
-          username: auth.user.username,
-          nombre: auth.user.nombre,
-          apellido: auth.user.apellido,
-          rol: auth.user.rol,
-        },
-        `Devolución de préstamo ${updated.movimientoId.toString()}.`,
-        `/api/prestamos/${encodeURIComponent(updated.movimientoId.toString())}/recibo`
-      );
-    } catch {
-      // No bloquear devolución por fallas de push.
-    }
-
     const actorLabel = `${auth.user.grado} ${auth.user.apellido}, ${auth.user.nombre}`
       .replace(/\s+/g, " ")
       .trim();
@@ -254,24 +185,36 @@ export async function PUT(request: Request, context: { params: Promise<{ prestam
     const resumenItemsLine = updated.equipos.length > 4 ? `${resumenItems}, ...` : resumenItems;
 
     const destinatarioPersonalCi = updated.destinatarioPersonal?.personal.ci ?? null;
-    if (destinatarioPersonalCi) {
-      await Promise.allSettled([
-        sendPersonalMovementEmailNotification({
-          request,
-          ci: destinatarioPersonalCi,
-          subject: "Notificación de devolución - Sistema de Depósito General - Artillería 1",
-          headline: "Se registró la devolución de un préstamo en tu ficha.",
-          detailLines: [
-            `Recibo: ${updated.prestamoHistorial?.reciboNumero ?? existing.prestamoActivo.reciboNumero}`,
-            `Fecha de devolución: ${formatDateOnlyForDisplay(fechaDevolucionInput)}`,
-            `Total de unidades: ${totalUnidadesPrestamo(updated)}`,
-            `Equipos: ${resumenItemsLine}`,
-          ],
-          actorLabel,
-          portalPath: "/",
-        }),
-      ]);
-    }
+
+    await notificarMovimiento({
+      push: [
+        {
+          usuarioId: auth.user.usuarioId,
+          username: auth.user.username,
+          nombre: auth.user.nombre,
+          apellido: auth.user.apellido,
+          rol: auth.user.rol,
+        },
+        `Devolución de préstamo ${updated.movimientoId.toString()}.`,
+        `/api/prestamos/${encodeURIComponent(updated.movimientoId.toString())}/recibo`,
+      ],
+      email: destinatarioPersonalCi
+        ? {
+            request,
+            ci: destinatarioPersonalCi,
+            subject: "Notificación de devolución - Sistema de Depósito General - Artillería 1",
+            headline: "Se registró la devolución de un préstamo en tu ficha.",
+            detailLines: [
+              `Recibo: ${updated.prestamoHistorial?.reciboNumero ?? activo.reciboNumero}`,
+              `Fecha de devolución: ${formatDateOnlyForDisplay(fechaDevolucionInput)}`,
+              `Total de unidades: ${totalUnidadesPrestamo(updated)}`,
+              `Equipos: ${resumenItemsLine}`,
+            ],
+            actorLabel,
+            portalPath: "/",
+          }
+        : null,
+    });
 
     const actuanteByMovimientoId = await fetchPrestamoActuanteByMovimientoIds([
       updated.movimientoId,

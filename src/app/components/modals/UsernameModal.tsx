@@ -1,8 +1,11 @@
 "use client";
 
+import type { ChangeEvent } from "react";
 import type { UserProfileDialogState } from "@/app/types/home";
-import { LoadingInline } from "@/app/components/shared";
-import { ModalFrame } from "./ModalFrame";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { UserEditDialog } from "./UserEditDialog";
 import type { Rango } from "@/types/entities";
 
 type UsernameModalProps = {
@@ -30,107 +33,63 @@ export function UsernameModal({
 }: UsernameModalProps) {
   if (!dialog) return null;
 
-  return (
-    <ModalFrame onClose={onClose}>
-      <h3 className="text-base font-semibold text-stone-900">{dialog.title}</h3>
-      <p className="mt-1 text-sm text-stone-600">{dialog.description}</p>
+  const handleRangoChange = (event: ChangeEvent<HTMLSelectElement>) =>
+    onChange("rangoId", event.target.value);
+  const canSubmit =
+    dialog.nombre.trim() !== "" && dialog.apellido.trim() !== "" && dialog.username.trim() !== "";
 
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-            Grado (opcional)
-          </span>
-          <select
-            value={dialog.rangoId}
-            onChange={(event) => onChange("rangoId", event.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          >
+  return (
+    <UserEditDialog
+      title={dialog.title}
+      description={dialog.description}
+      saving={saving}
+      canSubmit={canSubmit}
+      submitLabel="Guardar usuario"
+      onClose={onClose}
+      onSubmit={onSubmit}
+    >
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <FormField label="Grado (opcional)">
+          <Select value={dialog.rangoId} onChange={handleRangoChange}>
             <option value="">Sin grado</option>
             {rangoOptions.map((rango) => (
-              <option key={`username-modal-rango-${rango.rangoId}`} value={String(rango.rangoId)}>
+              <option key={rango.rangoId} value={String(rango.rangoId)}>
                 {`${rango.abreviacion} - ${rango.nombreCompleto}`}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-            Nombre
-          </span>
-          <input
+          </Select>
+        </FormField>
+        <FormField label="Nombre">
+          <Input
             value={dialog.nombre}
             onChange={(event) => onChange("nombre", event.target.value)}
             placeholder="Nombre"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-            Apellido
-          </span>
-          <input
+        </FormField>
+        <FormField label="Apellido">
+          <Input
             value={dialog.apellido}
             onChange={(event) => onChange("apellido", event.target.value)}
             placeholder="Apellido"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-            Usuario
-          </span>
-          <input
+        </FormField>
+        <FormField label="Usuario">
+          <Input
             value={dialog.username}
             onChange={(event) => onChange("username", event.target.value)}
             placeholder="Nombre de usuario"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-            Mail de referencia
-          </span>
-          <input
-            value={dialog.mailReferencia}
-            onChange={(event) => onChange("mailReferencia", event.target.value)}
-            placeholder="Mail de referencia (opcional)"
-            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          />
-        </label>
-      </div>
-
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="rounded border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 disabled:opacity-60"
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={
-            saving ||
-            dialog.nombre.trim() === "" ||
-            dialog.apellido.trim() === "" ||
-            dialog.username.trim() === ""
-          }
-          className="rounded bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? (
-            <LoadingInline
-              label="Guardando..."
-              size="xs"
-              tone="light"
-              textClassName="text-xs font-semibold text-white"
+        </FormField>
+        <div className="sm:col-span-2">
+          <FormField label="Mail de referencia">
+            <Input
+              value={dialog.mailReferencia}
+              onChange={(event) => onChange("mailReferencia", event.target.value)}
+              placeholder="Mail de referencia (opcional)"
             />
-          ) : (
-            "Guardar usuario"
-          )}
-        </button>
+          </FormField>
+        </div>
       </div>
-    </ModalFrame>
+    </UserEditDialog>
   );
 }

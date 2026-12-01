@@ -1,7 +1,9 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
+import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-type MockRole = "ADMIN" | "LECTURA";
+type MockRole = "ADMIN" | "DESARROLLADOR" | "READ_ONLY";
 
 function buildPersonalList(count: number) {
   return Array.from({ length: count }, (_, index) => {
@@ -37,7 +39,16 @@ function buildPersonalList(count: number) {
   });
 }
 
-async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole }) {
+async function installSyntheticAppMocks(
+  page: Page,
+  options?: {
+    role?: MockRole;
+    onHojaMatrix?: (route: Route) => Promise<void>;
+    onPersonal?: (fulfillDefault: () => Promise<void>) => Promise<void>;
+  }
+) {
+  // Fecha fija: los mocks (fechaLimite) no deben depender del día real de ejecución.
+  await page.clock.setFixedTime(new Date("2026-11-27T12:00:00.000Z"));
   const role: MockRole = options?.role ?? "ADMIN";
   const personalList = buildPersonalList(27);
   const tareas: Array<{
@@ -158,7 +169,10 @@ async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole 
       ]);
     }
 
-    if (pathname === "/api/personal") return json(route, personalList);
+    if (pathname === "/api/personal") {
+      if (options?.onPersonal) return options.onPersonal(() => json(route, personalList));
+      return json(route, personalList);
+    }
     if (pathname === "/api/oficiales-suboficiales") {
       return json(route, [
         {
@@ -219,6 +233,7 @@ async function installSyntheticAppMocks(page: Page, options?: { role?: MockRole 
     }
 
     if (pathname === "/api/hoja-matrix") {
+      if (options?.onHojaMatrix) return options.onHojaMatrix(route);
       return json(route, {
         generatedAt: "2026-11-27T12:00:00.000Z",
         equipos: [
@@ -282,7 +297,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
@@ -300,13 +315,13 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     expect(domMuiAudit).toEqual({ emotionStyles: 0, muiClasses: 0 });
   });
 
-  test("Personal ADMIN: avisos, 5 operaciones, paginación y foco menú -> confirmar -> cancelar", async ({
+  test("Personal ADMIN: avisos, operaciones, paginación y foco menú -> confirmar -> cancelar", async ({
     page,
   }) => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
@@ -314,21 +329,38 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(page.getByText("Notificaciones admin")).toBeVisible();
     await expect(page.getByText("Instalar la aplicación")).toBeVisible({ timeout: 5000 });
 
-    // Cinco operaciones visibles en Personal
+    // Las cinco operaciones permanecen disponibles, tres dentro de Documentos.
     const operationsGroup = page.getByRole("group", { name: "Operaciones de personal" });
-    await expect(operationsGroup.getByRole("button")).toHaveCount(5);
+    await expect(page.getByRole("button", { name: "Registrar subalterno" })).toBeVisible();
+    await expect(operationsGroup.getByRole("button", { name: "Entrega masiva" })).toBeVisible();
+    const documents = operationsGroup.getByRole("button", { name: "Documentos" });
+    await documents.click();
+    for (const name of [
+      "Imprimir hojas de entrega",
+      "Enviar hojas por correo",
+      "Imprimir lista por batería",
+    ]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
 
     // Filtros de subalternos
     const apellidoFilter = page.getByPlaceholder("Buscar apellido");
     await apellidoFilter.fill("Álvarez");
-    await expect(page.getByText("1 resultado de 27")).toBeVisible();
-    await page.getByRole("button", { name: "Limpiar" }).click();
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: /^1 subalterno de 27$/ })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Limpiar filtros" }).click();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     // Paginación en español
     const pagination = page.getByRole("navigation", { name: "Páginas de personal subalterno" });
     await expect(page.getByText("Mostrando 1 a 25 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 1, actual" })).toBeVisible();
+    const pageButton = pagination.getByRole("button", { name: "Página 1, actual" });
+    const pageButtonBounds = await pageButton.boundingBox();
+    expect(pageButtonBounds?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(pageButtonBounds?.height ?? 0).toBeGreaterThanOrEqual(44);
     await pagination.getByRole("button", { name: "Página siguiente" }).click();
     await expect(page.getByText("Mostrando 26 a 27 de 27 subalternos")).toBeVisible();
     await expect(pagination.getByRole("button", { name: "Página 2, actual" })).toBeVisible();
@@ -357,21 +389,30 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(moreBtn).toBeFocused();
   });
 
-  test("Personal LECTURA: respeta permisos de solo lectura y oculta acciones de escritura", async ({
+  test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
-    await installSyntheticAppMocks(page, { role: "LECTURA" });
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
     await expect(page.getByText("Notificaciones admin")).toHaveCount(0);
 
     const operationsGroup = page.getByRole("group", { name: "Operaciones de personal" });
-    await expect(operationsGroup.getByRole("button")).toHaveCount(3);
+    await expect(operationsGroup.getByRole("button")).toHaveCount(1);
+    await operationsGroup.getByRole("button", { name: "Documentos" }).click();
+    for (const name of [
+      "Imprimir hojas de entrega",
+      "Enviar hojas por correo",
+      "Imprimir lista por batería",
+    ]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible();
+    }
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Registrar subalterno" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Registrar entrega masiva" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Entrega masiva" })).toHaveCount(0);
 
     const moreBtn = page.getByRole("button", {
       name: "Más acciones para Álvarez Pérez, José María",
@@ -389,7 +430,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     const searchBtn = page.getByRole("button", { name: "Buscar personal" });
     await searchBtn.click();
@@ -414,7 +455,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     // Colapsar menú y verificar Popover fuera del contenedor
     await page.getByRole("button", { name: "Colapsar menú" }).click();
@@ -430,6 +471,17 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const popoverBox = await popoverRegion.boundingBox();
     expect(popoverBox).not.toBeNull();
     expect(popoverBox!.width).toBeGreaterThan(150);
+    const popoverPanel = page.getByRole("dialog").filter({ has: popoverRegion });
+    await expect(popoverPanel).toHaveCSS("background-color", "rgb(52, 67, 44)");
+    await expect(popoverPanel).toHaveCSS("font-size", "16px");
+    await expect(popoverPanel).toHaveCSS("overflow-y", "auto");
+    const panelBox = await popoverPanel.boundingBox();
+    expect(panelBox).not.toBeNull();
+    if (!panelBox) throw new Error("Panel de navegación no disponible");
+    expect(panelBox.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(1280);
+    expect(panelBox.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(800);
 
     // Escape cierra popover y devuelve el foco al botón disparador
     await page.keyboard.press("Escape");
@@ -448,6 +500,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const sidebar = page.locator('nav[data-home-sidebar="true"]');
     await page.setViewportSize({ width: 900, height: 800 });
     await expect(sidebar).toBeVisible();
+    expect(Math.round((await sidebar.boundingBox())!.x)).toBe(0);
 
     await page.setViewportSize({ width: 899, height: 800 });
     await expect(sidebar).toBeHidden();
@@ -455,18 +508,19 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const mobileTrigger = page.getByRole("button", { name: "Abrir menú" });
     await expect(mobileTrigger).toBeVisible();
     await mobileTrigger.click();
-    await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeVisible();
+    const drawer = page.getByRole("dialog", { name: "Menú principal móvil" });
+    await expect(drawer).toBeVisible();
+    const box = (await drawer.boundingBox())!;
+    expect(Math.round(box.x + box.width)).toBe(899);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeHidden();
   });
 
-  test("Recordatorios: acciones en escritorio y panel inferior en móvil (< 600 px)", async ({
-    page,
-  }) => {
+  test("Recordatorios: avatar en escritorio y acceso integrado en móvil", async ({ page }) => {
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
 
     const widgetBtn = page.getByRole("button", { name: "Recordatorios del soldado" });
     await expect(widgetBtn).toBeVisible();
@@ -475,11 +529,15 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await page.getByRole("button", { name: /pendiente\(s\)/i }).click();
     await expect(page.getByText("Revisar botas Batería A")).toBeVisible();
 
-    // Vista móvil (< 600 px) abre panel inferior Dialog
+    // El acceso móvil no debe superponer el listado ni la paginación.
     await page.setViewportSize({ width: 390, height: 844 });
-    const drawerDialog = page.getByRole("dialog", { name: "Recordatorios" });
-    await expect(drawerDialog).toBeVisible();
-    await expect(drawerDialog.getByText("Revisar botas Batería A")).toBeVisible();
+    await expect(widgetBtn).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Recordatorios" })).toBeHidden();
+    const mobileReminder = page.getByRole("button", { name: /^Recordatorios: / });
+    await expect(mobileReminder).toBeVisible();
+    await mobileReminder.click();
+    await expect(page.getByRole("heading", { name: "Recordatorios", exact: true })).toBeVisible();
+    await expect(page.getByText("Revisar botas Batería A")).toBeVisible();
     const drawerOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1
     );
@@ -494,7 +552,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
 
     const viewports = [320, 599, 600, 899, 900, 1200, 1536];
     await page.goto("/#personal");
-    await expect(page.getByText("27 resultados")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^27 subalternos$/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
 
     for (const width of viewports) {
@@ -537,5 +595,311 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       (v) => v.impact === "critical" || v.impact === "serious"
     );
     expect(seriousMatrix).toEqual([]);
+  });
+
+  test("Hoja Matriz muestra el fallo y solo reintenta bajo pedido", async ({ page }) => {
+    let matrixRequests = 0;
+    await installSyntheticAppMocks(page, {
+      onHojaMatrix: async (route) => {
+        matrixRequests += 1;
+        if (matrixRequests === 1) {
+          await route.fulfill({
+            status: 500,
+            contentType: "application/json; charset=utf-8",
+            body: JSON.stringify({ error: "Fallo de prueba de Hoja Matriz." }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json; charset=utf-8",
+          body: JSON.stringify({ generatedAt: "2026-11-27T12:00:00.000Z", equipos: [], rows: [] }),
+        });
+      },
+    });
+
+    await page.goto("/#hoja_matrix");
+    await expect(page.getByText("Fallo de prueba de Hoja Matriz.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await expect.poll(() => matrixRequests).toBe(1);
+    await page.waitForTimeout(500);
+    expect(matrixRequests).toBe(1);
+
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByText(/Última actualización:/)).toBeVisible();
+    expect(matrixRequests).toBe(2);
+  });
+
+  test("la carga inicial de catálogos conserva una Hoja Matriz que ya llegó", async ({ page }) => {
+    let releasePersonal: (() => void) | undefined;
+    await installSyntheticAppMocks(page, {
+      onPersonal: async (fulfillDefault) => {
+        await new Promise<void>((resolve) => {
+          releasePersonal = resolve;
+        });
+        await fulfillDefault();
+      },
+    });
+
+    await page.goto("/#hoja_matrix");
+    await expect(
+      page.getByRole("heading", { name: "Hoja Matriz General de Entrega" })
+    ).toBeVisible();
+    await expect(page.getByText("Unidad Completa")).toBeVisible();
+    await expect.poll(() => Boolean(releasePersonal)).toBe(true);
+
+    releasePersonal?.();
+    await expect(page.getByText("Unidad Completa")).toBeVisible();
+  });
+
+  test("Dashboard en frío difiere catálogos y comparte la recarga del resumen", async ({
+    page,
+  }) => {
+    const requestPaths: string[] = [];
+    page.on("request", (request) => {
+      requestPaths.push(new URL(request.url()).pathname);
+    });
+    await installSyntheticAppMocks(page);
+
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Panel operativo" })).toBeVisible();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/stock").length).toBe(1);
+    expect(requestPaths.filter((path) => path === "/api/personal")).toHaveLength(0);
+
+    await page.getByRole("button", { name: "Recargar", exact: true }).click();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/stock").length).toBe(2);
+    expect(requestPaths.filter((path) => path === "/api/personal")).toHaveLength(0);
+
+    await page.goto("/#personal");
+    await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
+    await expect.poll(() => requestPaths.filter((path) => path === "/api/personal").length).toBe(1);
+  });
+
+  for (const role of ["ADMIN", "DESARROLLADOR", "READ_ONLY"] as const) {
+    test(`Catálogo SIE: navegación y permisos de ${role} en escritorio y móvil`, async ({
+      page,
+    }) => {
+      await installSyntheticAppMocks(page, { role });
+      const metadata = {
+        revision: 5,
+        nombreArchivo: "referencias.xlsx",
+        extension: "xlsx",
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        tamanoBytes: 1200,
+        sha256: "hash-sintetico",
+        subidoAt: "2026-11-29T12:00:00.000Z",
+        subidoPor: null,
+      };
+      await page.route("**/api/catalogo-sie", (route) =>
+        route.fulfill({ json: { catalogo: metadata } })
+      );
+      await page.route("**/api/catalogo-sie/vista?*", (route) =>
+        route.fulfill({
+          json: {
+            kind: "excel",
+            metadata,
+            sheets: [
+              {
+                name: "Referencias",
+                rows: Array.from({ length: 30 }, (_, index) => [`Referencia ${index + 1}`]),
+                totalRowsOriginal: 30,
+                totalColsOriginal: 1,
+                truncated: false,
+              },
+            ],
+            printTruncated: false,
+            printLimitReason: null,
+          },
+        })
+      );
+
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/#personal");
+      await expect(page.getByRole("heading", { name: "Personal subalterno" })).toBeVisible();
+      const sidebar = page.locator('nav[data-home-sidebar="true"]');
+      const entry = sidebar.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(entry).toBeVisible();
+      const entries = await sidebar
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
+      expect(entries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(entries.indexOf("Personal"));
+      await entry.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toBeVisible();
+      await expect(entry).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("link", { name: "Descargar original" })).toHaveAttribute(
+        "href",
+        "/api/catalogo-sie/archivo?revision=5"
+      );
+      await expect(page.getByRole("button", { name: "Imprimir catálogo" })).toBeEnabled();
+      const upload = page.locator("summary", { hasText: "Subir o reemplazar catálogo" });
+      if (role !== "READ_ONLY") {
+        await expect(upload).toBeVisible();
+        await expect(page.getByLabel("Archivo del catálogo")).toBeHidden();
+        await upload.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.getByLabel("Archivo del catálogo")).toBeVisible();
+      } else {
+        await expect(upload).toHaveCount(0);
+        await expect(page.getByLabel("Archivo del catálogo")).toHaveCount(0);
+      }
+
+      await page.getByRole("button", { name: "Página 2" }).click();
+      await expect(page.getByText("Referencia 30", { exact: true })).toBeVisible();
+      await expect(page.getByText("Referencia 1", { exact: true })).toHaveCount(0);
+
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+      expect(
+        axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")
+      ).toEqual([]);
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole("button", { name: "Abrir menú" }).click();
+      const mobile = page.getByRole("dialog", { name: "Menú principal móvil" });
+      await expect(mobile).toBeVisible();
+      const mobileEntry = mobile.getByRole("button", { name: "CATÁLOGO DEL SIE" });
+      await expect(mobileEntry).toBeVisible();
+      const mobileEntries = await mobile
+        .getByRole("button")
+        .evaluateAll((buttons) =>
+          buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent?.trim())
+        );
+      expect(mobileEntries.indexOf("CATÁLOGO DEL SIE") + 1).toBe(mobileEntries.indexOf("Personal"));
+      await mobileEntry.click();
+      await expect(mobile).toBeHidden();
+      await expect(page.getByRole("heading", { name: "CATÁLOGO DEL SIE" })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+      ).toBe(true);
+    });
+  }
+
+  test("Catálogo Word: vista aislada y PDF A4 vertical con todas las filas", async ({
+    page,
+  }, testInfo) => {
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
+    const metadata = {
+      revision: 6,
+      nombreArchivo: "referencias.docx",
+      extension: "docx",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      tamanoBytes: 1200,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    const rows = Array.from(
+      { length: 100 },
+      (_, index) => `<tr><td>Referencia Word ${index + 1}</td></tr>`
+    ).join("");
+    const html = `<h2>Referencias</h2><p>Introducción</p><ul><li>Consulta</li></ul><table><tbody>${rows}</tbody></table><script>window.alert("activo")</script><p onclick="alert(1)">Final</p>`;
+
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({
+        json: {
+          kind: "word",
+          metadata,
+          html,
+          printTruncated: false,
+          printLimitReason: null,
+        },
+      })
+    );
+    await page.goto("/#catalogo_sie");
+    const preview = page.getByTitle("Vista previa del documento Word");
+    await expect(preview).toHaveAttribute("sandbox", "");
+    const frame = page.frameLocator('iframe[title="Vista previa del documento Word"]');
+    await expect(frame.getByRole("heading", { name: "Referencias" })).toBeVisible();
+    await expect(frame.getByText("Consulta", { exact: true })).toBeVisible();
+    await expect(frame.locator("tbody tr")).toHaveCount(100);
+    await expect(frame.locator("script, [onclick]")).toHaveCount(0);
+    const documentHtml = await preview.getAttribute("srcdoc");
+    if (!documentHtml) throw new Error("No se generó el documento Word");
+
+    const printPage = await page.context().newPage();
+    try {
+      await printPage.setViewportSize({ width: 794, height: 1123 });
+      await printPage.setContent(documentHtml);
+      await printPage.emulateMedia({ media: "print" });
+      await expect(printPage.locator("tbody tr")).toHaveCount(100);
+      await expect(printPage.getByText("Referencia Word 100", { exact: true })).toBeVisible();
+      await expect(printPage.getByRole("button")).toHaveCount(0);
+      const pdf = await PDFDocument.load(
+        await printPage.pdf({
+          path: testInfo.outputPath("catalogo-sie-word-a4.pdf"),
+          preferCSSPageSize: true,
+          printBackground: true,
+        })
+      );
+      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2);
+      for (const printed of pdf.getPages()) {
+        const size = printed.getSize();
+        expect(Math.abs(size.width - 595.28)).toBeLessThan(3);
+        expect(Math.abs(size.height - 841.89)).toBeLessThan(3);
+      }
+    } finally {
+      await printPage.close();
+    }
+  });
+
+  test("Catálogo PDF: descarga la revisión original sin alterar bytes ni páginas", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
+    const original = await PDFDocument.create();
+    original.addPage([595, 842]);
+    original.addPage([842, 595]);
+    const bytes = Buffer.from(await original.save());
+    const metadata = {
+      revision: 7,
+      nombreArchivo: "referencias.pdf",
+      extension: "pdf",
+      mimeType: "application/pdf",
+      tamanoBytes: bytes.length,
+      sha256: "hash-sintetico",
+      subidoAt: "2026-11-29T12:00:00.000Z",
+      subidoPor: null,
+    };
+    await page.route("**/api/catalogo-sie", (route) =>
+      route.fulfill({ json: { catalogo: metadata } })
+    );
+    await page.route("**/api/catalogo-sie/vista?*", (route) =>
+      route.fulfill({ json: { kind: "pdf", metadata } })
+    );
+    await page.route("**/api/catalogo-sie/archivo?*", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      expect(params.get("revision")).toBe("7");
+      const disposition = params.get("disposition") === "inline" ? "inline" : "attachment";
+      return route.fulfill({
+        contentType: "application/pdf",
+        headers: { "Content-Disposition": `${disposition}; filename="referencias.pdf"` },
+        body: bytes,
+      });
+    });
+
+    await page.goto("/#catalogo_sie");
+    await expect(page.getByTitle("Vista previa de referencias.pdf")).toHaveAttribute(
+      "src",
+      "/api/catalogo-sie/archivo?revision=7&disposition=inline"
+    );
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Descargar original" }).click();
+    const downloaded = await downloading;
+    expect(downloaded.suggestedFilename()).toBe("referencias.pdf");
+    const downloadPath = await downloaded.path();
+    if (!downloadPath) throw new Error("No se descargó el archivo");
+    const actual = await readFile(downloadPath);
+    expect(actual.equals(bytes)).toBe(true);
+    const pdf = await PDFDocument.load(actual);
+    expect(pdf.getPages().map((printed) => printed.getSize())).toEqual([
+      { width: 595, height: 842 },
+      { width: 842, height: 595 },
+    ]);
   });
 });
