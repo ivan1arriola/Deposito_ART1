@@ -2,7 +2,7 @@
 
 Configuración operativa inspirada en una arquitectura multi-agente por separación de responsabilidades, compatible con **Gemini 4** (Antigravity / Gemini CLI) y **OpenAI Codex** (Codex CLI / IDE).
 
-> **Descubrimiento automático:** [`AGENTS.md`](./AGENTS.md) en la raíz es cargado automáticamente por Gemini 4 y Codex, y delega en este archivo. Los roles base viven también como skills reutilizables en `.agents/skills/*/SKILL.md`.
+> **Descubrimiento automático:** [`AGENTS.md`](./AGENTS.md) en la raíz es cargado automáticamente por Gemini 4 y Codex, y delega en este archivo. Los roles base viven también como skills reutilizables en `.agents/skills/*/SKILL.md` y, para Claude Code, como subagentes en `.claude/agents/*.md`.
 
 ---
 
@@ -53,6 +53,8 @@ Configuración operativa inspirada en una arquitectura multi-agente por separaci
 | **Reviewer**            | `.agents/skills/reviewer`           | Solo lectura                      | **Tier 3 (Alto)**           | `pro`                      | Modelo principal · `reasoning: high`                   |
 | **QA / Verifier**       | `.agents/skills/qa-verifier`        | Ejecuta comandos (sin editar app) | **Tier 2–3 (Medio / alto)** | `inherit` o `pro`          | Modelo estándar/principal · `reasoning: medium`/`high` |
 
+**Claude Code:** cada rol base tiene un subagente en `.claude/agents/<rol>.md` que delega en su `SKILL.md` y fija modelo y herramientas por tier: Tier 1 → `haiku` (code-explorer), Tier 2 → `sonnet` (scoped-implementer, qa-verifier), Tier 3 → `opus` (architect, reviewer). Los roles de solo lectura no tienen las herramientas `Edit`/`Write`.
+
 ### Criterio de selección de Tier
 
 - **Tier 1 (Bajo / rápido):** exploración, grep de símbolos, lectura de logs y tareas mecánicas sin riesgo lógico.
@@ -102,7 +104,7 @@ Antes de implementar o modificar componentes, estilos, formularios, navegación 
 - Consultar y recuperar las guías upstream pertinentes al problema; no inventar IDs ni declarar consultas que no se realizaron.
 - Verificar compatibilidad con los navegadores objetivo y definir progressive enhancement o fallback cuando corresponda.
 - Preferir HTML, CSS y APIs nativas cuando sean apropiadas, sin introducir características recientes por moda ni dependencias innecesarias.
-- Respetar Next.js App Router, los límites Server/Client, el estándar frontend, Tailwind CSS 4 y el Design System militar v1.1.
+- Respetar Next.js App Router, los límites Server/Client, el estándar frontend, Tailwind CSS 4 y el Design System militar v1.2.
 - Incluir en el PR la guía consultada, la decisión técnica, compatibilidad, fallback y pruebas/evidencia pertinentes.
 - El escaneo de legado es diagnóstico inicialmente; no convertirlo en gate bloqueante sin baseline, validación de falsos positivos y aprobación.
 

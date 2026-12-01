@@ -1,0 +1,57 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { api } from "@/lib/api";
+import {
+  filterArticuloEntregasHistorial,
+  summarizeArticuloEntregas,
+  type ArticuloEntregaHistorialEntry,
+} from "@/lib/articulo-entregas-history";
+
+/** Carga, actualización y filtros del historial; las métricas se calculan sobre lo filtrado. */
+export function useArticuloEntregasHistory() {
+  const [entregas, setEntregas] = useState<ArticuloEntregaHistorialEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setEntregas(await api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas"));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error al cargar el historial de entregas.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const filtered = useMemo(
+    () => filterArticuloEntregasHistorial(entregas, { searchTerm, startDate, endDate }),
+    [entregas, searchTerm, startDate, endDate]
+  );
+  const metrics = useMemo(() => summarizeArticuloEntregas(filtered), [filtered]);
+
+  return {
+    entregas,
+    filtered,
+    metrics,
+    loading,
+    error,
+    refresh,
+    searchTerm,
+    startDate,
+    endDate,
+    setSearchTerm,
+    setStartDate,
+    setEndDate,
+  };
+}
