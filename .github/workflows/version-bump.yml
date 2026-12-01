@@ -15,12 +15,13 @@ concurrency:
 jobs:
   bump:
     name: Subir versión al integrar en main
-    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
 
       - name: Setup Node.js
@@ -28,14 +29,18 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Bump version
-        run: node scripts/bump-version-precommit.mjs --release
-
-      - name: Commit and push
+      - name: Bump version and push
         run: |
-          version="$(node -p "require('./package.json').version")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "chore(release): v${version} [skip ci]"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/bump-version-precommit.mjs --release
+            version="$(node -p "require('./package.json').version")"
+            git add package.json package-lock.json
+            git commit -m "chore(release): v${version}"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Push rechazado (intento ${attempt}); se reintenta sobre el main actualizado."
+          done
+          exit 1
