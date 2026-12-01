@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { authorizeRequest } from "@/lib/auth";
-import { SIN_BATERIA_LABEL, getHojaMatrixData } from "@/lib/hoja-matrix";
+import { SIN_BATERIA_LABEL, formatHojaMatrixNombre, getHojaMatrixData } from "@/lib/hoja-matrix";
 import type { HojaMatrixRow } from "@/types/views";
 
 export const runtime = "nodejs";
@@ -41,10 +41,6 @@ type PrintableRow =
       totales: number[];
     };
 
-function buildDisplayName(row: HojaMatrixRow) {
-  return [row.nombre1, row.apellido1].filter(Boolean).join(" ").trim();
-}
-
 function buildPrintableRows(
   rows: HojaMatrixRow[],
   includeBatterySeparators: boolean
@@ -79,7 +75,7 @@ function buildPrintableRows(
       kind: "person",
       number: counter,
       grade: row.gradoAbreviacion,
-      name: buildDisplayName(row),
+      name: formatHojaMatrixNombre(row),
       totales: row.totales,
     });
   }
@@ -144,8 +140,8 @@ export async function GET(request: Request) {
     "Grado".length
   );
   const longestName = data.rows.reduce(
-    (max, row) => Math.max(max, buildDisplayName(row).length),
-    "Nombre".length
+    (max, row) => Math.max(max, formatHojaMatrixNombre(row).length),
+    "Apellido y nombre".length
   );
   const gradeColumnWidth = clamp(longestGrade + 2, GRADE_COLUMN_MIN_WIDTH, GRADE_COLUMN_MAX_WIDTH);
   const nameColumnWidth = clamp(longestName + 2, NAME_COLUMN_MIN_WIDTH, NAME_COLUMN_MAX_WIDTH);
@@ -234,7 +230,7 @@ export async function GET(request: Request) {
   gradeCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9D9D9" } };
 
   const nameCell = worksheet.getCell(labelRow, 3);
-  nameCell.value = "Nombre";
+  nameCell.value = "Apellido y nombre";
   nameCell.font = { name: "Times New Roman", size: FONT_TITLES, bold: true };
   nameCell.alignment = { horizontal: "center", vertical: "middle" };
   nameCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9D9D9" } };
