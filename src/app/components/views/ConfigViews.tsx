@@ -19,7 +19,6 @@ import {
   type Equipo,
   type EquipoTipo,
   type FirmaConfig,
-  type Rango,
   type Role,
   type TipoArticulo,
   type TipoEquipo,
@@ -29,6 +28,9 @@ import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
 import { ModalFrame } from "../modals/ModalFrame";
 import { FirmaConfigView } from "./config/FirmaConfigView";
+import type { RangoConfig } from "@/types/entities/RangoConfig";
+import { GradosConfigView } from "./config/GradosConfigView";
+import { BateriasConfigView } from "./config/BateriasConfigView";
 
 import {
   AlertTriangle,
@@ -41,8 +43,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-type RangoTipo = "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
-type RangoConfig = Rango & { tipo?: RangoTipo };
 type BateriaConfig = { bateriaId: number; nombre: string; orden: number };
 type ArticuloConfig = Articulo;
 type EquipoConfig = Equipo;
@@ -265,11 +265,6 @@ const USER_ACCOUNT_TYPE_TABS: Array<{ value: UserAccountType; label: string }> =
   { value: "SISTEMA", label: "Usuarios de sistema" },
   { value: "PERSONAL", label: "Usuarios de personal" },
 ];
-const RANGO_TIPO_LABEL: Record<RangoTipo, string> = {
-  SUBALTERNO: "Personal Subalterno",
-  OFICIAL: "Senores Oficiales",
-  SUBOFICIAL: "Suboficiales",
-};
 const ARTICULO_TIPO_OPTIONS: TipoArticulo[] = ["OFICINA", "LIMPIEZA"];
 const ARTICULO_TIPO_LABEL: Record<TipoArticulo, string> = {
   OFICINA: "Oficina",
@@ -590,220 +585,43 @@ export function ConfigViews(props: ConfigViewsProps) {
 
   if (props.activeView === "grados") {
     return (
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-[var(--UniformeVerdeOscuro)]">
-            Grados registrados
-          </h2>
-          <p className="mt-1 text-xs text-stone-600">
-            Desde esta vista se muestran los grados de oficiales, suboficiales y subalternos con su
-            orden actual.
-          </p>
-          <p className="mt-1 text-xs text-stone-600">
-            El administrador puede editar o eliminar cualquier grado desde esta pantalla.
-          </p>
-          {!props.isAdmin ? (
-            <p className="mt-2 rounded-lg border border-stone-300 bg-stone-100 px-3 py-2 text-xs text-stone-700">
-              Modo solo lectura: solo el administrador puede editar o eliminar grados.
-            </p>
-          ) : null}
-
-          <div className="mt-3 space-y-2">
-            {props.rangos.map((rango) => {
-              const canEditRango = props.isAdmin;
-
-              return (
-                <div key={rango.rangoId} className="rounded-lg bg-stone-100/80 p-2">
-                  {props.editRangoId === rango.rangoId && canEditRango ? (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[140px_1fr_96px_auto]">
-                      <input
-                        value={props.editRangoAbreviacion}
-                        onChange={(event) => props.onEditRangoAbreviacionChange(event.target.value)}
-                        className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                      />
-                      <input
-                        value={props.editRangoNombreCompleto}
-                        onChange={(event) =>
-                          props.onEditRangoNombreCompletoChange(event.target.value)
-                        }
-                        className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                      />
-                      <input
-                        type="number"
-                        min="1"
-                        value={props.editRangoOrden}
-                        onChange={(event) => props.onEditRangoOrdenChange(event.target.value)}
-                        className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                      />
-                      {props.isAdmin ? (
-                        <div className="flex gap-2">
-                          <SmallActionButton
-                            text="Ok"
-                            tone="ok"
-                            onClick={() => props.onUpdateRango(rango.rangoId)}
-                          />
-                          <SmallActionButton
-                            text="Cancelar"
-                            tone="neutral"
-                            onClick={() => {
-                              props.onEditRangoIdChange(null);
-                              props.onEditRangoAbreviacionChange("");
-                              props.onEditRangoNombreCompletoChange("");
-                              props.onEditRangoOrdenChange("");
-                            }}
-                          />
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-stone-800">
-                            {props.rangoLabel(rango)}
-                          </span>
-                          {rango.tipo ? (
-                            <span className="inline-flex items-center rounded-full border border-stone-300 bg-white px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                              {RANGO_TIPO_LABEL[rango.tipo]}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 text-xs text-stone-500">{`Orden ${rango.orden}`}</p>
-                      </div>
-                      {canEditRango ? (
-                        <div className="flex gap-2">
-                          <SmallActionButton
-                            text="Editar"
-                            tone="edit"
-                            onClick={() => {
-                              props.onEditRangoIdChange(rango.rangoId);
-                              props.onEditRangoAbreviacionChange(rango.abreviacion);
-                              props.onEditRangoNombreCompletoChange(rango.nombreCompleto);
-                              props.onEditRangoOrdenChange(String(rango.orden));
-                            }}
-                          />
-                          <SmallActionButton
-                            text="Borrar"
-                            tone="delete"
-                            onClick={() => props.onDeleteRango(rango.rangoId)}
-                          />
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </article>
-      </section>
+      <GradosConfigView
+        isAdmin={props.isAdmin}
+        rangos={props.rangos}
+        editRangoId={props.editRangoId}
+        editRangoAbreviacion={props.editRangoAbreviacion}
+        editRangoNombreCompleto={props.editRangoNombreCompleto}
+        editRangoOrden={props.editRangoOrden}
+        onEditRangoIdChange={props.onEditRangoIdChange}
+        onEditRangoAbreviacionChange={props.onEditRangoAbreviacionChange}
+        onEditRangoNombreCompletoChange={props.onEditRangoNombreCompletoChange}
+        onEditRangoOrdenChange={props.onEditRangoOrdenChange}
+        onUpdateRango={props.onUpdateRango}
+        onDeleteRango={props.onDeleteRango}
+        rangoLabel={props.rangoLabel}
+      />
     );
   }
 
   if (props.activeView === "baterias") {
     return (
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-[var(--UniformeVerdeOscuro)]">
-            Baterías registradas
-          </h2>
-          <p className="mt-1 text-xs text-stone-600">
-            Desde esta vista puedes editar o eliminar baterías existentes.
-          </p>
-          {!props.isAdmin ? (
-            <p className="mt-2 rounded-lg border border-stone-300 bg-stone-100 px-3 py-2 text-xs text-stone-700">
-              Modo solo lectura: solo el administrador puede editar o eliminar baterías.
-            </p>
-          ) : null}
-          <div className="hidden mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_96px_auto]">
-            <input
-              value={props.newBateria}
-              onChange={(event) => props.onNewBateriaChange(event.target.value)}
-              placeholder="Nueva batería"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              disabled={!props.isAdmin}
-            />
-            <input
-              type="number"
-              min="1"
-              value={props.newBateriaOrden}
-              onChange={(event) => props.onNewBateriaOrdenChange(event.target.value)}
-              placeholder={String(props.baterias.length + 1)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              disabled={!props.isAdmin}
-            />
-            <button
-              type="button"
-              onClick={() => props.onCreateBateria()}
-              disabled={!props.isAdmin}
-              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
-            >
-              Crear
-            </button>
-          </div>
-          <div className="mt-3 space-y-2">
-            {props.baterias.map((bateria) => (
-              <div key={bateria.bateriaId} className="rounded-lg bg-stone-100/80 p-2">
-                {props.editBateriaId === bateria.bateriaId ? (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_96px_auto]">
-                    <input
-                      value={props.editBateriaNombre}
-                      onChange={(event) => props.onEditBateriaNombreChange(event.target.value)}
-                      className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                    />
-                    <input
-                      type="number"
-                      min="1"
-                      value={props.editBateriaOrden}
-                      onChange={(event) => props.onEditBateriaOrdenChange(event.target.value)}
-                      className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                    />
-                    <div className="flex gap-2">
-                      <SmallActionButton
-                        text="Ok"
-                        tone="ok"
-                        onClick={() => props.onUpdateBateria(bateria.bateriaId)}
-                      />
-                      <SmallActionButton
-                        text="Cancelar"
-                        tone="neutral"
-                        onClick={() => {
-                          props.onEditBateriaIdChange(null);
-                          props.onEditBateriaNombreChange("");
-                          props.onEditBateriaOrdenChange("");
-                        }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <span className="text-sm font-medium text-stone-800">{bateria.nombre}</span>
-                      <p className="mt-1 text-xs text-stone-500">{`Orden ${bateria.orden}`}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <SmallActionButton
-                        text="Editar"
-                        tone="edit"
-                        onClick={() => {
-                          props.onEditBateriaIdChange(bateria.bateriaId);
-                          props.onEditBateriaNombreChange(bateria.nombre);
-                          props.onEditBateriaOrdenChange(String(bateria.orden));
-                        }}
-                      />
-                      <SmallActionButton
-                        text="Borrar"
-                        tone="delete"
-                        onClick={() => props.onDeleteBateria(bateria.bateriaId)}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </article>
-      </section>
+      <BateriasConfigView
+        isAdmin={props.isAdmin}
+        baterias={props.baterias}
+        newBateria={props.newBateria}
+        newBateriaOrden={props.newBateriaOrden}
+        editBateriaId={props.editBateriaId}
+        editBateriaNombre={props.editBateriaNombre}
+        editBateriaOrden={props.editBateriaOrden}
+        onNewBateriaChange={props.onNewBateriaChange}
+        onNewBateriaOrdenChange={props.onNewBateriaOrdenChange}
+        onEditBateriaIdChange={props.onEditBateriaIdChange}
+        onEditBateriaNombreChange={props.onEditBateriaNombreChange}
+        onEditBateriaOrdenChange={props.onEditBateriaOrdenChange}
+        onCreateBateria={props.onCreateBateria}
+        onUpdateBateria={props.onUpdateBateria}
+        onDeleteBateria={props.onDeleteBateria}
+      />
     );
   }
 
