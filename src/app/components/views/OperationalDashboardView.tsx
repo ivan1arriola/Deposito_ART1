@@ -114,38 +114,43 @@ export function OperationalDashboardView({
           </div>
         ) : null}
 
+        {/* Móvil: `contents` + order da estado, acciones, actividad, asignaciones. Escritorio: dos pilas. */}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-          {stockData ? (
-            <div className="lg:col-span-8 lg:col-start-1 lg:row-start-1">
-              <DashboardStatusLedger metrics={metrics} onNavigateView={onNavigateView} />
-            </div>
-          ) : null}
-          <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1">
-            <DashboardQuickActions
-              canWrite={canWrite}
-              isAdmin={isAdmin}
-              onNavigateView={onNavigateView}
-              onOpenEntrega={onOpenEntrega}
-              onOpenAsignacion={onOpenAsignacion}
-              onOpenPrestamo={onOpenPrestamo}
-            />
-          </div>
-          {stockData ? (
-            <>
-              <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2">
+          <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-4">
+            {stockData ? (
+              <div className="order-1 lg:order-none">
+                <DashboardStatusLedger metrics={metrics} onNavigateView={onNavigateView} />
+              </div>
+            ) : null}
+            {stockData ? (
+              <div className="order-3 lg:order-none">
                 <RecentStockActivity
                   entries={recentHistorial}
                   onViewAll={() => onNavigateView("stock_historial")}
                 />
               </div>
-              <div className="lg:col-span-4 lg:col-start-9 lg:row-start-2">
+            ) : null}
+          </div>
+          <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:gap-4">
+            <div className="order-2 lg:order-none">
+              <DashboardQuickActions
+                canWrite={canWrite}
+                isAdmin={isAdmin}
+                onNavigateView={onNavigateView}
+                onOpenEntrega={onOpenEntrega}
+                onOpenAsignacion={onOpenAsignacion}
+                onOpenPrestamo={onOpenPrestamo}
+              />
+            </div>
+            {stockData ? (
+              <div className="order-4 lg:order-none">
                 <RecentAssignments
                   rows={recentAsignaciones}
                   onViewAll={() => onNavigateView("movimientos_recintos")}
                 />
               </div>
-            </>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

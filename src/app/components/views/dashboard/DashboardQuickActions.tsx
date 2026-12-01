@@ -12,7 +12,7 @@ import type { MainView } from "@/types/views";
 
 const BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border px-3 py-2 text-ui-base font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-military-accent";
-const PRIMARY = `${BASE} col-span-2 border-military-accent bg-military-accent text-military-deep hover:bg-military-surface md:col-span-3 lg:col-span-2`;
+const PRIMARY = `${BASE} col-span-2 border-military-surface bg-military-surface text-military-deep hover:bg-military-subtle md:col-span-3 lg:col-span-2`;
 const ITEM = `${BASE} border-military-border bg-transparent text-white hover:bg-military-action`;
 const GRID = "mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-2";
 

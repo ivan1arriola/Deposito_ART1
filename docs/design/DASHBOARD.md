@@ -18,7 +18,7 @@ Destinos de las filas: stock negativo y diferencias SIE a `stock_total`; présta
 
 - Móvil: una columna (estado, acciones en 2 columnas con la primaria a ancho completo, actividad, asignaciones).
 - 768–1023: una columna; acciones en 3 columnas.
-- 1024 o más (12 col): 8 col izquierda (estado + actividad), 4 col derecha (acciones + asignaciones).
+- 1024 o más (12 col): dos pilas independientes, 8 col izquierda (estado + actividad) y 4 col derecha (acciones + asignaciones), sin filas compartidas.
 - `padding-bottom` final para que el widget flotante del soldado no tape contenido.
 
 ## Identidad visual aplicada
@@ -26,7 +26,8 @@ Destinos de las filas: stock negativo y diferencias SIE a `stock_total`; présta
 - Fondo: canvas `#D7DDCC` (`bg-military-canvas`) en `<main>`. Se eliminó la foto/gradiente que solo aplicaba al dashboard; el camuflaje no va detrás de contenido operativo.
 - Estructura oscura: banda de encabezado en `military-deep` (#252C21), compacta, sin camuflaje; panel de acciones en `military-nav` (#34432C) con texto blanco (10,58:1) y foco dorado (7,00:1).
 - Superficies de trabajo: `military-surface` (#F4F5F1) opacas para regla de estado, actividad y asignaciones; texto #252C21 (13,13:1) y secundario #4B5D3A (6,55:1).
-- Dorado #FFCC00: filete lateral del encabezado, foco sobre oscuro y fondo del único botón primario; texto #252C21 sobre dorado. Nunca texto dorado sobre claro.
+- Dorado #FFCC00: filete lateral del encabezado, y foco sobre oscuro (7,00:1 sobre #34432C). Nunca relleno ni texto dorado.
+- Botón primario "Nueva entrega" dentro del panel oscuro: superficie #F4F5F1 con texto #252C21 (13,13:1, par aprobado); los demás botones son contorno #B7C2AC con texto blanco sobre #34432C (10,58:1 en reposo; hover #4B5D3A con blanco 7,18:1).
 - Azul: solo la fila informativa "Diferencias SIE" (#003885, 9,01:1 sobre soft). Los enlaces "Ver historial/Ver todas" usan el oliva de acción.
 - Estados: pares texto/fondo de la norma (error 6,56:1, advertencia 6,10:1, información 9,01:1).
 - Tipografía Helvetica, pesos 400/600, escala 1,25; cifras con `tabular-nums`. Sin gradientes, vidrio ni sombras. Escudo y nombre permanecen en navegación.
