@@ -8,15 +8,13 @@ import { SoldierAvatarAnimationStyles } from "./soldado-widget/SoldierAvatarAnim
 import { ReminderTaskComposer } from "./soldado-widget/ReminderTaskComposer";
 import { ReminderTaskPanel } from "./soldado-widget/ReminderTaskPanel";
 import { useWidgetPosition } from "./soldado-widget/useWidgetPosition";
+import { useAvatarSize } from "./soldado-widget/useAvatarSize";
+import { useWidgetKeyboardMove } from "./soldado-widget/useWidgetKeyboardMove";
 import { useWidgetDrag } from "./soldado-widget/useWidgetDrag";
 import { useSoldierDialogue } from "./soldado-widget/useSoldierDialogue";
 import { SoldierQuickActions } from "./soldado-widget/SoldierQuickActions";
 import { SoldierDialogueBubble } from "./soldado-widget/SoldierDialogueBubble";
-import type {
-  SoldadoRecordatorioWidgetProps,
-  TaskFilter,
-  WidgetCorner,
-} from "./soldado-widget/types";
+import type { SoldadoRecordatorioWidgetProps, TaskFilter } from "./soldado-widget/types";
 import {
   isTaskUrgent,
   sortCompletedTasks,
@@ -35,12 +33,14 @@ export function SoldadoRecordatorioWidget({
   onOpenConfig,
 }: SoldadoRecordatorioWidgetProps) {
   const isMobile = useMediaQuery("(max-width: 599.95px)");
-  const isDesktop = useMediaQuery("(min-width: 900px)");
-  const isLargeDesktop = useMediaQuery("(min-width: 1200px)");
-  const isExtraLargeDesktop = useMediaQuery("(min-width: 1536px)");
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const { setCorner, isRightCorner, isTopCorner, resolveLeftBoundary, widgetPositionStyle } =
-    useWidgetPosition(isMobile);
+  const {
+    setCorner,
+    isRightCorner,
+    isTopCorner,
+    resolveLeftBoundary,
+    widgetPositionStyle,
+    positionTransition,
+  } = useWidgetPosition(isMobile);
 
   const [open, setOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -71,15 +71,7 @@ export function SoldadoRecordatorioWidget({
     pendingTasks.length,
     urgentCount
   );
-  const avatarSize = isMobile
-    ? 82
-    : isExtraLargeDesktop
-      ? 132
-      : isLargeDesktop
-        ? 120
-        : isDesktop
-          ? 108
-          : 96;
+  const avatarSize = useAvatarSize(isMobile);
 
   const canSubmit = !saving && titulo.trim().length >= 2;
 
@@ -155,19 +147,10 @@ export function SoldadoRecordatorioWidget({
       }
     : widgetPositionStyle;
 
-  // WCAG 2.5.7: alternativa al arrastre; las flechas mueven entre las esquinas ya permitidas.
-  const handleSoldierKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    const horizontal =
-      event.key === "ArrowLeft" ? "LEFT" : event.key === "ArrowRight" ? "RIGHT" : null;
-    const vertical = event.key === "ArrowUp" ? "TOP" : event.key === "ArrowDown" ? "BOTTOM" : null;
-    if (!horizontal && !vertical) return;
-    event.preventDefault();
-    dismissDialogue();
-    setCorner(
-      `${vertical ?? (isTopCorner ? "TOP" : "BOTTOM")}_${horizontal ?? (isRightCorner ? "RIGHT" : "LEFT")}` as WidgetCorner
-    );
-    setControlsOpen(false);
-  };
+  const handleSoldierKeyDown = useWidgetKeyboardMove(
+    { isTopCorner, isRightCorner, setCorner },
+    dismissDialogue
+  );
 
   const handleSoldierClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     dismissDialogue();
@@ -217,10 +200,7 @@ export function SoldadoRecordatorioWidget({
         position: "fixed",
         zIndex: 360,
         ...widgetRuntimePositionStyle,
-        transition:
-          isDragging || reduceMotion
-            ? "none"
-            : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease",
+        transition: isDragging ? "none" : positionTransition,
       }}
     >
       <SoldierAvatarAnimationStyles />

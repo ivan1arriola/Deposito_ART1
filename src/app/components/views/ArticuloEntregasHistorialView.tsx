@@ -23,10 +23,9 @@ import {
   type ArticuloEntregaHistorialEntry as ArticuloEntregaPersonalEntry,
 } from "@/lib/articulo-entregas-history";
 import { api } from "@/lib/api";
-import { ConfirmDialogModal } from "@/app/components/modals/ConfirmDialog";
 import { OperationalDialog } from "@/app/components/modals/OperationalDialog";
 import { DialogTitle } from "@/components/ui/Dialog";
-import { StateMessage } from "@/components/ui/StateMessage";
+import { ArticuloEntregaDeleteConfirm } from "./articulo-entregas/ArticuloEntregaDeleteConfirm";
 
 interface ArticuloEntregasHistorialViewProps {
   isAdmin?: boolean;
@@ -511,39 +510,15 @@ export function ArticuloEntregasHistorialView({
         </OperationalDialog>
       )}
 
-      {/* Confirmación de eliminación */}
-      <ConfirmDialogModal
-        dialog={
-          confirmDeleteId
-            ? {
-                title: "¿Eliminar registro de entrega?",
-                message: (
-                  <>
-                    <p>
-                      Esta acción eliminará el registro de forma permanente, descontará la entrega y{" "}
-                      <strong>reabastecerá el stock</strong> de los artículos involucrados
-                      inmediatamente.
-                    </p>
-                    {deleteError ? (
-                      <StateMessage kind="error" className="mt-3">
-                        {deleteError}
-                      </StateMessage>
-                    ) : null}
-                  </>
-                ),
-                confirmText: "Sí, Eliminar",
-                cancelText: "Cancelar",
-                tone: "danger",
-                onConfirm: () => handleDelete(confirmDeleteId),
-              }
-            : null
-        }
+      <ArticuloEntregaDeleteConfirm
+        entregaId={confirmDeleteId}
+        error={deleteError}
         busy={deleteLoading}
         onClose={() => {
           setConfirmDeleteId(null);
           setDeleteError(null);
         }}
-        onConfirm={() => confirmDeleteId && void handleDelete(confirmDeleteId)}
+        onConfirm={(id) => void handleDelete(id)}
       />
     </div>
   );

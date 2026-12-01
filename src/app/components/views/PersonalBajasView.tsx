@@ -1,16 +1,7 @@
 "use client";
 
 import { useEffect, useState, Fragment } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardList,
-  MessageSquare,
-  Ruler,
-  ScrollText,
-  Shield,
-  Shirt,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatUruguayanCi } from "@/lib/ci";
 
 type OutstandingItem = {
@@ -171,17 +162,14 @@ export function PersonalBajasView() {
 
   return (
     <div className="space-y-8 mt-6">
-      {/* Messages */}
       {error && (
         <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 font-semibold shadow-sm flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {error}
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" /> {error}
         </div>
       )}
       {success && (
         <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 font-black shadow-sm flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {success}
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" /> {success}
         </div>
       )}
 
@@ -190,7 +178,6 @@ export function PersonalBajasView() {
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h2 className="text-lg font-black text-stone-900 flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
               Pendiente de Devolución por Baja
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-black text-amber-800">
                 {pendientes.length}
@@ -271,7 +258,6 @@ export function PersonalBajasView() {
                             {/* Vestuario section */}
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide flex items-center gap-1.5 border-b border-stone-200 pb-2">
-                                <Shirt className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Vestuario & Prendas Entregadas
                                 <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs text-stone-700">
                                   {p.outstandingVestuario.length}
@@ -303,7 +289,6 @@ export function PersonalBajasView() {
                             {/* Loans section */}
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide flex items-center gap-1.5 border-b border-stone-200 pb-2">
-                                <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Equipos en Préstamo Activo
                                 <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs text-stone-700">
                                   {p.outstandingLoans.length}
@@ -367,7 +352,6 @@ export function PersonalBajasView() {
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h2 className="text-lg font-black text-stone-900 flex items-center gap-2">
-              <ScrollText className="h-4 w-4 shrink-0" aria-hidden="true" />
               Historial Administrativo de Bajas
               <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-black text-stone-700">
                 {historial.length}
@@ -456,7 +440,6 @@ export function PersonalBajasView() {
                             {/* Tallas */}
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide border-b border-stone-200 pb-2">
-                                <Ruler className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Tallas Registradas en Baja
                               </h4>
                               <div className="mt-2.5 grid grid-cols-2 lg:grid-cols-3 gap-2">
@@ -484,7 +467,6 @@ export function PersonalBajasView() {
                             {/* Observaciones */}
                             <div>
                               <h4 className="text-xs font-black text-stone-800 uppercase tracking-wide border-b border-stone-200 pb-2">
-                                <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Observaciones & Historial
                               </h4>
                               {h.observaciones.length === 0 ? (
@@ -532,7 +514,6 @@ export function PersonalBajasView() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-stone-150 animate-in fade-in zoom-in-95 duration-150">
             <h3 className="text-base font-black text-stone-900 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               Confirmar Devolución y Baja Definitiva
             </h3>
             <p className="mt-3 text-xs text-stone-600 leading-relaxed">
@@ -580,7 +561,6 @@ export function PersonalBajasView() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-stone-150 animate-in fade-in zoom-in-95 duration-150">
             <h3 className="text-base font-black text-stone-900 flex items-center gap-2">
-              <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
               Confirmar Reincorporación / Re-Alta
             </h3>
             <p className="mt-3 text-xs text-stone-600 leading-relaxed">

@@ -26,8 +26,9 @@ import {
 } from "@/types/entities";
 import type { PapeleraRecord } from "@/app/types/home";
 import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
-import { ConfirmDialogModal } from "../modals/ConfirmDialog";
 import { ModalFrame } from "../modals/ModalFrame";
+import { AuditUndoConfirmDialog } from "./config/AuditUndoConfirmDialog";
+import { useAuditUndo } from "./config/useAuditUndo";
 import { FirmaConfigView } from "./config/FirmaConfigView";
 import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { GradosConfigView } from "./config/GradosConfigView";
@@ -272,41 +273,8 @@ export function ConfigViews(props: ConfigViewsProps) {
   const [activeUserAccountTypeTab, setActiveUserAccountTypeTab] =
     useState<UserAccountType>("SISTEMA");
   const [personalUsersSearch, setPersonalUsersSearch] = useState("");
-  // Local state for Auditoria Undo capability
-  const [undoingId, setUndoingId] = useState<string | null>(null);
-  const [undoError, setUndoError] = useState<string | null>(null);
-  const [undoSuccess, setUndoSuccess] = useState<string | null>(null);
-
-  const [undoConfirmId, setUndoConfirmId] = useState<string | null>(null);
-
-  const handleUndo = (auditoriaId: string) => setUndoConfirmId(auditoriaId);
-
-  const performUndo = async (auditoriaId: string) => {
-    setUndoingId(auditoriaId);
-    setUndoError(null);
-    setUndoSuccess(null);
-    try {
-      const response = await fetch(`/api/auditoria/${auditoriaId}/undo`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "No se pudo deshacer la acción de auditoría.");
-      }
-      setUndoSuccess(`¡Acción de auditoría #${auditoriaId} revertida con éxito!`);
-      if (props.reloadCurrentViewData) {
-        await props.reloadCurrentViewData(true);
-      }
-    } catch (err: unknown) {
-      setUndoError(err instanceof Error ? err.message : "Error al intentar deshacer la acción.");
-    } finally {
-      setUndoingId(null);
-      setUndoConfirmId(null);
-    }
-  };
+  const { undoingId, undoError, undoSuccess, undoConfirmId, setUndoConfirmId, performUndo } =
+    useAuditUndo(props.reloadCurrentViewData);
 
   const isUndoable = (log: AuditoriaRecord) => {
     const undoableEntities = [
@@ -1214,23 +1182,11 @@ export function ConfigViews(props: ConfigViewsProps) {
               />
             </div>
           </div>
-          <ConfirmDialogModal
-            dialog={
-              undoConfirmId
-                ? {
-                    title: `Deshacer acción #${undoConfirmId}`,
-                    message:
-                      "Esto revertirá el estado de la base de datos al que tenía antes de esta acción. Los cambios posteriores sobre los mismos registros podrían perderse.",
-                    confirmText: "Deshacer cambio",
-                    cancelText: "Cancelar",
-                    tone: "danger",
-                    onConfirm: () => performUndo(undoConfirmId),
-                  }
-                : null
-            }
+          <AuditUndoConfirmDialog
+            auditoriaId={undoConfirmId}
             busy={undoingId !== null}
             onClose={() => setUndoConfirmId(null)}
-            onConfirm={() => undoConfirmId && void performUndo(undoConfirmId)}
+            onConfirm={(id) => void performUndo(id)}
           />
           {undoSuccess && (
             <div className="mt-3 p-3 bg-green-50 text-green-800 rounded-lg border border-green-200 text-xs font-semibold flex items-center gap-2">
@@ -1375,7 +1331,7 @@ export function ConfigViews(props: ConfigViewsProps) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleUndo(log.auditoriaId)}
+                        onClick={() => setUndoConfirmId(log.auditoriaId)}
                         disabled={undoingId !== null || !undoAvailable}
                         className={`rounded px-3 py-1 text-xs font-bold shadow-sm transition-all duration-150 flex items-center gap-1 ${
                           undoAvailable

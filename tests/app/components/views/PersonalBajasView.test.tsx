@@ -25,7 +25,6 @@ describe("PersonalBajasView", () => {
       expect(input.className).not.toContain("focus:outline-none");
     }
     expect(container.textContent).not.toMatch(emoji);
-    expect(container.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThan(0);
     expect(container.innerHTML).not.toMatch(/animate-pulse|backdrop-blur|font-extrabold/);
   });
 

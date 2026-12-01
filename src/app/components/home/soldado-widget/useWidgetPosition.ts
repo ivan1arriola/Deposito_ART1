@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import type { WidgetCorner } from "./types";
 import { isWidgetCorner, WIDGET_CORNER_STORAGE_KEY } from "./utils";
 
@@ -10,6 +11,10 @@ export function useWidgetPosition(isMobile: boolean) {
     const storedCorner = window.localStorage.getItem(WIDGET_CORNER_STORAGE_KEY);
     return isWidgetCorner(storedCorner) ? storedCorner : "BOTTOM_LEFT";
   });
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const positionTransition = reduceMotion
+    ? "none"
+    : "top 0.2s ease, right 0.2s ease, bottom 0.2s ease, left 0.2s ease";
   const isRightCorner = corner === "TOP_RIGHT" || corner === "BOTTOM_RIGHT";
   const isTopCorner = corner === "TOP_LEFT" || corner === "TOP_RIGHT";
 
@@ -79,5 +84,12 @@ export function useWidgetPosition(isMobile: boolean) {
     window.localStorage.setItem(WIDGET_CORNER_STORAGE_KEY, corner);
   }, [corner]);
 
-  return { setCorner, isRightCorner, isTopCorner, resolveLeftBoundary, widgetPositionStyle };
+  return {
+    setCorner,
+    isRightCorner,
+    isTopCorner,
+    resolveLeftBoundary,
+    widgetPositionStyle,
+    positionTransition,
+  };
 }
