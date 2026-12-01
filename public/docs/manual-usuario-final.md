@@ -82,7 +82,7 @@ Abre **CATÁLOGO DEL SIE**, inmediatamente encima de **Personal**, tanto en el m
 - **Word (.docx):** consulta títulos, párrafos, listas y tablas. La impresión se prepara en A4 vertical y puede diferir del diseño original de Word.
 - **Descargar original:** conserva el archivo tal como se publicó. Si el visor limita la impresión o no puede cargar la vista previa, descarga el original y ábrelo con la aplicación correspondiente.
 
-El rol **ADMIN** dispone del desplegable **Subir o reemplazar catálogo**. Selecciona un PDF, XLS, XLSX o DOCX de hasta 4 MB y pulsa **Publicar catálogo**. Comprueba el nuevo nombre, la fecha y la vista previa. Una carga rechazada conserva el catálogo anterior. Si otra persona publicó una revisión simultáneamente, pulsa **Actualizar** antes de intentar reemplazarla.
+Los roles **ADMIN** y **DESARROLLADOR** disponen del desplegable **Subir o reemplazar catálogo**. Selecciona un PDF, XLS, XLSX o DOCX de hasta 4 MB y pulsa **Publicar catálogo**. Comprueba el nuevo nombre, la fecha y la vista previa. Una carga rechazada conserva el catálogo anterior. Si otra persona publicó una revisión simultáneamente, pulsa **Actualizar** antes de intentar reemplazarla.
 
 Los demás usuarios del sistema con permiso de lectura pueden consultar, imprimir y descargar, pero no publicar. Permite ventanas emergentes si el navegador bloquea el diálogo de impresión.
 

@@ -28,13 +28,13 @@ describe("HomeViewRouter catalogo_sie", () => {
     expect(screen.getByTestId("catalogo-sie").textContent).toBe("solo lectura");
   });
 
-  it("canPublishCatalogoSie es verdadero solo para el rol ADMIN", () => {
+  it("canPublishCatalogoSie es verdadero solo para ADMIN y DESARROLLADOR", () => {
     const can = (rol: string) =>
       renderHook(() =>
         useHomePermissions({ accountType: "SISTEMA", rol } as unknown as CurrentUser)
       ).result.current.canPublishCatalogoSie;
     expect(can("ADMIN")).toBe(true);
-    expect(can("DESARROLLADOR")).toBe(false);
+    expect(can("DESARROLLADOR")).toBe(true);
     expect(can("EDITOR")).toBe(false);
     expect(can("READ_ONLY")).toBe(false);
   });
