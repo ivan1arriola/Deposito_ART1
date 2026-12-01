@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TiposEquipoConfigView } from "@/app/components/views/config/TiposEquipoConfigView";
-import type { EquipoTipo } from "@/types/entities";
+import type { Equipo, EquipoTipo } from "@/types/entities";
 
 afterEach(cleanup);
 
@@ -41,6 +41,10 @@ describe("Tipos de equipo", () => {
       target: { value: "Nuevo" },
     });
     expect(props.onNewTipoEquipoNombreChange).toHaveBeenCalledWith("Nuevo");
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Orden" }), {
+      target: { value: "3" },
+    });
+    expect(props.onNewTipoEquipoOrdenChange).toHaveBeenCalledWith("3");
     fireEvent.click(screen.getByRole("button", { name: "Crear tipo" }));
     expect(props.onCreateTipoEquipo).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Editar" }));
@@ -49,6 +53,10 @@ describe("Tipos de equipo", () => {
     expect(props.onDeleteTipoEquipo).toHaveBeenCalledWith(2);
 
     rerender(<TiposEquipoConfigView {...props} editTipoEquipoId={2} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Nombre del tipo" }), {
+      target: { value: "Renombrada" },
+    });
+    expect(props.onEditTipoEquipoNombreChange).toHaveBeenCalledWith("Renombrada");
     fireEvent.change(screen.getByRole("spinbutton", { name: "Orden del tipo" }), {
       target: { value: "2" },
     });
@@ -64,5 +72,10 @@ describe("Tipos de equipo", () => {
       true
     );
     expect(screen.getByText(/Modo solo lectura/)).toBeTruthy();
+
+    const equipos = [{ tipo: "TEST" }, { tipo: "TEST" }, { tipo: "GENERAL" }] as Equipo[];
+    rerender(<TiposEquipoConfigView {...props} equipos={equipos} />);
+    expect(screen.getByText("2 equipos")).toBeTruthy();
+    expect(screen.getByText("1 equipo")).toBeTruthy();
   });
 });
