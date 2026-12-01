@@ -74,23 +74,19 @@ export function Pagination({
   const items = buildPaginationItems(safePage, safeCount, siblingCount);
 
   const baseButtonClass =
-    variant === "institutional"
-      ? "inline-flex min-w-8 h-8 max-[600px]:min-w-10 max-[600px]:h-10 items-center justify-center rounded-md border px-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] disabled:pointer-events-none disabled:opacity-45"
-      : "inline-flex min-w-9 h-9 max-[600px]:min-w-10 max-[600px]:h-10 items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-800 disabled:pointer-events-none disabled:opacity-45";
+    "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border px-2 text-ui-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-focus motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 
   const idleButtonClass =
-    variant === "institutional"
-      ? "border-[rgba(95,86,61,0.18)] bg-[rgba(249,247,239,0.78)] text-[var(--color-text-primary)] hover:bg-[rgba(94,107,72,0.12)] hover:border-[rgba(94,107,72,0.28)]"
-      : "border-stone-300 bg-white text-stone-800 hover:bg-stone-100";
+    "border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle";
 
   const selectedButtonClass =
     variant === "institutional"
-      ? "border-[rgba(145,111,26,0.78)] text-[var(--color-ejercito-black)] shadow-[inset_0_1px_0_rgba(255,255,255,0.38)] bg-[linear-gradient(180deg,rgba(255,210,74,0.98)_0%,rgba(214,170,38,0.98)_100%)] hover:bg-[linear-gradient(180deg,rgba(242,198,62,0.98)_0%,rgba(196,154,28,0.98)_100%)]"
-      : "border-[var(--color-ejercito-blue)] bg-[var(--color-ejercito-blue)] text-white hover:bg-[#002f70]";
+      ? "border-military-deep bg-military-accent text-military-deep"
+      : "border-military-action bg-military-action text-military-on-action";
 
   return (
     <nav aria-label={ariaLabel} className={className}>
-      <ul className="flex flex-wrap items-center justify-center gap-1 max-[600px]:flex-nowrap">
+      <ul className="flex flex-wrap items-center justify-center gap-1">
         {showFirstButton ? (
           <li>
             <button
@@ -121,7 +117,7 @@ export function Pagination({
           if (item === "ellipsis-start" || item === "ellipsis-end") {
             return (
               <li key={item} aria-hidden="true">
-                <span className="inline-flex min-w-6 h-8 items-center justify-center text-xs font-bold text-stone-500 select-none">
+                <span className="inline-flex min-h-11 min-w-6 select-none items-center justify-center text-ui-aux text-military-muted">
                   …
                 </span>
               </li>

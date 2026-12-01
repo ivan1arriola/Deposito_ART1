@@ -11,6 +11,10 @@ const appVersion = "6.1.0";
 
 const nextConfig: NextConfig = {
   ...(allowedDevOrigins.length > 0 ? { allowedDevOrigins } : {}),
+  outputFileTracingIncludes: {
+    "/api/catalogo-sie": ["./build/sie-document-worker.cjs"],
+    "/api/catalogo-sie/vista": ["./build/sie-document-worker.cjs"],
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: appVersion,
   },

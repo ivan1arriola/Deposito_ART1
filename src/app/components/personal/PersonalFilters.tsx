@@ -2,6 +2,9 @@
 
 import { useId, useState } from "react";
 import type { Bateria } from "@/types/entities";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 
 type PersonalFiltersProps = {
   searchCedula: string;
@@ -17,9 +20,13 @@ type PersonalFiltersProps = {
   onClear: () => void;
 };
 
-const fieldClass =
-  "min-h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] text-military-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep";
-const labelClass = "mb-1 block text-[1rem] font-semibold text-military-deep";
+const labelClass = "block text-ui-base font-semibold text-military-deep";
+
+function countAdditionalFilters(cedula: string, nombres: string, bateria: string) {
+  return (
+    Number(Boolean(cedula.trim())) + Number(Boolean(nombres.trim())) + Number(bateria !== "ALL")
+  );
+}
 
 export function PersonalFilters({
   searchCedula,
@@ -39,6 +46,7 @@ export function PersonalFilters({
     Boolean(searchCedula || searchNombres || bateriaFilter !== "ALL")
   );
 
+  const additionalFilterCount = countAdditionalFilters(searchCedula, searchNombres, bateriaFilter);
   return (
     <section
       aria-label="Filtros de subalternos"
@@ -46,23 +54,23 @@ export function PersonalFilters({
     >
       <label className="min-w-0">
         <span className={labelClass}>Apellidos</span>
-        <input
+        <Input
           type="search"
           value={searchApellidos}
           onChange={(event) => onSearchApellidosChange(event.target.value)}
           placeholder="Buscar apellido"
-          className={fieldClass}
+          className="min-w-0"
         />
       </label>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={() => setExpanded((current) => !current)}
-        className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 text-[1rem] font-semibold text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep @min-[44rem]:hidden"
+        className="@min-[44rem]:hidden"
       >
-        Filtros
-      </button>
+        Filtros{additionalFilterCount > 0 ? ` (${additionalFilterCount})` : ""}
+      </Button>
       <div
         id={panelId}
         className={
@@ -72,28 +80,28 @@ export function PersonalFilters({
       >
         <label className="min-w-0">
           <span className={labelClass}>Nombres</span>
-          <input
+          <Input
             type="search"
             value={searchNombres}
             onChange={(event) => onSearchNombresChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           />
         </label>
         <label className="min-w-0">
           <span className={labelClass}>Cédula</span>
-          <input
+          <Input
             inputMode="numeric"
             value={searchCedula}
             onChange={(event) => onSearchCedulaChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           />
         </label>
         <label className="min-w-0">
           <span className={labelClass}>Batería</span>
-          <select
+          <Select
             value={bateriaFilter}
             onChange={(event) => onBateriaFilterChange(event.target.value)}
-            className={fieldClass}
+            className="min-w-0"
           >
             <option value="ALL">Todas las baterías</option>
             <option value="NONE">Sin batería</option>
@@ -102,20 +110,20 @@ export function PersonalFilters({
                 {bateria.nombre}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={onClear}
         disabled={!hasFilters}
         className={
           (hasFilters ? "block" : "hidden") +
-          " col-span-full min-h-11 w-fit rounded-[var(--radius-sm)] px-2 text-[1rem] font-semibold whitespace-nowrap text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep disabled:text-stone-500 @min-[44rem]:col-span-1 @min-[44rem]:block"
+          " col-span-full w-fit @min-[44rem]:col-span-1 @min-[44rem]:inline-flex"
         }
       >
         Limpiar filtros
-      </button>
+      </Button>
     </section>
   );
 }

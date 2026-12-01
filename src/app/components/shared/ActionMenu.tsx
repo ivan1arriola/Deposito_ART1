@@ -156,7 +156,7 @@ export function ActionMenu(props: {
             <span className={`inline-flex shrink-0 ${getToneClass(action.tone)}`}>
               {getIcon(action.icon)}
             </span>
-            <span className="flex-1 text-sm text-[var(--color-text-primary)]">{action.label}</span>
+            <span className="flex-1">{action.label}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

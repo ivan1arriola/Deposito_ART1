@@ -27,6 +27,34 @@ Input y Select comparten los tokens de error cuando `aria-invalid` es verdadero.
 
 La cédula conserva el validador uruguayo existente y la comprobación de duplicados. El campo distingue la ayuda de formato, el error de validez y el mensaje de duplicado sin recalcular la validación en la capa visual.
 
+## Texto multilínea
+
+Textarea reutiliza los estilos de Input y Select, permite redimensionar verticalmente y conserva las propiedades nativas, incluyendo rows, disabled y aria-invalid. La migración inicial abarca observaciones de personal y comentarios de ingreso de artículos, sin cambiar valores, eventos ni persistencia.
+
+## Casillas de selección
+
+Checkbox conserva el input nativo, el evento de cambio y las propiedades checked y disabled. Usa el acento militar y foco visible. Las etiquetas de los primeros consumidores ofrecen un área de activación de al menos 44 px de altura. No se reemplazan interruptores ni se introduce Radio sin un consumidor real.
+
+## Estados de operación
+
+StateMessage presenta mensajes vacíos informativos y errores con los tokens institucionales. Solo los errores usan role alert; las vistas conservan las decisiones de carga, reintento y recuperación. LoadingInline mantiene su región de estado y el indicador existente respeta la preferencia de movimiento reducido. La migración piloto no altera los estados de impresión ni el bloqueo de los diálogos.
+
+## Actualización de resúmenes
+
+SummaryRefreshButton combina Button y LoadingInline para las vistas de equipos y talles. Conserva la etiqueta inicial y la acción de actualización, bloquea nuevas activaciones mientras el consumidor indica carga y utiliza los tokens de acción existentes. El estado remoto sigue siendo responsabilidad de la vista; no se introduce una nueva API del navegador.
+
+## Encabezados de pantalla
+
+ScreenHeader comparte el encabezado de nivel 2, descripción y acciones opcionales de las altas de catálogo y los resúmenes de equipos y talles. El encabezado se adapta de columna a fila y mantiene el orden del DOM. El contenedor de pantalla conserva la responsabilidad de definir bordes y espacios; las reglas de negocio y los datos permanecen en cada vista.
+
+## Errores en operaciones
+
+StateMessage se reutiliza para errores de carga y guardado de asignaciones y para la edición de préstamos. Se conserva la región de alerta existente y se aplican tokens semánticos. Los estados de anulación, el reintento del dashboard y las notificaciones toast mantienen sus contratos hasta una revisión específica.
+
+## Diálogos
+
+ModalFrame utiliza el componente Dialog basado en Radix para aportar semántica modal, aislamiento del foco, restauración del foco al cerrar y una capa visual coherente con la superficie militar. Cada instancia debe incluir ModalFrame.Title visible y accesible. Se conserva el bloqueo de Escape por defecto de las instancias heredadas; puede habilitarse explícitamente con closeOnEscape. closeOnBackdrop conserva su comportamiento previo. Los diálogos operativos nuevos deben preferir OperationalDialog cuando necesiten estado busy, descripción y control explícito de cierre.
+
 ## Verificación
 
 La conformidad de clases y valores no acredita tamaños efectivos ni contraste de estados compuestos. Validar en navegador con teclado y resoluciones de 320, 768, 1024 y 1440 px antes de ampliar la migración.

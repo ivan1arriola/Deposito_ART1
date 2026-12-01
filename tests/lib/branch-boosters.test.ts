@@ -273,6 +273,22 @@ describe("prestamos.ts", () => {
 });
 
 describe("ci.ts", () => {
+  it("respeta los límites de longitud y el dígito verificador de cédulas sintéticas", () => {
+    const digit = generateValidationDigit("1");
+    expect(formatUruguayanCi(`1${digit}`)).toBe(`0.000.001-${digit}`);
+    expect(isValidUruguayanCi(`1${digit}`)).toBe(true);
+    expect(isValidUruguayanCi("")).toBe(false);
+    expect(isValidUruguayanCi("sin dígitos")).toBe(false);
+    expect(isValidUruguayanCi("000000000")).toBe(false);
+
+    for (const body of ["123456", "1234567"]) {
+      const expected = generateValidationDigit(body);
+      for (let candidate = 0; candidate <= 9; candidate++) {
+        expect(isValidUruguayanCi(`${body}${candidate}`)).toBe(candidate === expected);
+      }
+    }
+  });
+
   it("normaliza, formatea y valida cédulas uruguayas cortas, largas e inválidas", () => {
     const randomCi = generateRandomUruguayanCi();
     const placeholderCi = generatePlaceholderUruguayanCi();

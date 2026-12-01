@@ -2,7 +2,7 @@
 
 Configuración operativa inspirada en una arquitectura multi-agente por separación de responsabilidades, compatible con **Gemini 4** (Antigravity / Gemini CLI) y **OpenAI Codex** (Codex CLI / IDE).
 
-> **Descubrimiento automático:** [`AGENTS.md`](./AGENTS.md) en la raíz es cargado automáticamente por Gemini 4 y Codex, y delega en este archivo. Los roles base viven también como skills reutilizables en `.agents/skills/*/SKILL.md`.
+> **Descubrimiento automático:** [`AGENTS.md`](./AGENTS.md) en la raíz es cargado automáticamente por Gemini 4 y Codex, y delega en este archivo. Los roles base viven también como skills reutilizables en `.agents/skills/*/SKILL.md` y, para Claude Code, como subagentes en `.claude/agents/*.md`.
 
 ---
 
@@ -52,6 +52,8 @@ Configuración operativa inspirada en una arquitectura multi-agente por separaci
 | **Scoped Implementer**  | `.agents/skills/scoped-implementer` | Escritura acotada                 | **Tier 2 (Medio)**          | `inherit` / `Hydrogen`     | Modelo estándar · `reasoning: medium`                  |
 | **Reviewer**            | `.agents/skills/reviewer`           | Solo lectura                      | **Tier 3 (Alto)**           | `pro`                      | Modelo principal · `reasoning: high`                   |
 | **QA / Verifier**       | `.agents/skills/qa-verifier`        | Ejecuta comandos (sin editar app) | **Tier 2–3 (Medio / alto)** | `inherit` o `pro`          | Modelo estándar/principal · `reasoning: medium`/`high` |
+
+**Claude Code:** cada rol base tiene un subagente en `.claude/agents/<rol>.md` que delega en su `SKILL.md` y fija modelo y herramientas por tier: Tier 1 → `haiku` (code-explorer), Tier 2 → `sonnet` (scoped-implementer, qa-verifier), Tier 3 → `opus` (architect, reviewer). Los roles de solo lectura no tienen las herramientas `Edit`/`Write`.
 
 ### Criterio de selección de Tier
 

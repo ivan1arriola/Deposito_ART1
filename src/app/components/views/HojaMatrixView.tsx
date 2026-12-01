@@ -76,11 +76,7 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
 
   return (
     <div className="mt-6">
-      <Card
-        padding="none"
-        variant="elevated"
-        className="overflow-hidden bg-gradient-to-b from-white to-[#f9f8f4]"
-      >
+      <Card padding="none" variant="elevated" className="overflow-hidden">
         <div className="border-b border-[var(--color-neutral-300)] p-4 sm:p-6">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div>
@@ -261,8 +257,8 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
         )}
 
         {data && (
-          <div className="border-t border-[var(--color-neutral-300)] bg-[rgb(0_56_133/2%)] p-4">
-            <p className="text-xs font-semibold text-stone-500">
+          <div className="border-t border-military-border bg-military-subtle p-4">
+            <p className="text-ui-aux font-normal text-military-muted">
               Última actualización: {formatDateTimeForDisplay(data.generatedAt)}
             </p>
           </div>
