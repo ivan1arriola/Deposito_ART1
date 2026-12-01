@@ -52,12 +52,16 @@ export function BateriasConfigView(props: BateriasConfigViewProps) {
           {props.baterias.map((bateria) => (
             <CatalogConfigRow
               key={bateria.bateriaId}
-              editing={props.editBateriaId === bateria.bateriaId}
+              editing={props.isAdmin && props.editBateriaId === bateria.bateriaId}
               editor={<BateriaEditFields {...props} />}
-              actions={{
-                onEdit: () => startEdit(bateria),
-                onDelete: () => props.onDeleteBateria(bateria.bateriaId),
-              }}
+              actions={
+                props.isAdmin
+                  ? {
+                      onEdit: () => startEdit(bateria),
+                      onDelete: () => props.onDeleteBateria(bateria.bateriaId),
+                    }
+                  : undefined
+              }
               onSave={() => props.onUpdateBateria(bateria.bateriaId)}
               onCancel={cancelEdit}
             >
