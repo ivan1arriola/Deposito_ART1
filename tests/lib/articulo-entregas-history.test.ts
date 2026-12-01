@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  describeDateRange,
   filterArticuloEntregasHistorial,
+  summarizeArticuloEntregas,
+  totalUnidadesEntrega,
   type ArticuloEntregaHistorialEntry,
 } from "@/lib/articulo-entregas-history";
 
@@ -76,5 +79,55 @@ describe("filterArticuloEntregasHistorial", () => {
     });
 
     expect(filtered).toEqual([SAMPLE_ENTREGAS[1]]);
+  });
+});
+
+describe("filtro normalizado", () => {
+  it("ignora tildes, mayúsculas y espacios repetidos", () => {
+    const entregas = [{ ...SAMPLE_ENTREGAS[0], personalLabel: "Sdo. Gómez Núñez, Luis" }];
+    expect(
+      filterArticuloEntregasHistorial(entregas, { searchTerm: "  GOMEZ   nunez " })
+    ).toHaveLength(1);
+    expect(filterArticuloEntregasHistorial(entregas, { searchTerm: "gómez" })).toHaveLength(1);
+  });
+
+  it("busca cédulas con o sin formato", () => {
+    expect(filterArticuloEntregasHistorial(SAMPLE_ENTREGAS, { searchTerm: "1.234.567-2" })).toEqual(
+      [SAMPLE_ENTREGAS[0]]
+    );
+    expect(filterArticuloEntregasHistorial(SAMPLE_ENTREGAS, { searchTerm: "-" })).toHaveLength(0);
+  });
+});
+
+describe("métricas", () => {
+  it("se calculan sobre el conjunto filtrado, igual que la impresión", () => {
+    const filtered = filterArticuloEntregasHistorial(SAMPLE_ENTREGAS, { startDate: "2026-05-15" });
+    expect(summarizeArticuloEntregas(filtered)).toEqual({
+      entregas: 1,
+      unidades: 5,
+      personas: 1,
+      articulosDistintos: 1,
+    });
+    expect(summarizeArticuloEntregas(SAMPLE_ENTREGAS).unidades).toBe(7);
+    expect(totalUnidadesEntrega(SAMPLE_ENTREGAS[1])).toBe(2);
+    expect(summarizeArticuloEntregas([])).toMatchObject({ entregas: 0, unidades: 0, personas: 0 });
+  });
+});
+
+describe("límite superior de fecha", () => {
+  it("excluye entregas posteriores a la fecha hasta", () => {
+    expect(filterArticuloEntregasHistorial(SAMPLE_ENTREGAS, { endDate: "2026-05-15" })).toEqual([
+      SAMPLE_ENTREGAS[1],
+    ]);
+  });
+});
+
+describe("describeDateRange", () => {
+  const f = (v: string) => `<${v}>`;
+  it("resume el rango", () => {
+    expect(describeDateRange("", "", f)).toBe("Todas las fechas");
+    expect(describeDateRange("a", "", f)).toBe("Desde el <a>");
+    expect(describeDateRange("", "b", f)).toBe("Hasta el <b>");
+    expect(describeDateRange("a", "b", f)).toBe("Del <a> al <b>");
   });
 });
