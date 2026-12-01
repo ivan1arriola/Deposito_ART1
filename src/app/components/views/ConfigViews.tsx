@@ -31,6 +31,7 @@ import { FirmaConfigView } from "./config/FirmaConfigView";
 import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { GradosConfigView } from "./config/GradosConfigView";
 import { BateriasConfigView } from "./config/BateriasConfigView";
+import { TiposEquipoConfigView } from "./config/TiposEquipoConfigView";
 
 import {
   AlertTriangle,
@@ -274,16 +275,6 @@ export function ConfigViews(props: ConfigViewsProps) {
   const [activeUserAccountTypeTab, setActiveUserAccountTypeTab] =
     useState<UserAccountType>("SISTEMA");
   const [personalUsersSearch, setPersonalUsersSearch] = useState("");
-  const equiposCountByTipo = useMemo(() => {
-    const next = new Map<string, number>();
-
-    for (const equipo of props.equipos) {
-      next.set(equipo.tipo, (next.get(equipo.tipo) ?? 0) + 1);
-    }
-
-    return next;
-  }, [props.equipos]);
-
   // Local state for Auditoria Undo capability
   const [undoingId, setUndoingId] = useState<string | null>(null);
   const [undoError, setUndoError] = useState<string | null>(null);
@@ -437,152 +428,6 @@ export function ConfigViews(props: ConfigViewsProps) {
   }, [usuariosPersonal, usuariosPersonalSearchIndex, personalUsersSearch, personalUsersSearchTerm]);
   const usuariosFiltradosPorTipo =
     activeUserAccountTypeTab === "SISTEMA" ? usuariosSistema : usuariosPersonalFiltrados;
-  const renderTiposEquipoManagement = () => (
-    <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="text-sm font-semibold text-stone-900">Tipos de equipo</h3>
-          <p className="mt-1 text-xs text-stone-600">
-            Los equipos sin tipo relacionado quedan automáticamente en General, y el orden que
-            definas aquí se refleja en stock, hojas y listados.
-          </p>
-        </div>
-        {!props.canWrite ? (
-          <p className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700">
-            Modo solo lectura: puedes consultar tipos, pero no modificarlos.
-          </p>
-        ) : null}
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_96px_auto]">
-        <input
-          value={props.newTipoEquipoNombre}
-          onChange={(event) => props.onNewTipoEquipoNombreChange(event.target.value)}
-          placeholder="Nuevo tipo de equipo"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          disabled={!props.canWrite}
-        />
-        <input
-          type="number"
-          min="1"
-          value={props.newTipoEquipoOrden}
-          onChange={(event) => props.onNewTipoEquipoOrdenChange(event.target.value)}
-          placeholder={String(props.tiposEquipo.filter((tipo) => !tipo.esGeneral).length + 1)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-          disabled={!props.canWrite}
-        />
-        <button
-          type="button"
-          onClick={() => props.onCreateTipoEquipo()}
-          disabled={!props.canWrite}
-          className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
-        >
-          Crear tipo
-        </button>
-      </div>
-      <p className="mt-2 text-xs text-stone-500">
-        General siempre queda primero. Los demás tipos usan el orden numérico que indiques.
-      </p>
-
-      <div className="mt-4 space-y-2">
-        {props.tiposEquipo.map((tipo) => {
-          const equiposRelacionados = equiposCountByTipo.get(tipo.clave) ?? 0;
-
-          return (
-            <div key={`tipo-equipo-${tipo.clave}`} className="rounded-lg bg-white/90 p-3">
-              {tipo.esGeneral ? (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-stone-800">{tipo.nombre}</span>
-                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                        Categoría por defecto
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-stone-500">
-                      Se aplica cuando un equipo no tiene tipo relacionado.
-                    </p>
-                  </div>
-                  <span className="text-xs font-medium text-stone-500">
-                    {equiposRelacionados} equipo{equiposRelacionados === 1 ? "" : "s"}
-                  </span>
-                </div>
-              ) : props.editTipoEquipoId === tipo.tipoEquipoId ? (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_96px_auto]">
-                  <input
-                    value={props.editTipoEquipoNombre}
-                    onChange={(event) => props.onEditTipoEquipoNombreChange(event.target.value)}
-                    className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    value={props.editTipoEquipoOrden}
-                    onChange={(event) => props.onEditTipoEquipoOrdenChange(event.target.value)}
-                    className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
-                  />
-                  <div className="flex gap-2">
-                    {props.canWrite ? (
-                      <>
-                        <SmallActionButton
-                          text="Ok"
-                          tone="ok"
-                          onClick={() => props.onUpdateTipoEquipo(tipo.tipoEquipoId ?? 0)}
-                        />
-                        <SmallActionButton
-                          text="Cancelar"
-                          tone="neutral"
-                          onClick={() => {
-                            props.onEditTipoEquipoIdChange(null);
-                            props.onEditTipoEquipoNombreChange("");
-                            props.onEditTipoEquipoOrdenChange("");
-                          }}
-                        />
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-stone-800">{tipo.nombre}</span>
-                      <span className="inline-flex items-center rounded-full border border-stone-300 bg-stone-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                        {tipo.clave}
-                      </span>
-                      <span className="inline-flex items-center rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-stone-700">
-                        {equiposRelacionados} equipo{equiposRelacionados === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-stone-500">{`Orden ${tipo.orden}. Si lo borras, sus equipos vuelven a General.`}</p>
-                  </div>
-                  {props.canWrite ? (
-                    <div className="flex gap-2">
-                      <SmallActionButton
-                        text="Editar"
-                        tone="edit"
-                        onClick={() => {
-                          props.onEditTipoEquipoIdChange(tipo.tipoEquipoId);
-                          props.onEditTipoEquipoNombreChange(tipo.nombre);
-                          props.onEditTipoEquipoOrdenChange(String(tipo.orden));
-                        }}
-                      />
-                      <SmallActionButton
-                        text="Borrar"
-                        tone="delete"
-                        onClick={() => props.onDeleteTipoEquipo(tipo.tipoEquipoId ?? 0)}
-                      />
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-
   if (props.activeView === "grados") {
     return (
       <GradosConfigView
@@ -1096,28 +941,25 @@ export function ConfigViews(props: ConfigViewsProps) {
 
   if (props.activeView === "tipos_equipo") {
     return (
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-stone-900">Tipos de equipo</h2>
-              <p className="mt-1 text-xs text-stone-600">
-                Administra las categorías del catálogo y define el orden en que aparecen en stock,
-                hojas y listados.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => props.onNavigateView("equipos")}
-              className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
-            >
-              Ir al catálogo de equipos
-            </button>
-          </div>
-
-          <div className="mt-6">{renderTiposEquipoManagement()}</div>
-        </article>
-      </section>
+      <TiposEquipoConfigView
+        canWrite={props.canWrite}
+        equipos={props.equipos}
+        tiposEquipo={props.tiposEquipo}
+        newTipoEquipoNombre={props.newTipoEquipoNombre}
+        newTipoEquipoOrden={props.newTipoEquipoOrden}
+        editTipoEquipoId={props.editTipoEquipoId}
+        editTipoEquipoNombre={props.editTipoEquipoNombre}
+        editTipoEquipoOrden={props.editTipoEquipoOrden}
+        onNewTipoEquipoNombreChange={props.onNewTipoEquipoNombreChange}
+        onNewTipoEquipoOrdenChange={props.onNewTipoEquipoOrdenChange}
+        onEditTipoEquipoIdChange={props.onEditTipoEquipoIdChange}
+        onEditTipoEquipoNombreChange={props.onEditTipoEquipoNombreChange}
+        onEditTipoEquipoOrdenChange={props.onEditTipoEquipoOrdenChange}
+        onCreateTipoEquipo={props.onCreateTipoEquipo}
+        onUpdateTipoEquipo={props.onUpdateTipoEquipo}
+        onDeleteTipoEquipo={props.onDeleteTipoEquipo}
+        onOpenEquipos={() => props.onNavigateView("equipos")}
+      />
     );
   }
 
