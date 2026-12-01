@@ -225,6 +225,9 @@ describe("OperationalDashboardView (#31)", () => {
 
     expect(screen.queryByRole("button", { name: "Nueva entrega" })).toBeNull();
     expect(await screen.findByText("Fallo temporal de red")).toBeTruthy();
+    // Un fallo de carga no debe presentarse como ceros ni como "sin datos".
+    expect(screen.queryByText("Asignaciones vigentes")).toBeNull();
+    expect(screen.queryByText("No hay asignaciones registradas hasta el momento.")).toBeNull();
 
     shouldFail = false;
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
@@ -233,5 +236,6 @@ describe("OperationalDashboardView (#31)", () => {
       await screen.findByText("No hay movimientos recientes registrados en el historial de stock.")
     ).toBeTruthy();
     expect(screen.getByText("No hay asignaciones registradas hasta el momento.")).toBeTruthy();
+    expect(screen.getByText("Asignaciones vigentes")).toBeTruthy();
   });
 });
