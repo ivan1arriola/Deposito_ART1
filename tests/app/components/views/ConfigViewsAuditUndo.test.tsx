@@ -73,4 +73,16 @@ describe("Deshacer en Auditoría", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
+
+  it("muestra el error de la API si no se puede deshacer", async () => {
+    globalThis.fetch = vi.fn(async () => ({
+      ok: false,
+      json: async () => ({ error: "Ya fue revertida" }),
+    })) as unknown as typeof fetch;
+    renderAuditoria();
+    fireEvent.click(screen.getByRole("button", { name: "Deshacer Cambio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deshacer cambio" }));
+    expect(await screen.findByText("Ya fue revertida")).toBeTruthy();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
 });

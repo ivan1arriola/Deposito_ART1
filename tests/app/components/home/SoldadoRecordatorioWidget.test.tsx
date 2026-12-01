@@ -302,6 +302,8 @@ describe("SoldadoRecordatorioWidget sin MUI", () => {
     expect(widget.style.bottom).not.toBe("");
     expect(widget.style.left).not.toBe("");
 
+    fireEvent.keyDown(button, { key: "a" });
+    expect(widget.style.bottom).not.toBe("");
     fireEvent.keyDown(button, { key: "ArrowUp" });
     expect(widget.style.top).not.toBe("");
     fireEvent.keyDown(button, { key: "ArrowRight" });
