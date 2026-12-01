@@ -47,6 +47,8 @@ async function installSyntheticAppMocks(
     onPersonal?: (fulfillDefault: () => Promise<void>) => Promise<void>;
   }
 ) {
+  // Fecha fija: los mocks (fechaLimite) no deben depender del día real de ejecución.
+  await page.clock.setFixedTime(new Date("2026-11-27T12:00:00.000Z"));
   const role: MockRole = options?.role ?? "ADMIN";
   const personalList = buildPersonalList(27);
   const tareas: Array<{
