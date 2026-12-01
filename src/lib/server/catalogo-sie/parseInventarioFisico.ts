@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { stripDiacritics } from "@/lib/spanish-text";
 import type {
   CatalogoSieExcelSheet,
   CatalogoSieInventarioFisico,
@@ -10,14 +11,6 @@ const HEADERS = ["articulo", "presentacion", "detalle", "cantidad"];
 const FILTER_ROWS = [3, 4, 5, 6];
 const HEADER_ROW = 8;
 const DEPOSITO_ROW = 9;
-
-function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .trim()
-    .toLowerCase();
-}
 
 function parseFiltro(text: string) {
   const [etiqueta = "", ...rest] = text.split(/\s+/);
@@ -52,7 +45,12 @@ export function parseInventarioFisico(
     .replace(/<[^>]*>/g, "")
     .trim();
   if (!/inventario\s+f[ií]sico/i.test(titulo)) return null;
-  if (!HEADERS.every((header, c) => normalize(text(HEADER_ROW, c)) === header)) return null;
+  if (
+    !HEADERS.every(
+      (header, c) => stripDiacritics(text(HEADER_ROW, c)).trim().toLowerCase() === header
+    )
+  )
+    return null;
   const deposito = text(DEPOSITO_ROW, 0);
   if (!deposito) return null;
 

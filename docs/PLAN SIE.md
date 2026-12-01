@@ -4,7 +4,7 @@
 
 Agregar **CATÁLOGO DEL SIE**, todo en mayúsculas, como opción propia del menú principal, **justo encima de Personal**, en escritorio y móvil. La pantalla mostrará el catálogo vigente, su nombre y la fecha de carga, con dos botones visibles: **Imprimir catálogo** y **Descargar original**.
 
-El catálogo será la referencia oficial para consultar los mínimos del depósito. Funcionará como un documento de consulta independiente. Las cantidades del archivo se mostrarán tal como figuran en el documento, sin incorporarlas a las existencias S.I.E. ni usarlas para calcular saldos, entregas o devoluciones.
+El catálogo será la referencia oficial para consultar los mínimos del depósito. Funcionará como un documento de consulta independiente. Las cantidades del archivo se mostrarán tal como figuran en el documento, sin incorporarlas a las existencias S.I.E. ni usarlas para calcular saldos, entregas o devoluciones. En el formato **Inventario Físico** las cantidades son existencias de referencia del SIE, no mínimos del depósito, y se rotulan como "Existencias SIE (referencia)".
 
 Solo los roles `ADMIN` y `DESARROLLADOR` verán el desplegable **Subir o reemplazar catálogo**. Los usuarios del sistema con permiso de lectura podrán ver, imprimir y descargar. Se mostrará un único catálogo vigente. Una carga correcta abrirá la nueva vista previa. Una carga fallida conservará el catálogo anterior.
 
@@ -32,3 +32,7 @@ El límite será de **4 MB** por archivo. La muestra `GRP.A.Nº1.xls` se podrá 
 - Verificar la ubicación en el menú, la navegación por teclado y el uso en móvil. Probar publicación por administrador, consulta por usuarios autorizados y rechazo de accesos directos sin permiso.
 - Probar vista, descarga e impresión con los cuatro formatos. Usar un Excel de varias hojas y más filas que una página de vista previa para comprobar que la impresión incluye el documento completo. Usar la muestra real solo para comprobar compatibilidad en local.
 - Revisar saltos de página, columnas anchas y tablas de Word. Confirmar que una carga fallida o en conflicto conserva el catálogo vigente y que publicar o imprimir no altera el inventario. Ejecutar las pruebas del flujo y `npm run qa:strict`.
+
+## Formato Inventario Físico
+
+Si el Excel es un reporte "Inventario Físico" del SIE (una hoja, cuatro columnas: Articulo, Presentacion, Detalle, Cantidad), la vista muestra organismo, fecha, depósito y filtros, secciones plegables con su subtotal, búsqueda por código o detalle, filtro por sección y total general. Las cantidades negativas se marcan con "Negativo en SIE". Los subtotales son los del archivo. La fila del usuario emisor nunca se muestra ni se imprime. La impresión conserva las secciones expandidas, repite los encabezados de tabla y usa A4 horizontal. Si el archivo no calza exactamente, se usa la grilla genérica.

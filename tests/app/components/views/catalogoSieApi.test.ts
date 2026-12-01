@@ -40,7 +40,7 @@ describe("Contrato del cliente SIE", () => {
     });
   });
 
-  describe("vista Excel con Inventario Físico", () => {
+  describe("vista Excel con Inventario FÃ­sico", () => {
     const metadata = {
       revision: 1,
       nombreArchivo: "c.xls",
@@ -54,7 +54,7 @@ describe("Contrato del cliente SIE", () => {
     const inventario = {
       format: "inventarioFisico",
       organismo: "O",
-      titulo: "Inventario Físico",
+      titulo: "Inventario FÃ­sico",
       fechaEmision: "f",
       deposito: "d",
       filtros: [{ etiqueta: "Rubro", valor: "v" }],
@@ -77,14 +77,14 @@ describe("Contrato del cliente SIE", () => {
       inventarioFisico,
     });
 
-    it("acepta la forma opcional válida, nula o ausente", async () => {
+    it("acepta la forma opcional vÃ¡lida, nula o ausente", async () => {
       for (const valor of [inventario, null, undefined]) {
         respond(vista(valor));
         await expect(fetchCatalogoSieVista(1)).resolves.toMatchObject({ kind: "excel" });
       }
     });
 
-    it("rechaza cantidades no numéricas", async () => {
+    it("rechaza cantidades no numÃ©ricas", async () => {
       const secciones = [{ ...inventario.secciones[0], items: [{ codigo: "1", cantidad: "5" }] }];
       respond(vista({ ...inventario, secciones }));
       await expect(fetchCatalogoSieVista(1)).rejects.toMatchObject({ status: 200 });
