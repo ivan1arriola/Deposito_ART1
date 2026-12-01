@@ -123,11 +123,7 @@ function PersonalDocumentsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="secondary"
-          className="min-w-0 flex-1 @min-[53rem]:flex-none"
-        >
+        <Button type="button" variant="secondary" className="min-w-0 flex-1 @min-[53rem]:flex-none">
           <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
           Documentos
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
