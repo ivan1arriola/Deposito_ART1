@@ -146,4 +146,28 @@ describe("Tokens de controles compartidos", () => {
       expect(control.classList.contains("focus-visible:outline-military-focus")).toBe(true);
     }
   });
+
+  it("asocia el mensaje al control sin que el llamador repita ids ni aria", () => {
+    render(
+      <FormField label="Correo" message={{ text: "Formato inválido", invalid: true }}>
+        <Input aria-describedby="ayuda-externa" />
+      </FormField>
+    );
+    const input = screen.getByRole("textbox", { name: "Correo" });
+    const message = screen.getByText("Formato inválido");
+    expect(message.id).not.toBe("");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(`ayuda-externa ${message.id}`);
+  });
+
+  it("no marca inválido el control cuando el mensaje es solo ayuda", () => {
+    render(
+      <FormField label="Alias" message={{ text: "Opcional" }}>
+        <Input />
+      </FormField>
+    );
+    const input = screen.getByRole("textbox", { name: "Alias" });
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+    expect(input.getAttribute("aria-describedby")).toBe(screen.getByText("Opcional").id);
+  });
 });

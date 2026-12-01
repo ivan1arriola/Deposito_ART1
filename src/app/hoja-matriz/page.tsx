@@ -7,7 +7,7 @@ import {
 } from "@/app/components/print/InstitutionalPrintHeader";
 import { compareOptionalOrder } from "@/lib/catalog-order";
 import { compareRanks } from "@/lib/rank-order";
-import { SIN_BATERIA_LABEL, getHojaMatrixData } from "@/lib/hoja-matrix";
+import { SIN_BATERIA_LABEL, formatHojaMatrixNombre, getHojaMatrixData } from "@/lib/hoja-matrix";
 import type { HojaMatrixRow } from "@/types/views";
 
 export const revalidate = 0;
@@ -89,10 +89,6 @@ function compareRowsByGradeAndBattery(a: HojaMatrixRow, b: HojaMatrixRow) {
   return compareRowsByIdentity(a, b);
 }
 
-function buildDisplayName(row: HojaMatrixRow) {
-  return [row.nombre1, row.apellido1].filter(Boolean).join(" ").trim();
-}
-
 function buildPrintableRows(rows: HojaMatrixRow[], includeBatterySeparators: boolean) {
   const sorted = [...rows].sort(
     includeBatterySeparators ? compareRowsByGradeAndBattery : compareRowsByGrade
@@ -127,7 +123,7 @@ function buildPrintableRows(rows: HojaMatrixRow[], includeBatterySeparators: boo
       kind: "person",
       number: counter,
       grade: row.gradoAbreviacion,
-      name: buildDisplayName(row),
+      name: formatHojaMatrixNombre(row),
       totales: row.totales,
     });
   }
@@ -492,7 +488,7 @@ export default async function HojaMatrizPage({
                   <tr>
                     <th className="left-header">N&ordm;</th>
                     <th className="left-header">Grado</th>
-                    <th className="left-header">Nombre</th>
+                    <th className="left-header">Apellido y nombre</th>
                     <th colSpan={data.equipos.length} className="equipment-header">
                       EQUIPO
                     </th>
