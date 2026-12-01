@@ -66,7 +66,9 @@ export function TiposEquipoConfigView(props: TiposEquipoConfigViewProps) {
         ) : null}
         <TipoEquipoCreateFields {...props} />
         <p className="mt-2 text-ui-aux text-military-muted">
-          General siempre queda primero. Los demás tipos usan el orden numérico que indiques.
+          Los equipos sin tipo relacionado quedan automáticamente en General, y el orden que definas
+          aquí se refleja en stock, hojas y listados. General siempre queda primero. Los demás tipos
+          usan el orden numérico que indiques.
         </p>
         <div className="mt-4 space-y-2">
           {props.tiposEquipo.map((tipo) => (
