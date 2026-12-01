@@ -186,6 +186,49 @@ describe("Controles compartidos sin MUI", () => {
     expect(screen.getByText("Información").parentElement?.className).toContain("text-status-info");
   });
 
+  it("adapta las acciones pequeñas al botón canónico sin alterar eventos ni iconos", () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <SmallActionButton text="Editar" tone="edit" onClick={onClick} />
+        <SmallActionButton text="Borrar" tone="delete" onClick={onClick} />
+        <SmallActionButton text="Guardar" tone="ok" onClick={onClick} />
+        <SmallActionButton text="Cancelar" tone="neutral" onClick={onClick} />
+        <SmallActionButton
+          text="Acción alternativa"
+          tone="neutral"
+          icon="check"
+          className="custom-action"
+          onClick={onClick}
+        />
+      </>
+    );
+
+    const expected = [
+      ["Editar", "bg-military-surface", "lucide-pencil"],
+      ["Borrar", "bg-status-error", "lucide-trash-2"],
+      ["Guardar", "bg-military-action", "lucide-check"],
+      ["Cancelar", "bg-military-surface", "lucide-x"],
+      ["Acción alternativa", "bg-military-surface", "lucide-check"],
+    ];
+
+    for (const [name, variant, icon] of expected) {
+      const button = screen.getByRole("button", { name });
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.classList.contains("min-h-11")).toBe(true);
+      expect(button.classList.contains("text-ui-base")).toBe(true);
+      expect(button.classList.contains("focus-visible:outline-military-focus")).toBe(true);
+      expect(button.classList.contains(variant)).toBe(true);
+      expect(button.querySelector(`svg.${icon}`)?.getAttribute("aria-hidden")).toBe("true");
+      fireEvent.click(button);
+    }
+
+    expect(screen.getByRole("button", { name: "Acción alternativa" }).className).toContain(
+      "custom-action"
+    );
+    expect(onClick).toHaveBeenCalledTimes(expected.length);
+  });
+
   it("renderiza Card, Badge, SmallActionButton, LoadingOverlay y LoadingBootStatus", () => {
     const onClick = vi.fn();
     render(

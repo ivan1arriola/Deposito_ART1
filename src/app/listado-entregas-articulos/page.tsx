@@ -8,7 +8,10 @@ import { FirmaLineasHtml } from "@/app/components/shared/FirmaLineasHtml";
 import { formatUruguayanCi } from "@/lib/ci";
 import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
 import { TEXTO_ENCARGADO, TEXTO_OFICIAL, getFirmaConfig } from "@/lib/firma-config";
-import { filterArticuloEntregasHistorial } from "@/lib/articulo-entregas-history";
+import {
+  filterArticuloEntregasHistorial,
+  summarizeArticuloEntregas,
+} from "@/lib/articulo-entregas-history";
 import { buildFirmasInstitucionalesLineas } from "@/lib/firma-lineas";
 import { listArticuloEntregasHistorial } from "@/lib/server/articulo-entregas-history-data";
 
@@ -322,15 +325,10 @@ export default async function ListadoEntregasArticulosPage({
     endDate: normalizedEndDate,
   });
 
-  const totalUnidades = entregas.reduce(
-    (total, entrega) =>
-      total + entrega.equipos.reduce((subtotal, equipo) => subtotal + equipo.cantidad, 0),
-    0
-  );
-  const totalPersonas = new Set(entregas.map((entrega) => entrega.personalCi)).size;
-  const totalArticulosDistintos = new Set(
-    entregas.flatMap((entrega) => entrega.equipos.map((equipo) => equipo.articuloId))
-  ).size;
+  const resumen = summarizeArticuloEntregas(entregas);
+  const totalUnidades = resumen.unidades;
+  const totalPersonas = resumen.personas;
+  const totalArticulosDistintos = resumen.articulosDistintos;
 
   const now = new Date();
   const generatedAt = formatGeneratedAt(now);

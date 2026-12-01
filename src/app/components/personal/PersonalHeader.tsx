@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, ClipboardCheck, Mail, Plus, Printer, Rows3 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,9 +25,6 @@ type PersonalHeaderProps = {
   onPrintList: () => void;
 };
 
-const secondary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--military-600)] bg-military-surface px-3 py-2 text-[1rem] font-semibold text-military-action hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep disabled:cursor-not-allowed disabled:opacity-60";
-
 export function PersonalHeader({
   canWrite,
   loading,
@@ -45,80 +43,109 @@ export function PersonalHeader({
   const documentsDisabled = loading || totalPersonal === 0;
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 sm:px-4">
         <h2
           id="personal-title"
-          className="text-[1.953125rem] leading-[1.15] font-semibold text-military-deep"
+          className="text-ui-h3 font-semibold text-military-deep @min-[53rem]:text-ui-h2"
         >
           Personal subalterno
         </h2>
-        {canWrite ? (
-          <button
-            type="button"
-            onClick={onCreate}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-military-action px-4 py-2 text-[1rem] font-semibold text-white hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-military-deep sm:w-auto"
-          >
-            <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            Registrar subalterno
-          </button>
-        ) : null}
-      </header>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-military-border px-4 pb-4">
-        <p role="status" className="text-[1rem] text-military-muted">
+        <p role="status" className="w-full text-ui-aux text-military-muted @min-[53rem]:w-auto">
           {loading && totalPersonal === 0
             ? "Cargando personal…"
             : `${total} subalterno${total === 1 ? "" : "s"}${hasFilters ? " de " + totalPersonal : ""}`}
         </p>
-        <div role="group" aria-label="Operaciones de personal" className="flex flex-wrap gap-2">
+        {canWrite ? (
+          <Button type="button" onClick={onCreate} className="w-full @min-[53rem]:w-auto">
+            <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
+            Registrar subalterno
+          </Button>
+        ) : null}
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-military-border px-3 py-3 sm:px-4">
+        <div
+          role="group"
+          aria-label="Operaciones de personal"
+          className="flex w-full flex-wrap gap-2 @min-[53rem]:w-auto"
+        >
           {canWrite ? (
-            <button
+            <Button
               type="button"
               onClick={onMassDelivery}
               disabled={loading || total === 0}
-              className={secondary}
+              variant="secondary"
+              className="min-w-0 flex-1 @min-[53rem]:flex-none"
             >
               <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
               Entrega masiva
-            </button>
+            </Button>
           ) : null}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className={secondary}>
-                <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
-                Documentos
-                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="border-military-border bg-military-surface">
-              <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintSheets}>
-                <Printer className="h-4 w-4" aria-hidden="true" />
-                Imprimir hojas de entrega
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={documentsDisabled || Boolean(emailDisabledReason) || emailBusy}
-                onSelect={onEmailSheets}
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                Enviar hojas por correo
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintList}>
-                <Rows3 className="h-4 w-4" aria-hidden="true" />
-                Imprimir lista por batería
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <PersonalDocumentsMenu
+            documentsDisabled={documentsDisabled}
+            emailBusy={emailBusy}
+            emailDisabledReason={emailDisabledReason}
+            onPrintSheets={onPrintSheets}
+            onEmailSheets={onEmailSheets}
+            onPrintList={onPrintList}
+          />
           {emailBusy ? (
-            <button type="button" onClick={onCancelEmail} className={secondary}>
+            <Button
+              type="button"
+              onClick={onCancelEmail}
+              variant="secondary"
+              className="min-w-0 flex-1 @min-[53rem]:flex-none"
+            >
               Cancelar envío de hojas
-            </button>
+            </Button>
           ) : null}
         </div>
         {emailBusy || emailDisabledReason ? (
-          <p role="status" className="w-full text-[0.8rem] text-military-muted">
+          <p role="status" className="w-full text-ui-aux text-military-muted">
             {emailBusy ? "Envío de hojas en curso." : emailDisabledReason}
           </p>
         ) : null}
       </div>
     </>
+  );
+}
+
+function PersonalDocumentsMenu({
+  documentsDisabled,
+  emailBusy,
+  emailDisabledReason,
+  onPrintSheets,
+  onEmailSheets,
+  onPrintList,
+}: Pick<
+  PersonalHeaderProps,
+  "emailBusy" | "emailDisabledReason" | "onPrintSheets" | "onEmailSheets" | "onPrintList"
+> & { documentsDisabled: boolean }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="secondary" className="min-w-0 flex-1 @min-[53rem]:flex-none">
+          <Printer className="h-5 w-5 shrink-0" aria-hidden="true" />
+          Documentos
+          <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="border-military-border bg-military-surface">
+        <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintSheets}>
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          Imprimir hojas de entrega
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={documentsDisabled || Boolean(emailDisabledReason) || emailBusy}
+          onSelect={onEmailSheets}
+        >
+          <Mail className="h-4 w-4" aria-hidden="true" />
+          Enviar hojas por correo
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={documentsDisabled} onSelect={onPrintList}>
+          <Rows3 className="h-4 w-4" aria-hidden="true" />
+          Imprimir lista por batería
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

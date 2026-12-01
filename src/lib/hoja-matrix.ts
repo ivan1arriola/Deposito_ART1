@@ -3,6 +3,7 @@ import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import { prisma } from "@/lib/prisma";
 import { compareOptionalOrder } from "@/lib/catalog-order";
 import { compareRanks } from "@/lib/rank-order";
+import { buildPersonalDestinatarioNombre } from "@/lib/movimiento-destinatario";
 import { stripDiacritics } from "@/lib/spanish-text";
 import type { HojaMatrixData, HojaMatrixRow } from "@/types/views";
 
@@ -11,6 +12,18 @@ export const SIN_BATERIA_LABEL = "Sin batería";
 type GetHojaMatrixOptions = {
   bateria?: string | null;
 };
+
+/** "Apellidos, Nombres" (mismo formato que movimientos). */
+export function formatHojaMatrixNombre(row: HojaMatrixRow) {
+  return buildPersonalDestinatarioNombre({
+    ci: row.ci,
+    apellido1: row.apellido1,
+    apellido2: row.apellido2,
+    nombre1: row.nombre1,
+    nombre2: row.nombre2,
+    rango: { abreviacion: row.gradoAbreviacion },
+  });
+}
 
 function movimientoFactor(tipo: TipoMovimiento) {
   if (tipo === TipoMovimiento.DEVOLUCION) return -1;
