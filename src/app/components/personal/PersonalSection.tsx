@@ -1,18 +1,20 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { useState, useMemo } from "react";
-import { Pagination } from "@/components/ui/Pagination";
+import { useMemo } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import type { TallaKey } from "@/lib/tallas";
 import type { Bateria, Personal, Rango } from "@/types/entities";
 import type { PersonalForm } from "@/types/forms";
+import { AscensoSargentoPanel } from "./AscensoSargentoPanel";
 import { PersonalCardsMobile } from "./PersonalCardsMobile";
 import { PersonalFilters } from "./PersonalFilters";
 import { PersonalHeader } from "./PersonalHeader";
 import { PersonalInlineEditForm } from "./PersonalInlineEditForm";
+import { PersonalPagination } from "./PersonalPagination";
 import { PersonalTableDesktop } from "./PersonalTableDesktop";
+import { usePersonalResultsFocus } from "./usePersonalResultsFocus";
 
 type PersonalSectionProps = {
   loading: boolean;
@@ -68,85 +70,6 @@ type PersonalSectionProps = {
   onPrintAscensoDeliverySheet: (ci: string) => boolean;
 };
 
-type AscensoSargentoPanelProps = {
-  ci: string;
-  busy: boolean;
-  onContinue: (ci: string, adminPassword: string) => void;
-  onPrintDeliverySheet: (ci: string) => boolean;
-};
-
-function AscensoSargentoPanel({
-  ci,
-  busy,
-  onContinue,
-  onPrintDeliverySheet,
-}: AscensoSargentoPanelProps) {
-  const [adminPassword, setAdminPassword] = useState("");
-  const [printedOnce, setPrintedOnce] = useState(false);
-
-  return (
-    <section className="mt-4 rounded-xl border border-amber-300 bg-amber-50/80 p-3">
-      <h4 className="text-sm font-semibold text-amber-900">Ascenso a Sargento Primero</h4>
-      <p className="mt-1 text-xs text-amber-900/90">
-        La impresion de hoja es opcional antes del ascenso.
-      </p>
-      <p className="mt-1 text-xs font-semibold text-amber-950">
-        Importante: cuando el ascenso finalice, ya no podras imprimir esta hoja previa.
-      </p>
-      <form
-        className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const trimmed = adminPassword.trim();
-          if (!trimmed) return;
-          onContinue(ci, trimmed);
-        }}
-      >
-        <input
-          name="adminPassword"
-          type="password"
-          autoComplete="current-password"
-          value={adminPassword}
-          onChange={(event) => setAdminPassword(event.target.value)}
-          placeholder="Contraseña de administrador"
-          className="w-full rounded-lg border border-amber-400 px-3 py-2 text-sm"
-          disabled={busy}
-          required
-        />
-        <button
-          type="button"
-          onClick={() => {
-            const opened = onPrintDeliverySheet(ci);
-            if (opened) setPrintedOnce(true);
-          }}
-          disabled={busy}
-          className="rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-semibold text-amber-900 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {printedOnce ? "Reimprimir hoja" : "Imprimir hoja"}
-        </button>
-        <button
-          type="submit"
-          disabled={busy || adminPassword.trim() === ""}
-          className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Continuar ascenso
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setAdminPassword("");
-            setPrintedOnce(false);
-          }}
-          disabled={busy}
-          className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Reiniciar
-        </button>
-      </form>
-    </section>
-  );
-}
-
 export function PersonalSection({
   loading,
   personal,
@@ -174,6 +97,7 @@ export function PersonalSection({
   onBateriaFilterChange,
   onClearFilters,
   onPersonalPageChange,
+  onPersonalPageSizeChange,
   onPrintAllDeliverySheets,
   onEmailAllDeliverySheets,
   onCancelEmailAllDeliverySheets,
@@ -214,10 +138,7 @@ export function PersonalSection({
   );
 
   const total = personalFiltrado.length;
-  const pages = Math.max(1, Math.ceil(total / personalPageSize));
-  const page = Math.min(Math.max(1, personalPage), pages);
-  const from = (page - 1) * personalPageSize + 1;
-  const to = Math.min(page * personalPageSize, total);
+  const { resultsRef, focusResults } = usePersonalResultsFocus();
   return (
     <section
       aria-labelledby="personal-title"
@@ -265,6 +186,13 @@ export function PersonalSection({
 
       {personalFiltradoPaginado.length > 0 ? (
         <>
+          <h3
+            ref={resultsRef}
+            tabIndex={-1}
+            className="scroll-mt-24 px-4 pt-3 text-ui-aux font-semibold text-military-muted focus-visible:outline-2 focus-visible:outline-military-focus"
+          >
+            Resultados
+          </h3>
           <PersonalCardsMobile
             personas={personalFiltradoPaginado}
             canWrite={canWrite}
@@ -293,21 +221,14 @@ export function PersonalSection({
             onOpenProfile={onOpenProfile}
             onOpenSheet={onOpenDeliverySheet}
           />
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-military-border px-4 py-3">
-            <p className="text-[0.8rem] text-military-muted">
-              Mostrando {from} a {to} de {total} subalternos
-            </p>
-            {pages > 1 ? (
-              <Pagination
-                ariaLabel="Páginas de personal subalterno"
-                count={pages}
-                page={page}
-                onChange={onPersonalPageChange}
-                siblingCount={0}
-                variant="compact"
-              />
-            ) : null}
-          </footer>
+          <PersonalPagination
+            total={total}
+            page={personalPage}
+            pageSize={personalPageSize}
+            onPageChange={onPersonalPageChange}
+            onPageSizeChange={onPersonalPageSizeChange}
+            onNavigate={focusResults}
+          />
         </>
       ) : loading ? null : (
         <p className="border-t border-military-border px-4 py-8 text-center text-sm text-military-muted">

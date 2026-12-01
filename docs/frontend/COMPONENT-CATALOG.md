@@ -11,9 +11,10 @@ Los componentes existentes deben migrarse de forma incremental. No modificar per
 ## Primitivas
 
 - Dialog, Tooltip, Popover, DropdownMenu y Pagination: conservar las bases existentes en src/components/ui y verificar su conformidad visual.
-- Card, Badge, LoadingSpinner y LoadingInline: conservar las implementaciones compartidas actuales y consolidarlas en la capa UI.
+- Card y Badge: primitivas canónicas en src/components/ui, reexportadas por el índice compartido.
+- LoadingSpinner y LoadingInline: conservar las implementaciones compartidas actuales y consolidarlas en la capa UI.
 - Button, IconButton, Input, Select, Checkbox y Textarea: candidatos a implementación canónica; no se consideran disponibles hasta su integración.
-- SmallActionButton: migrar mediante adaptador de compatibilidad hacia Button.
+- SmallActionButton: adaptador de compatibilidad hacia Button; mantiene tonos, iconos y callbacks existentes.
 - ModalFrame: migrar progresivamente hacia Dialog, preservando foco, cierre, tamaño y teclado.
 
 ## Compuestos

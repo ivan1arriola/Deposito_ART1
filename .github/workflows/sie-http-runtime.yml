@@ -1,0 +1,82 @@
+name: SIE HTTP Runtime Acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/app/api/catalogo-sie/**"
+      - "src/lib/server/catalogo-sie/**"
+      - "src/lib/auth*.ts"
+      - "src/lib/permissions.ts"
+      - "scripts/*sie*"
+      - "scripts/*Sie*"
+      - "prisma/**"
+      - "next.config.ts"
+      - "package*.json"
+      - "tests/fixtures/catalogoSieDocx.ts"
+      - ".github/workflows/sie-http-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  http-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sie_ci
+          POSTGRES_PASSWORD: sie_ci
+          POSTGRES_DB: sie_http_acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sie_ci -d sie_http_acceptance"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CI: "true"
+      DATABASE_URL: "postgresql://sie_ci:sie_ci@127.0.0.1:5432/sie_http_acceptance"
+      NEXTAUTH_URL: "http://127.0.0.1:3219"
+      NEXT_TELEMETRY_DISABLED: "1"
+      CATALOGO_SIE_ISOLATED_PROCESSING: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Generate temporary authentication secret
+        run: |
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$secret"
+          printf 'NEXTAUTH_SECRET=%s\n' "$secret" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run prisma:generate
+      - run: npx prisma db push
+      - run: npm run build:sie-worker
+      - run: npx next build
+        env:
+          NODE_OPTIONS: "--max-old-space-size=8192"
+      - run: npm run check:sie-worker-trace
+      - name: Verify HTTP routes on the production build
+        run: |
+          set -euo pipefail
+          npx next start --hostname 127.0.0.1 --port 3219 > /tmp/sie-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3219/api/auth/csrf >/dev/null; then
+              break
+            fi
+            echo "Waiting for Next.js (attempt $attempt/60)"
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3219/api/auth/csrf >/dev/null
+          node --conditions=react-server --import tsx scripts/check-sie-http-runtime.ts

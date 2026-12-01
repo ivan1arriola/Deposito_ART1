@@ -361,6 +361,27 @@ CREATE INDEX "articulo_entrega_personal_usuario_entrega_id_fecha_idx"
 CREATE INDEX "articulo_entrega_personal_ordenante_ci_fecha_idx"
   ON "articulo_entrega_personal"("ordenante_ci", "fecha" DESC);
 
+CREATE TABLE "movimiento" (
+  "movimiento_id" BIGSERIAL PRIMARY KEY,
+  "tipo" "tipo_movimiento" NOT NULL,
+  "fecha" DATE NOT NULL,
+  "usuario_entrega_id" TEXT NOT NULL REFERENCES "usuario"("usuario_id"),
+  "afecta_stock" BOOLEAN NOT NULL DEFAULT TRUE,
+  "observaciones" TEXT,
+  "anulado" BOOLEAN NOT NULL DEFAULT FALSE,
+  "anulado_at" TIMESTAMPTZ(6),
+  "anulado_por_usuario_id" TEXT REFERENCES "usuario"("usuario_id") ON DELETE SET NULL,
+  "motivo_anulacion" TEXT,
+  "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
+  "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
+  CONSTRAINT "movimiento_fecha_hoy_chk" CHECK ("fecha" <= CURRENT_DATE),
+  CONSTRAINT "movimiento_prestamo_afecta_stock_chk" CHECK ("afecta_stock" = TRUE)
+);
+
+CREATE INDEX "movimiento_tipo_fecha_idx" ON "movimiento"("tipo", "fecha" DESC);
+CREATE INDEX "movimiento_usuario_entrega_id_fecha_idx" ON "movimiento"("usuario_entrega_id", "fecha" DESC);
+CREATE INDEX "movimiento_anulado_idx" ON "movimiento"("anulado");
+
 CREATE TABLE "articulo_stock_movimiento" (
   "articulo_stock_movimiento_id" BIGSERIAL PRIMARY KEY,
   "articulo_id" SMALLINT NOT NULL REFERENCES "articulo"("articulo_id") ON DELETE RESTRICT,
@@ -385,27 +406,6 @@ CREATE INDEX "articulo_stock_movimiento_entrega_fecha_idx"
   ON "articulo_stock_movimiento"("articulo_entrega_personal_id", "created_at" DESC);
 CREATE INDEX "articulo_stock_movimiento_movimiento_fecha_idx"
   ON "articulo_stock_movimiento"("movimiento_id", "created_at" DESC);
-
-CREATE TABLE "movimiento" (
-  "movimiento_id" BIGSERIAL PRIMARY KEY,
-  "tipo" "tipo_movimiento" NOT NULL,
-  "fecha" DATE NOT NULL,
-  "usuario_entrega_id" TEXT NOT NULL REFERENCES "usuario"("usuario_id"),
-  "afecta_stock" BOOLEAN NOT NULL DEFAULT TRUE,
-  "observaciones" TEXT,
-  "anulado" BOOLEAN NOT NULL DEFAULT FALSE,
-  "anulado_at" TIMESTAMPTZ(6),
-  "anulado_por_usuario_id" TEXT REFERENCES "usuario"("usuario_id") ON DELETE SET NULL,
-  "motivo_anulacion" TEXT,
-  "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
-  "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
-  CONSTRAINT "movimiento_fecha_hoy_chk" CHECK ("fecha" <= CURRENT_DATE),
-  CONSTRAINT "movimiento_prestamo_afecta_stock_chk" CHECK ("afecta_stock" = TRUE)
-);
-
-CREATE INDEX "movimiento_tipo_fecha_idx" ON "movimiento"("tipo", "fecha" DESC);
-CREATE INDEX "movimiento_usuario_entrega_id_fecha_idx" ON "movimiento"("usuario_entrega_id", "fecha" DESC);
-CREATE INDEX "movimiento_anulado_idx" ON "movimiento"("anulado");
 
 CREATE TABLE "persona_externa" (
   "ci" TEXT PRIMARY KEY,

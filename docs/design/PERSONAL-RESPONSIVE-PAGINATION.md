@@ -1,0 +1,3 @@
+# Paginación responsive de personal
+
+CompactPageNavigation es reutilizable: anterior, siguiente, selección directa y límites. PersonalPagination conserva el mismo umbral de contenedor de la tabla (53 rem), mantiene Pagination en escritorio y añade selección de 10, 25 o 50 registros por página. El cambio de tamaño vuelve a la primera página. Las acciones de navegación devuelven el foco al encabezado de resultados y lo desplazan a la vista sin animación; no cambia el conjunto filtrado, su orden ni la lógica de permisos. La prueba caracteriza rangos, límites y callbacks. Verificar en navegador el reflow a 320 px y la restauración de foco/desplazamiento con encabezado fijo.

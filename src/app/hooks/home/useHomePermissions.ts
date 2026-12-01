@@ -10,6 +10,7 @@ export type HomePermissions = {
   canDelete: boolean;
   canDeleteRegistros: boolean;
   canManageOwnAccount: boolean;
+  canPublishCatalogoSie: boolean;
 };
 
 export function useHomePermissions(currentUser: CurrentUser | null | undefined): HomePermissions {
@@ -27,6 +28,8 @@ export function useHomePermissions(currentUser: CurrentUser | null | undefined):
       canDelete: canWrite,
       canDeleteRegistros: isAdmin,
       canManageOwnAccount: canWrite || isPersonalAccount,
+      // Mismo criterio que la API (ADMIN o DESARROLLADOR); las cuentas de personal no tienen rol de sistema.
+      canPublishCatalogoSie: isAdmin,
     };
   }, [currentUser]);
 }

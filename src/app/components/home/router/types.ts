@@ -19,7 +19,7 @@ import type {
   PrestamoDraftEquipo,
   StockOperacionDraft,
 } from "@/types/forms";
-import { EtiquetadoDashboardData } from "@/types/etiquetado";
+import type { EtiquetadoDashboardData } from "@/types/etiquetado";
 
 export type CreationViewsProps = {
   activeView: string;
@@ -347,4 +347,4 @@ export type EtiquetadoSectionProps = {
 export type HomeViewRouterProps = CreationViewsProps &
   PersonnelAndSummaryViewsProps &
   StockPrestamoViewsProps &
-  EtiquetadoSectionProps;
+  EtiquetadoSectionProps & { canPublishCatalogoSie: boolean };

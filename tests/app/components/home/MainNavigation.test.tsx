@@ -46,6 +46,7 @@ describe("MainNavigation (#13, #21, #22)", () => {
       />
     );
 
+    expect(screen.queryByRole("button", { name: "Manuales" })).toBeNull();
     const stockTrigger = screen.getByRole("button", { name: "Stock" });
     expect(stockTrigger.getAttribute("aria-expanded")).toBe("false");
     expect(stockTrigger.getAttribute("aria-controls")).toBeNull();
@@ -92,6 +93,9 @@ describe("MainNavigation (#13, #21, #22)", () => {
     );
 
     expect(onToggleCollapsed).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Manuales" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Manual de Usuario Final" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Presentación del Producto" })).toBeNull();
     const homeButton = screen.getByRole("button", { name: "Página Principal" });
     expect(homeButton.getAttribute("aria-current")).toBe("page");
     fireEvent.click(screen.getByRole("button", { name: /^Personal$/ }));
@@ -125,11 +129,11 @@ describe("Alta de personal destacada", () => {
       expect(alta).toBeTruthy();
       expect(alta?.className).toContain("bg-military-action");
       expect(alta?.className).not.toContain("border-military-accent");
-      const manuales = screen.getByRole("button", { name: "Manuales" });
-      expect(
-        manuales.compareDocumentPosition(alta!) & Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBeTruthy();
+      const configuracion = screen.getByRole("button", { name: "Configuración" });
       if (!alta) throw new Error("Falta Alta de personal");
+      expect(
+        configuracion.compareDocumentPosition(alta) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
       fireEvent.click(alta);
       fireEvent.click(screen.getByRole("button", { name: "Alta de subalterno" }));
       expect(onSelectView).toHaveBeenCalledWith("personal_nuevo");
