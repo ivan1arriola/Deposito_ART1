@@ -6,7 +6,7 @@ Agregar **CATÁLOGO DEL SIE**, todo en mayúsculas, como opción propia del men�
 
 El catálogo será la referencia oficial para consultar los mínimos del depósito. Funcionará como un documento de consulta independiente. Las cantidades del archivo se mostrarán tal como figuran en el documento, sin incorporarlas a las existencias S.I.E. ni usarlas para calcular saldos, entregas o devoluciones.
 
-Solo el rol `ADMIN` verá el desplegable **Subir o reemplazar catálogo**. Los usuarios del sistema con permiso de lectura podrán ver, imprimir y descargar. Se mostrará un único catálogo vigente. Una carga correcta abrirá la nueva vista previa. Una carga fallida conservará el catálogo anterior.
+Solo los roles `ADMIN` y `DESARROLLADOR` verán el desplegable **Subir o reemplazar catálogo**. Los usuarios del sistema con permiso de lectura podrán ver, imprimir y descargar. Se mostrará un único catálogo vigente. Una carga correcta abrirá la nueva vista previa. Una carga fallida conservará el catálogo anterior.
 
 ## Vista previa e impresión
 

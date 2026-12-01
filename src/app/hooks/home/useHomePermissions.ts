@@ -28,7 +28,8 @@ export function useHomePermissions(currentUser: CurrentUser | null | undefined):
       canDelete: canWrite,
       canDeleteRegistros: isAdmin,
       canManageOwnAccount: canWrite || isPersonalAccount,
-      canPublishCatalogoSie: currentUser?.rol === "ADMIN",
+      // Mismo criterio que la API (ADMIN o DESARROLLADOR); las cuentas de personal no tienen rol de sistema.
+      canPublishCatalogoSie: isAdmin,
     };
   }, [currentUser]);
 }
