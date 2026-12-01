@@ -145,6 +145,19 @@ describe("Impresión del catálogo de artículos", () => {
     expect(buildArticulosCatalogHtml([])).not.toContain('class="category-section"');
   });
 
+  it("escapa nombres con marcado HTML y conserva nombres normales", () => {
+    const html = buildArticulosCatalogHtml([
+      { articuloId: 1, nombre: "<img src=x onerror=alert(1)>", tipo: "OFICINA", stockActual: 1 },
+      { articuloId: 2, nombre: "\"&'<>", tipo: "LIMPIEZA", stockActual: 1 },
+      { articuloId: 3, nombre: "Piña Ñandú á", tipo: "OFICINA", stockActual: 1 },
+    ]);
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    expect(doc.querySelector("img")).toBeNull();
+    expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(html).toContain("&quot;&amp;&#39;&lt;&gt;");
+    expect(html).toContain("<td>Piña Ñandú á</td>");
+  });
+
   it("escribe el documento en una ventana nueva y tolera el bloqueo", () => {
     const target = { open: vi.fn(), write: vi.fn(), close: vi.fn() };
     const open = vi
