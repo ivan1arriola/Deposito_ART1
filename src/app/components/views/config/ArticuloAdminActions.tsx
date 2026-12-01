@@ -1,5 +1,6 @@
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +48,8 @@ export function ArticuloAdminActions(props: ArticuloAdminActionsProps) {
       }}
     >
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
+          variant="secondary"
           ref={triggerRef}
           type="button"
           aria-haspopup="menu"
@@ -60,10 +62,10 @@ export function ArticuloAdminActions(props: ArticuloAdminActionsProps) {
             setOpen((prev) => !prev);
           }}
           aria-label={`Más acciones para ${articulo.nombre}`}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-military-control-border bg-military-surface text-military-deep hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-military-focus"
+          className="min-w-11 px-0"
         >
           <MoreVertical className="h-5 w-5" aria-hidden="true" />
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         onCloseAutoFocus={(event) => {
