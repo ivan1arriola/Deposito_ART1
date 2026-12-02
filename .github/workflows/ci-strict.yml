@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload component inventory
         if: ${{ !cancelled() && steps.component_inventory.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: component-inventory
           path: reports/components.json
@@ -97,7 +97,7 @@ jobs:
 
       - name: Upload design conformance inventory
         if: ${{ !cancelled() && steps.design_inventory.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: design-conformance
           path: reports/design-conformance.json
