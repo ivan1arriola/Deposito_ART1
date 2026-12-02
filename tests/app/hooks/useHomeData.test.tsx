@@ -44,15 +44,12 @@ describe("useHomeData", () => {
     expect(api).not.toHaveBeenCalled();
 
     act(() => result.current.setCurrentUser(user));
-    vi.mocked(api)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce({
-        encargadoRango: "Capitán",
-        encargadoNombre: "Prueba",
-        oficialRango: "",
-        oficialNombre: "",
-      });
+    vi.mocked(api).mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValueOnce({
+      encargadoRango: "Capitán",
+      encargadoNombre: "Prueba",
+      oficialRango: "",
+      oficialNombre: "",
+    });
     await act(async () => result.current.loadAdminData());
     expect(api).toHaveBeenCalledTimes(3);
     expect(result.current.firmaConfigDraft.encargadoNombre).toBe("Prueba");

@@ -130,30 +130,33 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
     [load, setError]
   );
 
-  const updateConfig = useCallback(async (mostrarMuneco: boolean) => {
-    setSaving(true);
-    setError(null);
+  const updateConfig = useCallback(
+    async (mostrarMuneco: boolean) => {
+      setSaving(true);
+      setError(null);
 
-    try {
-      const result = await api<RecordatorioConfig>("/api/tareas/config", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mostrarMuneco }),
-      });
+      try {
+        const result = await api<RecordatorioConfig>("/api/tareas/config", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mostrarMuneco }),
+        });
 
-      setConfig(result);
-    } catch (unknownError) {
-      const message =
-        unknownError instanceof Error
-          ? unknownError.message
-          : "No se pudo actualizar la configuración del recordatorio.";
+        setConfig(result);
+      } catch (unknownError) {
+        const message =
+          unknownError instanceof Error
+            ? unknownError.message
+            : "No se pudo actualizar la configuración del recordatorio.";
 
-      setError(message);
-      toast.error(message);
-    } finally {
-      setSaving(false);
-    }
-  }, [setConfig, setError]);
+        setError(message);
+        toast.error(message);
+      } finally {
+        setSaving(false);
+      }
+    },
+    [setConfig, setError]
+  );
 
   const toggleSoldadoWidgetVariant = useCallback(() => {
     setSoldadoWidgetVariant((current) => (current === "CLASICO" ? "TACTICO" : "CLASICO"));
