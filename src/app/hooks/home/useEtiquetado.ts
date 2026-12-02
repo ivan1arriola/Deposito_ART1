@@ -44,7 +44,8 @@ export function useEtiquetado({
   onStatusChange,
 }: UseEtiquetadoParams) {
   const activeSection = useMemo(() => getEtiquetadoSection(activeView), [activeView]);
-  const { data, loading, error, load, reload, clearError, reset } = useEtiquetadoData(activeSection);
+  const { data, loading, error, load, reload, clearError, reset } =
+    useEtiquetadoData(activeSection);
 
   const createItem = useCallback(
     async (input: { nombre: string }) => {

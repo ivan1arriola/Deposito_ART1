@@ -42,7 +42,8 @@ function getTodayKey() {
 
 export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
   const ownerId = currentUser?.accountType === "SISTEMA" ? currentUser.usuarioId : null;
-  const { tasks, config, setConfig, loading, error, setError, load } = useRecordatoriosData(ownerId);
+  const { tasks, config, setConfig, loading, error, setError, load } =
+    useRecordatoriosData(ownerId);
   const [saving, setSaving] = useState(false);
   const [soldadoWidgetVariant, setSoldadoWidgetVariant] = useState<SoldadoWidgetVariant>(() => {
     if (typeof window === "undefined") return "CLASICO";
