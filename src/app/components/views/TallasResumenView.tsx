@@ -1,13 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
-import type {
-  ResumenBateria,
-  SectionId,
-  TallasResumenSubView,
-  TallasResumenViewProps,
-} from "./tallas-resumen/types";
+import { useTallasOpenSections } from "./tallas-resumen/useTallasOpenSections";
+import type { ResumenBateria, SectionId, TallasResumenViewProps } from "./tallas-resumen/types";
 import {
   buildResumenOficialesSuboficiales,
   buildResumenTallasPorBateria,
@@ -94,31 +90,13 @@ function AccordionCard({
   );
 }
 
-function buildOpenSectionsForSubView(subView: TallasResumenSubView): Record<SectionId, boolean> {
-  if (subView === "general") {
-    return {
-      subalternos_unidad: false,
-      subalternos_bateria: false,
-      oficiales_suboficiales: false,
-    };
-  }
-
-  return {
-    subalternos_unidad: subView === "subalternos_unidad",
-    subalternos_bateria: subView === "subalternos_bateria",
-    oficiales_suboficiales: subView === "oficiales_suboficiales",
-  };
-}
-
 export function TallasResumenView({
   personal,
   baterias,
   oficialesSuboficiales,
   subView = "general",
 }: TallasResumenViewProps) {
-  const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(() =>
-    buildOpenSectionsForSubView(subView)
-  );
+  const { openSections, toggleSection } = useTallasOpenSections(subView);
   const [showMissingDataWarning, setShowMissingDataWarning] = useState(false);
 
   const resumenUnidad = useMemo<ResumenBateria>(() => {
@@ -133,14 +111,6 @@ export function TallasResumenView({
     () => buildResumenOficialesSuboficiales(oficialesSuboficiales),
     [oficialesSuboficiales]
   );
-
-  const toggleSection = (section: SectionId) => {
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
-  };
-
-  useEffect(() => {
-    setOpenSections(buildOpenSectionsForSubView(subView));
-  }, [subView]);
 
   const shouldShowSection = (section: SectionId) => {
     return subView === "general" || subView === section;

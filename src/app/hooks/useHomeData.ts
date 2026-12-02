@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { isAbortError } from "@/lib/isAbortError";
 import { checkDbInitHandler, initializeDatabaseHandler } from "@/lib/handlers-auth";
 import { isAdminRole } from "@/lib/user-role";
+import { useHomeRequests } from "./home/useHomeRequests";
 import type {
   Articulo,
   AuditoriaRecord,
@@ -25,9 +27,6 @@ type UseHomeDataOptions = {
   activeView: MainView;
 };
 
-type RequestKey = "core" | "admin" | "hojaMatrix" | "equipoResumen";
-
-const REQUEST_KEYS: RequestKey[] = ["core", "admin", "hojaMatrix", "equipoResumen"];
 const ADMIN_VIEWS = new Set<MainView>([
   "firmas",
   "usuarios",
@@ -36,19 +35,6 @@ const ADMIN_VIEWS = new Set<MainView>([
   "recordatorios",
   "papelera",
 ]);
-function isAbortError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  if (error instanceof DOMException && error.name === "AbortError") return true;
-  if (error instanceof Error && error.name === "AbortError") return true;
-  const err = error as Record<string, unknown>;
-  return (
-    err.name === "AbortError" ||
-    err.code === 20 ||
-    (typeof err.message === "string" && err.message.toLowerCase().includes("aborted")) ||
-    (typeof err.message === "string" && err.message === "signal is aborted without reason")
-  );
-}
-
 export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) {
   const [loading, setLoading] = useState(true);
   const [initMessage, setInitMessage] = useState<{ type: "info" | "success"; text: string } | null>(
@@ -78,15 +64,12 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     oficialRango: "",
     oficialNombre: "",
   });
-  const [firmaConfigLoading, setFirmaConfigLoading] = useState(false);
   const [firmaConfigSaving, setFirmaConfigSaving] = useState(false);
   const [firmaConfigError, setFirmaConfigError] = useState<string | null>(null);
   const [movimientosTotal, setMovimientosTotal] = useState(0);
   const [hojaMatrixData, setHojaMatrixData] = useState<HojaMatrixData | null>(null);
-  const [hojaMatrixLoading, setHojaMatrixLoading] = useState(false);
   const [hojaMatrixError, setHojaMatrixError] = useState<string | null>(null);
   const [equipoResumenData, setEquipoResumenData] = useState<EquipoResumenData | null>(null);
-  const [equipoResumenLoading, setEquipoResumenLoading] = useState(false);
   const [equipoResumenError, setEquipoResumenError] = useState<string | null>(null);
   const [coreDataLoaded, setCoreDataLoaded] = useState(false);
   const [coreDataError, setCoreDataError] = useState<string | null>(null);
@@ -94,34 +77,17 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
 
   const activeViewRef = useRef(activeView);
   const coreDataLoadedRef = useRef(false);
-  const requestControllersRef = useRef<Partial<Record<RequestKey, AbortController>>>({});
-  const requestIdsRef = useRef<Record<RequestKey, number>>({
-    core: 0,
-    admin: 0,
-    hojaMatrix: 0,
-    equipoResumen: 0,
-  });
-
-  const beginRequest = useCallback((key: RequestKey) => {
-    requestControllersRef.current[key]?.abort();
-    const controller = new AbortController();
-    requestControllersRef.current[key] = controller;
-    const requestId = requestIdsRef.current[key] + 1;
-    requestIdsRef.current[key] = requestId;
-    return { requestId, signal: controller.signal };
-  }, []);
-
-  const isCurrentRequest = useCallback((key: RequestKey, requestId: number) => {
-    return requestIdsRef.current[key] === requestId;
-  }, []);
-
-  const abortAllRequests = useCallback(() => {
-    for (const key of REQUEST_KEYS) {
-      requestControllersRef.current[key]?.abort();
-      requestControllersRef.current[key] = undefined;
-      requestIdsRef.current[key] += 1;
-    }
-  }, []);
+  const {
+    beginRequest,
+    isCurrentRequest,
+    abortAllRequests,
+    firmaConfigLoading,
+    setFirmaConfigLoading,
+    hojaMatrixLoading,
+    setHojaMatrixLoading,
+    equipoResumenLoading,
+    setEquipoResumenLoading,
+  } = useHomeRequests(activeView, ADMIN_VIEWS.has(activeView));
 
   const resetAdminData = useCallback(() => {
     setUsuarios([]);
@@ -136,7 +102,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setFirmaConfigLoading(false);
     setFirmaConfigSaving(false);
     setFirmaConfigError(null);
-  }, []);
+  }, [setFirmaConfigLoading]);
 
   const clearLoadedData = useCallback(() => {
     abortAllRequests();
@@ -161,7 +127,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setEquipoResumenData(null);
     setEquipoResumenLoading(false);
     setEquipoResumenError(null);
-  }, [abortAllRequests, resetAdminData]);
+  }, [abortAllRequests, resetAdminData, setEquipoResumenLoading, setHojaMatrixLoading]);
 
   const loadData = useCallback(
     async (showSpinner = false, includeCoreData = true) => {
@@ -270,8 +236,9 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     [beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData]
   );
 
+  const canLoadAdmin = currentUser?.accountType === "SISTEMA" && isAdminRole(currentUser.rol);
   const loadAdminData = useCallback(async () => {
-    if (currentUser?.accountType !== "SISTEMA" || !isAdminRole(currentUser.rol)) {
+    if (!canLoadAdmin) {
       resetAdminData();
       return;
     }
@@ -318,7 +285,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setFirmaConfigLoading(false);
       }
     }
-  }, [beginRequest, currentUser?.accountType, currentUser?.rol, isCurrentRequest, resetAdminData]);
+  }, [beginRequest, canLoadAdmin, isCurrentRequest, resetAdminData, setFirmaConfigLoading]);
 
   const loadHojaMatrix = useCallback(async () => {
     setHojaMatrixLoading(true);
@@ -341,7 +308,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setHojaMatrixLoading(false);
       }
     }
-  }, [beginRequest, isCurrentRequest]);
+  }, [beginRequest, isCurrentRequest, setHojaMatrixLoading]);
 
   const loadEquipoResumen = useCallback(async () => {
     setEquipoResumenLoading(true);
@@ -364,7 +331,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setEquipoResumenLoading(false);
       }
     }
-  }, [beginRequest, isCurrentRequest]);
+  }, [beginRequest, isCurrentRequest, setEquipoResumenLoading]);
 
   useEffect(() => {
     const initDb = async () => {
@@ -408,35 +375,6 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     }, 0);
     return () => window.clearTimeout(timerId);
   }, [loadData]);
-
-  useEffect(() => {
-    if (activeView !== "hoja_matrix") {
-      requestControllersRef.current.hojaMatrix?.abort();
-      requestControllersRef.current.hojaMatrix = undefined;
-      requestIdsRef.current.hojaMatrix += 1;
-      setHojaMatrixLoading(false);
-    }
-
-    if (activeView !== "equipo_resumen") {
-      requestControllersRef.current.equipoResumen?.abort();
-      requestControllersRef.current.equipoResumen = undefined;
-      requestIdsRef.current.equipoResumen += 1;
-      setEquipoResumenLoading(false);
-    }
-
-    if (!ADMIN_VIEWS.has(activeView)) {
-      requestControllersRef.current.admin?.abort();
-      requestControllersRef.current.admin = undefined;
-      requestIdsRef.current.admin += 1;
-      setFirmaConfigLoading(false);
-    }
-  }, [activeView]);
-
-  useEffect(() => {
-    return () => {
-      abortAllRequests();
-    };
-  }, [abortAllRequests]);
 
   return {
     loading,

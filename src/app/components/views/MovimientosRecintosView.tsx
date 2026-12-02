@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
+import { fetchJsonResource } from "@/lib/fetchJsonResource";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
@@ -39,6 +41,9 @@ function getRowActionClasses(variant: "neutral" | "primary" | "danger") {
   return `${base} border-stone-300 bg-white text-stone-800 hover:bg-stone-100`;
 }
 
+const requestRows = () =>
+  fetchJsonResource<MovimientosRecintosResponse>("/api/movimientos/recintos");
+
 export function MovimientosRecintosView({
   canWrite,
   canDelete,
@@ -46,43 +51,16 @@ export function MovimientosRecintosView({
   onDeleteRegistro,
   onRectifyRegistro,
 }: MovimientosRecintosViewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
-  const [rows, setRows] = useState<MovimientoRecintoViewRow[]>([]);
+  const {
+    data,
+    loading,
+    error,
+    refresh: loadRows,
+  } = useRemoteResource(requestRows, "No se pudo cargar el listado.");
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const generatedAt = data?.generatedAt;
   const [search, setSearch] = useState("");
-  const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
-
-  const loadRows = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosRecintosResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosRecintosResponse;
-      setRows(data.rows);
-      setGeneratedAt(data.generatedAt);
-    } catch (nextError: unknown) {
-      setError(nextError instanceof Error ? nextError.message : "No se pudo cargar el listado.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadRows();
-  }, []);
 
   const rowSearchIndex = useMemo(
     () =>
@@ -107,16 +85,10 @@ export function MovimientosRecintosView({
     return filterSearchIndex(rowSearchIndex, search);
   }, [rowSearchIndex, search]);
 
-  const sortedRows = useMemo(() => {
-    return [...filteredRows].sort((a, b) => {
-      if (a.fecha !== b.fecha) {
-        return sortDirection === "desc"
-          ? b.fecha.localeCompare(a.fecha)
-          : a.fecha.localeCompare(b.fecha);
-      }
-      return 0;
-    });
-  }, [filteredRows, sortDirection]);
+  const sortedRows = useMemo(
+    () => [...filteredRows].sort((a, b) => b.fecha.localeCompare(a.fecha)),
+    [filteredRows]
+  );
 
   const openReceipt = (movimientoId: string, soloEquipos = false) => {
     window.open(

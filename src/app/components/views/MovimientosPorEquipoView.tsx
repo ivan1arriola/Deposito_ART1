@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
+import { fetchJsonResource } from "@/lib/fetchJsonResource";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
@@ -98,12 +100,19 @@ type MovimientosPorEquipoViewProps = {
   onOpenPersonaProfileByCi?: (ci: string) => Promise<boolean> | boolean;
 };
 
+const requestCatalog = () =>
+  fetchJsonResource<MovimientosEquipoResponse>("/api/equipos/movimientos");
+
 export function MovimientosPorEquipoView({
   onOpenPersonaProfileByCi,
 }: MovimientosPorEquipoViewProps = {}) {
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [equipos, setEquipos] = useState<EquipoMovimientoCatalogEquipo[]>([]);
+  const {
+    data: catalog,
+    loading: catalogLoading,
+    error: catalogError,
+    refresh: loadCatalog,
+  } = useRemoteResource(requestCatalog, "No se pudo cargar el menú de equipos.");
+  const equipos = useMemo(() => catalog?.equipos ?? [], [catalog]);
   const [selectedItemId, setSelectedItemId] = useState("");
   const [catalogSearch, setCatalogSearch] = useState("");
   const [catalogHojaFilter, setCatalogHojaFilter] = useState<CatalogHojaFilter>("TODOS");
@@ -127,34 +136,6 @@ export function MovimientosPorEquipoView({
   const [originLoadingKey, setOriginLoadingKey] = useState<string | null>(null);
   const [originError, setOriginError] = useState<string | null>(null);
 
-  const loadCatalog = async () => {
-    setCatalogLoading(true);
-    setCatalogError(null);
-
-    try {
-      const response = await fetch(`/api/equipos/movimientos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
-      setEquipos(data.equipos);
-    } catch (nextError: unknown) {
-      setCatalogError(
-        nextError instanceof Error ? nextError.message : "No se pudo cargar el menú de equipos."
-      );
-    } finally {
-      setCatalogLoading(false);
-    }
-  };
-
   const loadRows = async (equipoId: string) => {
     setRowsLoading(true);
     setRowsError(null);
@@ -165,21 +146,10 @@ export function MovimientosPorEquipoView({
         sortBy: sortField,
         sortDirection,
         tipos: serializeMovimientosEquipoTipoFilters(DEFAULT_MOVIMIENTOS_EQUIPO_TIPO_FILTERS),
-        ts: String(Date.now()),
       });
-      const response = await fetch(`/api/equipos/movimientos?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
+      const data = await fetchJsonResource<MovimientosEquipoResponse>(
+        `/api/equipos/movimientos?${params.toString()}`
+      );
       setRows(data.rows);
       setGeneratedAt(data.generatedAt);
       setActiveItem(data.selectedItem);
@@ -194,10 +164,6 @@ export function MovimientosPorEquipoView({
       setRowsLoading(false);
     }
   };
-
-  useEffect(() => {
-    void loadCatalog();
-  }, []);
 
   const catalogByHojaItems = useMemo(() => {
     if (catalogHojaFilter === "EN_HOJA") return equipos.filter((equipo) => equipo.activo);
@@ -261,7 +227,7 @@ export function MovimientosPorEquipoView({
 
     if (!onOpenPersonaProfileByCi) {
       window.open(
-        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1&ts=${Date.now()}`,
+        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1`,
         "_blank",
         "noopener,noreferrer"
       );

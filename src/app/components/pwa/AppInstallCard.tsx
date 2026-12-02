@@ -1,23 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type InstallState = "loading" | "available" | "installed" | "manual";
 
 const DISMISS_KEY = "pwa-install-card-dismissed";
 
-type AppInstallCardProps = {
-  compact?: boolean;
-};
+function subscribeInstallEnvironment(onChange: () => void) {
+  const media = window.matchMedia("(display-mode: standalone)");
+  media.addEventListener("change", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
-export function AppInstallCard({ compact = false }: AppInstallCardProps) {
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installState, setInstallState] = useState<InstallState>("loading");
-  const [installing, setInstalling] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [isMobileClient, setIsMobileClient] = useState<boolean | null>(null);
+function getInstallEnvironment() {
+  if (window.localStorage.getItem(DISMISS_KEY) === "1") return "dismissed";
+  if (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator && Boolean(navigator.standalone))
+  ) {
+    return "installed";
+  }
+  return /android|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) ? "mobile" : "desktop";
+}
 
-  const manualMessages = useMemo(() => {
+function getServerInstallEnvironment() {
+  return "unknown";
+}
+
+function useManualMessages(isMobileClient: boolean | null) {
+  return useMemo(() => {
     if (isMobileClient === null) {
       return {
         full: "En Chrome, abre el menú (tres puntos) o usa el ícono de instalación de la barra.",
@@ -37,28 +52,58 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
       compact: "Chrome escritorio: usa el ícono de instalación de la barra.",
     };
   }, [isMobileClient]);
+}
+
+function getInstallLabels(
+  installState: InstallState,
+  installing: boolean,
+  compact: boolean,
+  manualMessages: { full: string; compact: string }
+) {
+  const summaryText =
+    installState === "available"
+      ? compact
+        ? "Instálala para abrir rápido desde Inicio."
+        : "Instálala para abrir rápido desde el inicio y usarla como app en escritorio o mobile."
+      : compact
+        ? manualMessages.compact
+        : manualMessages.full;
+
+  const primaryLabel = installing
+    ? "Abriendo..."
+    : installState === "available"
+      ? compact
+        ? "Instalar app"
+        : "Descargar app"
+      : compact
+        ? "Cómo instalar"
+        : "Ver cómo descargar app";
+
+  return { summaryText, primaryLabel };
+}
+
+type AppInstallCardProps = {
+  compact?: boolean;
+};
+
+export function AppInstallCard({ compact = false }: AppInstallCardProps) {
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installState, setInstallState] = useState<InstallState>("loading");
+  const [installing, setInstalling] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const environment = useSyncExternalStore(
+    subscribeInstallEnvironment,
+    getInstallEnvironment,
+    getServerInstallEnvironment
+  );
+  const isMobileClient = environment === "unknown" ? null : environment === "mobile";
+
+  const manualMessages = useManualMessages(isMobileClient);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsMobileClient(/android|iphone|ipad|ipod/.test(ua));
-
-    const wasDismissed = window.localStorage.getItem(DISMISS_KEY) === "1";
-    if (wasDismissed) {
-      setDismissed(true);
-    }
-
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (typeof navigator !== "undefined" &&
-        "standalone" in navigator &&
-        Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
-
-    if (standalone) {
-      setInstallState("installed");
-      return;
-    }
+    if (environment === "installed" || environment === "dismissed") return;
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -83,9 +128,14 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
       window.removeEventListener("appinstalled", handleAppInstalled);
       window.clearTimeout(timeout);
     };
-  }, []);
+  }, [environment]);
 
-  if (dismissed || installState === "installed") {
+  if (
+    dismissed ||
+    installState === "installed" ||
+    environment === "installed" ||
+    environment === "dismissed"
+  ) {
     return null;
   }
 
@@ -118,24 +168,12 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
     }
   };
 
-  const summaryText =
-    installState === "available"
-      ? compact
-        ? "Instálala para abrir rápido desde Inicio."
-        : "Instálala para abrir rápido desde el inicio y usarla como app en escritorio o mobile."
-      : compact
-        ? manualMessages.compact
-        : manualMessages.full;
-
-  const primaryLabel = installing
-    ? "Abriendo..."
-    : installState === "available"
-      ? compact
-        ? "Instalar app"
-        : "Descargar app"
-      : compact
-        ? "Cómo instalar"
-        : "Ver cómo descargar app";
+  const { summaryText, primaryLabel } = getInstallLabels(
+    installState,
+    installing,
+    compact,
+    manualMessages
+  );
 
   return (
     <section

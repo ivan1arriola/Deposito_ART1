@@ -124,7 +124,17 @@ function getFirstErrorElementId(fieldErrors: Record<string, string>): string | n
   return keys.length > 0 ? keys[0] : null;
 }
 
-export function AsignacionRecintoEditorView({
+function resolveDraftRecipient(draft: Draft, options: Array<{ ci: string }>, isEditing: boolean) {
+  if (!isEditing || draft.personalCi || !draft.ci || draft.ci.startsWith("SD-")) return draft;
+  const matching = options.find((option) => option.ci === draft.ci);
+  return matching ? { ...draft, personalCi: matching.ci } : draft;
+}
+
+export function AsignacionRecintoEditorView(props: AsignacionRecintoEditorViewProps) {
+  return <AsignacionRecintoEditorSession key={props.registroId ?? "new"} {...props} />;
+}
+
+function AsignacionRecintoEditorSession({
   equiposOrdenados,
   articulosCatalogo,
   rangos = [],
@@ -138,7 +148,7 @@ export function AsignacionRecintoEditorView({
 }: AsignacionRecintoEditorViewProps) {
   const isEditing = Boolean(registroId);
   const [saving, setSaving] = useState(false);
-  const [loadingRegistro, setLoadingRegistro] = useState(false);
+  const [loadingRegistro, setLoadingRegistro] = useState(Boolean(registroId));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -150,7 +160,7 @@ export function AsignacionRecintoEditorView({
   );
   const [loadedAnulado, setLoadedAnulado] = useState(false);
   const [pendingPrintRegistroId, setPendingPrintRegistroId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft>(createEmptyDraft);
+  const [storedDraft, setDraft] = useState<Draft>(createEmptyDraft);
   const inFlightRef = useRef(false);
 
   const articulosDisponibles = useMemo(() => {
@@ -243,27 +253,11 @@ export function AsignacionRecintoEditorView({
     return list.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
   }, [personal, oficialesSuboficiales]);
 
-  const recipientOptionsRef = useRef(recipientOptions);
-  recipientOptionsRef.current = recipientOptions;
+  const draft = resolveDraftRecipient(storedDraft, recipientOptions, isEditing);
 
   useEffect(() => {
-    if (!registroId) {
-      setDraft(createEmptyDraft());
-      setOriginalDestinatarioTipo("EXTERNO");
-      setLoadedAnulado(false);
-      setLoadError(null);
-      setFieldErrors({});
-      setError(null);
-      setPendingPrintRegistroId(null);
-      return;
-    }
-
+    if (!registroId) return;
     let cancelled = false;
-    setLoadingRegistro(true);
-    setLoadError(null);
-    setError(null);
-    setFieldErrors({});
-    setPendingPrintRegistroId(null);
 
     api<RegistroDetailApiResponse>(`/api/registros/${encodeURIComponent(registroId)}`)
       .then((detail) => {
@@ -299,9 +293,6 @@ export function AsignacionRecintoEditorView({
           respCi = ext?.ci ?? "";
         }
 
-        const matchedPersonal = respCi
-          ? recipientOptionsRef.current.find((opt) => opt.ci === respCi)
-          : null;
         const rawEquipos = Array.isArray(detail.equipos) ? detail.equipos : [];
         const rawArticulos = Array.isArray(detail.articulos) ? detail.articulos : [];
         const equiposLines: EquipoDraftLine[] =
@@ -323,7 +314,7 @@ export function AsignacionRecintoEditorView({
           comentarios: detail.comentarios ?? "",
           entidadBeneficiariaTipo: entidadClase,
           entidadBeneficiariaDetalle: entidadNombre,
-          personalCi: matchedPersonal ? matchedPersonal.ci : "",
+          personalCi: "",
           grado: respGrado,
           ci: respCi,
           nombre: respNombre,
@@ -351,17 +342,6 @@ export function AsignacionRecintoEditorView({
       cancelled = true;
     };
   }, [registroId]);
-
-  useEffect(() => {
-    if (!registroId || draft.personalCi || !draft.ci || draft.ci.startsWith("SD-")) return;
-    const matched = recipientOptions.find((opt) => opt.ci === draft.ci);
-    if (matched) {
-      setDraft((prev) => ({
-        ...prev,
-        personalCi: matched.ci,
-      }));
-    }
-  }, [registroId, draft.personalCi, draft.ci, recipientOptions]);
 
   const entidadesInternas = useMemo(() => {
     const activas = entidadesCatalogo.filter((item) => item.clase === "INTERNO" && item.activo);

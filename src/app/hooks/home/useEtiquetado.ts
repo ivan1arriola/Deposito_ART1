@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { MainView } from "@/types/views";
-import type { EtiquetadoDashboardData } from "@/types/etiquetado";
+import { useEtiquetadoData } from "./useEtiquetadoData";
 import { api } from "@/lib/api";
 import { createEquipoHandler } from "@/lib/handlers-catalog";
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
@@ -29,21 +29,6 @@ type PrintCajaInput = {
   orientacion: "horizontal" | "vertical";
 };
 
-function isAbortError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  if (error instanceof DOMException && error.name === "AbortError") return true;
-  if (error instanceof Error && error.name === "AbortError") return true;
-
-  const err = error as Record<string, unknown>;
-
-  return (
-    err.name === "AbortError" ||
-    err.code === 20 ||
-    (typeof err.message === "string" && err.message.toLowerCase().includes("aborted")) ||
-    (typeof err.message === "string" && err.message === "signal is aborted without reason")
-  );
-}
-
 export function getEtiquetadoSection(view: MainView): EtiquetadoSection | null {
   if (view === "etiquetado_codigos_sie") return "codigos_sie";
   if (view === "etiquetado_registrar_caja") return "listado_cajas";
@@ -58,86 +43,9 @@ export function useEtiquetado({
   loadData,
   onStatusChange,
 }: UseEtiquetadoParams) {
-  const [data, setData] = useState<EtiquetadoDashboardData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const requestRef = useRef<{ id: number; controller: AbortController | null }>({
-    id: 0,
-    controller: null,
-  });
-
   const activeSection = useMemo(() => getEtiquetadoSection(activeView), [activeView]);
-
-  const load = useCallback(async () => {
-    requestRef.current.controller?.abort();
-
-    const controller = new AbortController();
-    const requestId = requestRef.current.id + 1;
-
-    requestRef.current = { id: requestId, controller };
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const nextData = await api<EtiquetadoDashboardData>("/api/etiquetado/dashboard", {
-        signal: controller.signal,
-      });
-
-      if (requestRef.current.id !== requestId) return;
-
-      setData(nextData);
-    } catch (err: unknown) {
-      if (isAbortError(err)) return;
-      if (requestRef.current.id !== requestId) return;
-
-      setError(err instanceof Error ? err.message : "No se pudo cargar el modulo de etiquetado.");
-    } finally {
-      if (requestRef.current.id !== requestId) return;
-
-      setLoading(false);
-    }
-  }, []);
-
-  const reload = useCallback(async () => {
-    await load();
-  }, [load]);
-
-  const clearError = useCallback(() => {
-    setError(null);
-  }, []);
-
-  const reset = useCallback(() => {
-    requestRef.current.controller?.abort();
-    requestRef.current.controller = null;
-
-    setData(null);
-    setLoading(false);
-    setError(null);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      requestRef.current.controller?.abort();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!activeSection) return;
-    if (loading) return;
-    if (data) return;
-    if (error) return;
-
-    void load();
-  }, [activeSection, data, error, loading, load]);
-
-  useEffect(() => {
-    if (activeSection) return;
-
-    requestRef.current.controller?.abort();
-    requestRef.current.controller = null;
-  }, [activeSection]);
+  const { data, loading, error, load, reload, clearError, reset } =
+    useEtiquetadoData(activeSection);
 
   const createItem = useCallback(
     async (input: { nombre: string }) => {

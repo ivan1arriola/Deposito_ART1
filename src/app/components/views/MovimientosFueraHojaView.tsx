@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
+import { fetchJsonResource } from "@/lib/fetchJsonResource";
 import { LoadingInline } from "@/app/components/shared";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import {
@@ -27,14 +29,21 @@ type MovimientosFueraHojaViewProps = {
   ) => void;
 };
 
+const requestRows = () =>
+  fetchJsonResource<MovimientosFueraHojaResponse>("/api/hojas-de-entrega/movimientos-fuera-hoja");
+
 export function MovimientosFueraHojaView({
   canWrite,
   onOpenRegistro,
 }: MovimientosFueraHojaViewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
-  const [rows, setRows] = useState<MovimientoFueraHojaViewRow[]>([]);
+  const {
+    data,
+    loading,
+    error,
+    refresh: loadRows,
+  } = useRemoteResource(requestRows, "No se pudo cargar el listado.");
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const generatedAt = data?.generatedAt ?? null;
   const [search, setSearch] = useState("");
   const [sortField, setSortField] = useState<MovimientosFueraHojaSortField>(
     DEFAULT_MOVIMIENTOS_FUERA_HOJA_SORT.field
@@ -42,39 +51,6 @@ export function MovimientosFueraHojaView({
   const [sortDirection, setSortDirection] = useState<MovimientosFueraHojaSortDirection>(
     DEFAULT_MOVIMIENTOS_FUERA_HOJA_SORT.direction
   );
-
-  const loadRows = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(
-        `/api/hojas-de-entrega/movimientos-fuera-hoja?ts=${Date.now()}`,
-        {
-          cache: "no-store",
-        }
-      );
-      const payload = (await response.json()) as MovimientosFueraHojaResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosFueraHojaResponse;
-      setRows(data.rows);
-      setGeneratedAt(data.generatedAt);
-    } catch (nextError: unknown) {
-      setError(nextError instanceof Error ? nextError.message : "No se pudo cargar el listado.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadRows();
-  }, []);
 
   const rowSearchIndex = useMemo(
     () =>
