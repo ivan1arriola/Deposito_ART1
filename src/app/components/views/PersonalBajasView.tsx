@@ -44,6 +44,11 @@ type HistoryRecord = {
   observaciones: Array<{ texto: string; fecha: string }>;
 };
 
+type BajasResponse = {
+  pendientes?: PendingBaja[];
+  historial?: HistoryRecord[];
+};
+
 export function PersonalBajasView() {
   const [pendientes, setPendientes] = useState<PendingBaja[]>([]);
   const [historial, setHistorial] = useState<HistoryRecord[]>([]);
@@ -64,13 +69,13 @@ export function PersonalBajasView() {
   const [reactivateCi, setReactivateCi] = useState<string | null>(null);
   const [reactivatingAction, setReactivatingAction] = useState(false);
 
-  const requestBajas = useCallback(async (): Promise<{ pendientes?: PendingBaja[]; historial?: HistoryRecord[] }> => {
+  const requestBajas = useCallback(async (): Promise<BajasResponse> => {
     const res = await fetch("/api/personal/bajas");
     if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
-    return (await res.json()) as { pendientes?: PendingBaja[]; historial?: HistoryRecord[] };
+    return (await res.json()) as BajasResponse;
   }, []);
 
-  const receiveResult = useCallback((data: { pendientes?: PendingBaja[]; historial?: HistoryRecord[] }) => {
+  const receiveResult = useCallback((data: BajasResponse) => {
     setPendientes(data.pendientes || []);
     setHistorial(data.historial || []);
     setLoading(false);

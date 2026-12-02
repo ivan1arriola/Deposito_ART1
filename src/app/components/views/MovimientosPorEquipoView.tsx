@@ -149,7 +149,9 @@ export function MovimientosPorEquipoView({
   }, []);
 
   const receiveError = useCallback((reason: unknown) => {
-    setCatalogError(reason instanceof Error ? reason.message : "No se pudo cargar el menú de equipos.");
+    setCatalogError(
+      reason instanceof Error ? reason.message : "No se pudo cargar el menú de equipos."
+    );
     setCatalogLoading(false);
   }, []);
 

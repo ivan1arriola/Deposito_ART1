@@ -69,6 +69,12 @@ export function useEtiquetado({
 
   const activeSection = useMemo(() => getEtiquetadoSection(activeView), [activeView]);
 
+  const [wasActive, setWasActive] = useState(Boolean(activeSection));
+  if (wasActive !== Boolean(activeSection)) {
+    setWasActive(Boolean(activeSection));
+    if (!activeSection) setRefreshing(false);
+  }
+
   const loading = refreshing || Boolean(activeSection && !data && !error);
 
   const beginRead = useCallback(() => {
