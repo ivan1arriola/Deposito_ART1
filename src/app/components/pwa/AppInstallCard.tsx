@@ -1,10 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 type InstallState = "loading" | "available" | "installed" | "manual";
 
 const DISMISS_KEY = "pwa-install-card-dismissed";
+
+function subscribeInstallEnvironment(onChange: () => void) {
+  const media = window.matchMedia("(display-mode: standalone)");
+  media.addEventListener("change", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getInstallEnvironment() {
+  if (window.localStorage.getItem(DISMISS_KEY) === "1") return "dismissed";
+  if (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator && Boolean(navigator.standalone))
+  ) {
+    return "installed";
+  }
+  return /android|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) ? "mobile" : "desktop";
+}
+
+function getServerInstallEnvironment() {
+  return "unknown";
+}
 
 type AppInstallCardProps = {
   compact?: boolean;
@@ -15,7 +40,12 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
   const [installState, setInstallState] = useState<InstallState>("loading");
   const [installing, setInstalling] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [isMobileClient, setIsMobileClient] = useState<boolean | null>(null);
+  const environment = useSyncExternalStore(
+    subscribeInstallEnvironment,
+    getInstallEnvironment,
+    getServerInstallEnvironment
+  );
+  const isMobileClient = environment === "unknown" ? null : environment === "mobile";
 
   const manualMessages = useMemo(() => {
     if (isMobileClient === null) {
@@ -41,24 +71,7 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsMobileClient(/android|iphone|ipad|ipod/.test(ua));
-
-    const wasDismissed = window.localStorage.getItem(DISMISS_KEY) === "1";
-    if (wasDismissed) {
-      setDismissed(true);
-    }
-
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (typeof navigator !== "undefined" &&
-        "standalone" in navigator &&
-        Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
-
-    if (standalone) {
-      setInstallState("installed");
-      return;
-    }
+    if (environment === "installed" || environment === "dismissed") return;
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -83,9 +96,14 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
       window.removeEventListener("appinstalled", handleAppInstalled);
       window.clearTimeout(timeout);
     };
-  }, []);
+  }, [environment]);
 
-  if (dismissed || installState === "installed") {
+  if (
+    dismissed ||
+    installState === "installed" ||
+    environment === "installed" ||
+    environment === "dismissed"
+  ) {
     return null;
   }
 

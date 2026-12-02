@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
 import type {
   ResumenBateria,
@@ -116,9 +116,15 @@ export function TallasResumenView({
   oficialesSuboficiales,
   subView = "general",
 }: TallasResumenViewProps) {
-  const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(() =>
-    buildOpenSectionsForSubView(subView)
-  );
+  const [sectionState, setSectionState] = useState(() => ({
+    subView,
+    sections: buildOpenSectionsForSubView(subView),
+  }));
+  const openSections =
+    sectionState.subView === subView ? sectionState.sections : buildOpenSectionsForSubView(subView);
+  if (sectionState.subView !== subView) {
+    setSectionState({ subView, sections: openSections });
+  }
   const [showMissingDataWarning, setShowMissingDataWarning] = useState(false);
 
   const resumenUnidad = useMemo<ResumenBateria>(() => {
@@ -135,12 +141,11 @@ export function TallasResumenView({
   );
 
   const toggleSection = (section: SectionId) => {
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+    setSectionState((prev) => ({
+      ...prev,
+      sections: { ...prev.sections, [section]: !prev.sections[section] },
+    }));
   };
-
-  useEffect(() => {
-    setOpenSections(buildOpenSectionsForSubView(subView));
-  }, [subView]);
 
   const shouldShowSection = (section: SectionId) => {
     return subView === "general" || subView === section;
