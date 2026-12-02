@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { isAbortError } from "@/lib/isAbortError";
 import { checkDbInitHandler, initializeDatabaseHandler } from "@/lib/handlers-auth";
 import { isAdminRole } from "@/lib/user-role";
 import { useHomeRequests } from "./home/useHomeRequests";
@@ -34,19 +35,6 @@ const ADMIN_VIEWS = new Set<MainView>([
   "recordatorios",
   "papelera",
 ]);
-function isAbortError(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-  if (error instanceof DOMException && error.name === "AbortError") return true;
-  if (error instanceof Error && error.name === "AbortError") return true;
-  const err = error as Record<string, unknown>;
-  return (
-    err.name === "AbortError" ||
-    err.code === 20 ||
-    (typeof err.message === "string" && err.message.toLowerCase().includes("aborted")) ||
-    (typeof err.message === "string" && err.message === "signal is aborted without reason")
-  );
-}
-
 export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) {
   const [loading, setLoading] = useState(true);
   const [initMessage, setInitMessage] = useState<{ type: "info" | "success"; text: string } | null>(
