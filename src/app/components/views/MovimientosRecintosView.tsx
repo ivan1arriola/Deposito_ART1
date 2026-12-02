@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
@@ -54,9 +54,7 @@ export function MovimientosRecintosView({
   const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
 
-  const loadRows = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchRows = useCallback(async () => {
     try {
       const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
         cache: "no-store",
@@ -78,11 +76,17 @@ export function MovimientosRecintosView({
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const loadRows = async () => {
+    setLoading(true);
+    setError(null);
+    await fetchRows();
   };
 
   useEffect(() => {
-    void loadRows();
-  }, []);
+    void fetchRows();
+  }, [fetchRows]);
 
   const rowSearchIndex = useMemo(
     () =>

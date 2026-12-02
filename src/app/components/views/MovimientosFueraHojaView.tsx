@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import {
@@ -43,9 +43,7 @@ export function MovimientosFueraHojaView({
     DEFAULT_MOVIMIENTOS_FUERA_HOJA_SORT.direction
   );
 
-  const loadRows = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchRows = useCallback(async () => {
     try {
       const response = await fetch(
         `/api/hojas-de-entrega/movimientos-fuera-hoja?ts=${Date.now()}`,
@@ -70,11 +68,17 @@ export function MovimientosFueraHojaView({
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const loadRows = async () => {
+    setLoading(true);
+    setError(null);
+    await fetchRows();
   };
 
   useEffect(() => {
-    void loadRows();
-  }, []);
+    void fetchRows();
+  }, [fetchRows]);
 
   const rowSearchIndex = useMemo(
     () =>

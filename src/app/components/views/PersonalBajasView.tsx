@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Fragment } from "react";
+import { useCallback, useEffect, useState, Fragment } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatUruguayanCi } from "@/lib/ci";
 
@@ -64,10 +64,8 @@ export function PersonalBajasView() {
   const [reactivateCi, setReactivateCi] = useState<string | null>(null);
   const [reactivatingAction, setReactivatingAction] = useState(false);
 
-  const fetchBajasData = async () => {
+  const requestBajasData = useCallback(async () => {
     try {
-      setLoading(true);
-      setError(null);
       const res = await fetch("/api/personal/bajas");
       if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
       const data = await res.json();
@@ -78,11 +76,17 @@ export function PersonalBajasView() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const fetchBajasData = async () => {
+    setLoading(true);
+    setError(null);
+    await requestBajasData();
   };
 
   useEffect(() => {
-    void fetchBajasData();
-  }, []);
+    void requestBajasData();
+  }, [requestBajasData]);
 
   const handleConfirmDevolucion = async (ci: string) => {
     try {

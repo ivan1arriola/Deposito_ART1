@@ -25,7 +25,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -81,7 +81,7 @@ jobs:
           git grep -l -E '[$](queryRaw|executeRaw)(Unsafe)?' -- src > reports/sql-inventory.txt || test "$?" -eq 1
       - name: Upload architecture evidence
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: extended-architecture
           path: reports/
@@ -94,7 +94,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -117,7 +117,7 @@ jobs:
           node scripts/check-differential-coverage.mjs "$BASE" reports/coverage-expanded/coverage-final.json
       - name: Upload coverage evidence
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: expanded-coverage
           path: |
@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -147,7 +147,7 @@ jobs:
           "$TOOL_DIR/node_modules/.bin/stryker" run tools/quality/mutation.json
       - name: Upload mutation report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mutation-testing
           path: reports/mutation/
@@ -160,7 +160,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -179,7 +179,7 @@ jobs:
           npm audit --package-lock-only --omit=dev --json > reports/npm-audit-head.json || test "$?" -eq 1
           (cd "$RUNNER_TEMP/audit-base" && npm audit --package-lock-only --omit=dev --json) > reports/npm-audit-base.json || test "$?" -eq 1
           node scripts/quality-audit.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: dependency-advisories
@@ -191,7 +191,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate Actions workflows
@@ -204,7 +204,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -223,7 +223,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -277,7 +277,7 @@ jobs:
       - name: Lighthouse CI (local production login)
         if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: npx --yes --package=@lhci/cli@0.15.1 lhci collect --url=http://127.0.0.1:3005/ --numberOfRuns=3
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: browser-quality

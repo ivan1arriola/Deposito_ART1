@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
@@ -127,9 +127,7 @@ export function MovimientosPorEquipoView({
   const [originLoadingKey, setOriginLoadingKey] = useState<string | null>(null);
   const [originError, setOriginError] = useState<string | null>(null);
 
-  const loadCatalog = async () => {
-    setCatalogLoading(true);
-    setCatalogError(null);
+  const fetchCatalog = useCallback(async () => {
 
     try {
       const response = await fetch(`/api/equipos/movimientos?ts=${Date.now()}`, {
@@ -153,6 +151,12 @@ export function MovimientosPorEquipoView({
     } finally {
       setCatalogLoading(false);
     }
+  }, []);
+
+  const loadCatalog = async () => {
+    setCatalogLoading(true);
+    setCatalogError(null);
+    await fetchCatalog();
   };
 
   const loadRows = async (equipoId: string) => {
@@ -196,8 +200,8 @@ export function MovimientosPorEquipoView({
   };
 
   useEffect(() => {
-    void loadCatalog();
-  }, []);
+    void fetchCatalog();
+  }, [fetchCatalog]);
 
   const catalogByHojaItems = useMemo(() => {
     if (catalogHojaFilter === "EN_HOJA") return equipos.filter((equipo) => equipo.activo);

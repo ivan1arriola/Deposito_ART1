@@ -270,10 +270,8 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     [beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData]
   );
 
-  const adminAccountType = currentUser?.accountType;
-  const adminRole = currentUser?.rol;
   const loadAdminData = useCallback(async () => {
-    if (adminAccountType !== "SISTEMA" || !adminRole || !isAdminRole(adminRole)) {
+    if (currentUser?.accountType !== "SISTEMA" || !isAdminRole(currentUser.rol)) {
       resetAdminData();
       return;
     }
@@ -320,7 +318,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setFirmaConfigLoading(false);
       }
     }
-  }, [beginRequest, adminAccountType, adminRole, isCurrentRequest, resetAdminData]);
+  }, [beginRequest, currentUser?.accountType, currentUser?.rol, isCurrentRequest, resetAdminData]);
 
   const loadHojaMatrix = useCallback(async () => {
     setHojaMatrixLoading(true);
