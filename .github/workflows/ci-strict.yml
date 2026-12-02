@@ -17,7 +17,7 @@ jobs:
       DATABASE_URL: "postgresql://ci:ci@localhost:5432/deposito_art1_ci"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
