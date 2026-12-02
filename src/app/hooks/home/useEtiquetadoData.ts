@@ -21,7 +21,7 @@ export function useEtiquetadoData(activeSection: string | null) {
   const read = useCallback(() => {
     const { requestId, controller } = begin();
     const { signal } = controller;
-    return api<EtiquetadoDashboardData>("/api/etiquetado/dashboard", { signal }).then(
+    const promise = api<EtiquetadoDashboardData>("/api/etiquetado/dashboard", { signal }).then(
       (result) => {
         if (!isCurrent(requestId, signal)) return;
         setData(result);
@@ -36,12 +36,13 @@ export function useEtiquetadoData(activeSection: string | null) {
         );
       }
     );
+    return { promise, controller };
   }, [begin, isCurrent]);
 
   const load = useCallback(async () => {
     setRefreshing(true);
     setError(null);
-    await read();
+    await read().promise;
   }, [read]);
 
   const clearError = useCallback(() => setError(null), []);
@@ -54,9 +55,10 @@ export function useEtiquetadoData(activeSection: string | null) {
 
   useEffect(() => {
     if (!active || refreshing || data || error) return;
-    void read();
-    return cancel;
-  }, [active, data, error, refreshing, read, cancel]);
+    const { promise, controller } = read();
+    void promise;
+    return () => controller.abort();
+  }, [active, data, error, refreshing, read]);
 
   useEffect(() => {
     if (!active) cancel();
