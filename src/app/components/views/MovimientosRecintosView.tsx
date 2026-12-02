@@ -58,7 +58,7 @@ export function MovimientosRecintosView({
     refresh: loadRows,
   } = useRemoteResource(requestRows, "No se pudo cargar el listado.");
   const rows = useMemo(() => data?.rows ?? [], [data]);
-  const generatedAt = data?.generatedAt ?? null;
+  const generatedAt = data?.generatedAt;
   const [search, setSearch] = useState("");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
 
