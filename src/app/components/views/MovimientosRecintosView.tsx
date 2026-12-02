@@ -54,39 +54,42 @@ export function MovimientosRecintosView({
   const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
 
-  const fetchRows = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosRecintosResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosRecintosResponse;
-      setRows(data.rows);
-      setGeneratedAt(data.generatedAt);
-    } catch (nextError: unknown) {
-      setError(nextError instanceof Error ? nextError.message : "No se pudo cargar el listado.");
-    } finally {
-      setLoading(false);
+  const requestRows = useCallback(async (): Promise<MovimientosRecintosResponse> => {
+    const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
+      cache: "no-store",
+    });
+    const payload = (await response.json()) as MovimientosRecintosResponse | { error?: string };
+    if (!response.ok) {
+      throw new Error(
+        typeof payload === "object" && payload && "error" in payload
+          ? payload.error || "Error"
+          : "Error"
+      );
     }
+
+    return payload as MovimientosRecintosResponse;
+  }, []);
+
+  const receiveResult = useCallback((data: MovimientosRecintosResponse) => {
+    setRows(data.rows);
+    setGeneratedAt(data.generatedAt);
+    setLoading(false);
+  }, []);
+
+  const receiveError = useCallback((reason: unknown) => {
+    setError(reason instanceof Error ? reason.message : "No se pudo cargar el listado.");
+    setLoading(false);
   }, []);
 
   const loadRows = async () => {
     setLoading(true);
     setError(null);
-    await fetchRows();
+    await requestRows().then(receiveResult, receiveError);
   };
 
   useEffect(() => {
-    void fetchRows();
-  }, [fetchRows]);
+    void requestRows().then(receiveResult, receiveError);
+  }, [requestRows, receiveResult, receiveError]);
 
   const rowSearchIndex = useMemo(
     () =>

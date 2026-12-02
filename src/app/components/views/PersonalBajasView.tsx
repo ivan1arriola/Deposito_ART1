@@ -64,29 +64,32 @@ export function PersonalBajasView() {
   const [reactivateCi, setReactivateCi] = useState<string | null>(null);
   const [reactivatingAction, setReactivatingAction] = useState(false);
 
-  const requestBajasData = useCallback(async () => {
-    try {
-      const res = await fetch("/api/personal/bajas");
-      if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
-      const data = await res.json();
-      setPendientes(data.pendientes || []);
-      setHistorial(data.historial || []);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al conectar con el servidor.");
-    } finally {
-      setLoading(false);
-    }
+  const requestBajas = useCallback(async (): Promise<{ pendientes?: PendingBaja[]; historial?: HistoryRecord[] }> => {
+    const res = await fetch("/api/personal/bajas");
+    if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
+    return (await res.json()) as { pendientes?: PendingBaja[]; historial?: HistoryRecord[] };
+  }, []);
+
+  const receiveResult = useCallback((data: { pendientes?: PendingBaja[]; historial?: HistoryRecord[] }) => {
+    setPendientes(data.pendientes || []);
+    setHistorial(data.historial || []);
+    setLoading(false);
+  }, []);
+
+  const receiveError = useCallback((reason: unknown) => {
+    setError(reason instanceof Error ? reason.message : "Error al conectar con el servidor.");
+    setLoading(false);
   }, []);
 
   const fetchBajasData = async () => {
     setLoading(true);
     setError(null);
-    await requestBajasData();
+    await requestBajas().then(receiveResult, receiveError);
   };
 
   useEffect(() => {
-    void requestBajasData();
-  }, [requestBajasData]);
+    void requestBajas().then(receiveResult, receiveError);
+  }, [requestBajas, receiveResult, receiveError]);
 
   const handleConfirmDevolucion = async (ci: string) => {
     try {

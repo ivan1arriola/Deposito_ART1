@@ -15,9 +15,8 @@ export function useCatalogoSie() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const fetchCatalog = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const current = await fetchCatalogoSieMetadata(signal);
+  const receiveMetadata = useCallback(
+    async (current: CatalogoSieMetadata | null, signal?: AbortSignal) => {
       if (signal?.aborted) return;
       setHasLoaded(true);
       setMetadata(current);
@@ -25,24 +24,39 @@ export function useCatalogoSie() {
       if (!current) return;
       const preview = await fetchCatalogoSieVista(current.revision, signal);
       if (!signal?.aborted) setVista(preview);
-    } catch (reason) {
-      if (!signal?.aborted) setError(errorMessage(reason));
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
+    },
+    []
+  );
+
+  const receiveError = useCallback((reason: unknown, signal?: AbortSignal) => {
+    if (!signal?.aborted) setError(errorMessage(reason));
   }, []);
 
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    await fetchCatalog(signal);
-  }, [fetchCatalog]);
+  const finish = useCallback((signal?: AbortSignal) => {
+    if (!signal?.aborted) setLoading(false);
+  }, []);
+
+  const refresh = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      setError(null);
+      await fetchCatalogoSieMetadata(signal)
+        .then((current) => receiveMetadata(current, signal))
+        .catch((reason: unknown) => receiveError(reason, signal))
+        .finally(() => finish(signal));
+    },
+    [receiveMetadata, receiveError, finish]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchCatalog(controller.signal);
+    const { signal } = controller;
+    void fetchCatalogoSieMetadata(signal)
+      .then((current) => receiveMetadata(current, signal))
+      .catch((reason: unknown) => receiveError(reason, signal))
+      .finally(() => finish(signal));
     return () => controller.abort();
-  }, [fetchCatalog]);
+  }, [receiveMetadata, receiveError, finish]);
 
   async function publish(file: File) {
     if (loading || uploading || !hasLoaded) return false;

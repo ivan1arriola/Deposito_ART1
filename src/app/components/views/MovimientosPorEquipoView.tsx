@@ -127,36 +127,36 @@ export function MovimientosPorEquipoView({
   const [originLoadingKey, setOriginLoadingKey] = useState<string | null>(null);
   const [originError, setOriginError] = useState<string | null>(null);
 
-  const fetchCatalog = useCallback(async () => {
-
-    try {
-      const response = await fetch(`/api/equipos/movimientos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
-      setEquipos(data.equipos);
-    } catch (nextError: unknown) {
-      setCatalogError(
-        nextError instanceof Error ? nextError.message : "No se pudo cargar el menú de equipos."
+  const requestCatalog = useCallback(async (): Promise<MovimientosEquipoResponse> => {
+    const response = await fetch("/api/equipos/movimientos", {
+      cache: "no-store",
+    });
+    const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
+    if (!response.ok) {
+      throw new Error(
+        typeof payload === "object" && payload && "error" in payload
+          ? payload.error || "Error"
+          : "Error"
       );
-    } finally {
-      setCatalogLoading(false);
     }
+
+    return payload as MovimientosEquipoResponse;
+  }, []);
+
+  const receiveResult = useCallback((data: MovimientosEquipoResponse) => {
+    setEquipos(data.equipos);
+    setCatalogLoading(false);
+  }, []);
+
+  const receiveError = useCallback((reason: unknown) => {
+    setCatalogError(reason instanceof Error ? reason.message : "No se pudo cargar el menú de equipos.");
+    setCatalogLoading(false);
   }, []);
 
   const loadCatalog = async () => {
     setCatalogLoading(true);
     setCatalogError(null);
-    await fetchCatalog();
+    await requestCatalog().then(receiveResult, receiveError);
   };
 
   const loadRows = async (equipoId: string) => {
@@ -169,7 +169,6 @@ export function MovimientosPorEquipoView({
         sortBy: sortField,
         sortDirection,
         tipos: serializeMovimientosEquipoTipoFilters(DEFAULT_MOVIMIENTOS_EQUIPO_TIPO_FILTERS),
-        ts: String(Date.now()),
       });
       const response = await fetch(`/api/equipos/movimientos?${params.toString()}`, {
         cache: "no-store",
@@ -200,8 +199,8 @@ export function MovimientosPorEquipoView({
   };
 
   useEffect(() => {
-    void fetchCatalog();
-  }, [fetchCatalog]);
+    void requestCatalog().then(receiveResult, receiveError);
+  }, [requestCatalog, receiveResult, receiveError]);
 
   const catalogByHojaItems = useMemo(() => {
     if (catalogHojaFilter === "EN_HOJA") return equipos.filter((equipo) => equipo.activo);
@@ -265,7 +264,7 @@ export function MovimientosPorEquipoView({
 
     if (!onOpenPersonaProfileByCi) {
       window.open(
-        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1&ts=${Date.now()}`,
+        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1`,
         "_blank",
         "noopener,noreferrer"
       );

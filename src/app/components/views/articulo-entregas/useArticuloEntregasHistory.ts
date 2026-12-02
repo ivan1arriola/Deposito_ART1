@@ -18,25 +18,30 @@ export function useArticuloEntregasHistory() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  const fetchHistory = useCallback(async () => {
-    try {
-      setEntregas(await api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas"));
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al cargar el historial de entregas.");
-    } finally {
-      setLoading(false);
-    }
+  const requestHistory = useCallback(
+    () => api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas"),
+    []
+  );
+
+  const receiveHistory = useCallback((history: ArticuloEntregaHistorialEntry[]) => {
+    setEntregas(history);
+    setLoading(false);
+  }, []);
+
+  const receiveError = useCallback((reason: unknown) => {
+    setError(reason instanceof Error ? reason.message : "Error al cargar el historial de entregas.");
+    setLoading(false);
   }, []);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    await fetchHistory();
-  }, [fetchHistory]);
+    await requestHistory().then(receiveHistory, receiveError);
+  }, [requestHistory, receiveHistory, receiveError]);
 
   useEffect(() => {
-    void fetchHistory();
-  }, [fetchHistory]);
+    void requestHistory().then(receiveHistory, receiveError);
+  }, [requestHistory, receiveHistory, receiveError]);
 
   const filtered = useMemo(
     () => filterArticuloEntregasHistorial(entregas, { searchTerm, startDate, endDate }),
