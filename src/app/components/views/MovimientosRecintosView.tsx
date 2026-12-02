@@ -41,7 +41,8 @@ function getRowActionClasses(variant: "neutral" | "primary" | "danger") {
   return `${base} border-stone-300 bg-white text-stone-800 hover:bg-stone-100`;
 }
 
-const requestRows = () => fetchJsonResource<MovimientosRecintosResponse>("/api/movimientos/recintos");
+const requestRows = () =>
+  fetchJsonResource<MovimientosRecintosResponse>("/api/movimientos/recintos");
 
 export function MovimientosRecintosView({
   canWrite,
@@ -50,14 +51,15 @@ export function MovimientosRecintosView({
   onDeleteRegistro,
   onRectifyRegistro,
 }: MovimientosRecintosViewProps) {
-  const { data, loading, error, refresh: loadRows } = useRemoteResource(
-    requestRows,
-    "No se pudo cargar el listado."
-  );
+  const {
+    data,
+    loading,
+    error,
+    refresh: loadRows,
+  } = useRemoteResource(requestRows, "No se pudo cargar el listado.");
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const generatedAt = data?.generatedAt ?? null;
   const [search, setSearch] = useState("");
-  const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
 
   const rowSearchIndex = useMemo(
@@ -83,16 +85,10 @@ export function MovimientosRecintosView({
     return filterSearchIndex(rowSearchIndex, search);
   }, [rowSearchIndex, search]);
 
-  const sortedRows = useMemo(() => {
-    return [...filteredRows].sort((a, b) => {
-      if (a.fecha !== b.fecha) {
-        return sortDirection === "desc"
-          ? b.fecha.localeCompare(a.fecha)
-          : a.fecha.localeCompare(b.fecha);
-      }
-      return 0;
-    });
-  }, [filteredRows, sortDirection]);
+  const sortedRows = useMemo(
+    () => [...filteredRows].sort((a, b) => b.fecha.localeCompare(a.fecha)),
+    [filteredRows]
+  );
 
   const openReceipt = (movimientoId: string, soloEquipos = false) => {
     window.open(

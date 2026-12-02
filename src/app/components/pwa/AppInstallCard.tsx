@@ -54,6 +54,34 @@ function useManualMessages(isMobileClient: boolean | null) {
   }, [isMobileClient]);
 }
 
+function getInstallLabels(
+  installState: InstallState,
+  installing: boolean,
+  compact: boolean,
+  manualMessages: { full: string; compact: string }
+) {
+  const summaryText =
+    installState === "available"
+      ? compact
+        ? "Instálala para abrir rápido desde Inicio."
+        : "Instálala para abrir rápido desde el inicio y usarla como app en escritorio o mobile."
+      : compact
+        ? manualMessages.compact
+        : manualMessages.full;
+
+  const primaryLabel = installing
+    ? "Abriendo..."
+    : installState === "available"
+      ? compact
+        ? "Instalar app"
+        : "Descargar app"
+      : compact
+        ? "Cómo instalar"
+        : "Ver cómo descargar app";
+
+  return { summaryText, primaryLabel };
+}
+
 type AppInstallCardProps = {
   compact?: boolean;
 };
@@ -140,24 +168,12 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
     }
   };
 
-  const summaryText =
-    installState === "available"
-      ? compact
-        ? "Instálala para abrir rápido desde Inicio."
-        : "Instálala para abrir rápido desde el inicio y usarla como app en escritorio o mobile."
-      : compact
-        ? manualMessages.compact
-        : manualMessages.full;
-
-  const primaryLabel = installing
-    ? "Abriendo..."
-    : installState === "available"
-      ? compact
-        ? "Instalar app"
-        : "Descargar app"
-      : compact
-        ? "Cómo instalar"
-        : "Ver cómo descargar app";
+  const { summaryText, primaryLabel } = getInstallLabels(
+    installState,
+    installing,
+    compact,
+    manualMessages
+  );
 
   return (
     <section

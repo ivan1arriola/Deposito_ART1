@@ -29,16 +29,19 @@ type MovimientosFueraHojaViewProps = {
   ) => void;
 };
 
-const requestRows = () => fetchJsonResource<MovimientosFueraHojaResponse>("/api/hojas-de-entrega/movimientos-fuera-hoja");
+const requestRows = () =>
+  fetchJsonResource<MovimientosFueraHojaResponse>("/api/hojas-de-entrega/movimientos-fuera-hoja");
 
 export function MovimientosFueraHojaView({
   canWrite,
   onOpenRegistro,
 }: MovimientosFueraHojaViewProps) {
-  const { data, loading, error, refresh: loadRows } = useRemoteResource(
-    requestRows,
-    "No se pudo cargar el listado."
-  );
+  const {
+    data,
+    loading,
+    error,
+    refresh: loadRows,
+  } = useRemoteResource(requestRows, "No se pudo cargar el listado.");
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const generatedAt = data?.generatedAt ?? null;
   const [search, setSearch] = useState("");

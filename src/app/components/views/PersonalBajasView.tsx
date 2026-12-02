@@ -57,10 +57,13 @@ async function requestBajas(): Promise<BajasResponse> {
 }
 
 export function PersonalBajasView() {
-  const { data, loading, error, setError, refresh: fetchBajasData } = useRemoteResource(
-    requestBajas,
-    "Error al conectar con el servidor."
-  );
+  const {
+    data,
+    loading,
+    error,
+    setError,
+    refresh: fetchBajasData,
+  } = useRemoteResource(requestBajas, "Error al conectar con el servidor.");
   const pendientes = data?.pendientes ?? [];
   const historial = data?.historial ?? [];
   const [success, setSuccess] = useState<string | null>(null);

@@ -100,7 +100,8 @@ type MovimientosPorEquipoViewProps = {
   onOpenPersonaProfileByCi?: (ci: string) => Promise<boolean> | boolean;
 };
 
-const requestCatalog = () => fetchJsonResource<MovimientosEquipoResponse>("/api/equipos/movimientos");
+const requestCatalog = () =>
+  fetchJsonResource<MovimientosEquipoResponse>("/api/equipos/movimientos");
 
 export function MovimientosPorEquipoView({
   onOpenPersonaProfileByCi,

@@ -3,11 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
 import { useTallasOpenSections } from "./tallas-resumen/useTallasOpenSections";
-import type {
-  ResumenBateria,
-  SectionId,
-  TallasResumenViewProps,
-} from "./tallas-resumen/types";
+import type { ResumenBateria, SectionId, TallasResumenViewProps } from "./tallas-resumen/types";
 import {
   buildResumenOficialesSuboficiales,
   buildResumenTallasPorBateria,
