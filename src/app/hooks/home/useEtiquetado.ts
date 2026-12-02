@@ -59,7 +59,7 @@ export function useEtiquetado({
   onStatusChange,
 }: UseEtiquetadoParams) {
   const [data, setData] = useState<EtiquetadoDashboardData | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const requestRef = useRef<{ id: number; controller: AbortController | null }>({
@@ -69,36 +69,47 @@ export function useEtiquetado({
 
   const activeSection = useMemo(() => getEtiquetadoSection(activeView), [activeView]);
 
-  const load = useCallback(async () => {
-    requestRef.current.controller?.abort();
+  const loading = refreshing || Boolean(activeSection && !data && !error);
 
+  const beginRead = useCallback(() => {
+    requestRef.current.controller?.abort();
     const controller = new AbortController();
     const requestId = requestRef.current.id + 1;
-
     requestRef.current = { id: requestId, controller };
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const nextData = await api<EtiquetadoDashboardData>("/api/etiquetado/dashboard", {
+    return {
+      requestId,
+      controller,
+      promise: api<EtiquetadoDashboardData>("/api/etiquetado/dashboard", {
         signal: controller.signal,
-      });
-
-      if (requestRef.current.id !== requestId) return;
-
-      setData(nextData);
-    } catch (err: unknown) {
-      if (isAbortError(err)) return;
-      if (requestRef.current.id !== requestId) return;
-
-      setError(err instanceof Error ? err.message : "No se pudo cargar el modulo de etiquetado.");
-    } finally {
-      if (requestRef.current.id !== requestId) return;
-
-      setLoading(false);
-    }
+      }),
+    };
   }, []);
+
+  const receiveData = useCallback(
+    (nextData: EtiquetadoDashboardData, requestId: number, signal: AbortSignal) => {
+      if (signal.aborted || requestRef.current.id !== requestId) return;
+      setData(nextData);
+      setRefreshing(false);
+    },
+    []
+  );
+
+  const receiveError = useCallback((err: unknown, requestId: number, signal: AbortSignal) => {
+    if (signal.aborted || requestRef.current.id !== requestId) return;
+    setRefreshing(false);
+    if (isAbortError(err)) return;
+    setError(err instanceof Error ? err.message : "No se pudo cargar el modulo de etiquetado.");
+  }, []);
+
+  const load = useCallback(async () => {
+    setRefreshing(true);
+    setError(null);
+    const { requestId, controller, promise } = beginRead();
+    await promise.then(
+      (result) => receiveData(result, requestId, controller.signal),
+      (reason: unknown) => receiveError(reason, requestId, controller.signal)
+    );
+  }, [beginRead, receiveData, receiveError]);
 
   const reload = useCallback(async () => {
     await load();
@@ -110,10 +121,10 @@ export function useEtiquetado({
 
   const reset = useCallback(() => {
     requestRef.current.controller?.abort();
-    requestRef.current.controller = null;
+    requestRef.current = { id: requestRef.current.id + 1, controller: null };
 
     setData(null);
-    setLoading(false);
+    setRefreshing(false);
     setError(null);
   }, []);
 
@@ -124,19 +135,19 @@ export function useEtiquetado({
   }, []);
 
   useEffect(() => {
-    if (!activeSection) return;
-    if (loading) return;
-    if (data) return;
-    if (error) return;
-
-    void load();
-  }, [activeSection, data, error, loading, load]);
+    if (!activeSection || refreshing || data || error) return;
+    const { requestId, controller, promise } = beginRead();
+    void promise.then(
+      (result) => receiveData(result, requestId, controller.signal),
+      (reason: unknown) => receiveError(reason, requestId, controller.signal)
+    );
+    return () => controller.abort();
+  }, [activeSection, data, error, refreshing, beginRead, receiveData, receiveError]);
 
   useEffect(() => {
     if (activeSection) return;
-
     requestRef.current.controller?.abort();
-    requestRef.current.controller = null;
+    requestRef.current = { id: requestRef.current.id + 1, controller: null };
   }, [activeSection]);
 
   const createItem = useCallback(

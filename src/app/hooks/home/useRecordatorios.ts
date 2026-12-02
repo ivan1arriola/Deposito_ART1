@@ -57,7 +57,9 @@ function getTodayKey() {
 export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
   const [tasks, setTasks] = useState<RecordatorioTarea[]>([]);
   const [config, setConfig] = useState<RecordatorioConfig>({ mostrarMuneco: true });
-  const [loading, setLoading] = useState(false);
+  const ownerId = currentUser?.accountType === "SISTEMA" ? currentUser.usuarioId : null;
+  const [loadedOwner, setLoadedOwner] = useState(ownerId);
+  const [loading, setLoading] = useState(Boolean(ownerId));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [soldadoWidgetVariant, setSoldadoWidgetVariant] = useState<SoldadoWidgetVariant>(() => {
@@ -74,55 +76,64 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
     controller: null,
   });
 
-  const reset = useCallback(() => {
-    requestRef.current.controller?.abort();
-    requestRef.current.controller = null;
+  if (loadedOwner !== ownerId) {
+    setLoadedOwner(ownerId);
     setTasks([]);
     setConfig({ mostrarMuneco: true });
     setError(null);
+    setLoading(Boolean(ownerId));
+  }
+
+  const beginRead = useCallback(() => {
+    requestRef.current.controller?.abort();
+    const controller = new AbortController();
+    const requestId = requestRef.current.id + 1;
+    requestRef.current = { id: requestId, controller };
+    return {
+      requestId,
+      controller,
+      promise: Promise.all([
+        api<RecordatorioTarea[]>("/api/tareas", { signal: controller.signal }),
+        api<RecordatorioConfig>("/api/tareas/config", { signal: controller.signal }),
+      ]),
+    };
+  }, []);
+
+  const receiveData = useCallback(
+    (result: [RecordatorioTarea[], RecordatorioConfig], requestId: number, signal: AbortSignal) => {
+      if (signal.aborted || requestRef.current.id !== requestId) return;
+      setTasks(result[0]);
+      setConfig(result[1]);
+      setLoading(false);
+    },
+    []
+  );
+
+  const receiveError = useCallback((reason: unknown, requestId: number, signal: AbortSignal) => {
+    if (signal.aborted || requestRef.current.id !== requestId) return;
+    setLoading(false);
+    if (isAbortError(reason)) return;
+    setError(reason instanceof Error ? reason.message : "No se pudieron cargar los recordatorios.");
   }, []);
 
   const load = useCallback(async () => {
-    if (!currentUser || currentUser.accountType !== "SISTEMA") {
-      reset();
+    if (!ownerId) {
+      requestRef.current.controller?.abort();
+      requestRef.current = { id: requestRef.current.id + 1, controller: null };
+      setTasks([]);
+      setConfig({ mostrarMuneco: true });
+      setError(null);
+      setLoading(false);
       return;
     }
-
-    requestRef.current.controller?.abort();
-
-    const controller = new AbortController();
-    const requestId = requestRef.current.id + 1;
-
-    requestRef.current = { id: requestId, controller };
-
     setLoading(true);
     setError(null);
-
-    try {
-      const [tasksData, configData] = await Promise.all([
-        api<RecordatorioTarea[]>("/api/tareas", { signal: controller.signal }),
-        api<RecordatorioConfig>("/api/tareas/config", { signal: controller.signal }),
-      ]);
-
-      if (requestRef.current.id !== requestId) return;
-
-      setTasks(tasksData);
-      setConfig(configData);
-    } catch (unknownError) {
-      if (isAbortError(unknownError)) return;
-      if (requestRef.current.id !== requestId) return;
-
-      const message =
-        unknownError instanceof Error
-          ? unknownError.message
-          : "No se pudieron cargar los recordatorios.";
-
-      setError(message);
-    } finally {
-      if (requestRef.current.id !== requestId) return;
-      setLoading(false);
-    }
-  }, [currentUser, reset]);
+    const { requestId, controller, promise } = beginRead();
+    await promise.then(
+      (result) => receiveData(result, requestId, controller.signal),
+      (reason: unknown) => receiveError(reason, requestId, controller.signal)
+    );
+  }, [ownerId, beginRead, receiveData, receiveError]);
 
   const create = useCallback(
     async (input: RecordatorioTaskInput) => {
@@ -246,20 +257,21 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
   }, [soldadoWidgetVariant]);
 
   useEffect(() => {
-    if (!currentUser) {
-      reset();
-      toastShownRef.current = null;
+    toastShownRef.current = null;
+    if (!ownerId) {
+      requestRef.current.controller?.abort();
+      requestRef.current = { id: requestRef.current.id + 1, controller: null };
       return;
     }
+    const { requestId, controller, promise } = beginRead();
+    void promise.then(
+      (result) => receiveData(result, requestId, controller.signal),
+      (reason: unknown) => receiveError(reason, requestId, controller.signal)
+    );
+    return () => controller.abort();
+  }, [ownerId, beginRead, receiveData, receiveError]);
 
-    void load();
-  }, [currentUser, load, reset]);
-
-  useEffect(() => {
-    return () => {
-      requestRef.current.controller?.abort();
-    };
-  }, []);
+  useEffect(() => () => requestRef.current.controller?.abort(), []);
 
   useEffect(() => {
     if (!currentUser || loading) return;
