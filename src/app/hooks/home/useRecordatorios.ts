@@ -76,7 +76,7 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
         setSaving(false);
       }
     },
-    [load]
+    [load, setError]
   );
 
   const update = useCallback(
@@ -102,7 +102,7 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
         setSaving(false);
       }
     },
-    [load]
+    [load, setError]
   );
 
   const remove = useCallback(
@@ -126,7 +126,7 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
         setSaving(false);
       }
     },
-    [load]
+    [load, setError]
   );
 
   const updateConfig = useCallback(async (mostrarMuneco: boolean) => {
@@ -152,7 +152,7 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [setConfig, setError]);
 
   const toggleSoldadoWidgetVariant = useCallback(() => {
     setSoldadoWidgetVariant((current) => (current === "CLASICO" ? "TACTICO" : "CLASICO"));
