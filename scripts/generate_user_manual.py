@@ -114,7 +114,7 @@ def build_cover(styles, meta):
     meta_html = f"""
     <b>Sistema Operativo:</b> {meta.get("sistema", "Depósito ART1")}<br/><br/>
     <b>Versión de Referencia:</b> {meta.get("versión de referencia", "5.5.4")}<br/><br/>
-    <b>Fecha de Actualización:</b> {meta.get("fecha", "17/05/2026")}<br/><br/>
+    <b>Fecha de Actualización:</b> {meta.get("fecha de actualización", "")}<br/><br/>
     <b>Público Objetivo:</b> {meta.get("dirigido a", "Personal operativo y administrativo del Depósito General")}
     """
     meta_table = Table([[Paragraph(meta_html, styles["CoverMeta"])]], colWidths=[150 * mm])
@@ -136,7 +136,7 @@ def build_index(sections, page_map, styles):
         p_num = page_map.get(sec, "-")
         anchor = "sec_" + re.sub(r'[^a-zA-Z0-9]+', '_', sec)
         p_title = Paragraph(f"<a href='#{anchor}'><font color='#1f2937'><b>{sec}</b></font></a>", styles["IndexItem"])
-        p_dots = Paragraph("<font color='#cbd5e1'>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .</font>", styles["IndexDots"])
+        p_dots = Paragraph("<font color='#cbd5e1'>" + ". " * 36 + "</font>", styles["IndexDots"])
         p_page = Paragraph(f"<a href='#{anchor}'><font color='#1f7a4d'><b>pág. {p_num}</b></font></a>", styles["IndexPage"])
         index_data.append([p_title, p_dots, p_page])
 
