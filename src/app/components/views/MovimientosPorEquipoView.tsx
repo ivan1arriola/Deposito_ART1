@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
+import { fetchJsonResource } from "@/lib/fetchJsonResource";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
@@ -98,12 +100,18 @@ type MovimientosPorEquipoViewProps = {
   onOpenPersonaProfileByCi?: (ci: string) => Promise<boolean> | boolean;
 };
 
+const requestCatalog = () => fetchJsonResource<MovimientosEquipoResponse>("/api/equipos/movimientos");
+
 export function MovimientosPorEquipoView({
   onOpenPersonaProfileByCi,
 }: MovimientosPorEquipoViewProps = {}) {
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [equipos, setEquipos] = useState<EquipoMovimientoCatalogEquipo[]>([]);
+  const {
+    data: catalog,
+    loading: catalogLoading,
+    error: catalogError,
+    refresh: loadCatalog,
+  } = useRemoteResource(requestCatalog, "No se pudo cargar el menú de equipos.");
+  const equipos = useMemo(() => catalog?.equipos ?? [], [catalog]);
   const [selectedItemId, setSelectedItemId] = useState("");
   const [catalogSearch, setCatalogSearch] = useState("");
   const [catalogHojaFilter, setCatalogHojaFilter] = useState<CatalogHojaFilter>("TODOS");
@@ -127,40 +135,6 @@ export function MovimientosPorEquipoView({
   const [originLoadingKey, setOriginLoadingKey] = useState<string | null>(null);
   const [originError, setOriginError] = useState<string | null>(null);
 
-  const requestCatalog = useCallback(async (): Promise<MovimientosEquipoResponse> => {
-    const response = await fetch("/api/equipos/movimientos", {
-      cache: "no-store",
-    });
-    const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-    if (!response.ok) {
-      throw new Error(
-        typeof payload === "object" && payload && "error" in payload
-          ? payload.error || "Error"
-          : "Error"
-      );
-    }
-
-    return payload as MovimientosEquipoResponse;
-  }, []);
-
-  const receiveResult = useCallback((data: MovimientosEquipoResponse) => {
-    setEquipos(data.equipos);
-    setCatalogLoading(false);
-  }, []);
-
-  const receiveError = useCallback((reason: unknown) => {
-    setCatalogError(
-      reason instanceof Error ? reason.message : "No se pudo cargar el menú de equipos."
-    );
-    setCatalogLoading(false);
-  }, []);
-
-  const loadCatalog = async () => {
-    setCatalogLoading(true);
-    setCatalogError(null);
-    await requestCatalog().then(receiveResult, receiveError);
-  };
-
   const loadRows = async (equipoId: string) => {
     setRowsLoading(true);
     setRowsError(null);
@@ -172,19 +146,9 @@ export function MovimientosPorEquipoView({
         sortDirection,
         tipos: serializeMovimientosEquipoTipoFilters(DEFAULT_MOVIMIENTOS_EQUIPO_TIPO_FILTERS),
       });
-      const response = await fetch(`/api/equipos/movimientos?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
+      const data = await fetchJsonResource<MovimientosEquipoResponse>(
+        `/api/equipos/movimientos?${params.toString()}`
+      );
       setRows(data.rows);
       setGeneratedAt(data.generatedAt);
       setActiveItem(data.selectedItem);
@@ -199,10 +163,6 @@ export function MovimientosPorEquipoView({
       setRowsLoading(false);
     }
   };
-
-  useEffect(() => {
-    void requestCatalog().then(receiveResult, receiveError);
-  }, [requestCatalog, receiveResult, receiveError]);
 
   const catalogByHojaItems = useMemo(() => {
     if (catalogHojaFilter === "EN_HOJA") return equipos.filter((equipo) => equipo.activo);

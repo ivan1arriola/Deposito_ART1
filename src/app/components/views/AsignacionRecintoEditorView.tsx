@@ -124,6 +124,12 @@ function getFirstErrorElementId(fieldErrors: Record<string, string>): string | n
   return keys.length > 0 ? keys[0] : null;
 }
 
+function resolveDraftRecipient(draft: Draft, options: Array<{ ci: string }>, isEditing: boolean) {
+  if (!isEditing || draft.personalCi || !draft.ci || draft.ci.startsWith("SD-")) return draft;
+  const matching = options.find((option) => option.ci === draft.ci);
+  return matching ? { ...draft, personalCi: matching.ci } : draft;
+}
+
 export function AsignacionRecintoEditorView(props: AsignacionRecintoEditorViewProps) {
   return <AsignacionRecintoEditorSession key={props.registroId ?? "new"} {...props} />;
 }
@@ -247,13 +253,7 @@ function AsignacionRecintoEditorSession({
     return list.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
   }, [personal, oficialesSuboficiales]);
 
-  const matchingRecipient =
-    registroId && !storedDraft.personalCi && storedDraft.ci && !storedDraft.ci.startsWith("SD-")
-      ? recipientOptions.find((option) => option.ci === storedDraft.ci)
-      : undefined;
-  const draft = matchingRecipient
-    ? { ...storedDraft, personalCi: matchingRecipient.ci }
-    : storedDraft;
+  const draft = resolveDraftRecipient(storedDraft, recipientOptions, isEditing);
 
   useEffect(() => {
     if (!registroId) return;

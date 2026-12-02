@@ -31,23 +31,8 @@ function getServerInstallEnvironment() {
   return "unknown";
 }
 
-type AppInstallCardProps = {
-  compact?: boolean;
-};
-
-export function AppInstallCard({ compact = false }: AppInstallCardProps) {
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installState, setInstallState] = useState<InstallState>("loading");
-  const [installing, setInstalling] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const environment = useSyncExternalStore(
-    subscribeInstallEnvironment,
-    getInstallEnvironment,
-    getServerInstallEnvironment
-  );
-  const isMobileClient = environment === "unknown" ? null : environment === "mobile";
-
-  const manualMessages = useMemo(() => {
+function useManualMessages(isMobileClient: boolean | null) {
+  return useMemo(() => {
     if (isMobileClient === null) {
       return {
         full: "En Chrome, abre el menú (tres puntos) o usa el ícono de instalación de la barra.",
@@ -67,6 +52,25 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
       compact: "Chrome escritorio: usa el ícono de instalación de la barra.",
     };
   }, [isMobileClient]);
+}
+
+type AppInstallCardProps = {
+  compact?: boolean;
+};
+
+export function AppInstallCard({ compact = false }: AppInstallCardProps) {
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installState, setInstallState] = useState<InstallState>("loading");
+  const [installing, setInstalling] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const environment = useSyncExternalStore(
+    subscribeInstallEnvironment,
+    getInstallEnvironment,
+    getServerInstallEnvironment
+  );
+  const isMobileClient = environment === "unknown" ? null : environment === "mobile";
+
+  const manualMessages = useManualMessages(isMobileClient);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

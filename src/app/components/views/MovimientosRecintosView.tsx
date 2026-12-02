@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
+import { fetchJsonResource } from "@/lib/fetchJsonResource";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
@@ -39,6 +41,8 @@ function getRowActionClasses(variant: "neutral" | "primary" | "danger") {
   return `${base} border-stone-300 bg-white text-stone-800 hover:bg-stone-100`;
 }
 
+const requestRows = () => fetchJsonResource<MovimientosRecintosResponse>("/api/movimientos/recintos");
+
 export function MovimientosRecintosView({
   canWrite,
   canDelete,
@@ -46,50 +50,15 @@ export function MovimientosRecintosView({
   onDeleteRegistro,
   onRectifyRegistro,
 }: MovimientosRecintosViewProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
-  const [rows, setRows] = useState<MovimientoRecintoViewRow[]>([]);
+  const { data, loading, error, refresh: loadRows } = useRemoteResource(
+    requestRows,
+    "No se pudo cargar el listado."
+  );
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const generatedAt = data?.generatedAt ?? null;
   const [search, setSearch] = useState("");
   const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
-
-  const requestRows = useCallback(async (): Promise<MovimientosRecintosResponse> => {
-    const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
-      cache: "no-store",
-    });
-    const payload = (await response.json()) as MovimientosRecintosResponse | { error?: string };
-    if (!response.ok) {
-      throw new Error(
-        typeof payload === "object" && payload && "error" in payload
-          ? payload.error || "Error"
-          : "Error"
-      );
-    }
-
-    return payload as MovimientosRecintosResponse;
-  }, []);
-
-  const receiveResult = useCallback((data: MovimientosRecintosResponse) => {
-    setRows(data.rows);
-    setGeneratedAt(data.generatedAt);
-    setLoading(false);
-  }, []);
-
-  const receiveError = useCallback((reason: unknown) => {
-    setError(reason instanceof Error ? reason.message : "No se pudo cargar el listado.");
-    setLoading(false);
-  }, []);
-
-  const loadRows = async () => {
-    setLoading(true);
-    setError(null);
-    await requestRows().then(receiveResult, receiveError);
-  };
-
-  useEffect(() => {
-    void requestRows().then(receiveResult, receiveError);
-  }, [requestRows, receiveResult, receiveError]);
 
   const rowSearchIndex = useMemo(
     () =>

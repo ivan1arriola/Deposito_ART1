@@ -14,7 +14,7 @@ export function AppToaster() {
         classNames: {
           toast:
             "!w-[min(420px,calc(100vw-24px))] !rounded-2xl !border !border-stone-200 !bg-white !px-4 !py-3 !shadow-[0_18px_45px_rgba(15,23,42,0.18)]",
-          title: "!text-sm !font-semibold !leading-5",
+          title: "!text-sm !font-semibold !leading-5 !text-stone-900",
           description: "!mt-1 !text-xs !leading-5 !text-stone-600",
           actionButton: "!rounded-xl",
           cancelButton: "!rounded-xl",

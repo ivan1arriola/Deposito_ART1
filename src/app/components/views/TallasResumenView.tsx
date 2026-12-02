@@ -2,10 +2,10 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
+import { useTallasOpenSections } from "./tallas-resumen/useTallasOpenSections";
 import type {
   ResumenBateria,
   SectionId,
-  TallasResumenSubView,
   TallasResumenViewProps,
 } from "./tallas-resumen/types";
 import {
@@ -94,37 +94,13 @@ function AccordionCard({
   );
 }
 
-function buildOpenSectionsForSubView(subView: TallasResumenSubView): Record<SectionId, boolean> {
-  if (subView === "general") {
-    return {
-      subalternos_unidad: false,
-      subalternos_bateria: false,
-      oficiales_suboficiales: false,
-    };
-  }
-
-  return {
-    subalternos_unidad: subView === "subalternos_unidad",
-    subalternos_bateria: subView === "subalternos_bateria",
-    oficiales_suboficiales: subView === "oficiales_suboficiales",
-  };
-}
-
 export function TallasResumenView({
   personal,
   baterias,
   oficialesSuboficiales,
   subView = "general",
 }: TallasResumenViewProps) {
-  const [sectionState, setSectionState] = useState(() => ({
-    subView,
-    sections: buildOpenSectionsForSubView(subView),
-  }));
-  const openSections =
-    sectionState.subView === subView ? sectionState.sections : buildOpenSectionsForSubView(subView);
-  if (sectionState.subView !== subView) {
-    setSectionState({ subView, sections: openSections });
-  }
+  const { openSections, toggleSection } = useTallasOpenSections(subView);
   const [showMissingDataWarning, setShowMissingDataWarning] = useState(false);
 
   const resumenUnidad = useMemo<ResumenBateria>(() => {
@@ -139,13 +115,6 @@ export function TallasResumenView({
     () => buildResumenOficialesSuboficiales(oficialesSuboficiales),
     [oficialesSuboficiales]
   );
-
-  const toggleSection = (section: SectionId) => {
-    setSectionState((prev) => ({
-      ...prev,
-      sections: { ...prev.sections, [section]: !prev.sections[section] },
-    }));
-  };
 
   const shouldShowSection = (section: SectionId) => {
     return subView === "general" || subView === section;

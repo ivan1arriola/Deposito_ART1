@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, Fragment } from "react";
+import { useState, Fragment } from "react";
+import { useRemoteResource } from "@/app/hooks/useRemoteResource";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatUruguayanCi } from "@/lib/ci";
 
@@ -49,11 +50,19 @@ type BajasResponse = {
   historial?: HistoryRecord[];
 };
 
+async function requestBajas(): Promise<BajasResponse> {
+  const res = await fetch("/api/personal/bajas");
+  if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
+  return (await res.json()) as BajasResponse;
+}
+
 export function PersonalBajasView() {
-  const [pendientes, setPendientes] = useState<PendingBaja[]>([]);
-  const [historial, setHistorial] = useState<HistoryRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data, loading, error, setError, refresh: fetchBajasData } = useRemoteResource(
+    requestBajas,
+    "Error al conectar con el servidor."
+  );
+  const pendientes = data?.pendientes ?? [];
+  const historial = data?.historial ?? [];
   const [success, setSuccess] = useState<string | null>(null);
 
   // Filters
@@ -68,33 +77,6 @@ export function PersonalBajasView() {
   const [confirmingAction, setConfirmingAction] = useState(false);
   const [reactivateCi, setReactivateCi] = useState<string | null>(null);
   const [reactivatingAction, setReactivatingAction] = useState(false);
-
-  const requestBajas = useCallback(async (): Promise<BajasResponse> => {
-    const res = await fetch("/api/personal/bajas");
-    if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
-    return (await res.json()) as BajasResponse;
-  }, []);
-
-  const receiveResult = useCallback((data: BajasResponse) => {
-    setPendientes(data.pendientes || []);
-    setHistorial(data.historial || []);
-    setLoading(false);
-  }, []);
-
-  const receiveError = useCallback((reason: unknown) => {
-    setError(reason instanceof Error ? reason.message : "Error al conectar con el servidor.");
-    setLoading(false);
-  }, []);
-
-  const fetchBajasData = async () => {
-    setLoading(true);
-    setError(null);
-    await requestBajas().then(receiveResult, receiveError);
-  };
-
-  useEffect(() => {
-    void requestBajas().then(receiveResult, receiveError);
-  }, [requestBajas, receiveResult, receiveError]);
 
   const handleConfirmDevolucion = async (ci: string) => {
     try {
