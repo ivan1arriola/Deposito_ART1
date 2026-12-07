@@ -1,6 +1,6 @@
-import webpush from "web-push";
+import { generateVAPIDKeys } from "web-push";
 
-const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+const { publicKey, privateKey } = generateVAPIDKeys();
 
 process.stdout.write("Claves VAPID generadas.\n\n");
 process.stdout.write("Agrega estas lineas a tu .env y reinicia la app:\n\n");

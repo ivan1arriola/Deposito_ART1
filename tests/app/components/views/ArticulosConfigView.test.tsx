@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ArticulosConfigView } from "@/app/components/views/config/ArticulosConfigView";
 import { buildArticulosCatalogHtml } from "@/app/components/views/config/articulosCatalogHtml";
@@ -36,7 +36,10 @@ function buildProps() {
   };
 }
 
-const clickFirst = (name: string) => fireEvent.click(screen.getAllByRole("button", { name })[0]!);
+const clickFirst = (name: string | RegExp) =>
+  fireEvent.click(screen.getAllByRole("button", { name })[0]!);
+const openMenu = (nombre: string) =>
+  fireEvent.click(screen.getAllByRole("button", { name: `Más acciones para ${nombre}` })[0]!);
 
 describe("Catálogo de artículos", () => {
   it("agrupa por tipo, ordena por nombre y muestra el estado vacío", () => {
@@ -46,12 +49,58 @@ describe("Catálogo de artículos", () => {
     const text = document.body.textContent ?? "";
     expect(text.indexOf("Árbol de notas")).toBeLessThan(text.indexOf("Resma"));
     expect(text.indexOf("Resma")).toBeLessThan(text.indexOf("Lavandina"));
-    expect(screen.getByText("Stock: 0")).toBeTruthy();
+    expect(screen.getAllByText("Sin stock")).toHaveLength(2);
+    expect(screen.getAllByText("Stock disponible")).toHaveLength(3);
+    expect(screen.getByText("3 de 3 artículos")).toBeTruthy();
     expect(articulos[0]!.nombre).toBe("Lavandina");
 
     rerender(<ArticulosConfigView {...buildProps()} articulos={[]} />);
     expect(screen.getByText("Todavía no hay artículos registrados en el sistema.")).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("renderiza tarjetas móviles y tabla de escritorio con la misma fuente", () => {
+    render(<ArticulosConfigView {...buildProps()} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    const table = screen.getByRole("table", { name: "Artículos de Oficina" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent)
+    ).toEqual(["Artículo", "Stock", "Operaciones"]);
+    expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((h) => h.textContent)
+    ).toEqual(["Árbol de notas", "Resma"]);
+  });
+
+  it("busca sin distinguir tildes ni mayúsculas, filtra por tipo y limpia", () => {
+    render(<ArticulosConfigView {...buildProps()} />);
+    const search = screen.getByRole("searchbox", { name: "Buscar artículo" });
+    fireEvent.change(search, { target: { value: "ARBOL" } });
+    expect(screen.getByText("1 de 3 artículos")).toBeTruthy();
+    expect(screen.getAllByText("Árbol de notas").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Resma")).toBeNull();
+    fireEvent.change(search, { target: { value: "árbol" } });
+    expect(screen.getByText("1 de 3 artículos")).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Limpieza" }));
+    expect(screen.getByRole("button", { name: "Limpieza" }).getAttribute("aria-pressed")).toBe(
+      "true"
+    );
+    expect(screen.getByText("1 de 3 artículos")).toBeTruthy();
+    expect(screen.queryByText("Resma")).toBeNull();
+
+    fireEvent.change(search, { target: { value: "zzz" } });
+    expect(screen.getByText("0 de 3 artículos")).toBeTruthy();
+    expect(screen.getByText(/No hay artículos que coincidan/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    expect(screen.getByText("3 de 3 artículos")).toBeTruthy();
+    expect((search as HTMLInputElement).value).toBe("");
+    expect(screen.getByRole("button", { name: "Todos" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("ejecuta las acciones y recurre a la navegación si no hay callback", () => {
@@ -61,38 +110,43 @@ describe("Catálogo de artículos", () => {
     expect(props.onNavigateView).toHaveBeenLastCalledWith("articulo_stock_ingreso");
     clickFirst("Nuevo artículo");
     expect(props.onNavigateView).toHaveBeenLastCalledWith("articulo_nuevo");
-    clickFirst("Sumar");
+    clickFirst(/^Sumar stock a/);
     expect(props.onSumarStock).toHaveBeenCalledWith(3);
-    clickFirst("Entregar");
+    clickFirst(/^Entregar/);
     expect(props.onEntregarArticulo).toHaveBeenCalledWith(3);
-    clickFirst("Editar");
+
+    openMenu("Árbol de notas");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Editar" }));
     expect(props.onEditArticuloIdChange).toHaveBeenCalledWith(3);
     expect(props.onEditArticuloNombreChange).toHaveBeenCalledWith("Árbol de notas");
     expect(props.onEditArticuloTipoChange).toHaveBeenCalledWith("OFICINA");
-    clickFirst("Borrar");
+    openMenu("Árbol de notas");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
     expect(props.onDeleteArticulo).toHaveBeenCalledWith(3);
 
     rerender(
       <ArticulosConfigView {...props} onSumarStock={undefined} onEntregarArticulo={undefined} />
     );
-    clickFirst("Sumar");
+    clickFirst(/^Sumar stock a/);
     expect(props.onNavigateView).toHaveBeenLastCalledWith("articulo_stock_ingreso");
-    clickFirst("Entregar");
+    clickFirst(/^Entregar/);
     expect(props.onNavigateView).toHaveBeenLastCalledWith("articulo_entrega_personal");
   });
 
   it("edita, confirma y cancela", () => {
     const props = buildProps();
     render(<ArticulosConfigView {...props} editArticuloId={2} />);
-    fireEvent.change(screen.getByRole("textbox", { name: "Nombre del artículo" }), {
+    fireEvent.change(screen.getAllByRole("textbox", { name: "Nombre del artículo" })[0]!, {
       target: { value: "Papel" },
     });
     expect(props.onEditArticuloNombreChange).toHaveBeenCalledWith("Papel");
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "Oficina",
       "Limpieza",
+      "Oficina",
+      "Limpieza",
     ]);
-    fireEvent.change(screen.getByRole("combobox", { name: "Tipo de artículo" }), {
+    fireEvent.change(screen.getAllByRole("combobox", { name: "Tipo de artículo" })[0]!, {
       target: { value: "LIMPIEZA" },
     });
     expect(props.onEditArticuloTipoChange).toHaveBeenCalledWith("LIMPIEZA");
@@ -106,23 +160,27 @@ describe("Catálogo de artículos", () => {
 
   it("respeta canWrite e isAdmin por separado", () => {
     const props = buildProps();
+    const menus = () => screen.queryAllByRole("button", { name: /^Más acciones para/ });
     const { rerender } = render(
       <ArticulosConfigView {...props} isAdmin={false} canWrite={false} editArticuloId={2} />
     );
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Imprimir catálogo"]);
-    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Nombre del artículo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(Entregar|Sumar)/ })).toBeNull();
+    expect(menus()).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Imprimir catálogo" })).toBeTruthy();
     expect(screen.getByText(/Modo solo lectura/)).toBeTruthy();
 
     rerender(<ArticulosConfigView {...props} isAdmin={false} />);
     expect(screen.getByRole("button", { name: "Ingreso de stock" })).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Sumar" })).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Sumar stock a/ })).toHaveLength(6);
+    expect(menus()).toHaveLength(0);
     expect(screen.queryByRole("button", { name: "Nuevo artículo" })).toBeNull();
 
     rerender(<ArticulosConfigView {...props} canWrite={false} />);
-    expect(screen.queryByRole("button", { name: "Sumar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Sumar stock a/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ingreso de stock" })).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Editar" })).toHaveLength(3);
+    expect(menus()).toHaveLength(6);
+    expect(screen.getByRole("button", { name: "Nuevo artículo" })).toBeTruthy();
     expect(screen.queryByText(/Modo solo lectura/)).toBeNull();
   });
 });

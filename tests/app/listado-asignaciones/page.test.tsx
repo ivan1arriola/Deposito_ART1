@@ -76,6 +76,14 @@ describe("Listado imprimible de asignaciones: clasificación del destino", () =>
 });
 
 describe("Modalidades de impresión", () => {
+  it("muestra el estado vacío cuando no hay asignaciones", async () => {
+    findMany.mockResolvedValue([]);
+    render(await ListadoAsignacionesPage({}));
+    expect(screen.getByText("No hay asignaciones registradas para imprimir.")).toBeTruthy();
+    expect(screen.getByText(/Movimientos listados: 0/)).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
   it("incluye equipos y artículos en el listado completo", async () => {
     findMany.mockResolvedValue([
       {

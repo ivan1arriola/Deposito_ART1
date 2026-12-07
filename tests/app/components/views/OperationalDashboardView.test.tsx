@@ -194,13 +194,58 @@ describe("OperationalDashboardView (#31)", () => {
     expect(screen.getByText("Préstamos pendientes")).toBeTruthy();
     expect(screen.getByText("Diferencias SIE")).toBeTruthy();
     expect(screen.getByText("Stock negativo en depósito")).toBeTruthy();
-    expect(screen.getByText("ENTREGA · Sdo. López")).toBeTruthy();
+    expect(screen.getByText("Entrega")).toBeTruthy();
+    expect(screen.getByText("Sdo. López")).toBeTruthy();
+    expect(screen.getByText("2 u.").className).toContain("whitespace-nowrap");
+    expect(screen.getByText("2 u.").className).toContain("tabular-nums");
+
+    // Orden por severidad y navegación de filas.
+    const rowLabels = screen
+      .getAllByRole("button")
+      .map((b) => b.textContent ?? "")
+      .filter((t) =>
+        /Stock negativo|Préstamos pendientes|Diferencias SIE|Asignaciones vigentes/.test(t)
+      );
+    expect(rowLabels.map((t) => t.replace(/^\d+/, "").slice(0, 12))).toEqual([
+      "Stock negati",
+      "Préstamos pe",
+      "Diferencias ",
+      "Asignaciones",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: /Préstamos pendientes/ }));
+    expect(onNavigateView).toHaveBeenCalledWith("prestamos_vigentes");
+    expect(screen.getByText("Interno")).toBeTruthy();
+    expect(screen.getByText("Externo")).toBeTruthy();
+    expect(screen.getAllByText("1 equipo").length).toBe(2);
+    expect(screen.queryByText(/0 artículos/)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Nueva entrega" }));
     expect(onOpenEntrega).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Auditoría detallada" }));
     expect(onNavigateView).toHaveBeenCalledWith("auditoria");
+
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir stock unidad" }));
+    expect(open).toHaveBeenCalledWith(
+      "/listado-equipos-unidad?autoprint=1",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    for (const [name, view] of [
+      ["Stock de equipos", "stock_total"],
+      ["Asignaciones a recintos", "movimientos_recintos"],
+      ["Ver historial", "stock_historial"],
+      ["Ver todas", "movimientos_recintos"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(onNavigateView).toHaveBeenLastCalledWith(view);
+    }
+    const fetchCalls = vi.mocked(globalThis.fetch).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar resumen" }));
+    await waitFor(() =>
+      expect(vi.mocked(globalThis.fetch).mock.calls.length).toBeGreaterThan(fetchCalls)
+    );
   });
 
   it("maneja estado vacío y error con botón Reintentar y oculta escritura sin permisos", async () => {

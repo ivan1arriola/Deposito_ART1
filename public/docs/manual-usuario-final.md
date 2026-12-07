@@ -2,9 +2,9 @@
 
 **Sistema:** Sistema de gestión del Depósito General del Grupo de Artillería 105 mm N.º 1
 
-**Versión de referencia:** 6.10.7
+**Versión de referencia:** 7.2.8
 
-**Fecha de actualización:** 30/11/2026
+**Fecha de actualización:** 01/12/2026
 
 **Dirigido a:** personal operativo, administrativo y usuarios de consulta.
 
@@ -30,6 +30,8 @@
 Depósito ART1 organiza información de personal, equipos, existencias, movimientos, préstamos, artículos de consumo, etiquetas, tallas y documentos del Depósito General.
 
 Este manual describe el uso habitual de la aplicación. Las opciones disponibles dependen del tipo de cuenta y de los permisos asignados. Si una opción no aparece o una acción está deshabilitada, consulta al administrador del sistema en lugar de intentar eludir la restricción.
+
+El manual ya no figura en el menú principal. Para abrir su PDF, inicia sesión y visita la ruta `/docs/manual-usuario-final.pdf` a continuación de la dirección de Depósito ART1.
 
 ## 2. Tipos de acceso y permisos
 
@@ -79,6 +81,7 @@ Abre **CATÁLOGO DEL SIE**, inmediatamente encima de **Personal**, tanto en el m
 
 - **PDF:** usa los controles del visor para recorrer las páginas y ajustar el zoom. Imprime el documento completo en su formato original.
 - **Excel (.xls o .xlsx):** selecciona una hoja visible y recorre la tabla paginada. **Imprimir catálogo** prepara todas las hojas visibles y sus filas en A4 horizontal, no solo la página que estás consultando.
+- **Excel "Inventario Físico":** si el archivo es ese reporte del SIE, se muestra en la vista **Existencias del Servicio de Intendencia del Ejército (SIE) — referencia**, por secciones con su subtotal y el total general. Busca por código o detalle, filtra por sección y expande o pliega cada sección. Las cantidades son existencias de referencia del Servicio de Intendencia del Ejército (SIE), no mínimos; las negativas se marcan como **Negativo en SIE**. La impresión sale en A4 horizontal con las secciones expandidas.
 - **Word (.docx):** consulta títulos, párrafos, listas y tablas. La impresión se prepara en A4 vertical y puede diferir del diseño original de Word.
 - **Descargar original:** conserva el archivo tal como se publicó. Si el visor limita la impresión o no puede cargar la vista previa, descarga el original y ábrelo con la aplicación correspondiente.
 
@@ -127,7 +130,7 @@ Las observaciones, cambios de situación y acciones de devolución o baja pueden
 
 En **Stock**, usa las secciones disponibles para comparar:
 
-- **Stock total:** resumen de equipos de la unidad.
+- **Stock de Equipos:** resumen de equipos de la unidad.
 - **Stock de Equipos en Depósito:** existencia atribuida al depósito.
 - **Historial de Stock:** operaciones registradas.
 - **Movimientos por equipo:** entregas, devoluciones y préstamos relacionados con un equipo.
@@ -201,7 +204,7 @@ Las opciones de etiquetado representan la ubicación y clasificación física. N
 Los informes se encuentran en los módulos relacionados:
 
 - **Resumen de tallas:** panel general, subalternos por unidad o batería, y oficiales/suboficiales.
-- **Hoja matriz:** consulta la unidad completa o una batería; revisa la vista previa antes de generar la planilla o el PDF.
+- **Hoja matriz:** consulta la unidad completa o una batería, con la columna **Apellido y nombre**; revisa la vista previa antes de generar la planilla o el PDF.
 - **Resumen de equipo en baterías:** compara cantidades por batería y total.
 - **Movimientos fuera de hoja:** consulta movimientos que no forman parte de una hoja de entrega.
 - **Movimientos por equipo:** revisa la trazabilidad por equipo y genera el PDF disponible.
@@ -216,7 +219,7 @@ El panel **Recordatorios** permite consultar tareas y fechas. Revisa prioridad, 
 
 ## 12. Configuración y control administrativo
 
-Estas opciones se muestran a los roles con permiso administrativo:
+**Grados registrados** y **Baterías registradas** se pueden consultar sin permiso administrativo. Las firmas, los usuarios, la auditoría y la papelera se muestran solo a los roles **ADMIN** y **DESARROLLADOR**, los únicos que además pueden editar o borrar baterías.
 
 - **Grados registrados** y **Baterías registradas:** mantienen catálogos usados por las fichas y los informes.
 - **Firmas institucionales:** actualiza los datos usados en documentos.
