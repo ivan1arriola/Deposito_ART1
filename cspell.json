@@ -1,0 +1,32 @@
+{
+  "version": "0.2",
+  "language": "es,en",
+  "import": [
+    "@cspell/dict-es-es/cspell-ext.json"
+  ],
+  "useGitignore": true,
+  "words": [
+    "FLACSO",
+    "ART1",
+    "Uruguay",
+    "Oribe",
+    "CIUY",
+    "SIE",
+    "Radix",
+    "Prisma",
+    "Vitest",
+    "Playwright",
+    "Tailwind",
+    "NextJS",
+    "CSpell",
+    "subalternos",
+    "intendencia"
+  ],
+  "ignorePaths": [
+    "node_modules/**",
+    "src/generated/**",
+    ".next/**",
+    "reports/**",
+    "package-lock.json"
+  ]
+}

@@ -8,6 +8,13 @@ describe("spanish-text", () => {
     );
   });
 
+  it("compone caracteres y conserva nombres y signos en la salida", () => {
+    const decomposed = "Pen" + String.fromCodePoint(0x303) + "a, ¿sí? ¡Ñandú!";
+    expect(normalizeOutputText(decomposed)).toBe("Peña, ¿sí? ¡Ñandú!");
+    expect(normalizeOutputText(null)).toBe("");
+    expect(normalizeOutputText(undefined)).toBe("");
+  });
+
   it("normaliza NBSP en texto de salida", () => {
     expect(normalizeOutputText("Hola\u00a0mundo")).toBe("Hola mundo");
   });

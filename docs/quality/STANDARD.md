@@ -6,6 +6,10 @@ TypeScript estricto, ESLint sin advertencias, Prettier, Dependency Cruiser, Knip
 
 La cobertura del 90 % vigente aplica a src/lib/*.ts con exclusiones, no a toda la aplicación. No reducir ese umbral. Ampliar por capas con mediciones y ratchet, sin confundir porcentaje con eficacia.
 
+## Calidad lingüística
+
+La integridad UTF-8 y el control heredado de español siguen siendo bloqueantes mientras se valida el piloto AST. Se retira la corrección automática por riesgo de modificar contratos técnicos. El inventario de texto visible, integridad y terminología es diagnóstico; consultar [la política lingüística](TEXT-QUALITY.md) para alcance, pruebas y transición. CSpell requiere una instalación reproducible antes de activarse en CI.
+
 ## Pirámide
 
 Dominio: pruebas puras de reglas e invariantes. Aplicación: casos de uso, fallos y contratos de puertos. API: validación, permisos, errores y DTO. Persistencia: PostgreSQL desechable, constraints, transacciones, rollback y concurrencia. UI: comportamiento accesible y estados. E2E: flujos críticos, navegación, impresión y regresiones. Los mocks no acreditan integridad de una base real.

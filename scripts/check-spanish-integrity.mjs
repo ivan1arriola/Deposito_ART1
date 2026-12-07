@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -161,20 +161,12 @@ function buildSpellingSegments(filePath, text) {
   return segments;
 }
 
-function matchCasing(original, replacement) {
-  if (original.toUpperCase() === original) return replacement.toUpperCase();
-  if (
-    original[0].toUpperCase() === original[0] &&
-    original.slice(1).toLowerCase() === original.slice(1)
-  )
-    return replacement[0].toUpperCase() + replacement.slice(1);
-  return replacement;
+if (process.argv.includes("--fix")) {
+  console.error("Corrección automática retirada; revisar los hallazgos manualmente.");
+  process.exit(2);
 }
 
-const args = process.argv.slice(2);
-const DO_FIX = args.includes("--fix");
-
-function collectCommonSpanishTypos(filePath, text, findings, fixEdits) {
+function collectCommonSpanishTypos(filePath, text, findings) {
   if (TYPO_SCAN_SKIP_DIRECTORIES.some((prefix) => filePath.startsWith(prefix))) {
     return;
   }
@@ -199,13 +191,6 @@ function collectCommonSpanishTypos(filePath, text, findings, fixEdits) {
         findings.push(
           `[SPANISH] ${filePath}:${lineNumberAt(text, typoIndex)} posible typo habitual "${found}"; sugerido: "${typo.correct}"`
         );
-        if (DO_FIX) {
-          fixEdits.push({
-            start: typoIndex,
-            end: typoIndex + found.length,
-            replacement: matchCasing(found, typo.correct),
-          });
-        }
       }
     }
   }
@@ -231,8 +216,6 @@ for (const filePath of listTrackedFiles()) {
     continue;
   }
 
-  const fixEdits = [];
-
   if (!ALLOWED_DIACRITIC_STRIP_FILES.has(filePath)) {
     const nfdMatch = text.match(NFD_NORMALIZE_RE);
     if (nfdMatch && nfdMatch.index !== undefined) {
@@ -256,18 +239,7 @@ for (const filePath of listTrackedFiles()) {
     );
   }
 
-  collectCommonSpanishTypos(filePath, text, findings, fixEdits);
-
-  if (DO_FIX && fixEdits.length > 0) {
-    // Aplicar los reemplazos de atrás hacia adelante para no desplazar índices
-    fixEdits.sort((a, b) => b.start - a.start);
-    let fixed = text;
-    for (const edit of fixEdits) {
-      fixed = fixed.slice(0, edit.start) + edit.replacement + fixed.slice(edit.end);
-    }
-    writeFileSync(filePath, fixed);
-    console.log(`[FIXED] ${filePath}: ${fixEdits.length} correcciones aplicadas.`);
-  }
+  collectCommonSpanishTypos(filePath, text, findings);
 }
 
 if (findings.length > 0) {
@@ -276,7 +248,7 @@ if (findings.length > 0) {
     console.log(`- ${finding}`);
   }
   console.log(`Resumen: ${findings.length} problema(s) detectado(s).`);
-  if (!DO_FIX) process.exit(1);
+  process.exit(1);
 }
 
 if (!findings.length) {
