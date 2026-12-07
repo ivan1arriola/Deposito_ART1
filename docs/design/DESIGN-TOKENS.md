@@ -2,7 +2,7 @@
 
 ## Migración controlada
 
-Se mantiene la identidad aprobada en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). La escala tipográfica legada de Tailwind no coincide con la escala institucional: modificarla globalmente afectaría pantallas y documentos todavía no auditados. Por ello se introducen utilidades semánticas opt-in para los componentes migrados, definidas en globals.css.
+Se adopta la identidad visual v1.3.0 aprobada en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). La escala tipográfica legada de Tailwind no coincide con la escala institucional: modificarla globalmente afectaría pantallas y documentos todavía no auditados. Por ello se introducen utilidades semánticas opt-in para los componentes migrados, definidas en globals.css.
 
 | Utilidad     | Tamaño         | Interlineado |
 | ------------ | -------------- | ------------ |
@@ -15,7 +15,7 @@ Se mantiene la identidad aprobada en [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). La es
 
 Los tokens military-control-border, military-focus y military-on-action representan respectivamente borde interactivo, foco sobre fondo claro y texto blanco sobre acción. No usar el borde decorativo como límite único de un campo. Los componentes Button, Input, Select, FormField y CatalogCreateLayout adoptan estas utilidades. Button conserva sus variantes y semántica nativa.
 
-El foco sobre superficies oscuras conserva el dorado en navegación. No se cambia el CSS base de controles legados, la paleta del escudo, los formatos imprimibles ni la navegación. Los alias heredados se migrarán por consumidor y solo se retirarán después de verificar sus referencias, contraste y comportamiento.
+El foco sobre superficies oscuras conserva el dorado en navegación. Se neutralizan los fondos y bordes base de controles legados; se preservan la paleta del escudo, los formatos imprimibles y la navegación. Los alias heredados se migrarán por consumidor y solo se retirarán después de verificar sus referencias, contraste y comportamiento.
 
 ## Estado de carga de Button
 

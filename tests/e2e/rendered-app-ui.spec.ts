@@ -472,7 +472,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     expect(popoverBox).not.toBeNull();
     expect(popoverBox!.width).toBeGreaterThan(150);
     const popoverPanel = page.getByRole("dialog").filter({ has: popoverRegion });
-    await expect(popoverPanel).toHaveCSS("background-color", "rgb(52, 67, 44)");
+    await expect(popoverPanel).toHaveCSS("background-color", "rgb(52, 67, 58)");
     await expect(popoverPanel).toHaveCSS("font-size", "16px");
     await expect(popoverPanel).toHaveCSS("overflow-y", "auto");
     const panelBox = await popoverPanel.boundingBox();

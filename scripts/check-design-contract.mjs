@@ -2,26 +2,40 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const palette = {
-  "--military-50": "#f4f5f1",
-  "--military-100": "#e8ece2",
-  "--military-200": "#d7ddcc",
-  "--military-300": "#b7c2ac",
-  "--military-400": "#99a488",
-  "--military-500": "#6f7a55",
-  "--military-600": "#5c6b49",
-  "--military-700": "#4b5d3a",
-  "--military-800": "#34432c",
-  "--military-900": "#252c21",
+  "--military-50": "#ffffff",
+  "--military-100": "#f3f4f2",
+  "--military-200": "#edf0ec",
+  "--military-300": "#dfe3de",
+  "--military-400": "#a6af9f",
+  "--military-500": "#788475",
+  "--military-600": "#57615b",
+  "--military-700": "#52634b",
+  "--military-800": "#34433a",
+  "--military-900": "#28332c",
   "--military-950": "#161d13",
   "--military-accent": "#ffcc00",
 };
+const semanticColors = {
+  "--status-success-strong": "#38634b",
+  "--status-success-soft": "#eaf3ec",
+  "--status-warning-strong": "#805600",
+  "--status-warning-soft": "#fff4df",
+  "--status-error-strong": "#a32626",
+  "--status-error-soft": "#fceeee",
+  "--status-info-strong": "#245a83",
+  "--status-info-soft": "#eaf2f8",
+  "--color-text-primary": "#202723",
+  "--color-surface-canvas": "var(--military-100)",
+  "--color-surface-base": "var(--military-50)",
+  "--color-border-strong": "var(--military-600)",
+};
 const aliases = {
-  "--color-military-canvas": "var(--military-200)",
+  "--color-military-canvas": "var(--military-100)",
   "--color-military-surface": "var(--military-50)",
-  "--color-military-subtle": "var(--military-100)",
+  "--color-military-subtle": "var(--military-200)",
   "--color-military-border": "var(--military-300)",
   "--color-military-control-border": "var(--military-600)",
-  "--color-military-muted": "var(--military-700)",
+  "--color-military-muted": "var(--military-600)",
   "--color-military-action": "var(--military-700)",
   "--color-military-nav": "var(--military-800)",
   "--color-military-deep": "var(--military-900)",
@@ -70,6 +84,7 @@ function contrast(a, b) {
 function check(css) {
   const expected = {
     ...palette,
+    ...semanticColors,
     ...aliases,
     "--radius-sm": "6px",
     "--radius-md": "8px",
@@ -84,6 +99,8 @@ function check(css) {
   }
 
   const pairs = [
+    ["text-primary", "military-canvas", 4.5],
+    ["text-primary", "military-surface", 4.5],
     ["military-deep", "military-canvas", 4.5],
     ["military-deep", "military-surface", 4.5],
     ["military-muted", "military-canvas", 4.5],
@@ -116,6 +133,6 @@ assert.equal(contrast("#000000", "#ffffff"), 21);
 assert.equal(contrast("#ffffff", "#ffffff"), 1);
 assert.throws(() => resolve("  --a: var(--a);", "--a"));
 assert.throws(() => declaration("  --a: #ffffff;\n  --a: #000000;", "--a"));
-assert.throws(() => check(css.replace("--military-200: #d7ddcc;", "--military-200: #ffffff;")));
+assert.throws(() => check(css.replace("--military-100: #f3f4f2;", "--military-100: #ffffff;")));
 check(css);
 console.log("Contrato de diseño y contraste: OK.");

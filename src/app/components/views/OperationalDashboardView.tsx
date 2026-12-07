@@ -73,11 +73,11 @@ export function OperationalDashboardView({
 
   return (
     <section aria-label="Resumen operativo" className="pb-28 lg:pb-24">
-      {/* Banda oscura compacta; el filete dorado es el único acento. Sin camuflaje detrás del texto. */}
-      <header className="flex items-center justify-between gap-3 border-l-4 border-military-accent bg-military-deep px-4 py-3 text-white sm:px-6 lg:px-8">
+      {/* Encabezado operativo neutro; la identidad oscura queda en la navegación. */}
+      <header className="flex items-center justify-between gap-3 border-b border-military-border bg-military-surface px-4 py-3 text-foreground sm:px-6 lg:px-8">
         <div className="min-w-0">
           <h1 className="text-ui-h3 font-semibold md:text-ui-h2 lg:text-ui-h1">Panel operativo</h1>
-          <p className="text-ui-aux text-military-border">
+          <p className="text-ui-aux text-military-muted">
             <span className="first-letter:uppercase">{dateFormat.format(new Date())}</span>
             {updatedLabel ? <span className="block">Actualizado {updatedLabel}</span> : null}
           </p>
@@ -87,7 +87,7 @@ export function OperationalDashboardView({
           onClick={() => void reloadSummary()}
           disabled={loading}
           aria-label="Actualizar resumen"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-military-border px-3 text-ui-base font-semibold text-white transition-colors hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-military-accent disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-military-control-border px-3 text-ui-base font-semibold text-military-deep transition-colors hover:bg-military-subtle focus-visible:outline-2 focus-visible:outline-military-focus disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
         >
           <RefreshCw aria-hidden="true" size={18} className={loading ? "animate-spin" : ""} />
           <span className="hidden md:inline">Actualizar</span>

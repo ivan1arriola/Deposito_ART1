@@ -23,12 +23,10 @@ Destinos de las filas: stock negativo y diferencias SIE a `stock_total`; présta
 
 ## Identidad visual aplicada
 
-- Fondo: canvas `#D7DDCC` (`bg-military-canvas`) en `<main>`. Se eliminó la foto/gradiente que solo aplicaba al dashboard; el camuflaje no va detrás de contenido operativo.
-- Estructura oscura: banda de encabezado en `military-deep` (#252C21), compacta, sin camuflaje; el panel de acciones va sobre superficie, no sobre oscuro.
-- Superficies de trabajo: `military-surface` (#F4F5F1) opacas para regla de estado, actividad y asignaciones; texto #252C21 (13,13:1) y secundario #4B5D3A (6,55:1).
-- Dorado #FFCC00: filete lateral del encabezado, y foco sobre la banda oscura (9,51:1). Nunca relleno ni texto dorado.
-- Botones: componente `Button` estándar. "Nueva entrega" es el primario oliva #4B5D3A con texto blanco (7,18:1; hover #34432C, activo #252C21); el resto son secundarios (borde #5C6B49, texto #252C21). Foco #252C21 sobre superficie.
-- Azul: solo la fila informativa "Diferencias SIE" (#003885, 9,01:1 sobre soft). Los enlaces "Ver historial/Ver todas" usan el oliva de acción.
-- Estados: pares texto/fondo de la norma (error 6,56:1, advertencia 6,10:1, información 9,01:1).
+- Fondo: canvas #F3F4F2, superficies blancas #FFFFFF y bordes decorativos #DFE3DE.
+- Encabezado del panel: superficie blanca, texto oscuro y borde inferior neutro. La identidad oscura se concentra en la navegación.
+- Dorado #FFCC00: foco sobre superficies oscuras y distintivos institucionales, no filete decorativo.
+- Botones: componente `Button` estándar; acción primaria oliva #52634B con texto blanco y secundarios con borde neutro de contraste suficiente.
+- Estados: colores independientes del verde institucional, con iconos y texto. Los pares de contraste figuran en el sistema de diseño v1.3.0.
 - Tipografía Helvetica, pesos 400/600, escala 1,25; cifras con `tabular-nums`. Sin gradientes, vidrio ni sombras. Escudo y nombre permanecen en navegación.
 - Foco visible en todos los controles; objetivos de 44 px o más.
