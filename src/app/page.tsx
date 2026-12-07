@@ -29,7 +29,7 @@ import { OperationalDashboardView } from "./components/views/OperationalDashboar
 import { ActionMenu, toast } from "./components/shared";
 import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
-import { useBateriaActions } from "./hooks/useBateriaActions";
+import { useReferenceCatalogs } from "./hooks/home/useReferenceCatalogs";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
 import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
@@ -137,10 +137,6 @@ import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
 
 // Importar handlers de operaciones
 import {
-  createRangoHandler,
-  updateRangoHandler,
-  deleteRangoHandler,
-  createBateriaHandler,
   createArticuloHandler,
   updateArticuloHandler,
   deleteArticuloHandler,
@@ -183,7 +179,13 @@ import {
 } from "@/lib/handlers-auth";
 
 // Importar utilidades de helpers
-import { auditActionLabel, auditEntityLabel, renderAuditDetalle } from "@/lib/audit-helpers";
+import {
+  AUDIT_USER_FILTER_ALL,
+  auditActionLabel,
+  auditEntityLabel,
+  renderAuditDetalle,
+  useAuditProjection,
+} from "./hooks/home/auditProjection";
 
 type DeleteTipoEquipoResult = {
   equiposReasignadosAGeneral?: number;
@@ -207,8 +209,6 @@ const IGNORED_HOME_STATUS_TOASTS = [
   STATUS_ENTER_CREDENTIALS,
   STATUS_SESSION_CLOSED,
 ] as const;
-const AUDIT_USER_FILTER_ALL = "__ALL__";
-const AUDIT_USER_FILTER_SYSTEM = "__SYSTEM__";
 function rangoLooksLikeSargento(
   rango: { abreviacion: string; nombreCompleto: string } | null | undefined
 ) {
@@ -353,20 +353,6 @@ export default function Home() {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
   const [newMailReferencia, setNewMailReferencia] = useState("");
   const [newRole, setNewRole] = useState<Role>("EDITOR");
-
-  const [newRangoAbreviacion, setNewRangoAbreviacion] = useState("");
-  const [newRangoNombreCompleto, setNewRangoNombreCompleto] = useState("");
-  const [newRangoOrden, setNewRangoOrden] = useState("");
-  const [editRangoId, setEditRangoId] = useState<number | null>(null);
-  const [editRangoAbreviacion, setEditRangoAbreviacion] = useState("");
-  const [editRangoNombreCompleto, setEditRangoNombreCompleto] = useState("");
-  const [editRangoOrden, setEditRangoOrden] = useState("");
-
-  const [newBateria, setNewBateria] = useState("");
-  const [newBateriaOrden, setNewBateriaOrden] = useState("");
-  const [editBateriaId, setEditBateriaId] = useState<number | null>(null);
-  const [editBateriaNombre, setEditBateriaNombre] = useState("");
-  const [editBateriaOrden, setEditBateriaOrden] = useState("");
 
   const [newArticuloNombre, setNewArticuloNombre] = useState("");
   const [newArticuloTipo, setNewArticuloTipo] = useState<TipoArticulo>("OFICINA");
@@ -680,20 +666,48 @@ export default function Home() {
     newOficialSuboficialPhoneLooksValid &&
     !creatingOficialSuboficial;
 
-  const rangosConfigView = useMemo(
-    () =>
-      [
-        ...rangosOficiales.map((rango) => ({ ...rango, tipo: "OFICIAL" as const })),
-        ...rangosSuboficiales.map((rango) => ({ ...rango, tipo: "SUBOFICIAL" as const })),
-        ...rangos.map((rango) => ({ ...rango, tipo: "SUBALTERNO" as const })),
-      ].sort((a, b) => {
-        const tipoOrder = { OFICIAL: 0, SUBOFICIAL: 1, SUBALTERNO: 2 } as const;
-        if (tipoOrder[a.tipo] !== tipoOrder[b.tipo]) return tipoOrder[a.tipo] - tipoOrder[b.tipo];
-        if (a.orden !== b.orden) return a.orden - b.orden;
-        return a.rangoId - b.rangoId;
-      }),
-    [rangos, rangosOficiales, rangosSuboficiales]
-  );
+  const {
+    rangosConfigView,
+    newRangoAbreviacion,
+    setNewRangoAbreviacion,
+    newRangoNombreCompleto,
+    setNewRangoNombreCompleto,
+    newRangoOrden,
+    setNewRangoOrden,
+    editRangoId,
+    setEditRangoId,
+    editRangoAbreviacion,
+    setEditRangoAbreviacion,
+    editRangoNombreCompleto,
+    setEditRangoNombreCompleto,
+    editRangoOrden,
+    setEditRangoOrden,
+    newBateria,
+    setNewBateria,
+    newBateriaOrden,
+    setNewBateriaOrden,
+    editBateriaId,
+    setEditBateriaId,
+    editBateriaNombre,
+    setEditBateriaNombre,
+    editBateriaOrden,
+    setEditBateriaOrden,
+    createRango,
+    updateRango,
+    deleteRango,
+    createBateria,
+    updateBateria,
+    deleteBateria,
+  } = useReferenceCatalogs({
+    isAdmin,
+    rangos,
+    rangosOficiales,
+    rangosSuboficiales,
+    baterias,
+    setStatus,
+    loadData,
+    openConfirmDialog,
+  });
 
   const maxFechaIngreso = getTodayDateInput();
   const tiposEquipoOptions = useMemo(
@@ -748,84 +762,8 @@ export default function Home() {
       ),
     [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]
   );
-  const auditUserOptions: { value: string; label: string }[] = [];
-
-  const auditoriaFiltrada = useMemo(() => {
-    let filtered = auditoria;
-
-    if (auditFilter === "MOVIMIENTOS") {
-      filtered = filtered.filter(
-        (log) =>
-          log.entidad === "REGISTRO" ||
-          log.entidad === "ARTICULO_STOCK" ||
-          log.entidad === "ARTICULO_ENTREGA_PERSONAL"
-      );
-    } else if (auditFilter === "AUTENTICACION") {
-      filtered = filtered.filter((log) => log.entidad === "AUTH");
-    }
-
-    if (auditUserFilter === AUDIT_USER_FILTER_SYSTEM) {
-      filtered = filtered.filter((log) => {
-        if (log.usuario?.usuarioId) return false;
-        if (log.detalle && typeof log.detalle === "object" && !Array.isArray(log.detalle)) {
-          const det = log.detalle as Record<string, unknown>;
-          if (det.accountType === "PERSONAL" || det.ci) return false;
-        }
-        return true;
-      });
-    } else if (auditUserFilter && auditUserFilter !== AUDIT_USER_FILTER_ALL) {
-      const query = auditUserFilter.toLowerCase().trim();
-      filtered = filtered.filter((log) => {
-        // 1. Search in system user details
-        if (log.usuario) {
-          const u = log.usuario;
-          const fullName = `${u.nombre} ${u.apellido}`.toLowerCase();
-          const username = u.username.toLowerCase();
-          const grado = (u.rango?.abreviacion || "").toLowerCase();
-          const rol = roleLabel(u.rol).toLowerCase();
-          if (
-            fullName.includes(query) ||
-            username.includes(query) ||
-            grado.includes(query) ||
-            rol.includes(query)
-          ) {
-            return true;
-          }
-        }
-        // 2. Search in log details for personal users
-        if (log.detalle && typeof log.detalle === "object" && !Array.isArray(log.detalle)) {
-          const det = log.detalle as Record<string, unknown>;
-          if (det.accountType === "PERSONAL" || det.ci) {
-            const ci = String(det.ci || det.username || log.entidadId || "").toLowerCase();
-            const detName = `${det.nombre || ""} ${det.apellido || ""}`.toLowerCase();
-            const detGrado = String(det.grado || det.gradoAbreviacion || "").toLowerCase();
-            if (ci.includes(query) || detName.includes(query) || detGrado.includes(query)) {
-              return true;
-            }
-          }
-        }
-        // 3. Match 'sistema' keyword for purely system records
-        if (!log.usuario && query === "sistema") {
-          const isPersonal =
-            log.detalle &&
-            typeof log.detalle === "object" &&
-            !Array.isArray(log.detalle) &&
-            ((log.detalle as Record<string, unknown>).accountType === "PERSONAL" ||
-              Boolean((log.detalle as Record<string, unknown>).ci));
-          if (!isPersonal) return true;
-        }
-        return false;
-      });
-    }
-
-    return filtered;
-  }, [auditFilter, auditUserFilter, auditoria]);
-  const auditTotalPages = Math.max(1, Math.ceil(auditoriaFiltrada.length / auditPageSize));
-  const auditPageSafe = Math.min(auditPage, auditTotalPages);
-  const auditoriaFiltradaPaginada = useMemo(() => {
-    const start = (auditPageSafe - 1) * auditPageSize;
-    return auditoriaFiltrada.slice(start, start + auditPageSize);
-  }, [auditoriaFiltrada, auditPageSafe, auditPageSize]);
+  const { auditUserOptions, auditoriaFiltrada, auditTotalPages, auditoriaFiltradaPaginada } =
+    useAuditProjection(auditoria, auditFilter, auditUserFilter, auditPage, auditPageSize);
   const equiposActivosEnPantalla = useMemo(
     () => applyEquipoOrder(equiposActivos, equipoOrderDraftIds),
     [equiposActivos, equipoOrderDraftIds]
