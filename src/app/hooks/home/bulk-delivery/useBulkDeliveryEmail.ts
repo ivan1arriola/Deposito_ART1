@@ -40,11 +40,11 @@ export function useBulkDeliveryEmail(
   );
 
   const poll = useCallback(
-    async (jobId: string) => {
+    async function pollJobLoop(jobId: string) {
       const delay = await pollEmailJob({ setJob, setStatus, onCancel }, jobId);
       clearPolling();
       if (delay !== null) {
-        timeout.current = window.setTimeout(() => void poll(jobId), delay);
+        timeout.current = window.setTimeout(() => void pollJobLoop(jobId), delay);
       }
     },
     [clearPolling, onCancel, setStatus]

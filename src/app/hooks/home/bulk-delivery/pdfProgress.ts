@@ -58,7 +58,7 @@ export function formatElapsedTimer(ms: number | null | undefined) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function formatClockTime(value: Date) {
+function formatClockTime(value: Date) {
   return value.toLocaleTimeString("es-UY", {
     hour: "2-digit",
     minute: "2-digit",

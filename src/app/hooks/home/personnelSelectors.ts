@@ -84,11 +84,7 @@ function addTalla(values: Set<string>, key: TallaKey, value: string) {
   if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
 }
 
-function addStoredTallas(
-  values: Set<string>,
-  key: TallaKey,
-  personas: Array<{ tallas: Talla[] }>
-) {
+function addStoredTallas(values: Set<string>, key: TallaKey, personas: Array<{ tallas: Talla[] }>) {
   for (const persona of personas) {
     for (const talla of persona.tallas) {
       if (talla.tallaTipo.nombre === key) addTalla(values, key, talla.tallaValor);

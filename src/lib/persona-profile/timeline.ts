@@ -23,7 +23,8 @@ function recordResponsible(registro: RegistroView, audience: TimelineAudience) {
   if (name) return name;
   if (audience === "self") return null;
   return (
-    registro.auditoria?.usuario?.username || (registro.usuarioEntregaId ? "Usuario eliminado" : null)
+    registro.auditoria?.usuario?.username ||
+    (registro.usuarioEntregaId ? "Usuario eliminado" : null)
   );
 }
 
