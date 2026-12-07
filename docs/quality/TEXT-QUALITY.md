@@ -2,13 +2,13 @@
 
 Estado: piloto diagnóstico; no sustituye todavía los controles bloqueantes.
 
-| Control | Alcance | Estado |
-| --- | --- | --- |
-| `check:encoding` | UTF-8, BOM y secuencias sospechosas | Activo |
-| `check:spanish` | Regla heredada, sin modo de escritura | Activo durante la transición |
-| `check:text-integrity` | AST, normalización y eliminación de marcas, inventario JSX | Piloto |
-| `check:terminology` | Capitalización aprobada en textos JSX | Piloto |
-| `check:spelling` | Documentación con CSpell y diccionario español | Preparado, instalación pendiente |
+| Control                | Alcance                                                    | Estado                           |
+| ---------------------- | ---------------------------------------------------------- | -------------------------------- |
+| `check:encoding`       | UTF-8, BOM y secuencias sospechosas                        | Activo                           |
+| `check:spanish`        | Regla heredada, sin modo de escritura                      | Activo durante la transición     |
+| `check:text-integrity` | AST, normalización y eliminación de marcas, inventario JSX | Piloto                           |
+| `check:terminology`    | Capitalización aprobada en textos JSX                      | Piloto                           |
+| CSpell (manual)        | Documentación con CSpell y diccionario español             | Preparado, instalación pendiente |
 
 ## Ejecución
 
@@ -30,7 +30,7 @@ La configuración de CSpell usa español e inglés por tratarse de código y doc
 No se agrega una dependencia sin lockfile generado y verificado. En un entorno con acceso al registro, instalar versiones revisadas con `npm install --save-dev --save-exact cspell @cspell/dict-es-es`, revisar licencia, seguridad y cambios en el lockfile, y ejecutar:
 
 ```bash
-npm run check:spelling
+npx --no-install cspell --config cspell.json 'docs/**/*.md' 'public/docs/**/*.md'
 node scripts/check-text-quality.mjs --corpus | npx --no-install cspell --config cspell.json stdin
 ```
 

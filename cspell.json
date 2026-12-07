@@ -1,9 +1,7 @@
 {
   "version": "0.2",
   "language": "es,en",
-  "import": [
-    "@cspell/dict-es-es/cspell-ext.json"
-  ],
+  "import": ["@cspell/dict-es-es/cspell-ext.json"],
   "useGitignore": true,
   "words": [
     "FLACSO",
