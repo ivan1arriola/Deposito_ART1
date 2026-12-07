@@ -37,7 +37,7 @@ jobs:
       CI: "true"
       DATABASE_URL: "postgresql://sie_ci:sie_ci@127.0.0.1:5432/sie_acceptance"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
