@@ -138,6 +138,7 @@ describe("Selectores de equipos", () => {
     expect(buildTiposEquipoOptions(catalog, types)).toEqual(types);
     expect(groupEquipoIds(catalog, types).get("OTRO")).toEqual(new Set(["b"]));
     expect(countEquiposPorTipo(catalog)).toEqual(new Map([[2, 1]]));
+    expect(buildTiposEquipoOptions([{ ...extra, tipo: "X", tipoOrden: 1 }], types)).toHaveLength(3);
   });
 });
 
@@ -151,6 +152,9 @@ describe("Selectores de personal", () => {
     expect(filterPersonalSearch(index, "ALL", "", "otro", "")).toEqual([]);
     expect(filterPersonalSearch(index, "ALL", "", "", "otro")).toEqual([]);
     expect(filterPersonalSearch(index, "unknown", "", "", "")).toEqual([]);
+    expect(
+      buildPersonalSearchIndex([persona, { ...persona, ci: "11223344" }]).allEntries
+    ).toHaveLength(2);
   });
 
   it("conserva las opciones válidas de tallas y excluye valores inválidos", () => {
@@ -189,6 +193,14 @@ describe("Selectores de fichas personales", () => {
 
   it("conserva saldos y excluye filas sin movimientos", () => {
     expect(buildEquipmentSummaryFromHoja(null)).toEqual([]);
+    expect(
+      buildEquipmentSummaryFromHoja({
+        matrix: [
+          { equipo: "Z", entregaTotal: 1, devolucionTotal: -1 },
+          { equipo: "A", entregaTotal: 2, devolucionTotal: 3 },
+        ],
+      }).map((row) => row.equipo)
+    ).toEqual(["A", "Z"]);
     expect(
       buildEquipmentSummaryFromHoja({
         matrix: [
@@ -241,6 +253,12 @@ describe("Contrato compartido de fichas", () => {
     expect(rows.map((row) => row.tipo)).toEqual(["ASIGNACION", "PRESTAMO", "DEVOLUCION_PRESTAMO"]);
     expect(rows[0].responsable).toBeNull();
     expect(rows[2].responsable).toBe("Operador");
+    expect(
+      buildPersonaProfileTimeline(
+        [{ ...registro, usuarioEntregaId: "", usuarioEntregaNombre: "" }],
+        []
+      )[0].responsable
+    ).toBeNull();
     for (const row of rows) expect(row).not.toHaveProperty("dbId");
   });
 
