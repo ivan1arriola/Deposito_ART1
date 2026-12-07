@@ -71,7 +71,13 @@ export function usePdfProgress(count: number) {
 
   const label = useMemo(
     () =>
-      buildPdfProgressLabel(loading, count, { phase, startedAtMs, elapsedMs, msPerHoja, logEntries }),
+      buildPdfProgressLabel(loading, count, {
+        phase,
+        startedAtMs,
+        elapsedMs,
+        msPerHoja,
+        logEntries,
+      }),
     [loading, count, phase, startedAtMs, elapsedMs, msPerHoja, logEntries]
   );
 

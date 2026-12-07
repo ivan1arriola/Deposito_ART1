@@ -39,8 +39,7 @@ import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
 import { useRecordatorios } from "./hooks/home/useRecordatorios";
 import { useStatusToast } from "./hooks/home/useStatusToast";
-import { useBulkDeliveryPdf } from "./hooks/home/bulk-delivery/useBulkDeliveryPdf";
-import { useBulkDeliveryEmail } from "./hooks/home/bulk-delivery/useBulkDeliveryEmail";
+import { useBulkDelivery } from "./hooks/home/bulk-delivery/useBulkDelivery";
 import {
   applyEquipoOrder,
   buildTiposEquipoOptions,
@@ -552,19 +551,15 @@ export default function Home() {
     typeof currentUser?.mailReferencia === "string" && currentUser.mailReferencia.trim() !== ""
       ? currentUser.mailReferencia.trim()
       : sessionReferenceEmail;
-  const { bulkDeliveryPdfLoading, bulkDeliveryPdfLabel, printAllDeliverySheets } =
-    useBulkDeliveryPdf(personal.length, setStatus);
   const {
+    bulkDeliveryPdfLoading,
+    bulkDeliveryPdfLabel,
+    printAllDeliverySheets,
     emailAllDeliverySheets,
     cancelBulkDeliveryEmailJob,
     bulkDeliveryEmailBusy,
     bulkDeliveryEmailDisabledReason,
-  } = useBulkDeliveryEmail(
-    personal.length,
-    bulkDeliveryPdfLoading,
-    currentUserReferenceEmail,
-    setStatus
-  );
+  } = useBulkDelivery(personal.length, currentUserReferenceEmail, setStatus);
   const canRegisterPersonal = canWrite && rangos.length > 0;
   const rangosOficialSuboficialDisponibles = useMemo(
     () => (newOficialSuboficial.tipo === "OFICIAL" ? rangosOficiales : rangosSuboficiales),
@@ -5137,7 +5132,7 @@ export default function Home() {
         return "Cargando códigos SIE y validando disponibilidad...";
       }
       if (activeEtiquetadoSection === "imprimir_todas") {
-        return "Cargando etiquetas y preparando impresion masiva...";
+        return "Cargando etiquetas y preparando impresión masiva...";
       }
       return "Cargando módulo de etiquetado...";
     }

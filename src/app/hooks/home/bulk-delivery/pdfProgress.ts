@@ -98,7 +98,8 @@ function phaseLabel(phase: BulkDeliveryPdfPhase, count: number, ratio: number | 
     case "rendering-server":
       if (ratio !== null && ratio < 0.2)
         return "Etapa 1/3: consultando datos de personal, tallas y movimientos...";
-      if (ratio !== null && ratio < 0.8) return "Etapa 2/3: armando hojas de entrega por persona...";
+      if (ratio !== null && ratio < 0.8)
+        return "Etapa 2/3: armando hojas de entrega por persona...";
       return "Etapa 3/3: compaginando PDF consolidado...";
     case "downloading-response":
       return "Etapa final: servidor completó la generación, descargando archivo...";
@@ -116,7 +117,9 @@ function estimateLabels(remaining: number | null, endAt: Date | null) {
   if (remaining !== null) {
     const label = formatElapsedTimer(Math.abs(remaining));
     if (label) {
-      lines.push(remaining > 0 ? `Restante estimado: ${label}` : `Demora sobre estimado: +${label}`);
+      lines.push(
+        remaining > 0 ? `Restante estimado: ${label}` : `Demora sobre estimado: +${label}`
+      );
     }
   }
   if (endAt) {

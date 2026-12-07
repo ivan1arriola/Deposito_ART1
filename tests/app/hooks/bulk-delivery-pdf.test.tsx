@@ -49,9 +49,12 @@ describe("Progreso de generación", () => {
     expect(parseHojasEntregaPdfMetricsHeader(JSON.stringify(metrics))).toEqual(metrics);
     expect(parseHojasEntregaPdfMetricsHeader(null)).toBeNull();
     expect(parseHojasEntregaPdfMetricsHeader("invalid")).toBeNull();
-    expect(
-      parseHojasEntregaPdfMetricsHeader('{"loadingMs":-3,"totalMs":2.4,"hojas":-1}')
-    ).toEqual({ loadingMs: 0, renderingMs: null, totalMs: 2, hojas: 0 });
+    expect(parseHojasEntregaPdfMetricsHeader('{"loadingMs":-3,"totalMs":2.4,"hojas":-1}')).toEqual({
+      loadingMs: 0,
+      renderingMs: null,
+      totalMs: 2,
+      hojas: 0,
+    });
     expect(formatDurationForStatus(450)).toBe("450ms");
     expect(formatDurationForStatus(1500)).toBe("1.50s");
     expect(formatDurationForStatus(null)).toBeNull();
@@ -128,7 +131,9 @@ describe("Transporte PDF", () => {
     const ctx = callbacks();
     const result = await downloadDeliverySheets(ctx);
     expect(result.fileName).toBe(name);
-    expect(result.metricsLabel).toBe(disposition ? expect.stringContaining("total 3.50s") : "");
+    expect(result.metricsLabel).toBe(
+      disposition ? " Servidor: carga 10ms, render 3.00s, total 3.50s." : ""
+    );
     expect(ctx.setPhase.mock.calls.flat()).toEqual([
       "rendering-server",
       "downloading-response",

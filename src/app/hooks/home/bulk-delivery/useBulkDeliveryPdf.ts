@@ -4,7 +4,8 @@ import { downloadDeliverySheets } from "./pdfDownload";
 import { usePdfProgress } from "./usePdfProgress";
 
 export function useBulkDeliveryPdf(count: number, setStatus: (message: string) => void) {
-  const { loading, label, begin, finish, setPhase, appendLog, recordMetrics } = usePdfProgress(count);
+  const { loading, label, begin, finish, setPhase, appendLog, recordMetrics } =
+    usePdfProgress(count);
 
   const printAllDeliverySheets = useCallback(async () => {
     if (!count) {

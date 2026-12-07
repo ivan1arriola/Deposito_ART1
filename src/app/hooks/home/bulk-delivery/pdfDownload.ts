@@ -18,7 +18,7 @@ async function responseError(response: Response) {
     const payload = (await response.json()) as { error?: string };
     if (typeof payload.error === "string" && payload.error.trim() !== "") return payload.error;
   } catch {
-    // Conservar el mensaje por defecto si la respuesta no es JSON.
+    return PDF_ERROR;
   }
   return PDF_ERROR;
 }
