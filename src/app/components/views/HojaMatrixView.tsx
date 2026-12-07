@@ -102,7 +102,7 @@ export function HojaMatrixView({ data, loading, error, onReload }: HojaMatrixVie
                 type="button"
                 onClick={() => setPreviewRequested(true)}
                 disabled={previewDisabled}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--color-ejercito-black)] px-5 text-sm font-extrabold text-white transition-colors hover:bg-[#1a1a1a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] disabled:pointer-events-none disabled:bg-black/10 disabled:text-black/40"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-military-action px-5 text-sm font-semibold text-military-on-action transition-colors hover:bg-military-nav focus-visible:outline-2 focus-visible:outline-military-focus disabled:cursor-not-allowed disabled:bg-military-subtle disabled:text-military-muted"
               >
                 <Eye className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                 <span>{loading ? "Cargando..." : "Vista Previa"}</span>
