@@ -39,7 +39,7 @@ La adopción es **selectiva y basada en el caso de uso**: no se debe introducir 
 
 - Usar las capacidades modernas de CSS cuando mejoren el diseño real: container queries, subgrid, propiedades lógicas, funciones de color, text wrapping y técnicas de layout responsivo.
 - Mantener Tailwind CSS 4 como motor de estilos del proyecto y reutilizar sus componentes, utilidades y tokens existentes.
-- Los ejemplos de MWG no autorizan colores, tipografías, tamaños, radios, sombras o animaciones que contradigan el Design System militar v1.1.
+- Los ejemplos de MWG no autorizan colores, tipografías, tamaños, radios, sombras o animaciones que contradigan el Design System militar v1.3.0.
 - Diseñar para los anchos y condiciones definidos por el Design System; evitar desbordamientos y conservar el funcionamiento con zoom y texto ampliado.
 - Respetar `prefers-reduced-motion`; no introducir movimiento persistente ni transiciones que oculten información.
 
