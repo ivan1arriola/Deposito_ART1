@@ -207,10 +207,7 @@ describe("Selectores de fichas personales", () => {
 
   it("mantiene entradas y devoluciones de préstamos en la cronología", () => {
     const rows = buildPersonaProfileTimeline(
-      [
-        registro,
-        { ...registro, registroId: "r2", tipo: "DEVOLUCION", usuarioEntregaNombre: "" },
-      ],
+      [registro, { ...registro, registroId: "r2", tipo: "DEVOLUCION", usuarioEntregaNombre: "" }],
       [
         prestamo,
         {
@@ -231,5 +228,40 @@ describe("Selectores de fichas personales", () => {
     ]);
     expect(rows[1].responsable).toBe("Usuario eliminado");
     expect(rows[4].responsable).toBe("Receptor");
+  });
+});
+
+describe("Contrato compartido de fichas", () => {
+  it("mantiene el contrato de autoservicio sin identificadores internos", () => {
+    const rows = buildPersonaProfileTimeline(
+      [{ ...registro, tipo: "AJUSTE", usuarioEntregaNombre: "" }],
+      [{ ...prestamo, estado: "DEVUELTO", fechaDevolucion: "2026-01-02" }],
+      "self"
+    );
+    expect(rows.map((row) => row.tipo)).toEqual(["ASIGNACION", "PRESTAMO", "DEVOLUCION_PRESTAMO"]);
+    expect(rows[0].responsable).toBeNull();
+    expect(rows[2].responsable).toBe("Operador");
+    for (const row of rows) expect(row).not.toHaveProperty("dbId");
+  });
+
+  it("conserva el identificador para uso interno y el responsable de auditoría", () => {
+    const rows = buildPersonaProfileTimeline(
+      [
+        {
+          ...registro,
+          usuarioEntregaNombre: "",
+          auditoria: {
+            auditoriaId: "audit",
+            createdAt: "2026-01-01",
+            accion: "CREATE",
+            usuarioId: "u",
+            usuario: { usuarioId: "u", username: "audit-user", rol: "ADMIN" },
+            detalle: null,
+          },
+        },
+      ],
+      []
+    );
+    expect(rows[0]).toMatchObject({ dbId: "r1", responsable: "audit-user" });
   });
 });

@@ -881,7 +881,13 @@ export default function Home() {
   );
   const tallaOptionsByKey = useMemo(
     () =>
-      buildTallaOptions(personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal),
+      buildTallaOptions(
+        personal,
+        oficialesSuboficiales,
+        newPersonal,
+        newOficialSuboficial,
+        editPersonal
+      ),
     [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]
   );
   const auditUserOptions: { value: string; label: string }[] = [];

@@ -9,7 +9,7 @@ import {
   isAllowedTallaValue,
   normalizeTallaValue,
 } from "@/lib/tallas";
-import type { OficialSuboficial, Personal } from "@/types/entities";
+import type { OficialSuboficial, Personal, Talla } from "@/types/entities";
 import type { OficialSuboficialForm, PersonalForm } from "@/types/forms";
 
 export function orderPersonal(personal: Personal[]) {
@@ -79,6 +79,23 @@ export function filterPersonalSearch(
     .map((entry) => entry.persona);
 }
 
+function addTalla(values: Set<string>, key: TallaKey, value: string) {
+  const normalized = normalizeTallaValue(key, value);
+  if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
+}
+
+function addStoredTallas(
+  values: Set<string>,
+  key: TallaKey,
+  personas: Array<{ tallas: Talla[] }>
+) {
+  for (const persona of personas) {
+    for (const talla of persona.tallas) {
+      if (talla.tallaTipo.nombre === key) addTalla(values, key, talla.tallaValor);
+    }
+  }
+}
+
 export function buildTallaOptions(
   personal: Personal[],
   oficialesSuboficiales: OficialSuboficial[],
@@ -90,31 +107,11 @@ export function buildTallaOptions(
 
   for (const key of TALLA_KEYS) {
     const values = new Set<string>(TALLA_OPTIONS[key]);
-
-    for (const persona of personal) {
-      for (const talla of persona.tallas) {
-        if (talla.tallaTipo.nombre !== key) continue;
-        const normalized = normalizeTallaValue(key, talla.tallaValor);
-        if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-      }
-    }
-
-    for (const registro of oficialesSuboficiales) {
-      for (const talla of registro.tallas) {
-        if (talla.tallaTipo.nombre !== key) continue;
-        const normalized = normalizeTallaValue(key, talla.tallaValor);
-        if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-      }
-    }
-
-    const newValue = normalizeTallaValue(key, newPersonal[key]);
-    const newOficialSuboficialValue = normalizeTallaValue(key, newOficialSuboficial[key]);
-    const editValue = normalizeTallaValue(key, editPersonal[key]);
-    if (newValue && isAllowedTallaValue(key, newValue)) values.add(newValue);
-    if (newOficialSuboficialValue && isAllowedTallaValue(key, newOficialSuboficialValue))
-      values.add(newOficialSuboficialValue);
-    if (editValue && isAllowedTallaValue(key, editValue)) values.add(editValue);
-
+    addStoredTallas(values, key, personal);
+    addStoredTallas(values, key, oficialesSuboficiales);
+    addTalla(values, key, newPersonal[key]);
+    addTalla(values, key, newOficialSuboficial[key]);
+    addTalla(values, key, editPersonal[key]);
     dynamic[key] = Array.from(values).sort((a, b) => compareTallaOptions(key, a, b));
   }
 

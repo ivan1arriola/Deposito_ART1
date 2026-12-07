@@ -2,7 +2,10 @@ import { compareEquiposByTipoAndOrder } from "@/lib/equipo-sort";
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
 import type { Equipo, EquipoTipo } from "@/types/entities";
 
-export function buildTiposEquipoOptions(equipos: Equipo[], tiposEquipo: EquipoTipo[]): EquipoTipo[] {
+export function buildTiposEquipoOptions(
+  equipos: Equipo[],
+  tiposEquipo: EquipoTipo[]
+): EquipoTipo[] {
   const baseTipos =
     tiposEquipo.length > 0
       ? tiposEquipo
@@ -55,9 +58,7 @@ export function groupEquipoIds(equipos: Equipo[], tiposEquipoOptions: EquipoTipo
     next.set(
       tipo.clave,
       new Set(
-        equipos
-          .filter((equipo) => equipo.tipo === tipo.clave)
-          .map((equipo) => equipo.equipoId)
+        equipos.filter((equipo) => equipo.tipo === tipo.clave).map((equipo) => equipo.equipoId)
       )
     );
   }
