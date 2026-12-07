@@ -9,14 +9,6 @@ import {
   isValidUruguayanCi,
   normalizeCi,
 } from "@/lib/ci";
-import { comparePersonalByHierarchy } from "@/lib/rank-order";
-import {
-  TALLA_KEYS,
-  TALLA_OPTIONS,
-  type TallaKey,
-  isAllowedTallaValue,
-  normalizeTallaValue,
-} from "@/lib/tallas";
 import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
 import { AppShellSidebar } from "./components/home/AppShellSidebar";
 import { HomePageNotices } from "./components/home/HomePageNotices";
@@ -26,11 +18,8 @@ import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
 import { LoginScreen } from "./components/auth/LoginScreen";
 import {
-  type PersonaProfileEquipmentRow,
   type PersonaProfileIdentity,
   type PersonaProfileState,
-  type PersonaProfileTimelineEntry,
-  type PersonaProfileTipo,
 } from "./components/views/PersonaProfileView";
 import { ConfigViews } from "./components/views/ConfigViews";
 import type { PrestamoEditPayload } from "./components/views/FormulariosPrestamosView";
@@ -50,18 +39,40 @@ import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
 import { useRecordatorios } from "./hooks/home/useRecordatorios";
 import { useStatusToast } from "./hooks/home/useStatusToast";
+import {
+  applyEquipoOrder,
+  buildTiposEquipoOptions,
+  countEquiposPorTipo,
+  groupEquipoIds,
+  hasEquipoOrderChanges,
+  orderEquipos,
+} from "./hooks/home/equipmentSelectors";
+import {
+  buildPersonalSearchIndex,
+  buildTallaOptions,
+  filterPersonalSearch,
+  orderPersonal,
+} from "./hooks/home/personnelSelectors";
+import {
+  buildEquipmentSummaryFromHoja,
+  buildEquipmentSummaryFromPrestamos,
+  buildOficialSuboficialProfileIdentity,
+  buildPersonaProfileTimeline,
+  buildSubalternoProfileIdentity,
+  resolvePersonaProfileReturnView,
+  type HojaEntregaSnapshot,
+  type PersonaProfileReturnView,
+} from "./hooks/home/personaProfileSelectors";
 
 // Importar tipos desde archivos de tipos organizados
 import type {
   Role,
   Equipo,
-  EquipoTipo,
   Personal,
   OficialSuboficial,
   PersonalObservacion,
   FirmaConfig,
   UsuarioAdmin,
-  Talla,
   TipoArticulo,
   TipoEquipo,
 } from "@/types/entities";
@@ -117,11 +128,10 @@ import {
   isDateInputAfter,
   isDateInputAfterToday,
 } from "@/lib/date-helpers";
-import { compareEquiposByTipoAndOrder } from "@/lib/equipo-sort";
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
 import { normalizeSearchTerm } from "@/lib/search";
 import { isAdminRole } from "@/lib/user-role";
-import { moveIdInOrder, compareTallaOptions } from "@/lib/array-utils";
+import { moveIdInOrder } from "@/lib/array-utils";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
 import type { HojasEntregaEmailJobSnapshot } from "@/lib/hojas-entrega-email-job";
 
@@ -186,15 +196,6 @@ type PersonalSelfContactResponse = {
   mailReferencia: string | null;
 };
 
-type HojaEntregaSnapshot = {
-  matrix: Array<{
-    equipo: string;
-    entregaTotal: number;
-    devolucionTotal: number;
-  }>;
-};
-
-type PersonaProfileReturnView = Extract<MainView, "personal" | "oficiales" | "suboficiales">;
 type BulkDeliveryPdfPhase =
   | "idle"
   | "requesting"
@@ -837,51 +838,18 @@ export default function Home() {
   );
 
   const maxFechaIngreso = getTodayDateInput();
-  const tiposEquipoOptions = useMemo<EquipoTipo[]>(() => {
-    const baseTipos =
-      tiposEquipo.length > 0
-        ? tiposEquipo
-        : [
-            {
-              tipoEquipoId: null,
-              clave: GENERAL_TIPO_EQUIPO_CLAVE,
-              nombre: "General",
-              orden: 0,
-              esGeneral: true,
-            },
-          ];
-
-    const byKey = new Map(baseTipos.map((tipo) => [tipo.clave, tipo]));
-    for (const equipo of equipos) {
-      if (byKey.has(equipo.tipo)) continue;
-      byKey.set(equipo.tipo, {
-        tipoEquipoId: equipo.tipoEquipoId ?? null,
-        clave: equipo.tipo,
-        nombre: equipo.tipoLabel ?? equipo.tipo,
-        orden: typeof equipo.tipoOrden === "number" ? equipo.tipoOrden : byKey.size,
-        esGeneral: equipo.tipo === GENERAL_TIPO_EQUIPO_CLAVE,
-      });
-    }
-
-    return Array.from(byKey.values()).sort((left, right) => {
-      if (left.orden !== right.orden) return left.orden - right.orden;
-      return left.nombre.localeCompare(right.nombre, "es", { sensitivity: "base" });
-    });
-  }, [equipos, tiposEquipo]);
+  const tiposEquipoOptions = useMemo(
+    () => buildTiposEquipoOptions(equipos, tiposEquipo),
+    [equipos, tiposEquipo]
+  );
   const tipoEquipoByClave = useMemo(
     () => new Map(tiposEquipoOptions.map((tipo) => [tipo.clave, tipo])),
     [tiposEquipoOptions]
   );
-  const equiposRelacionadosCountByTipoEquipoId = useMemo(() => {
-    const next = new Map<number, number>();
-
-    for (const equipo of equipos) {
-      if (equipo.tipoEquipoId === null || equipo.tipoEquipoId === undefined) continue;
-      next.set(equipo.tipoEquipoId, (next.get(equipo.tipoEquipoId) ?? 0) + 1);
-    }
-
-    return next;
-  }, [equipos]);
+  const equiposRelacionadosCountByTipoEquipoId = useMemo(
+    () => countEquiposPorTipo(equipos),
+    [equipos]
+  );
   useEffect(() => {
     setNewEquipo((previous) =>
       tipoEquipoByClave.has(previous.tipo)
@@ -894,10 +862,7 @@ export default function Home() {
         : { ...previous, tipo: GENERAL_TIPO_EQUIPO_CLAVE }
     );
   }, [tipoEquipoByClave]);
-  const equiposOrdenados = useMemo(
-    () => [...equipos].sort(compareEquiposByTipoAndOrder),
-    [equipos]
-  );
+  const equiposOrdenados = useMemo(() => orderEquipos(equipos), [equipos]);
   const equiposActivos = useMemo(
     () => equiposOrdenados.filter((equipo) => equipo.activo),
     [equiposOrdenados]
@@ -906,69 +871,19 @@ export default function Home() {
     () => equiposOrdenados.filter((equipo) => !equipo.activo),
     [equiposOrdenados]
   );
-  const equiposActivosIdsByTipo = useMemo(() => {
-    const next = new Map<string, Set<string>>();
-    for (const tipo of tiposEquipoOptions) {
-      next.set(
-        tipo.clave,
-        new Set(
-          equiposActivos
-            .filter((equipo) => equipo.tipo === tipo.clave)
-            .map((equipo) => equipo.equipoId)
-        )
-      );
-    }
-    return next;
-  }, [equiposActivos, tiposEquipoOptions]);
-  const equiposInactivosIdsByTipo = useMemo(() => {
-    const next = new Map<string, Set<string>>();
-    for (const tipo of tiposEquipoOptions) {
-      next.set(
-        tipo.clave,
-        new Set(
-          equiposInactivos
-            .filter((equipo) => equipo.tipo === tipo.clave)
-            .map((equipo) => equipo.equipoId)
-        )
-      );
-    }
-    return next;
-  }, [equiposInactivos, tiposEquipoOptions]);
-  const tallaOptionsByKey = useMemo(() => {
-    const dynamic = {} as Record<TallaKey, string[]>;
-
-    for (const key of TALLA_KEYS) {
-      const values = new Set<string>(TALLA_OPTIONS[key]);
-
-      for (const persona of personal) {
-        for (const talla of persona.tallas) {
-          if (talla.tallaTipo.nombre !== key) continue;
-          const normalized = normalizeTallaValue(key, talla.tallaValor);
-          if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-        }
-      }
-
-      for (const registro of oficialesSuboficiales) {
-        for (const talla of registro.tallas) {
-          if (talla.tallaTipo.nombre !== key) continue;
-          const normalized = normalizeTallaValue(key, talla.tallaValor);
-          if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-        }
-      }
-
-      const newValue = normalizeTallaValue(key, newPersonal[key]);
-      const newOficialSuboficialValue = normalizeTallaValue(key, newOficialSuboficial[key]);
-      const editValue = normalizeTallaValue(key, editPersonal[key]);
-      if (newValue && isAllowedTallaValue(key, newValue)) values.add(newValue);
-      if (newOficialSuboficialValue && isAllowedTallaValue(key, newOficialSuboficialValue))
-        values.add(newOficialSuboficialValue);
-      if (editValue && isAllowedTallaValue(key, editValue)) values.add(editValue);
-
-      dynamic[key] = Array.from(values).sort((a, b) => compareTallaOptions(key, a, b));
-    }
-
-    return dynamic;
-  }, [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]);
+  const equiposActivosIdsByTipo = useMemo(
+    () => groupEquipoIds(equiposActivos, tiposEquipoOptions),
+    [equiposActivos, tiposEquipoOptions]
+  );
+  const equiposInactivosIdsByTipo = useMemo(
+    () => groupEquipoIds(equiposInactivos, tiposEquipoOptions),
+    [equiposInactivos, tiposEquipoOptions]
+  );
+  const tallaOptionsByKey = useMemo(
+    () =>
+      buildTallaOptions(personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal),
+    [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]
+  );
   const auditUserOptions: { value: string; label: string }[] = [];
 
   const auditoriaFiltrada = useMemo(() => {
@@ -1047,34 +962,22 @@ export default function Home() {
     const start = (auditPageSafe - 1) * auditPageSize;
     return auditoriaFiltrada.slice(start, start + auditPageSize);
   }, [auditoriaFiltrada, auditPageSafe, auditPageSize]);
-  const equiposActivosEnPantalla = useMemo(() => {
-    if (!equipoOrderDraftIds) return equiposActivos;
-    const activeById = new Map(equiposActivos.map((equipo) => [equipo.equipoId, equipo]));
-    return equipoOrderDraftIds
-      .map((equipoId) => activeById.get(equipoId))
-      .filter((equipo): equipo is Equipo => equipo !== undefined);
-  }, [equiposActivos, equipoOrderDraftIds]);
-  const hasEquipoOrderDraftChanges = useMemo(() => {
-    if (!equipoOrderDraftIds) return false;
-    const currentActiveIds = equiposActivos.map((equipo) => equipo.equipoId);
-    if (equipoOrderDraftIds.length !== currentActiveIds.length) return true;
-    return equipoOrderDraftIds.some((equipoId, index) => equipoId !== currentActiveIds[index]);
-  }, [equiposActivos, equipoOrderDraftIds]);
-  const equiposInactivosEnPantalla = useMemo(() => {
-    if (!equipoInactivoOrderDraftIds) return equiposInactivos;
-    const inactivoById = new Map(equiposInactivos.map((equipo) => [equipo.equipoId, equipo]));
-    return equipoInactivoOrderDraftIds
-      .map((equipoId) => inactivoById.get(equipoId))
-      .filter((equipo): equipo is Equipo => equipo !== undefined);
-  }, [equiposInactivos, equipoInactivoOrderDraftIds]);
-  const hasEquipoInactivoOrderDraftChanges = useMemo(() => {
-    if (!equipoInactivoOrderDraftIds) return false;
-    const currentInactivoIds = equiposInactivos.map((equipo) => equipo.equipoId);
-    if (equipoInactivoOrderDraftIds.length !== currentInactivoIds.length) return true;
-    return equipoInactivoOrderDraftIds.some(
-      (equipoId, index) => equipoId !== currentInactivoIds[index]
-    );
-  }, [equiposInactivos, equipoInactivoOrderDraftIds]);
+  const equiposActivosEnPantalla = useMemo(
+    () => applyEquipoOrder(equiposActivos, equipoOrderDraftIds),
+    [equiposActivos, equipoOrderDraftIds]
+  );
+  const hasEquipoOrderDraftChanges = useMemo(
+    () => hasEquipoOrderChanges(equiposActivos, equipoOrderDraftIds),
+    [equiposActivos, equipoOrderDraftIds]
+  );
+  const equiposInactivosEnPantalla = useMemo(
+    () => applyEquipoOrder(equiposInactivos, equipoInactivoOrderDraftIds),
+    [equiposInactivos, equipoInactivoOrderDraftIds]
+  );
+  const hasEquipoInactivoOrderDraftChanges = useMemo(
+    () => hasEquipoOrderChanges(equiposInactivos, equipoInactivoOrderDraftIds),
+    [equiposInactivos, equipoInactivoOrderDraftIds]
+  );
   const mergeEquipoSource = useMemo(() => {
     if (!mergeEquipoDialog) return null;
     return (
@@ -1102,45 +1005,11 @@ export default function Home() {
     setMergeEquipoOrigenId((current) => (current !== "" && ids.has(current) ? current : ""));
     setMergeEquipoDestinoId((current) => (current !== "" && ids.has(current) ? current : ""));
   }, [equipos]);
-  const personalOrdenado = useMemo(
-    () => [...personal].sort(comparePersonalByHierarchy),
-    [personal]
+  const personalOrdenado = useMemo(() => orderPersonal(personal), [personal]);
+  const personalSearchIndex = useMemo(
+    () => buildPersonalSearchIndex(personalOrdenado),
+    [personalOrdenado]
   );
-  const personalSearchIndex = useMemo(() => {
-    type PersonalSearchEntry = {
-      persona: Personal;
-      ciDigits: string;
-      nombresText: string;
-      apellidosText: string;
-    };
-
-    const allEntries: PersonalSearchEntry[] = [];
-    const byBatteryFilter = new Map<string, PersonalSearchEntry[]>();
-    byBatteryFilter.set("ALL", allEntries);
-
-    for (const persona of personalOrdenado) {
-      const entry: PersonalSearchEntry = {
-        persona,
-        ciDigits: normalizeCi(persona.ci),
-        nombresText: normalizeSearchTerm(`${persona.nombre1} ${persona.nombre2 ?? ""}`),
-        apellidosText: normalizeSearchTerm(`${persona.apellido1} ${persona.apellido2 ?? ""}`),
-      };
-      allEntries.push(entry);
-
-      const batteryKey =
-        persona.bateriaId === null || persona.bateriaId === undefined
-          ? "NONE"
-          : String(persona.bateriaId);
-      const batteryEntries = byBatteryFilter.get(batteryKey);
-      if (batteryEntries) {
-        batteryEntries.push(entry);
-      } else {
-        byBatteryFilter.set(batteryKey, [entry]);
-      }
-    }
-
-    return { allEntries, byBatteryFilter };
-  }, [personalOrdenado]);
   const searchCedulaDigits = normalizeCi(searchCedula.trim());
   const searchNombresText = normalizeSearchTerm(searchNombres);
   const searchApellidosText = normalizeSearchTerm(searchApellidos);
@@ -1149,32 +1018,17 @@ export default function Home() {
     searchNombres.trim() !== "" ||
     searchApellidos.trim() !== "" ||
     bateriaFilter !== "ALL";
-  const personalFiltrado = useMemo(() => {
-    const baseEntries = personalSearchIndex.byBatteryFilter.get(bateriaFilter) ?? [];
-    return baseEntries
-      .filter((entry) => {
-        if (searchCedulaDigits !== "" && !entry.ciDigits.includes(searchCedulaDigits)) {
-          return false;
-        }
-
-        if (searchNombresText !== "" && !entry.nombresText.includes(searchNombresText)) {
-          return false;
-        }
-
-        if (searchApellidosText !== "" && !entry.apellidosText.includes(searchApellidosText)) {
-          return false;
-        }
-
-        return true;
-      })
-      .map((entry) => entry.persona);
-  }, [
-    personalSearchIndex,
-    bateriaFilter,
-    searchCedulaDigits,
-    searchNombresText,
-    searchApellidosText,
-  ]);
+  const personalFiltrado = useMemo(
+    () =>
+      filterPersonalSearch(
+        personalSearchIndex,
+        bateriaFilter,
+        searchCedulaDigits,
+        searchNombresText,
+        searchApellidosText
+      ),
+    [personalSearchIndex, bateriaFilter, searchCedulaDigits, searchNombresText, searchApellidosText]
+  );
   const personalTotalPages = Math.max(1, Math.ceil(personalFiltrado.length / personalPageSize));
   const personalPageSafe = Math.min(personalPage, personalTotalPages);
   const personalFiltradoPaginado = useMemo(() => {
@@ -3259,167 +3113,6 @@ export default function Home() {
   async function openRegistroViewer(persona: Personal) {
     const nombre = `${apellidosLabel(persona)}, ${nombresLabel(persona)}`;
     await loadRegistroViewer(persona.ci, nombre);
-  }
-
-  function resolvePersonaProfileReturnView(tipo: PersonaProfileTipo): PersonaProfileReturnView {
-    if (tipo === "OFICIAL") return "oficiales";
-    if (tipo === "SUBOFICIAL") return "suboficiales";
-    return "personal";
-  }
-
-  function buildSubalternoProfileIdentity(persona: Personal): PersonaProfileIdentity {
-    return {
-      ci: persona.ci,
-      tipo: "SUBALTERNO",
-      apellido: [persona.apellido1, persona.apellido2].filter(Boolean).join(" ").trim(),
-      nombre: [persona.nombre1, persona.nombre2].filter(Boolean).join(" ").trim(),
-      gradoAbreviacion: persona.rango.abreviacion,
-      gradoNombre: persona.rango.nombreCompleto,
-      bateriaNombre: persona.bateria?.nombre ?? null,
-      telefonoContacto: persona.telefonoContacto,
-      mailReferencia: null,
-      esReingreso: persona.esReingreso,
-      fechaIngreso: persona.fechaIngreso,
-      fechaIngresoOriginal: persona.fechaIngresoOriginal,
-      tallas: persona.tallas,
-    };
-  }
-
-  function buildOficialSuboficialProfileIdentity(
-    registro: OficialSuboficial
-  ): PersonaProfileIdentity {
-    return {
-      ci: registro.ci,
-      tipo: registro.tipo,
-      apellido: registro.apellido,
-      nombre: registro.nombre,
-      gradoAbreviacion: registro.gradoMando.abreviacion,
-      gradoNombre: registro.gradoMando.nombreCompleto,
-      bateriaNombre: null,
-      telefonoContacto: registro.telefonoContacto,
-      mailReferencia: null,
-      esReingreso: null,
-      fechaIngreso: null,
-      fechaIngresoOriginal: null,
-      tallas: registro.tallas as Talla[],
-    };
-  }
-
-  function buildEquipmentSummaryFromHoja(
-    hojaSnapshot: HojaEntregaSnapshot | null
-  ): PersonaProfileEquipmentRow[] {
-    if (!hojaSnapshot) return [];
-    return hojaSnapshot.matrix
-      .map((row) => {
-        const entregado = row.entregaTotal;
-        const saldo = Math.max(row.devolucionTotal, 0);
-        const devuelto = Math.max(entregado - saldo, 0);
-        return {
-          equipo: row.equipo,
-          entregado,
-          devuelto,
-          saldo,
-          fuente: "REGISTROS" as const,
-        };
-      })
-      .filter((row) => row.entregado > 0 || row.saldo > 0)
-      .sort((left, right) =>
-        left.equipo.localeCompare(right.equipo, "es", { sensitivity: "base" })
-      );
-  }
-
-  function buildEquipmentSummaryFromPrestamos(
-    prestamos: PrestamoStockEntry[]
-  ): PersonaProfileEquipmentRow[] {
-    const prestadoMap = new Map<string, number>();
-    const devueltoMap = new Map<string, number>();
-    const saldoMap = new Map<string, number>();
-
-    for (const prestamo of prestamos) {
-      for (const equipo of prestamo.equipos) {
-        prestadoMap.set(equipo.nombre, (prestadoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        if (prestamo.estado === "DEVUELTO") {
-          devueltoMap.set(equipo.nombre, (devueltoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        } else {
-          saldoMap.set(equipo.nombre, (saldoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        }
-      }
-    }
-
-    return Array.from(new Set([...prestadoMap.keys(), ...devueltoMap.keys(), ...saldoMap.keys()]))
-      .sort((left, right) => left.localeCompare(right, "es", { sensitivity: "base" }))
-      .map((equipo) => ({
-        equipo,
-        entregado: prestadoMap.get(equipo) ?? 0,
-        devuelto: devueltoMap.get(equipo) ?? 0,
-        saldo: saldoMap.get(equipo) ?? 0,
-        fuente: "PRESTAMOS" as const,
-      }))
-      .filter((row) => row.entregado > 0 || row.saldo > 0);
-  }
-
-  function buildPersonaProfileTimeline(
-    registros: RegistroView[],
-    prestamos: PrestamoStockEntry[]
-  ): PersonaProfileTimelineEntry[] {
-    const registrosTimeline = registros.map((registro) => ({
-      id: `registro-${registro.registroId}`,
-      dbId: registro.registroId,
-      fecha: registro.fecha,
-      tipo:
-        registro.tipo === "ENTREGA"
-          ? "ENTREGA"
-          : registro.tipo === "DEVOLUCION"
-            ? "DEVOLUCION"
-            : "ASIGNACION",
-      descripcion: `Registro ${registro.tipo.toLowerCase()} · ${registro.equipos.reduce((acc, equipo) => acc + equipo.cantidad, 0)} unidades`,
-      responsable:
-        registro.usuarioEntregaNombre?.trim() ||
-        registro.auditoria?.usuario?.username ||
-        (registro.usuarioEntregaId ? "Usuario eliminado" : null),
-      estadoPrestamo: null,
-      equipos: registro.equipos.map((equipo) => ({
-        nombre: equipo.nombre,
-        cantidad: equipo.cantidad,
-      })),
-    })) satisfies PersonaProfileTimelineEntry[];
-
-    const prestamosTimeline = prestamos.flatMap((prestamo) => {
-      const prestamoEntry: PersonaProfileTimelineEntry = {
-        id: `prestamo-${prestamo.prestamoId}`,
-        dbId: prestamo.prestamoId,
-        fecha: prestamo.fechaPrestamo,
-        tipo: "PRESTAMO",
-        descripcion: `Préstamo ${prestamo.reciboNumero} · ${prestamo.estado.toLowerCase()}`,
-        responsable: prestamo.usuarioEntregaNombre ?? null,
-        estadoPrestamo: prestamo.estado,
-        equipos: prestamo.equipos.map((equipo) => ({
-          nombre: equipo.nombre,
-          cantidad: equipo.cantidad,
-        })),
-      };
-
-      if (!prestamo.fechaDevolucion) return [prestamoEntry];
-
-      const devolucionEntry: PersonaProfileTimelineEntry = {
-        id: `prestamo-devolucion-${prestamo.prestamoId}`,
-        dbId: prestamo.prestamoId,
-        fecha: prestamo.fechaDevolucion,
-        tipo: "DEVOLUCION_PRESTAMO",
-        descripcion: `Devolución de préstamo ${prestamo.reciboNumero}`,
-        responsable:
-          prestamo.usuarioRecibeDevolucionNombre ?? prestamo.usuarioEntregaNombre ?? null,
-        estadoPrestamo: "DEVUELTO",
-        equipos: prestamo.equipos.map((equipo) => ({
-          nombre: equipo.nombre,
-          cantidad: equipo.cantidad,
-        })),
-      };
-
-      return [prestamoEntry, devolucionEntry];
-    });
-
-    return [...registrosTimeline, ...prestamosTimeline];
   }
 
   async function loadPersonaProfile(identity: PersonaProfileIdentity) {
