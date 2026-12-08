@@ -67,7 +67,10 @@ describe("Proyección de auditoría", () => {
     expect(filterAuditRecords(records, "TODOS", "inexistente")).toEqual([]);
     expect(
       filterAuditRecords(
-        [{ ...base, detalle: [] }, { ...base, detalle: "texto" }],
+        [
+          { ...base, detalle: [] },
+          { ...base, detalle: "texto" },
+        ],
         "TODOS",
         "__SYSTEM__"
       )

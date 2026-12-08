@@ -11,15 +11,24 @@ vi.mock("@/lib/api", () => ({ api: vi.fn() }));
 function setup(isAdmin = true) {
   const setStatus = vi.fn();
   const loadData = vi.fn(async () => undefined);
-  const openConfirmDialog = vi.fn<
-    (options: Pick<ConfirmDialogState, "title" | "message" | "confirmText" | "tone" | "onConfirm">) => void
-  >();
+  const openConfirmDialog =
+    vi.fn<
+      (
+        options: Pick<
+          ConfirmDialogState,
+          "title" | "message" | "confirmText" | "tone" | "onConfirm"
+        >
+      ) => void
+    >();
   const rank = { rangoId: 1, abreviacion: "Sdo.", nombreCompleto: "Soldado", orden: 1 };
   const { result } = renderHook(() =>
     useReferenceCatalogs({
       isAdmin,
       rangos: [rank],
-      rangosOficiales: [{ ...rank, rangoId: 2 }, { ...rank, rangoId: 3, orden: 0 }],
+      rangosOficiales: [
+        { ...rank, rangoId: 2 },
+        { ...rank, rangoId: 3, orden: 0 },
+      ],
       rangosSuboficiales: [{ ...rank, rangoId: 4 }],
       baterias: [],
       setStatus,
