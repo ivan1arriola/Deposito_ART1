@@ -25,7 +25,7 @@ const {
   };
 });
 
-vi.mock("nodemailer", () => ({
+vi.mock("art1-nodemailer", () => ({
   default: {
     createTransport: mockCreateTransport,
   },
