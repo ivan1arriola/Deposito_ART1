@@ -15,30 +15,43 @@ export function useCatalogoSie() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const current = await fetchCatalogoSieMetadata(signal);
-      if (signal?.aborted) return;
-      setHasLoaded(true);
-      setMetadata(current);
-      setVista((previous) => (previous?.metadata.revision === current?.revision ? previous : null));
-      if (!current) return;
-      const preview = await fetchCatalogoSieVista(current.revision, signal);
-      if (!signal?.aborted) setVista(preview);
-    } catch (reason) {
-      if (!signal?.aborted) setError(errorMessage(reason));
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, []);
+  const loadCatalogo = useCallback(
+    (signal?: AbortSignal) =>
+      fetchCatalogoSieMetadata(signal)
+        .then(async (current) => {
+          if (signal?.aborted) return;
+          setHasLoaded(true);
+          setMetadata(current);
+          setVista((previous) =>
+            previous?.metadata.revision === current?.revision ? previous : null
+          );
+          if (!current) return;
+          const preview = await fetchCatalogoSieVista(current.revision, signal);
+          if (!signal?.aborted) setVista(preview);
+        })
+        .catch((reason: unknown) => {
+          if (!signal?.aborted) setError(errorMessage(reason));
+        })
+        .finally(() => {
+          if (!signal?.aborted) setLoading(false);
+        }),
+    []
+  );
+
+  const refresh = useCallback(
+    (signal?: AbortSignal) => {
+      setLoading(true);
+      setError(null);
+      return loadCatalogo(signal);
+    },
+    [loadCatalogo]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    void refresh(controller.signal);
+    void loadCatalogo(controller.signal);
     return () => controller.abort();
-  }, [refresh]);
+  }, [loadCatalogo]);
 
   async function publish(file: File) {
     if (loading || uploading || !hasLoaded) return false;
