@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
+import { useCommittedValueRef } from "@/app/hooks/useCommittedValueRef";
 import type { Articulo, Equipo, OficialSuboficial, Personal, Rango } from "@/types/entities";
 import { api } from "@/lib/api";
 import { isValidUruguayanCi } from "@/lib/ci";
@@ -243,8 +244,7 @@ export function AsignacionRecintoEditorView({
     return list.sort((a, b) => a.label.localeCompare(b.label, "es", { sensitivity: "base" }));
   }, [personal, oficialesSuboficiales]);
 
-  const recipientOptionsRef = useRef(recipientOptions);
-  recipientOptionsRef.current = recipientOptions;
+  const recipientOptionsRef = useCommittedValueRef(recipientOptions);
 
   useEffect(() => {
     if (!registroId) {
@@ -350,7 +350,7 @@ export function AsignacionRecintoEditorView({
     return () => {
       cancelled = true;
     };
-  }, [registroId]);
+  }, [registroId, recipientOptionsRef]);
 
   useEffect(() => {
     if (!registroId || draft.personalCi || !draft.ci || draft.ci.startsWith("SD-")) return;

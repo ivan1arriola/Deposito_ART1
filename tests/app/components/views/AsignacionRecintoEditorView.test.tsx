@@ -233,6 +233,51 @@ describe("AsignacionRecintoEditorView (#15, #17, #18, #25, #34)", () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
+  it("selecciona el responsable si el catálogo llega mientras carga el registro, sin volver a solicitarlo", async () => {
+    const detail = Promise.withResolvers<Response>();
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((url) => {
+      if (url === "/api/registros/789") return detail.promise;
+      return jsonResponse({ entidades: [{ clase: "INTERNO", nombre: "S3", activo: true }] });
+    });
+    const props = {
+      registroId: "789",
+      equiposOrdenados: SAMPLE_EQUIPOS,
+      articulosCatalogo: SAMPLE_ARTICULOS,
+      maxFechaIngreso: "2026-11-27",
+      onBack: vi.fn(),
+      onSuccess: vi.fn(),
+    };
+
+    const { rerender } = render(<AsignacionRecintoEditorView {...props} personal={[]} />);
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([url]) => url === "/api/registros/789")).toBe(true);
+    });
+    rerender(<AsignacionRecintoEditorView {...props} personal={SAMPLE_PERSONAL} />);
+    detail.resolve(
+      await jsonResponse({
+        registroId: "789",
+        fecha: "20/11/2026",
+        tipo: "ASIGNACION",
+        anulado: false,
+        destinatarioTipo: "RECINTO",
+        recintoClase: "INTERNO",
+        recintoNombre: "S3",
+        recintoResponsableInfo: {
+          ci: "51234567",
+          grado: "Cbo. 1ro.",
+          nombre: "Juan",
+          apellido: "Pérez",
+        },
+        equipos: [],
+        articulos: [],
+      })
+    );
+
+    const destinatario = await screen.findByRole("button", { name: "Cambiar destinatario" });
+    expect(destinatario.textContent).toContain("Pérez, Juan");
+    expect(fetchMock.mock.calls.filter(([url]) => url === "/api/registros/789")).toHaveLength(1);
+  });
+
   it("en modo edición carga el detalle, conserva responsable histórico y envía PUT", async () => {
     const onSuccess = vi.fn();
     const putPayloads: Array<Record<string, unknown>> = [];
