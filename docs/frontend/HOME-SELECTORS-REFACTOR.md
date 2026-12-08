@@ -43,6 +43,14 @@ Para comparar incrementos, fijar el SHA y medir el mismo perímetro: Home más l
 2. Extraer por funcionalidad manteniendo los contratos y el comportamiento. Volver a medir Home y los módulos extraídos en el mismo incremento.
 3. Recuperar y verificar `refactor:gate` en un PR de CI separado. En esta base, `scripts/refactor-metrics.mjs` es un archivo vacío (objeto Git `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`, desde `ef445d1d22ba4b3178fea4281e2de597db98f145`). Por ello, su ejecución exitosa no prueba riesgo bajo. El analizador AST `check-antipatterns.mjs` es un control distinto y compara regresiones contra la base. Este incremento documental no modifica ninguno.
 
+## Corte de ficha personal en v7.4.6
+
+Base: `05d4acc3aafaa8fff8d03819d29ef4f4ef3089d7`. Después de caracterizar hash, historial y sesión, `usePersonalSelfProfile` encapsula la consulta de ficha propia, sus estados de carga y error y el descarte de respuestas de una sesión anterior. Home conserva el estado compartido con la edición de contacto, el incremento de versión al salir y los contratos de login y navegación. No hay cambios de API, permisos, persistencia ni diseño.
+
+- Home pasa de 5658 a 5577 líneas físicas y de 5338 a 5261 no vacías. Junto con el hook son 5661 líneas físicas y 5337 no vacías. Una responsabilidad cambia de módulo; no se eliminan 81 líneas del perímetro.
+- La mayor función de Home pasa de 5424 a 5345 líneas. La complejidad AST máxima de Home sigue en 99; la del hook es 7 y su función más larga tiene 46 líneas. Los especificadores de importación externos distintos permanecen en 53 al normalizar rutas relativas y alias y excluir el enlace interno de Home al hook.
+- Con los mismos cuatro casos de composición y sesión, la cobertura focalizada del perímetro pasa de 26,37 % a 26,48 % en líneas y de 15,73 % a 15,78 % en ramas. Funciones: 17,20 % a 17,52 %; sentencias: 26,51 % a 26,61 %. Las pruebas pasan; el diagnóstico sale 1 al aplicar 90 % a este perímetro. La cobertura normal de CI no cambia.
+
 ## Plataforma web
 
 Referencias para verificación: [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/) y documentación MDN de [URL.createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) y [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static). Se conservan Fetch, temporizadores y Blob URL existentes, sin nuevas dependencias ni APIs experimentales. No se introducen estilos ni cambios de navegación. La descarga sigue liberando la URL temporal tras iniciar la descarga. Se conserva el manejo de errores previo. La CLI MWG y la verificación de la matriz completa de navegadores no están disponibles en este entorno; pendientes de ejecución en CI y revisión visual.
