@@ -46,6 +46,8 @@ import {
   countEquiposPorTipo,
   groupEquipoIds,
   hasEquipoOrderChanges,
+  moveEquipoByDirection,
+  moveEquipoToPosition,
   orderEquipos,
 } from "./hooks/home/equipmentSelectors";
 import {
@@ -132,7 +134,6 @@ import {
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
 import { normalizeSearchTerm } from "@/lib/search";
 import { isAdminRole } from "@/lib/user-role";
-import { moveIdInOrder } from "@/lib/array-utils";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
 
 // Importar handlers de operaciones
@@ -1733,32 +1734,18 @@ export default function Home() {
 
   const moveEquipoInDraft = useCallback(
     (equipoId: string, direction: "up" | "down", tipo: TipoEquipo) => {
-      updateEquipoOrderDraft(tipo, (currentOrder) => {
-        const currentIndex = currentOrder.indexOf(equipoId);
-        if (currentIndex < 0) return currentOrder;
-        const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
-        if (targetIndex < 0 || targetIndex >= currentOrder.length) return currentOrder;
-        return moveIdInOrder(currentOrder, currentIndex, targetIndex);
-      });
+      updateEquipoOrderDraft(tipo, (currentOrder) =>
+        moveEquipoByDirection(currentOrder, equipoId, direction)
+      );
     },
     [updateEquipoOrderDraft]
   );
 
   const setEquipoDraftPosition = useCallback(
     (equipoId: string, nextPosition: number, tipo: TipoEquipo) => {
-      updateEquipoOrderDraft(tipo, (currentOrder) => {
-        const currentIndex = currentOrder.indexOf(equipoId);
-        const targetIndex = nextPosition - 1;
-        if (
-          currentIndex < 0 ||
-          targetIndex < 0 ||
-          targetIndex >= currentOrder.length ||
-          currentIndex === targetIndex
-        ) {
-          return currentOrder;
-        }
-        return moveIdInOrder(currentOrder, currentIndex, targetIndex);
-      });
+      updateEquipoOrderDraft(tipo, (currentOrder) =>
+        moveEquipoToPosition(currentOrder, equipoId, nextPosition)
+      );
     },
     [updateEquipoOrderDraft]
   );
@@ -1818,32 +1805,18 @@ export default function Home() {
 
   const moveEquipoInactivoInDraft = useCallback(
     (equipoId: string, direction: "up" | "down", tipo: TipoEquipo) => {
-      updateEquipoInactivoOrderDraft(tipo, (currentOrder) => {
-        const currentIndex = currentOrder.indexOf(equipoId);
-        if (currentIndex < 0) return currentOrder;
-        const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
-        if (targetIndex < 0 || targetIndex >= currentOrder.length) return currentOrder;
-        return moveIdInOrder(currentOrder, currentIndex, targetIndex);
-      });
+      updateEquipoInactivoOrderDraft(tipo, (currentOrder) =>
+        moveEquipoByDirection(currentOrder, equipoId, direction)
+      );
     },
     [updateEquipoInactivoOrderDraft]
   );
 
   const setEquipoInactivoDraftPosition = useCallback(
     (equipoId: string, nextPosition: number, tipo: TipoEquipo) => {
-      updateEquipoInactivoOrderDraft(tipo, (currentOrder) => {
-        const currentIndex = currentOrder.indexOf(equipoId);
-        const targetIndex = nextPosition - 1;
-        if (
-          currentIndex < 0 ||
-          targetIndex < 0 ||
-          targetIndex >= currentOrder.length ||
-          currentIndex === targetIndex
-        ) {
-          return currentOrder;
-        }
-        return moveIdInOrder(currentOrder, currentIndex, targetIndex);
-      });
+      updateEquipoInactivoOrderDraft(tipo, (currentOrder) =>
+        moveEquipoToPosition(currentOrder, equipoId, nextPosition)
+      );
     },
     [updateEquipoInactivoOrderDraft]
   );

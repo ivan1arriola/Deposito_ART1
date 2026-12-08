@@ -1,3 +1,4 @@
+import { moveIdInOrder } from "@/lib/array-utils";
 import { compareEquiposByTipoAndOrder } from "@/lib/equipo-sort";
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
 import type { Equipo, EquipoTipo } from "@/types/entities";
@@ -78,4 +79,34 @@ export function hasEquipoOrderChanges(equipos: Equipo[], draftIds: string[] | nu
   const currentActiveIds = equipos.map((equipo) => equipo.equipoId);
   if (draftIds.length !== currentActiveIds.length) return true;
   return draftIds.some((equipoId, index) => equipoId !== currentActiveIds[index]);
+}
+
+export function moveEquipoByDirection(
+  currentOrder: string[],
+  equipoId: string,
+  direction: "up" | "down"
+) {
+  const currentIndex = currentOrder.indexOf(equipoId);
+  if (currentIndex < 0) return currentOrder;
+  const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+  if (targetIndex < 0 || targetIndex >= currentOrder.length) return currentOrder;
+  return moveIdInOrder(currentOrder, currentIndex, targetIndex);
+}
+
+export function moveEquipoToPosition(
+  currentOrder: string[],
+  equipoId: string,
+  nextPosition: number
+) {
+  const currentIndex = currentOrder.indexOf(equipoId);
+  const targetIndex = nextPosition - 1;
+  if (
+    currentIndex < 0 ||
+    targetIndex < 0 ||
+    targetIndex >= currentOrder.length ||
+    currentIndex === targetIndex
+  ) {
+    return currentOrder;
+  }
+  return moveIdInOrder(currentOrder, currentIndex, targetIndex);
 }

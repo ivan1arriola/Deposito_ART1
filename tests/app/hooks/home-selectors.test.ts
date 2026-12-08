@@ -5,6 +5,8 @@ import {
   countEquiposPorTipo,
   groupEquipoIds,
   hasEquipoOrderChanges,
+  moveEquipoByDirection,
+  moveEquipoToPosition,
   orderEquipos,
 } from "@/app/hooks/home/equipmentSelectors";
 import {
@@ -281,5 +283,28 @@ describe("Contrato compartido de fichas", () => {
       []
     );
     expect(rows[0]).toMatchObject({ dbId: "r1", responsable: "audit-user" });
+  });
+});
+
+describe("movimientos del orden de equipos", () => {
+  it("mueve en ambas direcciones sin mutar el borrador", () => {
+    const orden = ["a", "b", "c"];
+    expect(moveEquipoByDirection(orden, "b", "up")).toEqual(["b", "a", "c"]);
+    expect(moveEquipoByDirection(orden, "b", "down")).toEqual(["a", "c", "b"]);
+    expect(moveEquipoByDirection(orden, "ausente", "up")).toBe(orden);
+    expect(moveEquipoByDirection(orden, "a", "up")).toBe(orden);
+    expect(moveEquipoByDirection(orden, "c", "down")).toBe(orden);
+    expect(orden).toEqual(["a", "b", "c"]);
+  });
+
+  it("usa posiciones desde uno y conserva el borrador si no cambia", () => {
+    const orden = ["a", "b", "c"];
+    expect(moveEquipoToPosition(orden, "b", 1)).toEqual(["b", "a", "c"]);
+    expect(moveEquipoToPosition(orden, "b", 3)).toEqual(["a", "c", "b"]);
+    expect(moveEquipoToPosition(orden, "b", 2)).toBe(orden);
+    expect(moveEquipoToPosition(orden, "b", 0)).toBe(orden);
+    expect(moveEquipoToPosition(orden, "b", 4)).toBe(orden);
+    expect(moveEquipoToPosition(orden, "ausente", 1)).toBe(orden);
+    expect(orden).toEqual(["a", "b", "c"]);
   });
 });
