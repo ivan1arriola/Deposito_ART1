@@ -1,11 +1,11 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
 
 type MailPayload = {
   to: string;
   subject: string;
   text: string;
   html: string;
-  attachments?: NonNullable<nodemailer.SendMailOptions["attachments"]>;
+  attachments?: NonNullable<SendMailOptions["attachments"]>;
 };
 
 type MailerConfig = {
@@ -16,7 +16,7 @@ type MailerConfig = {
   from: string;
 };
 
-let cachedTransporter: nodemailer.Transporter | null = null;
+let cachedTransporter: Transporter | null = null;
 let cachedConfigKey: string | null = null;
 
 function readMailerConfig(): MailerConfig {
