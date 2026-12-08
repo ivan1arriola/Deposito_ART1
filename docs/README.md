@@ -20,6 +20,7 @@ Versión normativa propuesta 1.0. Referencia de partida: main a3e156eda4fad41e2c
 - [Operaciones](operations/RUNBOOK.md): despliegue, observabilidad y recuperación.
 - [Contribución](engineering/WORKFLOW.md): convenciones y proceso de cambios.
 - [Decisiones](architecture/adr/0001-monolito-modular.md): registro de decisión de arquitectura (ADR) inicial.
+- [Formatos del reporte auxiliar](architecture/adr/0002-formatos-reporte-auxiliar.md): límite entre la CLI y la presentación, sin modificar CI.
 - [Migración](architecture/MIGRATION.md): transición verificable.
 - [Línea base histórica](architecture/BASELINE.md): evidencia de auditoría anterior.
 

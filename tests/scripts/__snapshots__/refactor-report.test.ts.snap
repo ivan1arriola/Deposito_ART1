@@ -1,0 +1,305 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reporte auxiliar de refactorización > escribe JSON detallado con opciones, todos los resultados y salto final 1`] = `
+"{
+  "generatedAt": "<fecha ISO>",
+  "rulesVersion": 3,
+  "options": {
+    "targets": [
+      "src",
+      "src"
+    ],
+    "top": 1,
+    "format": "json",
+    "out": "salida/reporte.json",
+    "markdownOut": "salida/backlog.md",
+    "failOnHighRisk": false,
+    "includeTests": true
+  },
+  "summary": {
+    "totalFiles": 3,
+    "totalLoc": 4,
+    "averageRisk": 0,
+    "averageComponentCompositionHealth": 100,
+    "byLevel": {
+      "BAJO": 3,
+      "MEDIO": 0,
+      "ALTO": 0,
+      "CRITICO": 0
+    },
+    "byRole": {
+      "HOOK": 1,
+      "MODULE": 1,
+      "REACT_COMPONENT": 1
+    },
+    "byAction": {
+      "extract_subcomponents": 1
+    }
+  },
+  "hotspots": [
+    {
+      "filePath": "src/useEstado.ts",
+      "role": "HOOK",
+      "loc": 2,
+      "functionCount": 1,
+      "exportCount": 1,
+      "complexityEstimate": 1,
+      "maxDepth": 1,
+      "duplicationRatio": 0,
+      "todoCount": 0,
+      "anyCount": 0,
+      "consoleCount": 0,
+      "internalImports": 0,
+      "externalImports": 1,
+      "importCount": 1,
+      "maxLineLength": 55,
+      "commentRatio": 0,
+      "riskScore": 0,
+      "riskLevel": "BAJO",
+      "reasons": [],
+      "suggestions": [],
+      "topFunctions": [
+        {
+          "name": "useEstado",
+          "kind": "function",
+          "line": 2
+        }
+      ],
+      "architecture": {
+        "role": "HOOK",
+        "hookCalls": 2,
+        "stateHooks": 1,
+        "effectHooks": 0,
+        "memoHooks": 0,
+        "fetchCalls": 0,
+        "returnedFieldCount": 0,
+        "modularityHealth": 100
+      },
+      "refactorPlan": {
+        "targetStructure": {
+          "style": "hook-split",
+          "suggestedPaths": [
+            "src/useEstado.ts",
+            "src/useEstado.types.ts",
+            "src/useEstado.utils.ts"
+          ]
+        },
+        "firstStep": "Revisar el archivo y partir por responsabilidad.",
+        "notes": [
+          "Patron recomendado: hook orquestador pequeno + service + utils + type contract reducido."
+        ],
+        "actions": [],
+        "estimatedRefactorSize": "small"
+      }
+    },
+    {
+      "filePath": "src/widgets/Ficha.test.ts",
+      "role": "MODULE",
+      "loc": 1,
+      "functionCount": 0,
+      "exportCount": 0,
+      "complexityEstimate": 1,
+      "maxDepth": 0,
+      "duplicationRatio": 0,
+      "todoCount": 0,
+      "anyCount": 0,
+      "consoleCount": 0,
+      "internalImports": 0,
+      "externalImports": 0,
+      "importCount": 0,
+      "maxLineLength": 20,
+      "commentRatio": 0,
+      "riskScore": 0,
+      "riskLevel": "BAJO",
+      "reasons": [],
+      "suggestions": [],
+      "topFunctions": [],
+      "architecture": {
+        "role": "MODULE",
+        "exportedFunctions": 0,
+        "hasJsx": false,
+        "hookCalls": 0,
+        "fetchCalls": 0,
+        "modularityHealth": 100
+      },
+      "refactorPlan": {
+        "targetStructure": {
+          "style": "module-split",
+          "suggestedPaths": [
+            "src/widgets/Ficha.test.ts",
+            "src/widgets/Ficha.test.types.ts",
+            "src/widgets/Ficha.test.utils.ts"
+          ]
+        },
+        "firstStep": "Revisar el archivo y partir por responsabilidad.",
+        "notes": [],
+        "actions": [],
+        "estimatedRefactorSize": "small"
+      }
+    },
+    {
+      "filePath": "src/widgets/Ficha.tsx",
+      "role": "REACT_COMPONENT",
+      "loc": 1,
+      "functionCount": 1,
+      "exportCount": 1,
+      "complexityEstimate": 1,
+      "maxDepth": 2,
+      "duplicationRatio": 0,
+      "todoCount": 0,
+      "anyCount": 0,
+      "consoleCount": 0,
+      "internalImports": 0,
+      "externalImports": 0,
+      "importCount": 0,
+      "maxLineLength": 78,
+      "commentRatio": 0,
+      "riskScore": 0,
+      "riskLevel": "BAJO",
+      "reasons": [],
+      "suggestions": [],
+      "topFunctions": [
+        {
+          "name": "Ficha",
+          "kind": "function",
+          "line": 1
+        }
+      ],
+      "architecture": {
+        "role": "REACT_COMPONENT",
+        "propContracts": [],
+        "maxProps": 0,
+        "maxBooleanProps": 0,
+        "maxCallbackProps": 0,
+        "hookCalls": 0,
+        "stateHooks": 0,
+        "effectHooks": 0,
+        "memoHooks": 0,
+        "refHooks": 0,
+        "customHookCalls": 0,
+        "jsxLines": 1,
+        "jsxElements": 1,
+        "customElements": 0,
+        "htmlElements": 1,
+        "conditionalRenderCount": 0,
+        "helperFunctions": 0,
+        "componentFunctions": 1,
+        "fetchCalls": 0,
+        "routeCalls": 0,
+        "heavyLogicSignals": 0,
+        "compositionHealth": 100
+      },
+      "refactorPlan": {
+        "targetStructure": {
+          "style": "feature-folder",
+          "suggestedPaths": [
+            "src/widgets/Ficha/Ficha.tsx",
+            "src/widgets/Ficha/Ficha.types.ts",
+            "src/widgets/Ficha/Ficha.utils.ts",
+            "src/widgets/Ficha/components/",
+            "src/widgets/Ficha/hooks/"
+          ]
+        },
+        "firstStep": "Primero separar bloques visuales en subcomponentes antes de tocar la logica.",
+        "notes": [
+          "Patron recomendado: orquestador + secciones + hojas + hook de dominio + types + utils."
+        ],
+        "actions": [
+          {
+            "kind": "extract_subcomponents",
+            "priority": "medium",
+            "reason": "El componente esta demasiado grande para la poca composicion visual detectada.",
+            "destination": "src/widgets/Ficha/components/",
+            "detail": {
+              "suggestedNames": [
+                "Header",
+                "Body",
+                "Actions",
+                "Toolbar",
+                "List",
+                "Item"
+              ]
+            }
+          }
+        ],
+        "estimatedRefactorSize": "small"
+      }
+    }
+  ]
+}
+"
+`;
+
+exports[`reporte auxiliar de refactorización > limita la tabla sin truncar el backlog por carpeta 1`] = `
+"=== Architecture Refactor Report v2 ===
+Archivos analizados: 2
+LOC total: 3
+Riesgo promedio: 0/100
+Salud promedio de composicion en componentes: 100/100
+Distribucion: BAJO=2, MEDIO=0, ALTO=0, CRITICO=0
+Roles: HOOK=1, REACT_COMPONENT=1
+Acciones sugeridas: extract_subcomponents=1
+
+Top 1 hotspots:
+score | nivel    | rol             | loc  | compl | depth | archivo
+------|----------|-----------------|------|-------|-------|--------
+    0 | BAJO     | HOOK            |    2 |     1 |     1 | src/useEstado.ts
+      hooks=2 | effects=0 | return=0 | mod=100
+      plan=sin acciones
+
+Primer paso por hotspot:
+- src/useEstado.ts: Revisar el archivo y partir por responsabilidad.
+
+Arquitectura destino sugerida:
+- src/useEstado.ts: hook-split
+    · src/useEstado.ts
+    · src/useEstado.types.ts
+    · src/useEstado.utils.ts
+Backlog markdown generado en: salida/backlog.md
+"
+`;
+
+exports[`reporte auxiliar de refactorización > limita la tabla sin truncar el backlog por carpeta 2`] = `
+"# Backlog de Refactor Priorizado por Carpeta
+
+Generado: <fecha ISO>
+Archivos analizados: 2
+Riesgo promedio global: 0/100
+
+## Prioridades por carpeta
+
+| Carpeta | Archivos | Riesgo promedio | Criticos | Altos |
+|---|---:|---:|---:|---:|
+| src | 1 | 0 | 0 | 0 |
+| src/widgets | 1 | 0 | 0 | 0 |
+
+## Plan por carpeta
+
+### src
+
+- Riesgo promedio: 0/100
+- Archivos en carpeta: 1
+- Criticos: 0 | Altos: 0
+- Acciones mas frecuentes: sin acciones sugeridas
+
+#### Primeros archivos a atacar
+
+- src/useEstado.ts (score=0, BAJO)
+  - Primer paso: Revisar el archivo y partir por responsabilidad.
+  - Acciones: sin acciones
+
+### src/widgets
+
+- Riesgo promedio: 0/100
+- Archivos en carpeta: 1
+- Criticos: 0 | Altos: 0
+- Acciones mas frecuentes: extract_subcomponents (1)
+
+#### Primeros archivos a atacar
+
+- src/widgets/Ficha.tsx (score=0, BAJO)
+  - Primer paso: Primero separar bloques visuales en subcomponentes antes de tocar la logica.
+  - Acciones: medium:extract_subcomponents
+
+"
+`;
