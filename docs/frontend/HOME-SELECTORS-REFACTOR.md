@@ -19,6 +19,30 @@ Home debe quedar por debajo de 500 LOC, con navegación y composición. Migrar v
 
 Los límites actuales de arquitectura y complejidad, duplicación, cobertura diferencial y accesibilidad siguen vigentes. El tamaño físico no es por sí solo un criterio de aceptación. El CI y una revisión independiente son obligatorios antes de integrar.
 
+## Línea base de mantenimiento en v7.4.1
+
+Referencia: `main` en `5fda6493a1f8dac45320821cceb72984ca31c81b`. Archivo medido: `src/app/page.tsx`, objeto Git `486138647e3cd81d7411df0fcd08d297a47b3d8c`. Las métricas corresponden a esta instantánea, no a un objetivo.
+
+- Tamaño: 5658 líneas físicas y 5338 no vacías. La función más larga abarca 5424 líneas, incluidas las funciones anidadas.
+- Complejidad: 99 es el máximo aproximado por función del analizador AST de `scripts/check-antipatterns.mjs` sobre TypeScript 5.9.3. Ese indicador cuenta ramas y operadores de cortocircuito; no equivale a una medición independiente de complejidad ciclomática. El anidamiento máximo medido es 4.
+- Acoplamiento: 54 declaraciones de importación y 53 especificadores distintos. Los límites de composición pasan 139 props explícitas a `ConfigViews`, 214 a `HomeViewRouter` y 80 a `HomeOverlaysLayer` (433 en total, sin expandir propagaciones de objetos). Son indicadores locales, no un recuento de aristas transitivas.
+- Estado: 87 llamadas a `useState` y 31 a `useEffect` en el archivo completo.
+- Cobertura focalizada de `src/app/page.tsx` en la prueba de composición sin sesión: 22,50 % de líneas, 10,65 % de ramas, 15,26 % de funciones y 22,88 % de sentencias. La prueba pasó; la ejecución salió con estado 1 al comparar ese perímetro con el umbral del 90 %. No es la cobertura de toda la suite. La configuración habitual limita `coverage.include` a `src/lib/*.ts`; su umbral no acredita cobertura de Home. Existen pruebas separadas de navegación, login, portal y confirmaciones.
+
+Para repetir el diagnóstico sin cambiar la configuración:
+
+```bash
+npx vitest run tests/app/home-composition.test.tsx --coverage.enabled --coverage.include=src/app/page.tsx --coverage.reporter=text
+```
+
+Para comparar incrementos, fijar el SHA y medir el mismo perímetro: Home más los módulos extraídos. Obtener LOC del contenido versionado, repetir `inspect` del analizador AST con la versión del lockfile y contar dependencias externas al perímetro. Pasar el análisis habitual de dependencias con `npm run dep:check`. Medir cobertura focalizada sobre el perímetro con datos sintéticos y reportar líneas, ramas, funciones y sentencias, sin reducir el alcance ni los umbrales del control existente.
+
+### Secuencia y riesgos
+
+1. Registrar esta línea base. A continuación, caracterizar cierre y cambio de sesión, navegación inicial por hash, historial y resets antes de extraer la composición. Verificar que esos flujos no agregan escrituras.
+2. Extraer por funcionalidad manteniendo los contratos y el comportamiento. Volver a medir Home y los módulos extraídos en el mismo incremento.
+3. Recuperar y verificar `refactor:gate` en un PR de CI separado. En esta base, `scripts/refactor-metrics.mjs` es un archivo vacío (objeto Git `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`, desde `ef445d1d22ba4b3178fea4281e2de597db98f145`). Por ello, su ejecución exitosa no prueba riesgo bajo. El analizador AST `check-antipatterns.mjs` es un control distinto y compara regresiones contra la base. Este incremento documental no modifica ninguno.
+
 ## Plataforma web
 
 Referencias para verificación: [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/) y documentación MDN de [URL.createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) y [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static). Se conservan Fetch, temporizadores y Blob URL existentes, sin nuevas dependencias ni APIs experimentales. No se introducen estilos ni cambios de navegación. La descarga sigue liberando la URL temporal tras iniciar la descarga. Se conserva el manejo de errores previo. La CLI MWG y la verificación de la matriz completa de navegadores no están disponibles en este entorno; pendientes de ejecución en CI y revisión visual.
