@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Fragment } from "react";
+import { useCallback, useEffect, useState, Fragment } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatUruguayanCi } from "@/lib/ci";
 
@@ -9,7 +9,7 @@ type OutstandingItem = {
   cantidad: number;
 };
 
-type PendingBaja = {
+type BajaPersona = {
   ci: string;
   apellido1: string;
   apellido2: string | null;
@@ -18,6 +18,9 @@ type PendingBaja = {
   telefonoContacto: string | null;
   grado: string;
   gradoAbreviacion: string;
+};
+
+type PendingBaja = BajaPersona & {
   bateria: string | null;
   tipo: "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
   outstandingLoans: Array<{
@@ -29,24 +32,25 @@ type PendingBaja = {
   outstandingVestuario: OutstandingItem[];
 };
 
-type HistoryRecord = {
-  ci: string;
-  apellido1: string;
-  apellido2: string | null;
-  nombre1: string;
-  nombre2: string | null;
-  telefonoContacto: string | null;
-  grado: string;
-  gradoAbreviacion: string;
+type HistoryRecord = BajaPersona & {
   bajaAt: string;
   tipo: string;
   tallas: Array<{ tipo: string; valor: string }>;
   observaciones: Array<{ texto: string; fecha: string }>;
 };
 
+type BajasData = { pendientes: PendingBaja[]; historial: HistoryRecord[] };
+const BAJAS_VACIAS: BajasData = { pendientes: [], historial: [] };
+
+async function requestBajas(): Promise<BajasData> {
+  const res = await fetch("/api/personal/bajas");
+  if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
+  const data = (await res.json()) as Partial<BajasData>;
+  return { pendientes: data.pendientes || [], historial: data.historial || [] };
+}
+
 export function PersonalBajasView() {
-  const [pendientes, setPendientes] = useState<PendingBaja[]>([]);
-  const [historial, setHistorial] = useState<HistoryRecord[]>([]);
+  const [{ pendientes, historial }, setBajas] = useState(BAJAS_VACIAS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -64,25 +68,24 @@ export function PersonalBajasView() {
   const [reactivateCi, setReactivateCi] = useState<string | null>(null);
   const [reactivatingAction, setReactivatingAction] = useState(false);
 
-  const fetchBajasData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch("/api/personal/bajas");
-      if (!res.ok) throw new Error("No se pudo obtener la información de bajas.");
-      const data = await res.json();
-      setPendientes(data.pendientes || []);
-      setHistorial(data.historial || []);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al conectar con el servidor.");
-    } finally {
-      setLoading(false);
-    }
+  const loadBajas = useCallback(
+    () =>
+      requestBajas()
+        .then(setBajas)
+        .catch((err: unknown) =>
+          setError(err instanceof Error ? err.message : "Error al conectar con el servidor.")
+        )
+        .finally(() => setLoading(false)),
+    []
+  );
+
+  const fetchBajasData = () => {
+    setLoading(true);
+    setError(null);
+    return loadBajas();
   };
 
-  useEffect(() => {
-    void fetchBajasData();
-  }, []);
+  useEffect(() => void loadBajas(), [loadBajas]);
 
   const handleConfirmDevolucion = async (ci: string) => {
     try {
