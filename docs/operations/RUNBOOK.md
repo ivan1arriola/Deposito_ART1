@@ -17,3 +17,9 @@ Objetivo: logs estructurados con requestId, ruta, resultado, duración y categor
 Identificar alcance y última versión sana, preservar evidencia, evitar escrituras de diagnóstico. Si procede, rollback de aplicación compatible con esquema; nunca restaurar datos sobre producción sin aprobación. Las copias deben tener retención y acceso definidos por la institución y pruebas de restauración en entorno aislado. RPO/RTO y responsables se acuerdan con el cliente; no inventar valores.
 
 Registrar incidente, impacto, causa, solución, pruebas y acciones preventivas. Verificar resultado en producción con autorización y sin revelar información operativa.
+
+### Compatibilidad de instalación de correo
+
+NextAuth v4 declara Nodemailer 7 como dependencia opcional para su proveedor de correo. Depósito ART1 usa el proveedor de credenciales, no el de correo. Su módulo SMTP propio usa Nodemailer 10 con el alias npm `art1-nodemailer`, para que el resolvedor no intente satisfacer el requisito opcional de NextAuth con una versión incompatible. El alias conserva el paquete original y debe mantenerse en el lockfile. No usar `--force` ni `--legacy-peer-deps`.
+
+Antes de actualizar estas dependencias, verificar que `npm install` en un directorio limpio y `npm ci` resuelvan el árbol sin excepciones, y ejecutar las pruebas de autenticación y correo. Revisar el alias al migrar NextAuth o cuando su rango admita la versión de Nodemailer usada por la app.

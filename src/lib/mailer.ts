@@ -1,4 +1,4 @@
-import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
+import nodemailer, { type SendMailOptions, type Transporter } from "art1-nodemailer";
 
 type MailPayload = {
   to: string;
