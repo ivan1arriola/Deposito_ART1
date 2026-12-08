@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
@@ -30,6 +30,19 @@ type MovimientosEquipoResponse = {
   selectedItem: EquipoMovimientoCatalogEquipo | null;
   rows: EquipoMovimientoViewRow[];
 };
+
+async function fetchMovimientosEquipo(query: string): Promise<MovimientosEquipoResponse> {
+  const response = await fetch(`/api/equipos/movimientos?${query}`, { cache: "no-store" });
+  const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
+  if (!response.ok) {
+    throw new Error(
+      typeof payload === "object" && payload && "error" in payload
+        ? payload.error || "Error"
+        : "Error"
+    );
+  }
+  return payload as MovimientosEquipoResponse;
+}
 
 type RegistroMovimientoDetail = {
   registroId: string;
@@ -127,32 +140,21 @@ export function MovimientosPorEquipoView({
   const [originLoadingKey, setOriginLoadingKey] = useState<string | null>(null);
   const [originError, setOriginError] = useState<string | null>(null);
 
-  const loadCatalog = async () => {
+  const loadCatalog = useCallback(() => {
+    void fetchMovimientosEquipo(`ts=${Date.now()}`)
+      .then((data) => setEquipos(data.equipos))
+      .catch((nextError: unknown) => {
+        setCatalogError(
+          nextError instanceof Error ? nextError.message : "No se pudo cargar el menú de equipos."
+        );
+      })
+      .finally(() => setCatalogLoading(false));
+  }, []);
+
+  const refreshCatalog = () => {
     setCatalogLoading(true);
     setCatalogError(null);
-
-    try {
-      const response = await fetch(`/api/equipos/movimientos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
-      setEquipos(data.equipos);
-    } catch (nextError: unknown) {
-      setCatalogError(
-        nextError instanceof Error ? nextError.message : "No se pudo cargar el menú de equipos."
-      );
-    } finally {
-      setCatalogLoading(false);
-    }
+    loadCatalog();
   };
 
   const loadRows = async (equipoId: string) => {
@@ -167,19 +169,7 @@ export function MovimientosPorEquipoView({
         tipos: serializeMovimientosEquipoTipoFilters(DEFAULT_MOVIMIENTOS_EQUIPO_TIPO_FILTERS),
         ts: String(Date.now()),
       });
-      const response = await fetch(`/api/equipos/movimientos?${params.toString()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosEquipoResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosEquipoResponse;
+      const data = await fetchMovimientosEquipo(params.toString());
       setRows(data.rows);
       setGeneratedAt(data.generatedAt);
       setActiveItem(data.selectedItem);
@@ -195,9 +185,7 @@ export function MovimientosPorEquipoView({
     }
   };
 
-  useEffect(() => {
-    void loadCatalog();
-  }, []);
+  useEffect(loadCatalog, [loadCatalog]);
 
   const catalogByHojaItems = useMemo(() => {
     if (catalogHojaFilter === "EN_HOJA") return equipos.filter((equipo) => equipo.activo);
@@ -339,7 +327,7 @@ export function MovimientosPorEquipoView({
             </div>
             <button
               type="button"
-              onClick={() => void loadCatalog()}
+              onClick={refreshCatalog}
               disabled={catalogLoading}
               className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60"
             >
