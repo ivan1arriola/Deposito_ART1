@@ -115,6 +115,40 @@ describe("ArticuloEntregasHistorialView", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("No se pudo cargar");
   });
 
+  it("limpia el error y recupera el historial al actualizar tras una falla inicial", async () => {
+    const retry = Promise.withResolvers<Response>();
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Falla inicial" }), { status: 500 })
+      )
+      .mockReturnValueOnce(retry.promise);
+    globalThis.fetch = fetchMock;
+
+    render(<ArticuloEntregasHistorialView />);
+
+    expect(screen.getByText("Cargando historial...")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain("Falla inicial");
+
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("Cargando historial...")).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Actualizar" }).disabled).toBe(
+      true
+    );
+
+    retry.resolve(new Response(JSON.stringify([entrega])));
+    expect((await screen.findAllByText("Entrega #7")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Cargando historial...")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Actualizar" }).disabled).toBe(
+      false
+    );
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.method ?? "GET"])).toEqual([
+      ["/api/articulos/entregas", "GET"],
+      ["/api/articulos/entregas", "GET"],
+    ]);
+  });
+
   it("abre el detalle accesible con constancia y total, y cierra con Escape", async () => {
     mockFetch([{ ...entrega, comentario: "Urgente" }]);
     render(<ArticuloEntregasHistorialView isAdmin />);

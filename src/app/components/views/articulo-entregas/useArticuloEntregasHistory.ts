@@ -18,21 +18,32 @@ export function useArticuloEntregasHistory() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  const refresh = useCallback(async () => {
+  const loadHistory = useCallback(
+    () =>
+      api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas")
+        .then((items) => {
+          setEntregas(items);
+        })
+        .catch((err: unknown) => {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar el historial de entregas."
+          );
+        })
+        .finally(() => {
+          setLoading(false);
+        }),
+    []
+  );
+
+  const refresh = useCallback(() => {
     setLoading(true);
     setError(null);
-    try {
-      setEntregas(await api<ArticuloEntregaHistorialEntry[]>("/api/articulos/entregas"));
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al cargar el historial de entregas.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    return loadHistory();
+  }, [loadHistory]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void loadHistory();
+  }, [loadHistory]);
 
   const filtered = useMemo(
     () => filterArticuloEntregasHistorial(entregas, { searchTerm, startDate, endDate }),
