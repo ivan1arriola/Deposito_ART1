@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
 import type {
   ResumenBateria,
@@ -94,20 +94,24 @@ function AccordionCard({
   );
 }
 
-function buildOpenSectionsForSubView(subView: TallasResumenSubView): Record<SectionId, boolean> {
-  if (subView === "general") {
-    return {
-      subalternos_unidad: false,
-      subalternos_bateria: false,
-      oficiales_suboficiales: false,
-    };
-  }
-
+function buildOpenSectionsForSubView(subView: TallasResumenSubView) {
   return {
+    subView,
     subalternos_unidad: subView === "subalternos_unidad",
     subalternos_bateria: subView === "subalternos_bateria",
     oficiales_suboficiales: subView === "oficiales_suboficiales",
   };
+}
+
+function useOpenSections(subView: TallasResumenSubView) {
+  const [openSections, setOpenSections] = useState(() => buildOpenSectionsForSubView(subView));
+  if (openSections.subView !== subView) {
+    setOpenSections(buildOpenSectionsForSubView(subView));
+  }
+  const toggleSection = (section: SectionId) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+  return { openSections, toggleSection };
 }
 
 export function TallasResumenView({
@@ -116,9 +120,7 @@ export function TallasResumenView({
   oficialesSuboficiales,
   subView = "general",
 }: TallasResumenViewProps) {
-  const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(() =>
-    buildOpenSectionsForSubView(subView)
-  );
+  const { openSections, toggleSection } = useOpenSections(subView);
   const [showMissingDataWarning, setShowMissingDataWarning] = useState(false);
 
   const resumenUnidad = useMemo<ResumenBateria>(() => {
@@ -133,14 +135,6 @@ export function TallasResumenView({
     () => buildResumenOficialesSuboficiales(oficialesSuboficiales),
     [oficialesSuboficiales]
   );
-
-  const toggleSection = (section: SectionId) => {
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
-  };
-
-  useEffect(() => {
-    setOpenSections(buildOpenSectionsForSubView(subView));
-  }, [subView]);
 
   const shouldShowSection = (section: SectionId) => {
     return subView === "general" || subView === section;
@@ -530,7 +524,7 @@ export function TallasResumenView({
         </div>
       </article>
 
-      {shouldShowSection("subalternos_unidad") ? (
+      {shouldShowSection("subalternos_unidad") && (
         <AccordionCard
           title="Resumen de talles de subalternos (unidad)"
           description="Cantidades absolutas por prenda para subalternos de toda la unidad."
@@ -540,9 +534,9 @@ export function TallasResumenView({
         >
           {renderResumenPorBateria([resumenUnidad])}
         </AccordionCard>
-      ) : null}
+      )}
 
-      {shouldShowSection("subalternos_bateria") ? (
+      {shouldShowSection("subalternos_bateria") && (
         <AccordionCard
           title="Resumen de talles de subalternos por bateria"
           description="Frecuencia absoluta por talla y bateria para subalternos."
@@ -552,9 +546,9 @@ export function TallasResumenView({
         >
           {renderResumenByPrenda(resumenTallasPorBateria)}
         </AccordionCard>
-      ) : null}
+      )}
 
-      {shouldShowSection("oficiales_suboficiales") ? (
+      {shouldShowSection("oficiales_suboficiales") && (
         <AccordionCard
           title="Resumen de talles de oficiales y suboficiales"
           description="Cantidades por talla en ambos grupos."
@@ -618,7 +612,7 @@ export function TallasResumenView({
             </article>
           ))}
         </AccordionCard>
-      ) : null}
+      )}
 
       {hasMissingDataWarning ? (
         <>
