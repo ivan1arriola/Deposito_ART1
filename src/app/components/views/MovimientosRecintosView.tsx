@@ -1,18 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LoadingInline } from "@/app/components/shared";
 import { ModalFrame } from "@/app/components/modals/ModalFrame";
 import { AsignacionPrintButtons } from "./asignaciones/AsignacionPrintButtons";
+import { fetchMovimientosRecintos } from "./fetchMovimientosRecintos";
 import { formatDateTimeForDisplay } from "@/lib/date-helpers";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { MovimientoRecintoViewRow } from "@/types/views";
-
-type MovimientosRecintosResponse = {
-  generatedAt: string;
-  total: number;
-  rows: MovimientoRecintoViewRow[];
-};
 
 type MovimientosRecintosViewProps = {
   canWrite: boolean;
@@ -54,35 +49,25 @@ export function MovimientosRecintosView({
   const [sortDirection] = useState<"asc" | "desc">("desc");
   const [detailRow, setDetailRow] = useState<MovimientoRecintoViewRow | null>(null);
 
-  const loadRows = async () => {
+  const loadRows = useCallback(() => {
+    void fetchMovimientosRecintos()
+      .then((data) => {
+        setRows(data.rows);
+        setGeneratedAt(data.generatedAt);
+      })
+      .catch((nextError: unknown) => {
+        setError(nextError instanceof Error ? nextError.message : "No se pudo cargar el listado.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const refreshRows = () => {
     setLoading(true);
     setError(null);
-    try {
-      const response = await fetch(`/api/movimientos/recintos?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      const payload = (await response.json()) as MovimientosRecintosResponse | { error?: string };
-      if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload && "error" in payload
-            ? payload.error || "Error"
-            : "Error"
-        );
-      }
-
-      const data = payload as MovimientosRecintosResponse;
-      setRows(data.rows);
-      setGeneratedAt(data.generatedAt);
-    } catch (nextError: unknown) {
-      setError(nextError instanceof Error ? nextError.message : "No se pudo cargar el listado.");
-    } finally {
-      setLoading(false);
-    }
+    loadRows();
   };
 
-  useEffect(() => {
-    void loadRows();
-  }, []);
+  useEffect(loadRows, [loadRows]);
 
   const rowSearchIndex = useMemo(
     () =>
@@ -158,9 +143,7 @@ export function MovimientosRecintosView({
         {canDelete ? (
           <button
             type="button"
-            onClick={() =>
-              onDeleteRegistro(row.movimientoId, row.fecha, row.nombre, () => void loadRows())
-            }
+            onClick={() => onDeleteRegistro(row.movimientoId, row.fecha, row.nombre, refreshRows)}
             disabled={loading || isAnulada}
             className={getRowActionClasses("danger")}
             aria-label={`Anular asignación ${row.nombre}`}
@@ -207,7 +190,7 @@ export function MovimientosRecintosView({
             />
             <button
               type="button"
-              onClick={() => void loadRows()}
+              onClick={refreshRows}
               disabled={loading}
               className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60"
             >

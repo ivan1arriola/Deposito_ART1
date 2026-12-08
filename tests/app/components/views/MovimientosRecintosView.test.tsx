@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MovimientosRecintosView } from "@/app/components/views/MovimientosRecintosView";
 import type { MovimientoRecintoViewRow } from "@/types/views";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const ROWS: MovimientoRecintoViewRow[] = [
@@ -132,6 +133,109 @@ describe("MovimientosRecintosView (#16 y artículos/anuladas)", () => {
     fireEvent.click(detalleBtn);
     expect(await screen.findByText("Detalle de Asignación")).toBeTruthy();
     expect(screen.getAllByText("Artículos").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("reintenta la lectura y vuelve a consultar solo cuando se confirma la anulación", async () => {
+    let completeRetry: (response: Response) => void = () => {};
+    const retry = new Promise<Response>((resolve) => {
+      completeRetry = resolve;
+    });
+    const generatedAt = "2026-11-27T11:00:00.000Z";
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ error: "Listado no disponible" }, { status: 503 }))
+      .mockReturnValueOnce(retry)
+      .mockResolvedValueOnce(
+        Response.json({ generatedAt, total: 1, rows: [{ ...ROWS[0], anulado: true }] })
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const onDelete =
+      vi.fn<(id: string, fecha: string, nombre: string, onSuccess: () => void) => void>();
+
+    render(
+      <MovimientosRecintosView
+        canWrite={true}
+        canDelete={true}
+        onOpenRegistro={vi.fn()}
+        onDeleteRegistro={onDelete}
+        onRectifyRegistro={vi.fn()}
+      />
+    );
+
+    expect(
+      (screen.getByRole("button", { name: /Actualizando/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(await screen.findByText("Listado no disponible")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(screen.queryByText("Listado no disponible")).toBeNull();
+    expect(
+      (screen.getByRole("button", { name: /Actualizando/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    completeRetry(Response.json({ generatedAt, total: ROWS.length, rows: ROWS }));
+    expect(await screen.findByText("Mostrando 2 de 2")).toBeTruthy();
+    expect(screen.getByText(/Generado:/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Anular asignación Batería A" })[0]);
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(
+      "101",
+      "2026-11-27",
+      "Batería A",
+      expect.any(Function)
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const calls = onDelete.mock.calls;
+    await act(async () => calls[0][3]());
+    expect(screen.getByText("Mostrando 1 de 1")).toBeTruthy();
+    expect(
+      (
+        screen.getAllByRole("button", {
+          name: "Anular asignación Batería A",
+        })[0] as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+    expect(fetchMock.mock.calls).toEqual(
+      Array.from({ length: 3 }, () => [
+        expect.stringMatching(/^\/api\/movimientos\/recintos\?ts=\d+$/),
+        { cache: "no-store" },
+      ])
+    );
+  });
+
+  it.each([
+    ["cuerpo no estructurado", "No disponible"],
+    ["objeto sin error", { message: "No disponible" }],
+    ["mensaje vacío", { error: "" }],
+  ])("mantiene el error genérico de HTTP ante %s", async (_description, body) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(Response.json(body, { status: 500 }))
+    );
+    render(
+      <MovimientosRecintosView
+        canWrite={false}
+        canDelete={false}
+        onOpenRegistro={vi.fn()}
+        onDeleteRegistro={vi.fn()}
+        onRectifyRegistro={vi.fn()}
+      />
+    );
+    expect(await screen.findByText("Error", { exact: true })).toBeTruthy();
+  });
+
+  it("mantiene el mensaje genérico ante un rechazo no estándar de la lectura", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue("Desconectado"));
+    render(
+      <MovimientosRecintosView
+        canWrite={false}
+        canDelete={false}
+        onOpenRegistro={vi.fn()}
+        onDeleteRegistro={vi.fn()}
+        onRectifyRegistro={vi.fn()}
+      />
+    );
+    expect(await screen.findByText("No se pudo cargar el listado.")).toBeTruthy();
   });
 
   it("oculta botones de edición/anulación según permisos", async () => {
