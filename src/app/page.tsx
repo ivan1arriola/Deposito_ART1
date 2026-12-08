@@ -38,7 +38,7 @@ import { getEtiquetadoSection, useEtiquetado } from "./hooks/home/useEtiquetado"
 import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
 import { useRecordatorios } from "./hooks/home/useRecordatorios";
-import { useStatusToast } from "./hooks/home/useStatusToast";
+import { useHomeFeedback } from "./hooks/home/useHomeFeedback";
 import { useBulkDelivery } from "./hooks/home/bulk-delivery/useBulkDelivery";
 import {
   applyEquipoOrder,
@@ -92,7 +92,6 @@ import type {
   RegistroTipo,
   RegistroView,
   RegistroViewerState,
-  ConfirmDialogState,
   AuditFilter,
   PrestamoStockEntry,
 } from "@/types/views";
@@ -482,8 +481,6 @@ export default function Home() {
     controller: null,
   });
   const configMenuRef = useRef<HTMLDivElement | null>(null);
-  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
-  const [confirmDialogBusy, setConfirmDialogBusy] = useState(false);
   const [creatingPersonal, setCreatingPersonal] = useState(false);
   const [creatingOficialSuboficial, setCreatingOficialSuboficial] = useState(false);
   const [auditFilter, setAuditFilter] = useState<AuditFilter>("TODOS");
@@ -526,7 +523,14 @@ export default function Home() {
     loadData,
     onStatusChange: setStatus,
   });
-  useStatusToast({
+  const {
+    confirmDialog,
+    confirmDialogBusy,
+    openConfirmDialog,
+    closeConfirmDialog,
+    confirmDialogAccept,
+    resetConfirmDialog,
+  } = useHomeFeedback({
     status,
     enabled: Boolean(currentUser),
     ignoredStatuses: IGNORED_HOME_STATUS_TOASTS,
@@ -1037,12 +1041,12 @@ export default function Home() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape" || confirmDialogBusy) return;
       event.preventDefault();
-      setConfirmDialog(null);
+      closeConfirmDialog();
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [confirmDialog, confirmDialogBusy]);
+  }, [confirmDialog, confirmDialogBusy, closeConfirmDialog]);
 
   const clearLoadedData = useCallback(() => {
     clearLoadedDataState();
@@ -1061,8 +1065,7 @@ export default function Home() {
     setPersonaProfile(null);
     setPersonalSelfProfile(null);
     setPersonaProfileReturnView("personal");
-    setConfirmDialog(null);
-    setConfirmDialogBusy(false);
+    resetConfirmDialog();
     setPersonalPage(1);
     setPersonalPageSize(25);
     setAuditUserFilter(AUDIT_USER_FILTER_ALL);
@@ -1070,7 +1073,7 @@ export default function Home() {
     setAuditPageSize(25);
     setEquipoOrderDraftIds(null);
     resetEtiquetado();
-  }, [clearLoadedDataState, resetEtiquetado]);
+  }, [clearLoadedDataState, resetConfirmDialog, resetEtiquetado]);
   useEffect(() => {
     if (activeView !== "hoja_matrix") return;
     void loadHojaMatrix();
@@ -1360,7 +1363,7 @@ export default function Home() {
         );
       }
     },
-    [isAdmin, articulos, loadData]
+    [isAdmin, articulos, loadData, openConfirmDialog]
   );
 
   const submitArticuloStockIngreso = useCallback(async () => {
@@ -1939,7 +1942,7 @@ export default function Home() {
         },
       });
     },
-    [canDelete, equipos, loadData]
+    [canDelete, equipos, loadData, openConfirmDialog]
   );
 
   const openMergeEquipoDialog = useCallback(
@@ -2087,7 +2090,7 @@ export default function Home() {
         },
       });
     },
-    [canDelete, equipos, loadData]
+    [canDelete, equipos, loadData, openConfirmDialog]
   );
 
   const createEmptyAltaMovimiento = useCallback((): PersonalAltaMovimientoForm => {
@@ -2742,7 +2745,7 @@ export default function Home() {
         },
       });
     },
-    [canDelete, personal, loadData]
+    [canDelete, personal, loadData, openConfirmDialog]
   );
 
   function startEditPersonal(persona: Personal) {
@@ -4352,7 +4355,7 @@ export default function Home() {
         },
       });
     },
-    [isAdmin, loadAdminData]
+    [isAdmin, loadAdminData, openConfirmDialog]
   );
 
   const deleteUsuario = useCallback(
@@ -4385,7 +4388,7 @@ export default function Home() {
         },
       });
     },
-    [isAdmin, loadAdminData]
+    [isAdmin, loadAdminData, openConfirmDialog]
   );
 
   const saveFirmaConfig = useCallback(
@@ -4442,25 +4445,6 @@ export default function Home() {
     ]
   );
 
-  function openConfirmDialog(
-    options: Omit<ConfirmDialogState, "cancelText" | "tone"> &
-      Partial<Pick<ConfirmDialogState, "cancelText" | "tone">>
-  ) {
-    setConfirmDialog({
-      title: options.title,
-      message: options.message,
-      confirmText: options.confirmText,
-      cancelText: options.cancelText ?? "Cancelar",
-      tone: options.tone ?? "danger",
-      onConfirm: options.onConfirm,
-    });
-  }
-
-  function closeConfirmDialog() {
-    if (confirmDialogBusy) return;
-    setConfirmDialog(null);
-  }
-
   const printPersonnelByBattery = useCallback(() => {
     if (personal.length === 0) {
       toast.info("No hay personal para imprimir.");
@@ -4478,17 +4462,6 @@ export default function Home() {
     setStatus(`Abriendo lista de personal por batería para ${personal.length} personas...`);
     toast.info(`Abriendo lista por batería (${personal.length} personas).`);
   }, [personal.length]);
-
-  async function confirmDialogAccept() {
-    if (!confirmDialog) return;
-    setConfirmDialogBusy(true);
-    try {
-      await confirmDialog.onConfirm();
-      setConfirmDialog(null);
-    } finally {
-      setConfirmDialogBusy(false);
-    }
-  }
 
   // Las funciones de auditería se importan directamente desde lib/audit-helpers
 
