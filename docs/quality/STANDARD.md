@@ -31,3 +31,5 @@ Cada PR registra comandos reales, resultados, riesgos y pruebas no ejecutadas. P
 CI ejecuta `npm run refactor:gate -- --base <SHA>` contra la base real del PR o del push. Informa toda la deuda existente y bloquea archivos nuevos de riesgo alto o crítico, o archivos cuyo riesgo aumenta hasta esos niveles. Los puntajes históricos y el alcance del escaneo se conservan. No hay excepciones por archivo ni lista de exclusiones nuevas. Una base inválida o un escaneo vacío son errores, no éxitos. Las pruebas del control se ejecutan en un paso independiente y verifican tanto aceptación como rechazo.
 
 El script anterior quedó vacío en `ef445d1d22ba4b3178fea4281e2de597db98f145`. La comparación recupera un control efectivo sin ocultar los hallazgos existentes ni modificar la política del control AST separado.
+
+La [línea base del riesgo de refactorización](REFACTOR-RISK-BASELINE.md) registra la medición inicial sobre v7.4.6 y cómo distinguir un hallazgo heredado de una regresión del candidato.
