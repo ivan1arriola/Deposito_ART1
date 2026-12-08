@@ -27,7 +27,13 @@ Referencia: `main` en `5fda6493a1f8dac45320821cceb72984ca31c81b`. Archivo medido
 - Complejidad: 99 es el máximo aproximado por función del analizador AST de `scripts/check-antipatterns.mjs` sobre TypeScript 5.9.3. Ese indicador cuenta ramas y operadores de cortocircuito; no equivale a una medición independiente de complejidad ciclomática. El anidamiento máximo medido es 4.
 - Acoplamiento: 54 declaraciones de importación y 53 especificadores distintos. Los límites de composición pasan 139 props explícitas a `ConfigViews`, 214 a `HomeViewRouter` y 80 a `HomeOverlaysLayer` (433 en total, sin expandir propagaciones de objetos). Son indicadores locales, no un recuento de aristas transitivas.
 - Estado: 87 llamadas a `useState` y 31 a `useEffect` en el archivo completo.
-- Cobertura de Home: todavía no medida. La configuración de Vitest limita `coverage.include` a `src/lib/*.ts`; su umbral no acredita cobertura de `src/app/page.tsx`. Existe una prueba de composición sin sesión y pruebas separadas de navegación, login, portal y confirmaciones.
+- Cobertura focalizada de `src/app/page.tsx` en la prueba de composición sin sesión: 22,50 % de líneas, 10,65 % de ramas, 15,26 % de funciones y 22,88 % de sentencias. La prueba pasó; la ejecución salió con estado 1 al comparar ese perímetro con el umbral del 90 %. No es la cobertura de toda la suite. La configuración habitual limita `coverage.include` a `src/lib/*.ts`; su umbral no acredita cobertura de Home. Existen pruebas separadas de navegación, login, portal y confirmaciones.
+
+Para repetir el diagnóstico sin cambiar la configuración:
+
+```bash
+npx vitest run tests/app/home-composition.test.tsx --coverage.enabled --coverage.include=src/app/page.tsx --coverage.reporter=text
+```
 
 Para comparar incrementos, fijar el SHA y medir el mismo perímetro: Home más los módulos extraídos. Obtener LOC del contenido versionado, repetir `inspect` del analizador AST con la versión del lockfile y contar dependencias externas al perímetro. Pasar el análisis habitual de dependencias con `npm run dep:check`. Medir cobertura focalizada sobre el perímetro con datos sintéticos y reportar líneas, ramas, funciones y sentencias, sin reducir el alcance ni los umbrales del control existente.
 
