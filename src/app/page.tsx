@@ -32,6 +32,7 @@ import { useLoginState } from "./hooks/useLoginState";
 import { useReferenceCatalogs } from "./hooks/home/useReferenceCatalogs";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
+import { usePersonalSelfProfile } from "./hooks/home/usePersonalSelfProfile";
 import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
 import { useStockProfileData } from "./hooks/home/useStockProfileData";
 import { getEtiquetadoSection, useEtiquetado } from "./hooks/home/useEtiquetado";
@@ -78,16 +79,6 @@ import type {
   TipoEquipo,
 } from "@/types/entities";
 import type {
-  PersonalForm,
-  OficialSuboficialForm,
-  PersonalAltaMovimientoForm,
-  EquipoForm,
-  PrestamoDraft,
-  RegistroDraftEquipo,
-  RegistroDraft,
-  StockOperacionDraft,
-} from "@/types/forms";
-import type {
   MainView,
   RegistroTipo,
   RegistroView,
@@ -97,6 +88,14 @@ import type {
   PrestamoStockEntry,
 } from "@/types/views";
 import {
+  type PersonalForm,
+  type OficialSuboficialForm,
+  type PersonalAltaMovimientoForm,
+  type EquipoForm,
+  type PrestamoDraft,
+  type RegistroDraftEquipo,
+  type RegistroDraft,
+  type StockOperacionDraft,
   EMPTY_PERSONAL_FORM,
   EMPTY_OFICIAL_SUBOFICIAL_FORM,
   EMPTY_EQUIPO_FORM,
@@ -191,7 +190,6 @@ type DeleteTipoEquipoResult = {
   equiposReasignadosAGeneral?: number;
 };
 
-type PersonalSelfProfileResponse = Omit<PersonaProfileState, "loading" | "error">;
 type PersonalSelfContactResponse = {
   ci: string;
   telefonoContacto: string | null;
@@ -2923,90 +2921,11 @@ export default function Home() {
   }
 
   const personalSessionVersion = useRef(0);
-
-  const loadPersonalSelfProfile = useCallback(async () => {
-    if (!currentUser || currentUser.accountType !== "PERSONAL") return;
-    const sessionVersion = personalSessionVersion.current;
-
-    setPersonalSelfProfile((previous) => ({
-      identity: previous?.identity ?? {
-        ci: currentUser.personalCi ?? currentUser.username,
-        tipo: "SUBALTERNO",
-        apellido: currentUser.apellido,
-        nombre: currentUser.nombre,
-        gradoAbreviacion: currentUser.grado,
-        gradoNombre: currentUser.grado,
-        bateriaNombre: null,
-        telefonoContacto: null,
-        mailReferencia: currentUser.mailReferencia ?? null,
-        esReingreso: null,
-        fechaIngreso: null,
-        fechaIngresoOriginal: null,
-        tallas: [],
-      },
-      loading: true,
-      error: null,
-      registros: previous?.registros ?? [],
-      prestamos: previous?.prestamos ?? [],
-      observaciones: previous?.observaciones ?? [],
-      equipmentSummary: previous?.equipmentSummary ?? [],
-      timeline: previous?.timeline ?? [],
-    }));
-
-    try {
-      const profile = await api<PersonalSelfProfileResponse>("/api/personal/self/profile");
-      if (personalSessionVersion.current !== sessionVersion) return;
-      setPersonalSelfProfile({
-        ...profile,
-        loading: false,
-        error: null,
-      });
-    } catch (error: unknown) {
-      if (personalSessionVersion.current !== sessionVersion) return;
-      const message =
-        error instanceof Error ? error.message : "No se pudo cargar tu ficha personal.";
-      setPersonalSelfProfile((previous) =>
-        previous
-          ? {
-              ...previous,
-              loading: false,
-              error: message,
-            }
-          : {
-              identity: {
-                ci: currentUser.personalCi ?? currentUser.username,
-                tipo: "SUBALTERNO",
-                apellido: currentUser.apellido,
-                nombre: currentUser.nombre,
-                gradoAbreviacion: currentUser.grado,
-                gradoNombre: currentUser.grado,
-                bateriaNombre: null,
-                telefonoContacto: null,
-                mailReferencia: currentUser.mailReferencia ?? null,
-                esReingreso: null,
-                fechaIngreso: null,
-                fechaIngresoOriginal: null,
-                tallas: [],
-              },
-              loading: false,
-              error: message,
-              registros: [],
-              prestamos: [],
-              observaciones: [],
-              equipmentSummary: [],
-              timeline: [],
-            }
-      );
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    if (!currentUser || currentUser.accountType !== "PERSONAL") {
-      setPersonalSelfProfile(null);
-      return;
-    }
-    void loadPersonalSelfProfile();
-  }, [currentUser, loadPersonalSelfProfile]);
+  const loadPersonalSelfProfile = usePersonalSelfProfile(
+    currentUser,
+    setPersonalSelfProfile,
+    personalSessionVersion
+  );
 
   function openRegistro(
     ci: string,
