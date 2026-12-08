@@ -23,3 +23,11 @@ Objetivos futuros: complejidad cognitiva, duplicación, dependencias entre capas
 ## Evidencia
 
 Cada PR registra comandos reales, resultados, riesgos y pruebas no ejecutadas. Para UI incluir evidencia responsive 320/768/1024/1440 y teclado según Design System. Para SQL incluir equivalencia y plan. Para migraciones, convergencia y recuperación. No fusionar cambios con fallos sin resolución y aprobación explícita de excepciones.
+
+## Control de riesgo de refactorización
+
+`npm run refactor:scan` genera un inventario con la puntuación histórica de riesgo; no reemplaza el control AST de antipatrones ni el análisis de dependencias. `npm run refactor:gate` sin base conserva el modo absoluto y falla si encuentra riesgo alto o crítico.
+
+CI ejecuta `npm run refactor:gate -- --base <SHA>` contra la base real del PR o del push. Informa toda la deuda existente y bloquea archivos nuevos de riesgo alto o crítico, o archivos cuyo riesgo aumenta hasta esos niveles. Los puntajes históricos y el alcance del escaneo se conservan. No hay excepciones por archivo ni lista de exclusiones nuevas. Una base inválida o un escaneo vacío son errores, no éxitos. Las pruebas del control se ejecutan en un paso independiente y verifican tanto aceptación como rechazo.
+
+El script anterior quedó vacío en `ef445d1d22ba4b3178fea4281e2de597db98f145`. La comparación recupera un control efectivo sin ocultar los hallazgos existentes ni modificar la política del control AST separado.

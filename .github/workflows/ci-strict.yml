@@ -174,9 +174,19 @@ jobs:
           path: reports/text-quality.json
           if-no-files-found: warn
 
+      - name: Refactor risk self-test
+        if: ${{ !cancelled() }}
+        run: node --test scripts/refactor-metrics.test.mjs
+
       - name: Refactor risk gate
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
-        run: npm run refactor:gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          npm run refactor:gate -- --base "$BASE_SHA"
 
       - name: Security hygiene gate
         if: ${{ !cancelled() && steps.prisma.outcome == 'success' }}
