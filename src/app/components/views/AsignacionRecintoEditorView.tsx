@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { DateTextInput } from "@/app/components/shared/DateTextInput";
 import { DestinatarioSearchSelect } from "@/app/components/shared/DestinatarioSearchSelect";
@@ -244,7 +244,10 @@ export function AsignacionRecintoEditorView({
   }, [personal, oficialesSuboficiales]);
 
   const recipientOptionsRef = useRef(recipientOptions);
-  recipientOptionsRef.current = recipientOptions;
+  useLayoutEffect(() => {
+    // Actualiza el catálogo al confirmar el render, sin volver a solicitar el detalle.
+    recipientOptionsRef.current = recipientOptions;
+  }, [recipientOptions]);
 
   useEffect(() => {
     if (!registroId) {
