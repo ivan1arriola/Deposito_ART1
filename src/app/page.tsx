@@ -9,14 +9,6 @@ import {
   isValidUruguayanCi,
   normalizeCi,
 } from "@/lib/ci";
-import { comparePersonalByHierarchy } from "@/lib/rank-order";
-import {
-  TALLA_KEYS,
-  TALLA_OPTIONS,
-  type TallaKey,
-  isAllowedTallaValue,
-  normalizeTallaValue,
-} from "@/lib/tallas";
 import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
 import { AppShellSidebar } from "./components/home/AppShellSidebar";
 import { HomePageNotices } from "./components/home/HomePageNotices";
@@ -26,11 +18,8 @@ import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
 import { LoginScreen } from "./components/auth/LoginScreen";
 import {
-  type PersonaProfileEquipmentRow,
   type PersonaProfileIdentity,
   type PersonaProfileState,
-  type PersonaProfileTimelineEntry,
-  type PersonaProfileTipo,
 } from "./components/views/PersonaProfileView";
 import { ConfigViews } from "./components/views/ConfigViews";
 import type { PrestamoEditPayload } from "./components/views/FormulariosPrestamosView";
@@ -40,7 +29,7 @@ import { OperationalDashboardView } from "./components/views/OperationalDashboar
 import { ActionMenu, toast } from "./components/shared";
 import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
-import { useBateriaActions } from "./hooks/useBateriaActions";
+import { useReferenceCatalogs } from "./hooks/home/useReferenceCatalogs";
 import { useStockPrestamoDraftEquipos } from "./hooks/useStockPrestamoDraftEquipos";
 import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
 import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
@@ -50,18 +39,41 @@ import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
 import { useRecordatorios } from "./hooks/home/useRecordatorios";
 import { useStatusToast } from "./hooks/home/useStatusToast";
+import { useBulkDelivery } from "./hooks/home/bulk-delivery/useBulkDelivery";
+import {
+  applyEquipoOrder,
+  buildTiposEquipoOptions,
+  countEquiposPorTipo,
+  groupEquipoIds,
+  hasEquipoOrderChanges,
+  orderEquipos,
+} from "./hooks/home/equipmentSelectors";
+import {
+  buildPersonalSearchIndex,
+  buildTallaOptions,
+  filterPersonalSearch,
+  orderPersonal,
+} from "./hooks/home/personnelSelectors";
+import {
+  buildEquipmentSummaryFromHoja,
+  buildEquipmentSummaryFromPrestamos,
+  buildOficialSuboficialProfileIdentity,
+  buildPersonaProfileTimeline,
+  buildSubalternoProfileIdentity,
+  resolvePersonaProfileReturnView,
+  type HojaEntregaSnapshot,
+  type PersonaProfileReturnView,
+} from "./hooks/home/personaProfileSelectors";
 
 // Importar tipos desde archivos de tipos organizados
 import type {
   Role,
   Equipo,
-  EquipoTipo,
   Personal,
   OficialSuboficial,
   PersonalObservacion,
   FirmaConfig,
   UsuarioAdmin,
-  Talla,
   TipoArticulo,
   TipoEquipo,
 } from "@/types/entities";
@@ -117,20 +129,14 @@ import {
   isDateInputAfter,
   isDateInputAfterToday,
 } from "@/lib/date-helpers";
-import { compareEquiposByTipoAndOrder } from "@/lib/equipo-sort";
 import { GENERAL_TIPO_EQUIPO_CLAVE } from "@/lib/equipo-tipos";
 import { normalizeSearchTerm } from "@/lib/search";
 import { isAdminRole } from "@/lib/user-role";
-import { moveIdInOrder, compareTallaOptions } from "@/lib/array-utils";
+import { moveIdInOrder } from "@/lib/array-utils";
 import { isValidUruguayanMobileNumber } from "@/lib/uruguayan-phone";
-import type { HojasEntregaEmailJobSnapshot } from "@/lib/hojas-entrega-email-job";
 
 // Importar handlers de operaciones
 import {
-  createRangoHandler,
-  updateRangoHandler,
-  deleteRangoHandler,
-  createBateriaHandler,
   createArticuloHandler,
   updateArticuloHandler,
   deleteArticuloHandler,
@@ -173,7 +179,13 @@ import {
 } from "@/lib/handlers-auth";
 
 // Importar utilidades de helpers
-import { auditActionLabel, auditEntityLabel, renderAuditDetalle } from "@/lib/audit-helpers";
+import {
+  AUDIT_USER_FILTER_ALL,
+  auditActionLabel,
+  auditEntityLabel,
+  renderAuditDetalle,
+  useAuditProjection,
+} from "./hooks/home/auditProjection";
 
 type DeleteTipoEquipoResult = {
   equiposReasignadosAGeneral?: number;
@@ -184,30 +196,6 @@ type PersonalSelfContactResponse = {
   ci: string;
   telefonoContacto: string | null;
   mailReferencia: string | null;
-};
-
-type HojaEntregaSnapshot = {
-  matrix: Array<{
-    equipo: string;
-    entregaTotal: number;
-    devolucionTotal: number;
-  }>;
-};
-
-type PersonaProfileReturnView = Extract<MainView, "personal" | "oficiales" | "suboficiales">;
-type BulkDeliveryPdfPhase =
-  | "idle"
-  | "requesting"
-  | "rendering-server"
-  | "downloading-response"
-  | "preparing-download"
-  | "triggering-download";
-
-type HojasEntregaPdfServerMetrics = {
-  loadingMs: number | null;
-  renderingMs: number | null;
-  totalMs: number | null;
-  hojas: number | null;
 };
 
 const STATUS_VERIFYING_SESSION = "Verificando sesión...";
@@ -221,125 +209,6 @@ const IGNORED_HOME_STATUS_TOASTS = [
   STATUS_ENTER_CREDENTIALS,
   STATUS_SESSION_CLOSED,
 ] as const;
-const AUDIT_USER_FILTER_ALL = "__ALL__";
-const AUDIT_USER_FILTER_SYSTEM = "__SYSTEM__";
-const BULK_DELIVERY_EMAIL_TOAST_ID = "bulk-delivery-email-job";
-const DEFAULT_BULK_DELIVERY_PDF_MS_PER_HOJA_ESTIMATE = 450;
-const MAX_BULK_DELIVERY_PDF_LOG_ENTRIES = 12;
-const DISPLAY_BULK_DELIVERY_PDF_LOG_ENTRIES = 4;
-
-function isActiveHojasEntregaEmailJob(
-  job: HojasEntregaEmailJobSnapshot | null | undefined
-): job is HojasEntregaEmailJobSnapshot & { status: "queued" | "running" } {
-  return job?.status === "queued" || job?.status === "running";
-}
-
-function describeHojasEntregaEmailJob(job: HojasEntregaEmailJobSnapshot) {
-  const progressLabel = job.progress > 0 && job.progress < 100 ? ` (${job.progress}%)` : "";
-  const fileLabel = job.fileName ? `\nArchivo: ${job.fileName}` : "";
-  const recipientLabel = job.to ? `\nDestino: ${job.to}` : "";
-  return `${job.message}${progressLabel}${recipientLabel}${fileLabel}`;
-}
-
-function normalizeDurationMs(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  if (value < 0) return 0;
-  return Math.round(value);
-}
-
-function parseHojasEntregaPdfMetricsHeader(
-  value: string | null
-): HojasEntregaPdfServerMetrics | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value) as Partial<HojasEntregaPdfServerMetrics>;
-    return {
-      loadingMs: normalizeDurationMs(parsed.loadingMs),
-      renderingMs: normalizeDurationMs(parsed.renderingMs),
-      totalMs: normalizeDurationMs(parsed.totalMs),
-      hojas:
-        typeof parsed.hojas === "number" && Number.isFinite(parsed.hojas)
-          ? Math.max(0, Math.trunc(parsed.hojas))
-          : null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function formatDurationForStatus(ms: number | null | undefined) {
-  if (typeof ms !== "number" || !Number.isFinite(ms)) return null;
-  if (ms < 1000) return `${Math.max(0, Math.round(ms))}ms`;
-  return `${(ms / 1000).toFixed(2)}s`;
-}
-
-function formatElapsedTimer(ms: number | null | undefined) {
-  if (typeof ms !== "number" || !Number.isFinite(ms)) return null;
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const seconds = totalSeconds % 60;
-  const minutes = Math.floor(totalSeconds / 60) % 60;
-  const hours = Math.floor(totalSeconds / 3600);
-
-  if (hours > 0) {
-    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  }
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
-function formatClockTime(value: Date) {
-  return value.toLocaleTimeString("es-UY", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
-function syncBulkDeliveryEmailToast(
-  job: HojasEntregaEmailJobSnapshot,
-  onCancel?: (jobId: string) => void
-) {
-  const description = describeHojasEntregaEmailJob(job);
-
-  if (job.status === "completed") {
-    toast.success(job.to ? `PDF enviado a ${job.to}` : "PDF enviado por correo.", {
-      id: BULK_DELIVERY_EMAIL_TOAST_ID,
-      description,
-      duration: 8000,
-    });
-    return;
-  }
-
-  if (job.status === "failed") {
-    toast.error("Error al enviar PDF por correo.", {
-      id: BULK_DELIVERY_EMAIL_TOAST_ID,
-      description,
-      duration: 9000,
-    });
-    return;
-  }
-
-  if (job.status === "cancelled") {
-    toast.info("Envío cancelado.", {
-      id: BULK_DELIVERY_EMAIL_TOAST_ID,
-      description,
-      duration: 7000,
-    });
-    return;
-  }
-
-  toast.loading("Enviando PDF por correo en segundo plano...", {
-    id: BULK_DELIVERY_EMAIL_TOAST_ID,
-    description,
-    duration: Infinity,
-    cancel: onCancel
-      ? {
-          label: "Cancelar",
-          onClick: () => onCancel(job.jobId),
-        }
-      : undefined,
-  });
-}
-
 function rangoLooksLikeSargento(
   rango: { abreviacion: string; nombreCompleto: string } | null | undefined
 ) {
@@ -485,20 +354,6 @@ export default function Home() {
   const [newMailReferencia, setNewMailReferencia] = useState("");
   const [newRole, setNewRole] = useState<Role>("EDITOR");
 
-  const [newRangoAbreviacion, setNewRangoAbreviacion] = useState("");
-  const [newRangoNombreCompleto, setNewRangoNombreCompleto] = useState("");
-  const [newRangoOrden, setNewRangoOrden] = useState("");
-  const [editRangoId, setEditRangoId] = useState<number | null>(null);
-  const [editRangoAbreviacion, setEditRangoAbreviacion] = useState("");
-  const [editRangoNombreCompleto, setEditRangoNombreCompleto] = useState("");
-  const [editRangoOrden, setEditRangoOrden] = useState("");
-
-  const [newBateria, setNewBateria] = useState("");
-  const [newBateriaOrden, setNewBateriaOrden] = useState("");
-  const [editBateriaId, setEditBateriaId] = useState<number | null>(null);
-  const [editBateriaNombre, setEditBateriaNombre] = useState("");
-  const [editBateriaOrden, setEditBateriaOrden] = useState("");
-
   const [newArticuloNombre, setNewArticuloNombre] = useState("");
   const [newArticuloTipo, setNewArticuloTipo] = useState<TipoArticulo>("OFICINA");
   const [creatingArticulo, setCreatingArticulo] = useState(false);
@@ -637,19 +492,6 @@ export default function Home() {
   const [personalPageSize, setPersonalPageSize] = useState(25);
   const [auditPage, setAuditPage] = useState(1);
   const [auditPageSize, setAuditPageSize] = useState(25);
-  const [bulkDeliveryPdfLoading, setBulkDeliveryPdfLoading] = useState(false);
-  const [bulkDeliveryPdfPhase, setBulkDeliveryPdfPhase] = useState<BulkDeliveryPdfPhase>("idle");
-  const [bulkDeliveryPdfStartedAtMs, setBulkDeliveryPdfStartedAtMs] = useState<number | null>(null);
-  const [bulkDeliveryPdfElapsedMs, setBulkDeliveryPdfElapsedMs] = useState(0);
-  const [bulkDeliveryPdfMsPerHojaEstimate, setBulkDeliveryPdfMsPerHojaEstimate] = useState(
-    DEFAULT_BULK_DELIVERY_PDF_MS_PER_HOJA_ESTIMATE
-  );
-  const [bulkDeliveryPdfLogEntries, setBulkDeliveryPdfLogEntries] = useState<string[]>([]);
-  const [bulkDeliveryEmailJob, setBulkDeliveryEmailJob] =
-    useState<HojasEntregaEmailJobSnapshot | null>(null);
-  const bulkDeliveryEmailPollTimeoutRef = useRef<number | null>(null);
-  const bulkDeliveryPdfLastLoggedPhaseRef = useRef<BulkDeliveryPdfPhase | null>(null);
-
   const permissions = useHomePermissions(currentUser);
   const {
     isPersonalAccount,
@@ -695,12 +537,15 @@ export default function Home() {
     typeof currentUser?.mailReferencia === "string" && currentUser.mailReferencia.trim() !== ""
       ? currentUser.mailReferencia.trim()
       : sessionReferenceEmail;
-  const bulkDeliveryEmailBusy = isActiveHojasEntregaEmailJob(bulkDeliveryEmailJob);
-  const bulkDeliveryEmailDisabledReason = bulkDeliveryEmailBusy
-    ? "Ya hay un envío de hojas de entrega en curso. Puedes seguirlo desde la notificación flotante."
-    : !currentUserReferenceEmail
-      ? "Configura un correo de referencia en tu usuario para habilitar este envío."
-      : null;
+  const {
+    bulkDeliveryPdfLoading,
+    bulkDeliveryPdfLabel,
+    printAllDeliverySheets,
+    emailAllDeliverySheets,
+    cancelBulkDeliveryEmailJob,
+    bulkDeliveryEmailBusy,
+    bulkDeliveryEmailDisabledReason,
+  } = useBulkDelivery(personal.length, currentUserReferenceEmail, setStatus);
   const canRegisterPersonal = canWrite && rangos.length > 0;
   const rangosOficialSuboficialDisponibles = useMemo(
     () => (newOficialSuboficial.tipo === "OFICIAL" ? rangosOficiales : rangosSuboficiales),
@@ -821,67 +666,62 @@ export default function Home() {
     newOficialSuboficialPhoneLooksValid &&
     !creatingOficialSuboficial;
 
-  const rangosConfigView = useMemo(
-    () =>
-      [
-        ...rangosOficiales.map((rango) => ({ ...rango, tipo: "OFICIAL" as const })),
-        ...rangosSuboficiales.map((rango) => ({ ...rango, tipo: "SUBOFICIAL" as const })),
-        ...rangos.map((rango) => ({ ...rango, tipo: "SUBALTERNO" as const })),
-      ].sort((a, b) => {
-        const tipoOrder = { OFICIAL: 0, SUBOFICIAL: 1, SUBALTERNO: 2 } as const;
-        if (tipoOrder[a.tipo] !== tipoOrder[b.tipo]) return tipoOrder[a.tipo] - tipoOrder[b.tipo];
-        if (a.orden !== b.orden) return a.orden - b.orden;
-        return a.rangoId - b.rangoId;
-      }),
-    [rangos, rangosOficiales, rangosSuboficiales]
-  );
+  const {
+    rangosConfigView,
+    newRangoAbreviacion,
+    setNewRangoAbreviacion,
+    newRangoNombreCompleto,
+    setNewRangoNombreCompleto,
+    newRangoOrden,
+    setNewRangoOrden,
+    editRangoId,
+    setEditRangoId,
+    editRangoAbreviacion,
+    setEditRangoAbreviacion,
+    editRangoNombreCompleto,
+    setEditRangoNombreCompleto,
+    editRangoOrden,
+    setEditRangoOrden,
+    newBateria,
+    setNewBateria,
+    newBateriaOrden,
+    setNewBateriaOrden,
+    editBateriaId,
+    setEditBateriaId,
+    editBateriaNombre,
+    setEditBateriaNombre,
+    editBateriaOrden,
+    setEditBateriaOrden,
+    createRango,
+    updateRango,
+    deleteRango,
+    createBateria,
+    updateBateria,
+    deleteBateria,
+  } = useReferenceCatalogs({
+    isAdmin,
+    rangos,
+    rangosOficiales,
+    rangosSuboficiales,
+    baterias,
+    setStatus,
+    loadData,
+    openConfirmDialog,
+  });
 
   const maxFechaIngreso = getTodayDateInput();
-  const tiposEquipoOptions = useMemo<EquipoTipo[]>(() => {
-    const baseTipos =
-      tiposEquipo.length > 0
-        ? tiposEquipo
-        : [
-            {
-              tipoEquipoId: null,
-              clave: GENERAL_TIPO_EQUIPO_CLAVE,
-              nombre: "General",
-              orden: 0,
-              esGeneral: true,
-            },
-          ];
-
-    const byKey = new Map(baseTipos.map((tipo) => [tipo.clave, tipo]));
-    for (const equipo of equipos) {
-      if (byKey.has(equipo.tipo)) continue;
-      byKey.set(equipo.tipo, {
-        tipoEquipoId: equipo.tipoEquipoId ?? null,
-        clave: equipo.tipo,
-        nombre: equipo.tipoLabel ?? equipo.tipo,
-        orden: typeof equipo.tipoOrden === "number" ? equipo.tipoOrden : byKey.size,
-        esGeneral: equipo.tipo === GENERAL_TIPO_EQUIPO_CLAVE,
-      });
-    }
-
-    return Array.from(byKey.values()).sort((left, right) => {
-      if (left.orden !== right.orden) return left.orden - right.orden;
-      return left.nombre.localeCompare(right.nombre, "es", { sensitivity: "base" });
-    });
-  }, [equipos, tiposEquipo]);
+  const tiposEquipoOptions = useMemo(
+    () => buildTiposEquipoOptions(equipos, tiposEquipo),
+    [equipos, tiposEquipo]
+  );
   const tipoEquipoByClave = useMemo(
     () => new Map(tiposEquipoOptions.map((tipo) => [tipo.clave, tipo])),
     [tiposEquipoOptions]
   );
-  const equiposRelacionadosCountByTipoEquipoId = useMemo(() => {
-    const next = new Map<number, number>();
-
-    for (const equipo of equipos) {
-      if (equipo.tipoEquipoId === null || equipo.tipoEquipoId === undefined) continue;
-      next.set(equipo.tipoEquipoId, (next.get(equipo.tipoEquipoId) ?? 0) + 1);
-    }
-
-    return next;
-  }, [equipos]);
+  const equiposRelacionadosCountByTipoEquipoId = useMemo(
+    () => countEquiposPorTipo(equipos),
+    [equipos]
+  );
   useEffect(() => {
     setNewEquipo((previous) =>
       tipoEquipoByClave.has(previous.tipo)
@@ -894,10 +734,7 @@ export default function Home() {
         : { ...previous, tipo: GENERAL_TIPO_EQUIPO_CLAVE }
     );
   }, [tipoEquipoByClave]);
-  const equiposOrdenados = useMemo(
-    () => [...equipos].sort(compareEquiposByTipoAndOrder),
-    [equipos]
-  );
+  const equiposOrdenados = useMemo(() => orderEquipos(equipos), [equipos]);
   const equiposActivos = useMemo(
     () => equiposOrdenados.filter((equipo) => equipo.activo),
     [equiposOrdenados]
@@ -906,175 +743,43 @@ export default function Home() {
     () => equiposOrdenados.filter((equipo) => !equipo.activo),
     [equiposOrdenados]
   );
-  const equiposActivosIdsByTipo = useMemo(() => {
-    const next = new Map<string, Set<string>>();
-    for (const tipo of tiposEquipoOptions) {
-      next.set(
-        tipo.clave,
-        new Set(
-          equiposActivos
-            .filter((equipo) => equipo.tipo === tipo.clave)
-            .map((equipo) => equipo.equipoId)
-        )
-      );
-    }
-    return next;
-  }, [equiposActivos, tiposEquipoOptions]);
-  const equiposInactivosIdsByTipo = useMemo(() => {
-    const next = new Map<string, Set<string>>();
-    for (const tipo of tiposEquipoOptions) {
-      next.set(
-        tipo.clave,
-        new Set(
-          equiposInactivos
-            .filter((equipo) => equipo.tipo === tipo.clave)
-            .map((equipo) => equipo.equipoId)
-        )
-      );
-    }
-    return next;
-  }, [equiposInactivos, tiposEquipoOptions]);
-  const tallaOptionsByKey = useMemo(() => {
-    const dynamic = {} as Record<TallaKey, string[]>;
-
-    for (const key of TALLA_KEYS) {
-      const values = new Set<string>(TALLA_OPTIONS[key]);
-
-      for (const persona of personal) {
-        for (const talla of persona.tallas) {
-          if (talla.tallaTipo.nombre !== key) continue;
-          const normalized = normalizeTallaValue(key, talla.tallaValor);
-          if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-        }
-      }
-
-      for (const registro of oficialesSuboficiales) {
-        for (const talla of registro.tallas) {
-          if (talla.tallaTipo.nombre !== key) continue;
-          const normalized = normalizeTallaValue(key, talla.tallaValor);
-          if (normalized && isAllowedTallaValue(key, normalized)) values.add(normalized);
-        }
-      }
-
-      const newValue = normalizeTallaValue(key, newPersonal[key]);
-      const newOficialSuboficialValue = normalizeTallaValue(key, newOficialSuboficial[key]);
-      const editValue = normalizeTallaValue(key, editPersonal[key]);
-      if (newValue && isAllowedTallaValue(key, newValue)) values.add(newValue);
-      if (newOficialSuboficialValue && isAllowedTallaValue(key, newOficialSuboficialValue))
-        values.add(newOficialSuboficialValue);
-      if (editValue && isAllowedTallaValue(key, editValue)) values.add(editValue);
-
-      dynamic[key] = Array.from(values).sort((a, b) => compareTallaOptions(key, a, b));
-    }
-
-    return dynamic;
-  }, [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]);
-  const auditUserOptions: { value: string; label: string }[] = [];
-
-  const auditoriaFiltrada = useMemo(() => {
-    let filtered = auditoria;
-
-    if (auditFilter === "MOVIMIENTOS") {
-      filtered = filtered.filter(
-        (log) =>
-          log.entidad === "REGISTRO" ||
-          log.entidad === "ARTICULO_STOCK" ||
-          log.entidad === "ARTICULO_ENTREGA_PERSONAL"
-      );
-    } else if (auditFilter === "AUTENTICACION") {
-      filtered = filtered.filter((log) => log.entidad === "AUTH");
-    }
-
-    if (auditUserFilter === AUDIT_USER_FILTER_SYSTEM) {
-      filtered = filtered.filter((log) => {
-        if (log.usuario?.usuarioId) return false;
-        if (log.detalle && typeof log.detalle === "object" && !Array.isArray(log.detalle)) {
-          const det = log.detalle as Record<string, unknown>;
-          if (det.accountType === "PERSONAL" || det.ci) return false;
-        }
-        return true;
-      });
-    } else if (auditUserFilter && auditUserFilter !== AUDIT_USER_FILTER_ALL) {
-      const query = auditUserFilter.toLowerCase().trim();
-      filtered = filtered.filter((log) => {
-        // 1. Search in system user details
-        if (log.usuario) {
-          const u = log.usuario;
-          const fullName = `${u.nombre} ${u.apellido}`.toLowerCase();
-          const username = u.username.toLowerCase();
-          const grado = (u.rango?.abreviacion || "").toLowerCase();
-          const rol = roleLabel(u.rol).toLowerCase();
-          if (
-            fullName.includes(query) ||
-            username.includes(query) ||
-            grado.includes(query) ||
-            rol.includes(query)
-          ) {
-            return true;
-          }
-        }
-        // 2. Search in log details for personal users
-        if (log.detalle && typeof log.detalle === "object" && !Array.isArray(log.detalle)) {
-          const det = log.detalle as Record<string, unknown>;
-          if (det.accountType === "PERSONAL" || det.ci) {
-            const ci = String(det.ci || det.username || log.entidadId || "").toLowerCase();
-            const detName = `${det.nombre || ""} ${det.apellido || ""}`.toLowerCase();
-            const detGrado = String(det.grado || det.gradoAbreviacion || "").toLowerCase();
-            if (ci.includes(query) || detName.includes(query) || detGrado.includes(query)) {
-              return true;
-            }
-          }
-        }
-        // 3. Match 'sistema' keyword for purely system records
-        if (!log.usuario && query === "sistema") {
-          const isPersonal =
-            log.detalle &&
-            typeof log.detalle === "object" &&
-            !Array.isArray(log.detalle) &&
-            ((log.detalle as Record<string, unknown>).accountType === "PERSONAL" ||
-              Boolean((log.detalle as Record<string, unknown>).ci));
-          if (!isPersonal) return true;
-        }
-        return false;
-      });
-    }
-
-    return filtered;
-  }, [auditFilter, auditUserFilter, auditoria]);
-  const auditTotalPages = Math.max(1, Math.ceil(auditoriaFiltrada.length / auditPageSize));
-  const auditPageSafe = Math.min(auditPage, auditTotalPages);
-  const auditoriaFiltradaPaginada = useMemo(() => {
-    const start = (auditPageSafe - 1) * auditPageSize;
-    return auditoriaFiltrada.slice(start, start + auditPageSize);
-  }, [auditoriaFiltrada, auditPageSafe, auditPageSize]);
-  const equiposActivosEnPantalla = useMemo(() => {
-    if (!equipoOrderDraftIds) return equiposActivos;
-    const activeById = new Map(equiposActivos.map((equipo) => [equipo.equipoId, equipo]));
-    return equipoOrderDraftIds
-      .map((equipoId) => activeById.get(equipoId))
-      .filter((equipo): equipo is Equipo => equipo !== undefined);
-  }, [equiposActivos, equipoOrderDraftIds]);
-  const hasEquipoOrderDraftChanges = useMemo(() => {
-    if (!equipoOrderDraftIds) return false;
-    const currentActiveIds = equiposActivos.map((equipo) => equipo.equipoId);
-    if (equipoOrderDraftIds.length !== currentActiveIds.length) return true;
-    return equipoOrderDraftIds.some((equipoId, index) => equipoId !== currentActiveIds[index]);
-  }, [equiposActivos, equipoOrderDraftIds]);
-  const equiposInactivosEnPantalla = useMemo(() => {
-    if (!equipoInactivoOrderDraftIds) return equiposInactivos;
-    const inactivoById = new Map(equiposInactivos.map((equipo) => [equipo.equipoId, equipo]));
-    return equipoInactivoOrderDraftIds
-      .map((equipoId) => inactivoById.get(equipoId))
-      .filter((equipo): equipo is Equipo => equipo !== undefined);
-  }, [equiposInactivos, equipoInactivoOrderDraftIds]);
-  const hasEquipoInactivoOrderDraftChanges = useMemo(() => {
-    if (!equipoInactivoOrderDraftIds) return false;
-    const currentInactivoIds = equiposInactivos.map((equipo) => equipo.equipoId);
-    if (equipoInactivoOrderDraftIds.length !== currentInactivoIds.length) return true;
-    return equipoInactivoOrderDraftIds.some(
-      (equipoId, index) => equipoId !== currentInactivoIds[index]
-    );
-  }, [equiposInactivos, equipoInactivoOrderDraftIds]);
+  const equiposActivosIdsByTipo = useMemo(
+    () => groupEquipoIds(equiposActivos, tiposEquipoOptions),
+    [equiposActivos, tiposEquipoOptions]
+  );
+  const equiposInactivosIdsByTipo = useMemo(
+    () => groupEquipoIds(equiposInactivos, tiposEquipoOptions),
+    [equiposInactivos, tiposEquipoOptions]
+  );
+  const tallaOptionsByKey = useMemo(
+    () =>
+      buildTallaOptions(
+        personal,
+        oficialesSuboficiales,
+        newPersonal,
+        newOficialSuboficial,
+        editPersonal
+      ),
+    [personal, oficialesSuboficiales, newPersonal, newOficialSuboficial, editPersonal]
+  );
+  const { auditUserOptions, auditoriaFiltrada, auditTotalPages, auditoriaFiltradaPaginada } =
+    useAuditProjection(auditoria, auditFilter, auditUserFilter, auditPage, auditPageSize);
+  const equiposActivosEnPantalla = useMemo(
+    () => applyEquipoOrder(equiposActivos, equipoOrderDraftIds),
+    [equiposActivos, equipoOrderDraftIds]
+  );
+  const hasEquipoOrderDraftChanges = useMemo(
+    () => hasEquipoOrderChanges(equiposActivos, equipoOrderDraftIds),
+    [equiposActivos, equipoOrderDraftIds]
+  );
+  const equiposInactivosEnPantalla = useMemo(
+    () => applyEquipoOrder(equiposInactivos, equipoInactivoOrderDraftIds),
+    [equiposInactivos, equipoInactivoOrderDraftIds]
+  );
+  const hasEquipoInactivoOrderDraftChanges = useMemo(
+    () => hasEquipoOrderChanges(equiposInactivos, equipoInactivoOrderDraftIds),
+    [equiposInactivos, equipoInactivoOrderDraftIds]
+  );
   const mergeEquipoSource = useMemo(() => {
     if (!mergeEquipoDialog) return null;
     return (
@@ -1102,45 +807,11 @@ export default function Home() {
     setMergeEquipoOrigenId((current) => (current !== "" && ids.has(current) ? current : ""));
     setMergeEquipoDestinoId((current) => (current !== "" && ids.has(current) ? current : ""));
   }, [equipos]);
-  const personalOrdenado = useMemo(
-    () => [...personal].sort(comparePersonalByHierarchy),
-    [personal]
+  const personalOrdenado = useMemo(() => orderPersonal(personal), [personal]);
+  const personalSearchIndex = useMemo(
+    () => buildPersonalSearchIndex(personalOrdenado),
+    [personalOrdenado]
   );
-  const personalSearchIndex = useMemo(() => {
-    type PersonalSearchEntry = {
-      persona: Personal;
-      ciDigits: string;
-      nombresText: string;
-      apellidosText: string;
-    };
-
-    const allEntries: PersonalSearchEntry[] = [];
-    const byBatteryFilter = new Map<string, PersonalSearchEntry[]>();
-    byBatteryFilter.set("ALL", allEntries);
-
-    for (const persona of personalOrdenado) {
-      const entry: PersonalSearchEntry = {
-        persona,
-        ciDigits: normalizeCi(persona.ci),
-        nombresText: normalizeSearchTerm(`${persona.nombre1} ${persona.nombre2 ?? ""}`),
-        apellidosText: normalizeSearchTerm(`${persona.apellido1} ${persona.apellido2 ?? ""}`),
-      };
-      allEntries.push(entry);
-
-      const batteryKey =
-        persona.bateriaId === null || persona.bateriaId === undefined
-          ? "NONE"
-          : String(persona.bateriaId);
-      const batteryEntries = byBatteryFilter.get(batteryKey);
-      if (batteryEntries) {
-        batteryEntries.push(entry);
-      } else {
-        byBatteryFilter.set(batteryKey, [entry]);
-      }
-    }
-
-    return { allEntries, byBatteryFilter };
-  }, [personalOrdenado]);
   const searchCedulaDigits = normalizeCi(searchCedula.trim());
   const searchNombresText = normalizeSearchTerm(searchNombres);
   const searchApellidosText = normalizeSearchTerm(searchApellidos);
@@ -1149,32 +820,17 @@ export default function Home() {
     searchNombres.trim() !== "" ||
     searchApellidos.trim() !== "" ||
     bateriaFilter !== "ALL";
-  const personalFiltrado = useMemo(() => {
-    const baseEntries = personalSearchIndex.byBatteryFilter.get(bateriaFilter) ?? [];
-    return baseEntries
-      .filter((entry) => {
-        if (searchCedulaDigits !== "" && !entry.ciDigits.includes(searchCedulaDigits)) {
-          return false;
-        }
-
-        if (searchNombresText !== "" && !entry.nombresText.includes(searchNombresText)) {
-          return false;
-        }
-
-        if (searchApellidosText !== "" && !entry.apellidosText.includes(searchApellidosText)) {
-          return false;
-        }
-
-        return true;
-      })
-      .map((entry) => entry.persona);
-  }, [
-    personalSearchIndex,
-    bateriaFilter,
-    searchCedulaDigits,
-    searchNombresText,
-    searchApellidosText,
-  ]);
+  const personalFiltrado = useMemo(
+    () =>
+      filterPersonalSearch(
+        personalSearchIndex,
+        bateriaFilter,
+        searchCedulaDigits,
+        searchNombresText,
+        searchApellidosText
+      ),
+    [personalSearchIndex, bateriaFilter, searchCedulaDigits, searchNombresText, searchApellidosText]
+  );
   const personalTotalPages = Math.max(1, Math.ceil(personalFiltrado.length / personalPageSize));
   const personalPageSafe = Math.min(personalPage, personalTotalPages);
   const personalFiltradoPaginado = useMemo(() => {
@@ -1533,130 +1189,6 @@ export default function Home() {
       reloadEtiquetadoData,
     ]
   );
-
-  const createRango = useCallback(async () => {
-    if (!isAdmin) {
-      setStatus("Solo el administrador puede modificar grados.");
-      return;
-    }
-    try {
-      await createRangoHandler(
-        newRangoAbreviacion,
-        newRangoNombreCompleto,
-        newRangoOrden.trim() === "" ? undefined : Number(newRangoOrden),
-        {
-          onSuccess: async () => {
-            setNewRangoAbreviacion("");
-            setNewRangoNombreCompleto("");
-            setNewRangoOrden("");
-            setStatus("Grado del personal creado.");
-            await loadData();
-          },
-          onError: (message) => setStatus(message),
-        }
-      );
-    } catch {
-      // Error manejado en el handler
-    }
-  }, [isAdmin, newRangoAbreviacion, newRangoNombreCompleto, newRangoOrden, loadData]);
-
-  const updateRango = useCallback(
-    async (rangoId: number) => {
-      if (!isAdmin) {
-        setStatus("Solo el administrador puede modificar grados.");
-        return;
-      }
-      try {
-        await updateRangoHandler(
-          rangoId,
-          editRangoAbreviacion,
-          editRangoNombreCompleto,
-          editRangoOrden.trim() === "" ? undefined : Number(editRangoOrden),
-          {
-            onSuccess: async () => {
-              setEditRangoId(null);
-              setEditRangoAbreviacion("");
-              setEditRangoNombreCompleto("");
-              setEditRangoOrden("");
-              setStatus("Grado del personal actualizado.");
-              await loadData();
-            },
-            onError: (message) => setStatus(message),
-          }
-        );
-      } catch {
-        // Error manejado en el handler
-      }
-    },
-    [isAdmin, editRangoAbreviacion, editRangoNombreCompleto, editRangoOrden, loadData]
-  );
-
-  const deleteRango = useCallback(
-    (rangoId: number) => {
-      if (!isAdmin) {
-        setStatus("Solo el administrador puede modificar grados.");
-        return;
-      }
-      const rango = rangosConfigView.find((entry) => entry.rangoId === rangoId);
-      openConfirmDialog({
-        title: "Eliminar grado",
-        message: `Se eliminará ${rango?.nombreCompleto ?? "este grado del personal"}.`,
-        confirmText: "Eliminar grado",
-        tone: "danger",
-        onConfirm: async () => {
-          try {
-            await deleteRangoHandler(rangoId, {
-              onSuccess: async () => {
-                setStatus("Grado del personal eliminado.");
-                await loadData();
-              },
-              onError: (message) => setStatus(message),
-            });
-          } catch {
-            // Error manejado en el handler
-          }
-        },
-      });
-    },
-    [isAdmin, rangosConfigView, loadData]
-  );
-
-  const createBateria = useCallback(async () => {
-    if (!isAdmin) {
-      setStatus("Solo el administrador puede registrar baterías.");
-      return;
-    }
-    try {
-      await createBateriaHandler(
-        newBateria,
-        newBateriaOrden.trim() === "" ? undefined : Number(newBateriaOrden),
-        {
-          onSuccess: async () => {
-            setNewBateria("");
-            setNewBateriaOrden("");
-            setStatus("Batería creada.");
-            await loadData();
-          },
-          onError: (message) => setStatus(message),
-        }
-      );
-    } catch {
-      // Error manejado en el handler
-    }
-  }, [isAdmin, newBateria, newBateriaOrden, loadData]);
-
-  const { updateBateria, deleteBateria } = useBateriaActions({
-    isAdmin,
-    baterias,
-    editBateriaNombre,
-    editBateriaOrden,
-    setEditBateriaId,
-    setEditBateriaNombre,
-    setEditBateriaOrden,
-    setStatus,
-    loadData,
-    openConfirmDialog,
-  });
 
   const createArticulo = useCallback(async () => {
     if (!isAdmin) {
@@ -3259,167 +2791,6 @@ export default function Home() {
   async function openRegistroViewer(persona: Personal) {
     const nombre = `${apellidosLabel(persona)}, ${nombresLabel(persona)}`;
     await loadRegistroViewer(persona.ci, nombre);
-  }
-
-  function resolvePersonaProfileReturnView(tipo: PersonaProfileTipo): PersonaProfileReturnView {
-    if (tipo === "OFICIAL") return "oficiales";
-    if (tipo === "SUBOFICIAL") return "suboficiales";
-    return "personal";
-  }
-
-  function buildSubalternoProfileIdentity(persona: Personal): PersonaProfileIdentity {
-    return {
-      ci: persona.ci,
-      tipo: "SUBALTERNO",
-      apellido: [persona.apellido1, persona.apellido2].filter(Boolean).join(" ").trim(),
-      nombre: [persona.nombre1, persona.nombre2].filter(Boolean).join(" ").trim(),
-      gradoAbreviacion: persona.rango.abreviacion,
-      gradoNombre: persona.rango.nombreCompleto,
-      bateriaNombre: persona.bateria?.nombre ?? null,
-      telefonoContacto: persona.telefonoContacto,
-      mailReferencia: null,
-      esReingreso: persona.esReingreso,
-      fechaIngreso: persona.fechaIngreso,
-      fechaIngresoOriginal: persona.fechaIngresoOriginal,
-      tallas: persona.tallas,
-    };
-  }
-
-  function buildOficialSuboficialProfileIdentity(
-    registro: OficialSuboficial
-  ): PersonaProfileIdentity {
-    return {
-      ci: registro.ci,
-      tipo: registro.tipo,
-      apellido: registro.apellido,
-      nombre: registro.nombre,
-      gradoAbreviacion: registro.gradoMando.abreviacion,
-      gradoNombre: registro.gradoMando.nombreCompleto,
-      bateriaNombre: null,
-      telefonoContacto: registro.telefonoContacto,
-      mailReferencia: null,
-      esReingreso: null,
-      fechaIngreso: null,
-      fechaIngresoOriginal: null,
-      tallas: registro.tallas as Talla[],
-    };
-  }
-
-  function buildEquipmentSummaryFromHoja(
-    hojaSnapshot: HojaEntregaSnapshot | null
-  ): PersonaProfileEquipmentRow[] {
-    if (!hojaSnapshot) return [];
-    return hojaSnapshot.matrix
-      .map((row) => {
-        const entregado = row.entregaTotal;
-        const saldo = Math.max(row.devolucionTotal, 0);
-        const devuelto = Math.max(entregado - saldo, 0);
-        return {
-          equipo: row.equipo,
-          entregado,
-          devuelto,
-          saldo,
-          fuente: "REGISTROS" as const,
-        };
-      })
-      .filter((row) => row.entregado > 0 || row.saldo > 0)
-      .sort((left, right) =>
-        left.equipo.localeCompare(right.equipo, "es", { sensitivity: "base" })
-      );
-  }
-
-  function buildEquipmentSummaryFromPrestamos(
-    prestamos: PrestamoStockEntry[]
-  ): PersonaProfileEquipmentRow[] {
-    const prestadoMap = new Map<string, number>();
-    const devueltoMap = new Map<string, number>();
-    const saldoMap = new Map<string, number>();
-
-    for (const prestamo of prestamos) {
-      for (const equipo of prestamo.equipos) {
-        prestadoMap.set(equipo.nombre, (prestadoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        if (prestamo.estado === "DEVUELTO") {
-          devueltoMap.set(equipo.nombre, (devueltoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        } else {
-          saldoMap.set(equipo.nombre, (saldoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-        }
-      }
-    }
-
-    return Array.from(new Set([...prestadoMap.keys(), ...devueltoMap.keys(), ...saldoMap.keys()]))
-      .sort((left, right) => left.localeCompare(right, "es", { sensitivity: "base" }))
-      .map((equipo) => ({
-        equipo,
-        entregado: prestadoMap.get(equipo) ?? 0,
-        devuelto: devueltoMap.get(equipo) ?? 0,
-        saldo: saldoMap.get(equipo) ?? 0,
-        fuente: "PRESTAMOS" as const,
-      }))
-      .filter((row) => row.entregado > 0 || row.saldo > 0);
-  }
-
-  function buildPersonaProfileTimeline(
-    registros: RegistroView[],
-    prestamos: PrestamoStockEntry[]
-  ): PersonaProfileTimelineEntry[] {
-    const registrosTimeline = registros.map((registro) => ({
-      id: `registro-${registro.registroId}`,
-      dbId: registro.registroId,
-      fecha: registro.fecha,
-      tipo:
-        registro.tipo === "ENTREGA"
-          ? "ENTREGA"
-          : registro.tipo === "DEVOLUCION"
-            ? "DEVOLUCION"
-            : "ASIGNACION",
-      descripcion: `Registro ${registro.tipo.toLowerCase()} · ${registro.equipos.reduce((acc, equipo) => acc + equipo.cantidad, 0)} unidades`,
-      responsable:
-        registro.usuarioEntregaNombre?.trim() ||
-        registro.auditoria?.usuario?.username ||
-        (registro.usuarioEntregaId ? "Usuario eliminado" : null),
-      estadoPrestamo: null,
-      equipos: registro.equipos.map((equipo) => ({
-        nombre: equipo.nombre,
-        cantidad: equipo.cantidad,
-      })),
-    })) satisfies PersonaProfileTimelineEntry[];
-
-    const prestamosTimeline = prestamos.flatMap((prestamo) => {
-      const prestamoEntry: PersonaProfileTimelineEntry = {
-        id: `prestamo-${prestamo.prestamoId}`,
-        dbId: prestamo.prestamoId,
-        fecha: prestamo.fechaPrestamo,
-        tipo: "PRESTAMO",
-        descripcion: `Préstamo ${prestamo.reciboNumero} · ${prestamo.estado.toLowerCase()}`,
-        responsable: prestamo.usuarioEntregaNombre ?? null,
-        estadoPrestamo: prestamo.estado,
-        equipos: prestamo.equipos.map((equipo) => ({
-          nombre: equipo.nombre,
-          cantidad: equipo.cantidad,
-        })),
-      };
-
-      if (!prestamo.fechaDevolucion) return [prestamoEntry];
-
-      const devolucionEntry: PersonaProfileTimelineEntry = {
-        id: `prestamo-devolucion-${prestamo.prestamoId}`,
-        dbId: prestamo.prestamoId,
-        fecha: prestamo.fechaDevolucion,
-        tipo: "DEVOLUCION_PRESTAMO",
-        descripcion: `Devolución de préstamo ${prestamo.reciboNumero}`,
-        responsable:
-          prestamo.usuarioRecibeDevolucionNombre ?? prestamo.usuarioEntregaNombre ?? null,
-        estadoPrestamo: "DEVUELTO",
-        equipos: prestamo.equipos.map((equipo) => ({
-          nombre: equipo.nombre,
-          cantidad: equipo.cantidad,
-        })),
-      };
-
-      return [prestamoEntry, devolucionEntry];
-    });
-
-    return [...registrosTimeline, ...prestamosTimeline];
   }
 
   async function loadPersonaProfile(identity: PersonaProfileIdentity) {
@@ -5090,471 +4461,6 @@ export default function Home() {
     setConfirmDialog(null);
   }
 
-  const clearBulkDeliveryEmailPolling = useCallback(() => {
-    if (bulkDeliveryEmailPollTimeoutRef.current !== null) {
-      window.clearTimeout(bulkDeliveryEmailPollTimeoutRef.current);
-      bulkDeliveryEmailPollTimeoutRef.current = null;
-    }
-  }, []);
-
-  const cancelBulkDeliveryEmailJobById = useCallback(
-    async (jobId: string) => {
-      clearBulkDeliveryEmailPolling();
-
-      const buildLocalCancelledJob = (
-        previous: HojasEntregaEmailJobSnapshot,
-        message: string
-      ): HojasEntregaEmailJobSnapshot => ({
-        ...previous,
-        status: "cancelled",
-        step: "cancelled",
-        progress: 100,
-        message,
-        error: null,
-        updatedAt: new Date().toISOString(),
-      });
-
-      try {
-        const response = await fetch(
-          `/api/hojas-de-entrega/pdf/email/${encodeURIComponent(jobId)}`,
-          {
-            method: "DELETE",
-            cache: "no-store",
-          }
-        );
-
-        const rawBody = await response.text();
-        let payload: {
-          error?: string;
-          message?: string;
-          job?: HojasEntregaEmailJobSnapshot;
-        } | null = null;
-        if (rawBody) {
-          try {
-            payload = JSON.parse(rawBody) as {
-              error?: string;
-              message?: string;
-              job?: HojasEntregaEmailJobSnapshot;
-            };
-          } catch {
-            payload = null;
-          }
-        }
-
-        if (response.status === 409 && payload?.job) {
-          setBulkDeliveryEmailJob(payload.job);
-          syncBulkDeliveryEmailToast(payload.job);
-          setStatus(payload.error || payload.message || payload.job.message);
-          return;
-        }
-
-        if (response.status === 404) {
-          const message =
-            payload && typeof payload.error === "string" && payload.error.trim() !== ""
-              ? payload.error
-              : "No se encontró el seguimiento del envío solicitado.";
-
-          setBulkDeliveryEmailJob((prev) => {
-            if (!prev || prev.jobId !== jobId) return prev;
-            return buildLocalCancelledJob(prev, "Seguimiento cancelado localmente por el usuario.");
-          });
-
-          toast.info("Seguimiento cancelado.", {
-            id: BULK_DELIVERY_EMAIL_TOAST_ID,
-            description: `${message}\nEl seguimiento local se detuvo.`,
-            duration: 7000,
-          });
-          setStatus("Seguimiento del envío cancelado localmente.");
-          return;
-        }
-
-        if (!response.ok) {
-          const message =
-            payload && typeof payload.error === "string" && payload.error.trim() !== ""
-              ? payload.error
-              : "No se pudo cancelar el envío.";
-          throw new Error(message);
-        }
-
-        const cancelledJob = payload?.job;
-        if (cancelledJob) {
-          setBulkDeliveryEmailJob(cancelledJob);
-          syncBulkDeliveryEmailToast(cancelledJob);
-          setStatus(payload?.message || cancelledJob.message || "Envío cancelado por el usuario.");
-          return;
-        }
-
-        setBulkDeliveryEmailJob((prev) => {
-          if (!prev || prev.jobId !== jobId) return prev;
-          return buildLocalCancelledJob(prev, "Envío cancelado por el usuario.");
-        });
-        toast.info("Envío cancelado.", {
-          id: BULK_DELIVERY_EMAIL_TOAST_ID,
-          description: "Se detuvo el seguimiento del envío en segundo plano.",
-          duration: 7000,
-        });
-        setStatus("Envío cancelado por el usuario.");
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : "No se pudo cancelar el envío.";
-        setBulkDeliveryEmailJob((prev) => {
-          if (!prev || prev.jobId !== jobId) return prev;
-          return buildLocalCancelledJob(prev, "Seguimiento cancelado localmente por el usuario.");
-        });
-
-        toast.info("Seguimiento cancelado.", {
-          id: BULK_DELIVERY_EMAIL_TOAST_ID,
-          description: `Se detuvo el seguimiento local del envío.\n${message}`,
-          duration: 7000,
-        });
-        setStatus(`Seguimiento cancelado localmente: ${message}`);
-      }
-    },
-    [clearBulkDeliveryEmailPolling]
-  );
-
-  const onBulkDeliveryEmailToastCancel = useCallback(
-    (jobId: string) => {
-      void cancelBulkDeliveryEmailJobById(jobId);
-    },
-    [cancelBulkDeliveryEmailJobById]
-  );
-
-  const cancelBulkDeliveryEmailJob = useCallback(() => {
-    if (!isActiveHojasEntregaEmailJob(bulkDeliveryEmailJob)) {
-      setStatus("No hay un envío de hojas de entrega en curso para cancelar.");
-      return;
-    }
-    void cancelBulkDeliveryEmailJobById(bulkDeliveryEmailJob.jobId);
-  }, [bulkDeliveryEmailJob, cancelBulkDeliveryEmailJobById]);
-
-  const pollBulkDeliveryEmailJob = useCallback(
-    async (jobId: string) => {
-      try {
-        const response = await fetch(
-          `/api/hojas-de-entrega/pdf/email/${encodeURIComponent(jobId)}`,
-          {
-            method: "GET",
-            cache: "no-store",
-          }
-        );
-
-        const rawBody = await response.text();
-        let payload: { error?: string; job?: HojasEntregaEmailJobSnapshot } | null = null;
-        if (rawBody) {
-          try {
-            payload = JSON.parse(rawBody) as { error?: string; job?: HojasEntregaEmailJobSnapshot };
-          } catch {
-            payload = null;
-          }
-        }
-
-        if (!response.ok) {
-          const message =
-            payload && typeof payload.error === "string" && payload.error.trim() !== ""
-              ? payload.error
-              : "No se pudo consultar el estado del envío.";
-          const pollError = new Error(message) as Error & { status?: number };
-          pollError.status = response.status;
-          throw pollError;
-        }
-
-        if (!payload?.job) {
-          throw new Error("El servidor no devolvió el estado del envío.");
-        }
-
-        const nextJob = payload.job;
-        setBulkDeliveryEmailJob(nextJob);
-        syncBulkDeliveryEmailToast(nextJob, onBulkDeliveryEmailToastCancel);
-
-        if (nextJob.status === "completed") {
-          clearBulkDeliveryEmailPolling();
-          setStatus(
-            nextJob.to ? `PDF enviado por correo a ${nextJob.to}.` : "PDF enviado por correo."
-          );
-          return;
-        }
-
-        if (nextJob.status === "failed") {
-          clearBulkDeliveryEmailPolling();
-          setStatus(`Error al enviar PDF por correo: ${nextJob.error ?? nextJob.message}`);
-          return;
-        }
-
-        if (nextJob.status === "cancelled") {
-          clearBulkDeliveryEmailPolling();
-          setStatus(nextJob.message || "Envío cancelado por el usuario.");
-          return;
-        }
-
-        clearBulkDeliveryEmailPolling();
-        bulkDeliveryEmailPollTimeoutRef.current = window.setTimeout(() => {
-          void pollBulkDeliveryEmailJob(jobId);
-        }, 1200);
-      } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : "No se pudo consultar el estado del envío.";
-        const statusCode =
-          typeof (error as { status?: unknown })?.status === "number"
-            ? (error as { status: number }).status
-            : null;
-
-        if (statusCode === 404) {
-          clearBulkDeliveryEmailPolling();
-
-          setBulkDeliveryEmailJob((prev) => {
-            if (!prev || prev.jobId !== jobId) return prev;
-            return {
-              ...prev,
-              status: "failed",
-              step: "failed",
-              progress: 100,
-              message,
-              error: message,
-              updatedAt: new Date().toISOString(),
-            };
-          });
-
-          toast.error("Seguimiento del envío no disponible.", {
-            id: BULK_DELIVERY_EMAIL_TOAST_ID,
-            description: `${message}\nPuedes iniciar un nuevo envío cuando lo necesites.`,
-            duration: 9000,
-          });
-          setStatus(`No se pudo continuar el seguimiento del envío: ${message}`);
-          return;
-        }
-
-        toast.loading("Enviando PDF por correo en segundo plano...", {
-          id: BULK_DELIVERY_EMAIL_TOAST_ID,
-          description: `Seguimos consultando el estado del envío...\n${message}`,
-          duration: Infinity,
-          cancel: {
-            label: "Cancelar",
-            onClick: () => onBulkDeliveryEmailToastCancel(jobId),
-          },
-        });
-
-        clearBulkDeliveryEmailPolling();
-        bulkDeliveryEmailPollTimeoutRef.current = window.setTimeout(() => {
-          void pollBulkDeliveryEmailJob(jobId);
-        }, 2500);
-      }
-    },
-    [clearBulkDeliveryEmailPolling, onBulkDeliveryEmailToastCancel]
-  );
-
-  const appendBulkDeliveryPdfLog = useCallback(
-    (message: string) => {
-      const elapsedMs =
-        bulkDeliveryPdfStartedAtMs === null
-          ? 0
-          : Math.max(0, Date.now() - bulkDeliveryPdfStartedAtMs);
-      const elapsedLabel = formatElapsedTimer(elapsedMs) ?? "00:00";
-      setBulkDeliveryPdfLogEntries((previous) => {
-        const next = [...previous, `${elapsedLabel} | ${message}`];
-        return next.slice(-MAX_BULK_DELIVERY_PDF_LOG_ENTRIES);
-      });
-    },
-    [bulkDeliveryPdfStartedAtMs]
-  );
-
-  const printAllDeliverySheets = useCallback(async () => {
-    if (personal.length === 0) {
-      toast.info("No hay personal para imprimir.");
-      return;
-    }
-
-    if (bulkDeliveryPdfLoading) {
-      setStatus("Ya hay una generación de PDF de hojas de entrega en curso.");
-      return;
-    }
-
-    bulkDeliveryPdfLastLoggedPhaseRef.current = null;
-    setBulkDeliveryPdfLogEntries([]);
-    setBulkDeliveryPdfStartedAtMs(Date.now());
-    setBulkDeliveryPdfElapsedMs(0);
-    setBulkDeliveryPdfLoading(true);
-    setBulkDeliveryPdfPhase("requesting");
-    setStatus(
-      `Solicitando al servidor la generación del PDF A4 para ${personal.length} hoja(s)...`
-    );
-    toast.info(`Generando PDF A4 de ${personal.length} hojas.`);
-    try {
-      setBulkDeliveryPdfPhase("rendering-server");
-      const response = await fetch("/api/hojas-de-entrega/pdf", {
-        method: "GET",
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        let message = "No se pudo generar el PDF de hojas de entrega.";
-        try {
-          const payload = (await response.json()) as { error?: string };
-          if (typeof payload.error === "string" && payload.error.trim() !== "") {
-            message = payload.error;
-          }
-        } catch {
-          // Ignorar parseo fallido y conservar mensaje por defecto.
-        }
-        throw new Error(message);
-      }
-
-      setBulkDeliveryPdfPhase("downloading-response");
-      setStatus("Servidor finalizó la generación. Descargando el archivo PDF...");
-      const serverMetrics = parseHojasEntregaPdfMetricsHeader(
-        response.headers.get("X-Hoja-Entrega-Pdf-Metrics")
-      );
-      if (
-        serverMetrics?.totalMs !== null &&
-        serverMetrics?.totalMs !== undefined &&
-        serverMetrics?.hojas !== null &&
-        serverMetrics?.hojas !== undefined &&
-        serverMetrics.hojas > 0
-      ) {
-        const measuredMsPerHoja = serverMetrics.totalMs / serverMetrics.hojas;
-        if (Number.isFinite(measuredMsPerHoja) && measuredMsPerHoja > 0) {
-          setBulkDeliveryPdfMsPerHojaEstimate((previous) =>
-            Math.round(previous * 0.7 + measuredMsPerHoja * 0.3)
-          );
-        }
-      }
-      const blob = await response.blob();
-      setBulkDeliveryPdfPhase("preparing-download");
-      setStatus("Archivo PDF recibido. Preparando descarga local...");
-      const objectUrl = URL.createObjectURL(blob);
-      const disposition = response.headers.get("Content-Disposition");
-      const fileNameMatch = disposition?.match(/filename\*?=(?:UTF-8''|\"?)([^\";]+)/i);
-      const rawFileName = fileNameMatch?.[1]?.trim().replace(/^\"|\"$/g, "");
-      const fallbackFileName = "hoja-entrega-unidad.pdf";
-      let fileName = rawFileName || fallbackFileName;
-
-      if (rawFileName) {
-        try {
-          fileName = decodeURIComponent(rawFileName);
-        } catch {
-          fileName = rawFileName;
-        }
-      }
-
-      setBulkDeliveryPdfPhase("triggering-download");
-      setStatus(`Lanzando descarga de ${fileName}...`);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = fileName;
-      link.rel = "noopener";
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_500);
-
-      const loadingLabel = formatDurationForStatus(serverMetrics?.loadingMs);
-      const renderingLabel = formatDurationForStatus(serverMetrics?.renderingMs);
-      const totalLabel = formatDurationForStatus(serverMetrics?.totalMs);
-      const metricsLabel = [loadingLabel, renderingLabel, totalLabel].some(Boolean)
-        ? ` Servidor: carga ${loadingLabel ?? "-"}, render ${renderingLabel ?? "-"}, total ${totalLabel ?? "-"}.`
-        : "";
-      appendBulkDeliveryPdfLog(`Descarga iniciada: ${fileName}.`);
-      setStatus(`Descarga iniciada (${fileName}).${metricsLabel}`);
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "No se pudo generar el PDF de hojas de entrega.";
-      appendBulkDeliveryPdfLog(`Error: ${message}`);
-      setStatus(`Error al generar PDF de hojas de entrega: ${message}`);
-    } finally {
-      setBulkDeliveryPdfLoading(false);
-      setBulkDeliveryPdfPhase("idle");
-      setBulkDeliveryPdfStartedAtMs(null);
-      setBulkDeliveryPdfElapsedMs(0);
-    }
-  }, [appendBulkDeliveryPdfLog, bulkDeliveryPdfLoading, personal.length]);
-
-  const emailAllDeliverySheets = useCallback(async () => {
-    if (personal.length === 0) {
-      toast.info("No hay personal para enviar.");
-      return;
-    }
-
-    if (bulkDeliveryPdfLoading) {
-      setStatus("Ya hay una generación local de PDF de hojas de entrega en curso.");
-      return;
-    }
-
-    if (isActiveHojasEntregaEmailJob(bulkDeliveryEmailJob)) {
-      setStatus("Ya hay un envío de hojas de entrega ejecutándose en segundo plano.");
-      syncBulkDeliveryEmailToast(bulkDeliveryEmailJob, onBulkDeliveryEmailToastCancel);
-      return;
-    }
-
-    setStatus(`Iniciando envío en segundo plano de ${personal.length} hojas de entrega...`);
-
-    try {
-      const response = await fetch("/api/hojas-de-entrega/pdf/email", {
-        method: "POST",
-        cache: "no-store",
-      });
-
-      const rawBody = await response.text();
-      let payload: { error?: string; message?: string; job?: HojasEntregaEmailJobSnapshot } | null =
-        null;
-      if (rawBody) {
-        try {
-          payload = JSON.parse(rawBody) as {
-            error?: string;
-            message?: string;
-            job?: HojasEntregaEmailJobSnapshot;
-          };
-        } catch {
-          payload = null;
-        }
-      }
-
-      if (response.status === 409 && payload?.job) {
-        const existingJob = payload.job;
-        setBulkDeliveryEmailJob(existingJob);
-        syncBulkDeliveryEmailToast(existingJob, onBulkDeliveryEmailToastCancel);
-        clearBulkDeliveryEmailPolling();
-        bulkDeliveryEmailPollTimeoutRef.current = window.setTimeout(() => {
-          void pollBulkDeliveryEmailJob(existingJob.jobId);
-        }, 250);
-        setStatus("El envío ya estaba en curso. Se retomó el seguimiento.");
-        return;
-      }
-
-      if (!response.ok) {
-        const message =
-          payload && typeof payload.error === "string" && payload.error.trim() !== ""
-            ? payload.error
-            : "No se pudo iniciar el envío del PDF por correo.";
-        throw new Error(message);
-      }
-
-      if (!payload?.job) {
-        throw new Error("El servidor no devolvió el seguimiento del envío.");
-      }
-
-      const startedJob = payload.job;
-      setBulkDeliveryEmailJob(startedJob);
-      syncBulkDeliveryEmailToast(startedJob, onBulkDeliveryEmailToastCancel);
-      clearBulkDeliveryEmailPolling();
-      bulkDeliveryEmailPollTimeoutRef.current = window.setTimeout(() => {
-        void pollBulkDeliveryEmailJob(startedJob.jobId);
-      }, 250);
-      setStatus(payload.message || "Envío de PDF iniciado en segundo plano.");
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "No se pudo iniciar el envío del PDF por correo.";
-      setStatus(`Error al iniciar envío de PDF por correo: ${message}`);
-      toast.error("No se pudo iniciar el envío por correo.", { description: message });
-    }
-  }, [
-    bulkDeliveryEmailJob,
-    bulkDeliveryPdfLoading,
-    clearBulkDeliveryEmailPolling,
-    onBulkDeliveryEmailToastCancel,
-    personal.length,
-    pollBulkDeliveryEmailJob,
-  ]);
-
   const printPersonnelByBattery = useCallback(() => {
     if (personal.length === 0) {
       toast.info("No hay personal para imprimir.");
@@ -5989,143 +4895,6 @@ export default function Home() {
   }, [loading, primaryLoadSteps]);
 
   const primaryLoadingLabel = primaryLoadSteps[primaryLoadStepIndex] ?? primaryLoadSteps[0];
-  useEffect(() => {
-    if (!bulkDeliveryPdfLoading || bulkDeliveryPdfStartedAtMs === null) {
-      setBulkDeliveryPdfElapsedMs(0);
-      return;
-    }
-
-    const refreshElapsed = () => {
-      setBulkDeliveryPdfElapsedMs(Math.max(0, Date.now() - bulkDeliveryPdfStartedAtMs));
-    };
-
-    refreshElapsed();
-    const intervalId = window.setInterval(refreshElapsed, 1000);
-    return () => window.clearInterval(intervalId);
-  }, [bulkDeliveryPdfLoading, bulkDeliveryPdfStartedAtMs]);
-
-  useEffect(() => {
-    if (!bulkDeliveryPdfLoading) {
-      bulkDeliveryPdfLastLoggedPhaseRef.current = null;
-      return;
-    }
-    if (bulkDeliveryPdfLastLoggedPhaseRef.current === bulkDeliveryPdfPhase) return;
-
-    bulkDeliveryPdfLastLoggedPhaseRef.current = bulkDeliveryPdfPhase;
-    if (bulkDeliveryPdfPhase === "requesting") {
-      appendBulkDeliveryPdfLog(`Solicitud enviada al servidor (${personal.length} hojas).`);
-      return;
-    }
-    if (bulkDeliveryPdfPhase === "rendering-server") {
-      appendBulkDeliveryPdfLog("Servidor procesando generación de hojas y compaginación.");
-      return;
-    }
-    if (bulkDeliveryPdfPhase === "downloading-response") {
-      appendBulkDeliveryPdfLog("Servidor finalizó, iniciando descarga de respuesta.");
-      return;
-    }
-    if (bulkDeliveryPdfPhase === "preparing-download") {
-      appendBulkDeliveryPdfLog("Archivo recibido, preparando descarga local.");
-      return;
-    }
-    if (bulkDeliveryPdfPhase === "triggering-download") {
-      appendBulkDeliveryPdfLog("Lanzando descarga en el navegador.");
-    }
-  }, [appendBulkDeliveryPdfLog, bulkDeliveryPdfLoading, bulkDeliveryPdfPhase, personal.length]);
-
-  const bulkDeliveryPdfLabel = useMemo(() => {
-    if (!bulkDeliveryPdfLoading) return "";
-
-    const lines: string[] = [];
-    const shouldShowEstimate =
-      (bulkDeliveryPdfPhase === "requesting" || bulkDeliveryPdfPhase === "rendering-server") &&
-      personal.length > 0;
-    const estimatedTotalMs = shouldShowEstimate
-      ? Math.max(bulkDeliveryPdfMsPerHojaEstimate * personal.length, 10_000)
-      : null;
-    const remainingMsSigned =
-      typeof estimatedTotalMs === "number" ? estimatedTotalMs - bulkDeliveryPdfElapsedMs : null;
-    const estimatedEndAt =
-      typeof estimatedTotalMs === "number" && bulkDeliveryPdfStartedAtMs !== null
-        ? new Date(bulkDeliveryPdfStartedAtMs + estimatedTotalMs)
-        : null;
-    const progressRatio =
-      typeof estimatedTotalMs === "number" && estimatedTotalMs > 0
-        ? Math.min(1, bulkDeliveryPdfElapsedMs / estimatedTotalMs)
-        : null;
-
-    if (bulkDeliveryPdfPhase === "requesting") {
-      lines.push(`Etapa 0/3: enviando solicitud al servidor para ${personal.length} hoja(s)...`);
-    } else if (bulkDeliveryPdfPhase === "rendering-server") {
-      if (progressRatio !== null && progressRatio < 0.2) {
-        lines.push("Etapa 1/3: consultando datos de personal, tallas y movimientos...");
-      } else if (progressRatio !== null && progressRatio < 0.8) {
-        lines.push("Etapa 2/3: armando hojas de entrega por persona...");
-      } else {
-        lines.push("Etapa 3/3: compaginando PDF consolidado...");
-      }
-    } else if (bulkDeliveryPdfPhase === "downloading-response") {
-      lines.push("Etapa final: servidor completó la generación, descargando archivo...");
-    } else if (bulkDeliveryPdfPhase === "preparing-download") {
-      lines.push("Etapa final: archivo recibido, preparando descarga local...");
-    } else if (bulkDeliveryPdfPhase === "triggering-download") {
-      lines.push("Etapa final: lanzando descarga en el navegador...");
-    } else {
-      lines.push(`Procesando PDF de ${personal.length} hoja(s)...`);
-    }
-
-    const elapsedLabel = formatElapsedTimer(bulkDeliveryPdfElapsedMs);
-    if (elapsedLabel) {
-      lines.push(`Transcurrido: ${elapsedLabel}`);
-    }
-
-    if (typeof remainingMsSigned === "number") {
-      if (remainingMsSigned > 0) {
-        const remainingLabel = formatElapsedTimer(remainingMsSigned);
-        if (remainingLabel) {
-          lines.push(`Restante estimado: ${remainingLabel}`);
-        }
-      } else {
-        const overrunLabel = formatElapsedTimer(Math.abs(remainingMsSigned));
-        if (overrunLabel) {
-          lines.push(`Demora sobre estimado: +${overrunLabel}`);
-        }
-      }
-    }
-
-    if (estimatedEndAt) {
-      if (typeof remainingMsSigned === "number" && remainingMsSigned > 0) {
-        lines.push(`Finaliza aprox: ${formatClockTime(estimatedEndAt)}`);
-      } else {
-        lines.push(`Hora estimada original: ${formatClockTime(estimatedEndAt)}`);
-      }
-    }
-
-    if (bulkDeliveryPdfLogEntries.length > 0) {
-      lines.push("Log de avance:");
-      for (const entry of bulkDeliveryPdfLogEntries.slice(-DISPLAY_BULK_DELIVERY_PDF_LOG_ENTRIES)) {
-        lines.push(`- ${entry}`);
-      }
-    }
-
-    return lines.join("\n");
-  }, [
-    bulkDeliveryPdfElapsedMs,
-    bulkDeliveryPdfLoading,
-    bulkDeliveryPdfLogEntries,
-    bulkDeliveryPdfStartedAtMs,
-    bulkDeliveryPdfMsPerHojaEstimate,
-    bulkDeliveryPdfPhase,
-    personal.length,
-  ]);
-  useEffect(() => {
-    return () => {
-      if (bulkDeliveryEmailPollTimeoutRef.current !== null) {
-        window.clearTimeout(bulkDeliveryEmailPollTimeoutRef.current);
-      }
-    };
-  }, []);
-
   const isAppGlobalBusy =
     !!currentUser &&
     (loading ||
@@ -6177,7 +4946,7 @@ export default function Home() {
         return "Cargando códigos SIE y validando disponibilidad...";
       }
       if (activeEtiquetadoSection === "imprimir_todas") {
-        return "Cargando etiquetas y preparando impresion masiva...";
+        return "Cargando etiquetas y preparando impresión masiva...";
       }
       return "Cargando módulo de etiquetado...";
     }

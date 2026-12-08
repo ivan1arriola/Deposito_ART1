@@ -11,33 +11,17 @@ import {
 import { prestamoInclude, serializePrestamoWithActuante } from "@/lib/prestamos";
 import { prisma } from "@/lib/prisma";
 import {
+  buildEquipmentSummaryFromHoja,
+  buildEquipmentSummaryFromPrestamos,
+} from "@/lib/persona-profile/summary";
+import { buildPersonaProfileTimeline } from "@/lib/persona-profile/timeline";
+import {
   MOVIMIENTO_TIPO_DEVOLUCION,
   MOVIMIENTO_TIPO_ENTREGA,
   MOVIMIENTO_TIPOS_REGISTRO,
 } from "@/lib/tipo-movimiento";
 
 type PersonaProfileTipo = "SUBALTERNO" | "OFICIAL" | "SUBOFICIAL";
-type PersonaProfileTimelineType =
-  "ENTREGA" | "DEVOLUCION" | "ASIGNACION" | "PRESTAMO" | "DEVOLUCION_PRESTAMO";
-
-type PersonaProfileTimelineEntry = {
-  id: string;
-  fecha: string;
-  tipo: PersonaProfileTimelineType;
-  descripcion: string;
-  responsable: string | null;
-  estadoPrestamo?: "PENDIENTE" | "DEVUELTO" | null;
-  equipos: Array<{ nombre: string; cantidad: number }>;
-};
-
-type PersonaProfileEquipmentRow = {
-  equipo: string;
-  entregado: number;
-  devuelto: number;
-  saldo: number;
-  fuente: "REGISTROS" | "PRESTAMOS";
-};
-
 const PERSONAL_PROFILE_SELECT = {
   ci: true,
   apellido1: true,
@@ -94,122 +78,6 @@ function formatUsuarioMovimientoLabel(usuario: {
     .replace(/\s+/g, " ")
     .trim();
   return label || usuario.username;
-}
-
-function buildEquipmentSummaryFromHoja(
-  hojaSnapshot: {
-    matrix: Array<{ equipo: string; entregaTotal: number; devolucionTotal: number }>;
-  } | null
-) {
-  if (!hojaSnapshot) return [] as PersonaProfileEquipmentRow[];
-  return hojaSnapshot.matrix
-    .map((row) => {
-      const entregado = row.entregaTotal;
-      const saldo = Math.max(row.devolucionTotal, 0);
-      const devuelto = Math.max(entregado - saldo, 0);
-      return {
-        equipo: row.equipo,
-        entregado,
-        devuelto,
-        saldo,
-        fuente: "REGISTROS" as const,
-      };
-    })
-    .filter((row) => row.entregado > 0 || row.saldo > 0)
-    .sort((left, right) => left.equipo.localeCompare(right.equipo, "es", { sensitivity: "base" }));
-}
-
-function buildEquipmentSummaryFromPrestamos(
-  prestamos: Array<ReturnType<typeof serializePrestamoWithActuante>>
-) {
-  const prestadoMap = new Map<string, number>();
-  const devueltoMap = new Map<string, number>();
-  const saldoMap = new Map<string, number>();
-
-  for (const prestamo of prestamos) {
-    for (const equipo of prestamo.equipos) {
-      prestadoMap.set(equipo.nombre, (prestadoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-      if (prestamo.estado === "DEVUELTO") {
-        devueltoMap.set(equipo.nombre, (devueltoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-      } else {
-        saldoMap.set(equipo.nombre, (saldoMap.get(equipo.nombre) ?? 0) + equipo.cantidad);
-      }
-    }
-  }
-
-  return Array.from(new Set([...prestadoMap.keys(), ...devueltoMap.keys(), ...saldoMap.keys()]))
-    .sort((left, right) => left.localeCompare(right, "es", { sensitivity: "base" }))
-    .map((equipo) => ({
-      equipo,
-      entregado: prestadoMap.get(equipo) ?? 0,
-      devuelto: devueltoMap.get(equipo) ?? 0,
-      saldo: saldoMap.get(equipo) ?? 0,
-      fuente: "PRESTAMOS" as const,
-    }))
-    .filter((row) => row.entregado > 0 || row.saldo > 0);
-}
-
-function buildPersonaProfileTimeline(
-  registros: Array<{
-    registroId: string;
-    fecha: string;
-    tipo: "ENTREGA" | "DEVOLUCION" | "ASIGNACION";
-    usuarioEntregaNombre: string;
-    equipos: Array<{ nombre: string; cantidad: number }>;
-  }>,
-  prestamos: Array<ReturnType<typeof serializePrestamoWithActuante>>
-) {
-  const registrosTimeline = registros.map((registro) => ({
-    id: `registro-${registro.registroId}`,
-    fecha: registro.fecha,
-    tipo:
-      registro.tipo === "ENTREGA"
-        ? "ENTREGA"
-        : registro.tipo === "DEVOLUCION"
-          ? "DEVOLUCION"
-          : "ASIGNACION",
-    descripcion: `Registro ${registro.tipo.toLowerCase()} · ${registro.equipos.reduce((acc, equipo) => acc + equipo.cantidad, 0)} unidades`,
-    responsable: registro.usuarioEntregaNombre?.trim() || null,
-    estadoPrestamo: null,
-    equipos: registro.equipos.map((equipo) => ({
-      nombre: equipo.nombre,
-      cantidad: equipo.cantidad,
-    })),
-  })) satisfies PersonaProfileTimelineEntry[];
-
-  const prestamosTimeline = prestamos.flatMap((prestamo) => {
-    const prestamoEntry: PersonaProfileTimelineEntry = {
-      id: `prestamo-${prestamo.prestamoId}`,
-      fecha: prestamo.fechaPrestamo,
-      tipo: "PRESTAMO",
-      descripcion: `Préstamo ${prestamo.reciboNumero} · ${prestamo.estado.toLowerCase()}`,
-      responsable: prestamo.usuarioEntregaNombre ?? null,
-      estadoPrestamo: prestamo.estado,
-      equipos: prestamo.equipos.map((equipo) => ({
-        nombre: equipo.nombre,
-        cantidad: equipo.cantidad,
-      })),
-    };
-
-    if (!prestamo.fechaDevolucion) return [prestamoEntry];
-
-    const devolucionEntry: PersonaProfileTimelineEntry = {
-      id: `prestamo-devolucion-${prestamo.prestamoId}`,
-      fecha: prestamo.fechaDevolucion,
-      tipo: "DEVOLUCION_PRESTAMO",
-      descripcion: `Devolución de préstamo ${prestamo.reciboNumero}`,
-      responsable: prestamo.usuarioRecibeDevolucionNombre ?? prestamo.usuarioEntregaNombre ?? null,
-      estadoPrestamo: "DEVUELTO",
-      equipos: prestamo.equipos.map((equipo) => ({
-        nombre: equipo.nombre,
-        cantidad: equipo.cantidad,
-      })),
-    };
-
-    return [prestamoEntry, devolucionEntry];
-  });
-
-  return [...registrosTimeline, ...prestamosTimeline];
 }
 
 export async function GET(request: Request) {
@@ -351,7 +219,7 @@ export async function GET(request: Request) {
         )
       : buildEquipmentSummaryFromPrestamos(prestamos);
 
-  const timeline = buildPersonaProfileTimeline(registros, prestamos);
+  const timeline = buildPersonaProfileTimeline(registros, prestamos, "self");
 
   return NextResponse.json({
     identity: {
