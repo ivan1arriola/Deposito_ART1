@@ -1,10 +1,58 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 type InstallState = "loading" | "available" | "installed" | "manual";
 
 const DISMISS_KEY = "pwa-install-card-dismissed";
+
+type InstallEnvironment = Readonly<{
+  mobile: boolean | null;
+  dismissed: boolean;
+  standalone: boolean;
+}>;
+
+const SERVER_ENVIRONMENT: InstallEnvironment = {
+  mobile: null,
+  dismissed: false,
+  standalone: false,
+};
+
+const getServerEnvironment = () => SERVER_ENVIRONMENT;
+
+function createInstallEnvironment() {
+  let snapshot = SERVER_ENVIRONMENT;
+  return {
+    getSnapshot: () => snapshot,
+    refresh(browser: Window) {
+      const navigator = browser.navigator;
+      const wasDismissed = browser.localStorage.getItem(DISMISS_KEY) === "1";
+      const next: InstallEnvironment = {
+        mobile: /android|iphone|ipad|ipod/i.test(navigator.userAgent),
+        dismissed: snapshot.dismissed || wasDismissed,
+        standalone:
+          browser.matchMedia("(display-mode: standalone)").matches ||
+          ("standalone" in navigator && Boolean(navigator.standalone)),
+      };
+      if (
+        next.mobile !== snapshot.mobile ||
+        next.dismissed !== snapshot.dismissed ||
+        next.standalone !== snapshot.standalone
+      ) {
+        snapshot = next;
+      }
+      return snapshot;
+    },
+  };
+}
+
+function shouldHideInstallCard(
+  environment: InstallEnvironment,
+  dismissed: boolean,
+  state: InstallState
+) {
+  return environment.dismissed || environment.standalone || dismissed || state === "installed";
+}
 
 type AppInstallCardProps = {
   compact?: boolean;
@@ -15,7 +63,48 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
   const [installState, setInstallState] = useState<InstallState>("loading");
   const [installing, setInstalling] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [isMobileClient, setIsMobileClient] = useState<boolean | null>(null);
+  const [environment] = useState(createInstallEnvironment);
+
+  const subscribeToInstall = useCallback(
+    (notify: () => void) => {
+      if (environment.refresh(window).standalone) {
+        notify();
+        return () => undefined;
+      }
+
+      const handleBeforeInstallPrompt = (event: Event) => {
+        event.preventDefault();
+        setInstallEvent(event as BeforeInstallPromptEvent);
+        setInstallState("available");
+      };
+
+      const handleAppInstalled = () => {
+        setInstallState("installed");
+        setInstallEvent(null);
+      };
+
+      window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.addEventListener("appinstalled", handleAppInstalled);
+
+      const timeout = window.setTimeout(() => {
+        setInstallState((current) => (current === "loading" ? "manual" : current));
+      }, 1800);
+      notify();
+
+      return () => {
+        window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+        window.removeEventListener("appinstalled", handleAppInstalled);
+        window.clearTimeout(timeout);
+      };
+    },
+    [environment]
+  );
+  const browserEnvironment = useSyncExternalStore(
+    subscribeToInstall,
+    environment.getSnapshot,
+    getServerEnvironment
+  );
+  const isMobileClient = browserEnvironment.mobile;
 
   const manualMessages = useMemo(() => {
     if (isMobileClient === null) {
@@ -38,54 +127,7 @@ export function AppInstallCard({ compact = false }: AppInstallCardProps) {
     };
   }, [isMobileClient]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsMobileClient(/android|iphone|ipad|ipod/.test(ua));
-
-    const wasDismissed = window.localStorage.getItem(DISMISS_KEY) === "1";
-    if (wasDismissed) {
-      setDismissed(true);
-    }
-
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (typeof navigator !== "undefined" &&
-        "standalone" in navigator &&
-        Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
-
-    if (standalone) {
-      setInstallState("installed");
-      return;
-    }
-
-    const handleBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallEvent(event as BeforeInstallPromptEvent);
-      setInstallState("available");
-    };
-
-    const handleAppInstalled = () => {
-      setInstallState("installed");
-      setInstallEvent(null);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    const timeout = window.setTimeout(() => {
-      setInstallState((current) => (current === "loading" ? "manual" : current));
-    }, 1800);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-      window.clearTimeout(timeout);
-    };
-  }, []);
-
-  if (dismissed || installState === "installed") {
+  if (shouldHideInstallCard(browserEnvironment, dismissed, installState)) {
     return null;
   }
 
