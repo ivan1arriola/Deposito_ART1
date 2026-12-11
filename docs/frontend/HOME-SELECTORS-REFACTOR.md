@@ -43,6 +43,12 @@ Para comparar incrementos, fijar el SHA y medir el mismo perímetro: Home más l
 2. Extraer por funcionalidad manteniendo los contratos y el comportamiento. Volver a medir Home y los módulos extraídos en el mismo incremento.
 3. Recuperar y verificar `refactor:gate` en un PR de CI separado. En esta base, `scripts/refactor-metrics.mjs` es un archivo vacío (objeto Git `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`, desde `ef445d1d22ba4b3178fea4281e2de597db98f145`). Por ello, su ejecución exitosa no prueba riesgo bajo. El analizador AST `check-antipatterns.mjs` es un control distinto y compara regresiones contra la base. Este incremento documental no modifica ninguno.
 
+### Contrato de la navegación en la sesión de sistema
+
+Antes de extraer la composición, se caracteriza el límite entre el menú lateral, la barra móvil y el contenido principal. El lateral de escritorio y el único `main` son hermanos; la barra móvil va dentro de `main`. La barra abre el menú móvil, que se renderiza fuera de `main` y conserva su cierre. La próxima extracción no debe interponer contenedores, mover la búsqueda global dentro de `main` ni cambiar la navegación por hash, las referencias o los permisos.
+
+`npx vitest run tests/app/home-navigation-shell.test.tsx` usa una cuenta sintética y no consulta servicios reales. Mover localmente la barra móvil fuera de `main` hace fallar la prueba; al restaurar el marcado vuelve a aprobar. Esta prueba no sustituye la verificación visual por tamaño de pantalla ni cambia la cobertura exigida por CI.
+
 ## Plataforma web
 
 Referencias para verificación: [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/) y documentación MDN de [URL.createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) y [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static). Se conservan Fetch, temporizadores y Blob URL existentes, sin nuevas dependencias ni APIs experimentales. No se introducen estilos ni cambios de navegación. La descarga sigue liberando la URL temporal tras iniciar la descarga. Se conserva el manejo de errores previo. La CLI MWG y la verificación de la matriz completa de navegadores no están disponibles en este entorno; pendientes de ejecución en CI y revisión visual.
