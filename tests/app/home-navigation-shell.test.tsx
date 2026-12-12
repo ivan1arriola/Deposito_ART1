@@ -54,4 +54,16 @@ it("conserva la navegación móvil dentro del contenido y el lateral fuera", asy
     expect(screen.queryByRole("dialog", { name: "Menú principal móvil" })).toBeNull()
   );
   expect(openMenu.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(within(main).getByRole("button", { name: "Buscar personal" }));
+  const search = await screen.findByRole("dialog", { name: "Buscador de personal" });
+  expect(main.contains(search)).toBe(false);
+  expect(document.activeElement).toBe(
+    within(search).getByRole("textbox", { name: "Buscar por cédula o nombre" })
+  );
+  fireEvent.click(within(search).getByRole("button", { name: "Cerrar buscador" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "Buscador de personal" })).toBeNull()
+  );
+  expect(window.location.hash).toBe("#dashboard");
 });

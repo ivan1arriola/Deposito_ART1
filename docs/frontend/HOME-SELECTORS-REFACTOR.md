@@ -49,6 +49,14 @@ Antes de extraer la composición, se caracteriza el límite entre el menú later
 
 `npx vitest run tests/app/home-navigation-shell.test.tsx` usa una cuenta sintética y no consulta servicios reales. Mover localmente la barra móvil fuera de `main` hace fallar la prueba; al restaurar el marcado vuelve a aprobar. Esta prueba no sustituye la verificación visual por tamaño de pantalla ni cambia la cobertura exigida por CI.
 
+### Extracción de la estructura de navegación
+
+`HomeNavigationShell` compone lateral, barra móvil, contenido principal y buscador; Home sigue siendo dueño del estado, las referencias y las acciones. La barra móvil reutiliza las acciones de navegación y búsqueda del lateral. No cambian las clases, la jerarquía del DOM, el orden de foco del buscador, los destinos ni los permisos.
+
+Medición sobre `main` v7.4.7: Home pasa de 5.658 a 5.648 líneas físicas, de 5.338 a 5.330 no vacías y de 54 a 52 declaraciones de importación. El componente agregado tiene 38 líneas físicas; ambos archivos suman 5.686. El perímetro mantiene 53 destinos directos únicos externos. La complejidad heurística de Home permanece en 523 y su puntaje de riesgo baja de 74 a 73; el control absoluto continúa fallando por los 23 hallazgos heredados.
+
+La prueba de composición también verifica apertura, foco y cierre del buscador sin cambiar el hash; la suite focalizada cubre el 100 % de las líneas del componente nuevo, no de todo Home. Se consultó la [guía de composición de Next.js](https://nextjs.org/docs/app/getting-started/server-and-client-components); la CLI de Modern Web Guidance no está instalada en el entorno de verificación. Este corte no añade APIs ni dependencias del navegador y conserva el marcado y la degradación existentes. Sigue pendiente confirmar la experiencia visual en navegador.
+
 ## Plataforma web
 
 Referencias para verificación: [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/) y documentación MDN de [URL.createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) y [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static). Se conservan Fetch, temporizadores y Blob URL existentes, sin nuevas dependencias ni APIs experimentales. No se introducen estilos ni cambios de navegación. La descarga sigue liberando la URL temporal tras iniciar la descarga. Se conserva el manejo de errores previo. La CLI MWG y la verificación de la matriz completa de navegadores no están disponibles en este entorno; pendientes de ejecución en CI y revisión visual.
