@@ -9,10 +9,8 @@ import {
   isValidUruguayanCi,
   normalizeCi,
 } from "@/lib/ci";
-import { GlobalSearchModal } from "./components/home/GlobalSearchModal";
-import { AppShellSidebar } from "./components/home/AppShellSidebar";
 import { HomePageNotices } from "./components/home/HomePageNotices";
-import { HomeMobileHeader } from "./components/home/HomeMobileHeader";
+import { HomeNavigationShell } from "./components/home/HomeNavigationShell";
 import { HomeOverlaysLayer } from "./components/home/overlays/HomeOverlaysLayer";
 import { HomeViewRouter } from "./components/home/HomeViewRouter";
 import { PersonalPortalView } from "./components/home/PersonalPortalView";
@@ -5080,37 +5078,40 @@ export default function Home() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--color-camo-base)]">
-      <AppShellSidebar
-        appVersion={appVersion}
-        sidebarCollapsed={sidebarCollapsed}
-        mobileMenuOpen={mobileMenuOpen}
-        activeView={activeView}
-        canWrite={canWrite}
-        isAdmin={isAdmin}
-        showConfigViews={showConfigViews}
-        isConfigView={isConfigView}
-        configMenuRef={configMenuRef}
-        currentUser={currentUser}
-        roleLabel={currentUser ? roleLabel(currentUser.rol) : "---"}
-        onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
-        onCloseMobileMenu={() => setMobileMenuOpen(false)}
-        onSelectView={handleSelectMainView}
-        onOpenSearch={openGlobalSearch}
-        onSetConfigViews={setShowConfigViews}
-        onReload={() => reloadCurrentViewData(true)}
-        onLogout={() => void logout()}
-      />
-
-      {/* Main Content Area */}
-      <main className="relative min-h-screen min-w-0 flex-1 overflow-y-auto bg-military-canvas">
-        <HomeMobileHeader
-          mobileMenuOpen={mobileMenuOpen}
-          onOpenSearch={openGlobalSearch}
-          onOpenMenu={() => setMobileMenuOpen(true)}
-          onOpenReminders={handleSelectMainView}
-          reminderTasks={recordatorios.tasks}
-        />
+    <HomeNavigationShell
+      sidebar={{
+        appVersion,
+        sidebarCollapsed,
+        mobileMenuOpen,
+        activeView,
+        canWrite,
+        isAdmin,
+        showConfigViews,
+        isConfigView,
+        configMenuRef,
+        currentUser,
+        roleLabel: currentUser ? roleLabel(currentUser.rol) : "---",
+        onToggleCollapsed: () => setSidebarCollapsed((prev) => !prev),
+        onCloseMobileMenu: () => setMobileMenuOpen(false),
+        onSelectView: handleSelectMainView,
+        onOpenSearch: openGlobalSearch,
+        onSetConfigViews: setShowConfigViews,
+        onReload: () => reloadCurrentViewData(true),
+        onLogout: () => void logout(),
+      }}
+      onOpenMobileMenu={() => setMobileMenuOpen(true)}
+      reminderTasks={recordatorios.tasks}
+      search={{
+        open: globalSearchOpen,
+        onClose: () => setGlobalSearchOpen(false),
+        onSelectPersona: (ci) => {
+          void openPersonaProfileByCi(ci);
+          setGlobalSearchOpen(false);
+        },
+        personal,
+        oficialesSuboficiales,
+      }}
+      content={
         <div className={activeView === "dashboard" ? undefined : "p-4 sm:p-6 lg:p-8"}>
           <HomePageNotices activeView={activeView} currentUser={currentUser} />
 
@@ -5641,18 +5642,7 @@ export default function Home() {
             />
           </div>
         </div>
-      </main>
-
-      <GlobalSearchModal
-        open={globalSearchOpen}
-        onClose={() => setGlobalSearchOpen(false)}
-        onSelectPersona={(ci) => {
-          void openPersonaProfileByCi(ci);
-          setGlobalSearchOpen(false);
-        }}
-        personal={personal}
-        oficialesSuboficiales={oficialesSuboficiales}
-      />
-    </div>
+      }
+    />
   );
 }
