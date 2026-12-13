@@ -31,18 +31,14 @@ async function renderSystemHome(personal: Personal[] = []) {
     rol: "READ_ONLY",
   };
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Red de prueba aislada.")));
-  vi.stubGlobal(
-    "matchMedia",
-    vi
-      .fn()
-      .mockReturnValue({
-        matches: false,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })
-  );
+  const mediaQuery = {
+    matches: false,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  };
+  vi.stubGlobal("matchMedia", vi.fn().mockReturnValue(mediaQuery));
   vi.mocked(api).mockImplementation(async (path) => {
     if (path === "/api/db-init") return { needsInit: false, userCount: 1 };
     if (path === "/api/auth/me") return { user };
