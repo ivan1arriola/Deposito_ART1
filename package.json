@@ -82,7 +82,7 @@
     "bcryptjs": "^3.0.3",
     "ciuy": "^1.0.0",
     "exceljs": "^4.4.0",
-    "lucide-react": "^1.82.0",
+    "lucide-react": "^1.90.0",
     "mammoth": "^1.13.0",
     "next": "16.2.2",
     "next-auth": "^4.24.15",
