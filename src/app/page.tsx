@@ -1072,8 +1072,8 @@ export default function Home() {
     resetEtiquetado();
   }, [clearLoadedDataState, resetEtiquetado]);
   useEffect(() => {
-    if (activeView !== "hoja_matrix") return;
-    void loadHojaMatrix();
+    const timerId = activeView === "hoja_matrix" ? setTimeout(loadHojaMatrix, 0) : undefined;
+    return () => clearTimeout(timerId);
   }, [activeView, loadHojaMatrix]);
 
   useEffect(() => {
