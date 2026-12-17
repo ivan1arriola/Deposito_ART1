@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AsignacionRecintoEditorView } from "@/app/components/views/AsignacionRecintoEditorView";
 import type { Articulo, Equipo, Personal, Rango } from "@/types/entities";
 
@@ -69,6 +69,47 @@ function jsonResponse(payload: unknown, ok = true, status = 200) {
 }
 
 describe("AsignacionRecintoEditorView (#15, #17, #18, #25, #34)", () => {
+  it("vuelve al formulario nuevo y descarta el detalle anterior si cambia durante la carga", async () => {
+    let resolveDetail: (response: Response) => void = () => undefined;
+    const batteries = [{ bateriaId: 1, nombre: "Batería A", orden: 1 }];
+    const fetchMock = vi.fn((url: string) => {
+      if (url === "/api/registros/pendiente") {
+        return new Promise<Response>((resolve) => {
+          resolveDetail = resolve;
+        });
+      }
+      return jsonResponse({ entidades: [] });
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const props = {
+      equiposOrdenados: [],
+      articulosCatalogo: SAMPLE_ARTICULOS,
+      baterias: batteries,
+      maxFechaIngreso: "2026-11-27",
+      onBack: vi.fn(),
+      onSuccess: vi.fn(),
+    };
+    const { rerender } = render(<AsignacionRecintoEditorView {...props} registroId="pendiente" />);
+    expect(await screen.findByText("Cargando datos de la asignación...")).toBeTruthy();
+
+    rerender(<AsignacionRecintoEditorView {...props} registroId={null} />);
+    await act(async () => {
+      resolveDetail(await jsonResponse({ comentarios: "Detalle de otra asignación" }));
+    });
+
+    expect(screen.queryByText("Cargando datos de la asignación...")).toBeNull();
+    expect((screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+    expect(
+      (screen.getByLabelText("Comentarios generales (opcional)") as HTMLInputElement).value
+    ).toBe("");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/entidades-beneficiarias?format=catalog",
+      "/api/registros/pendiente",
+    ]);
+  });
+
   it("carga catálogo de entidades sin error y muestra categorías completas de equipos y artículos", async () => {
     const fetchMock = vi.fn((url: string) => {
       if (url.includes("/api/entidades-beneficiarias")) {
