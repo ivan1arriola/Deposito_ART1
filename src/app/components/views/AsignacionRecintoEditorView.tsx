@@ -352,16 +352,12 @@ export function AsignacionRecintoEditorView({
     };
   }, [registroId]);
 
-  useEffect(() => {
-    if (!registroId || draft.personalCi || !draft.ci || draft.ci.startsWith("SD-")) return;
-    const matched = recipientOptions.find((opt) => opt.ci === draft.ci);
-    if (matched) {
-      setDraft((prev) => ({
-        ...prev,
-        personalCi: matched.ci,
-      }));
-    }
-  }, [registroId, draft.personalCi, draft.ci, recipientOptions]);
+  const { ci: responsableCi, personalCi } = draft;
+  const matchedCi = useMemo(() => {
+    if (!registroId || personalCi || !responsableCi || responsableCi.startsWith("SD-")) return;
+    return recipientOptions.find((option) => option.ci === responsableCi)?.ci;
+  }, [registroId, personalCi, responsableCi, recipientOptions]);
+  if (matchedCi) setDraft({ ...draft, personalCi: matchedCi });
 
   const entidadesInternas = useMemo(() => {
     const activas = entidadesCatalogo.filter((item) => item.clase === "INTERNO" && item.activo);
@@ -544,13 +540,13 @@ export function AsignacionRecintoEditorView({
     });
   };
 
-  const hasResponsableData = Boolean(
-    draft.personalCi.trim() ||
-    draft.grado.trim() ||
-    draft.nombre.trim() ||
-    draft.apellido.trim() ||
-    draft.ci.trim()
-  );
+  const hasResponsableData = [
+    draft.personalCi,
+    draft.grado,
+    draft.nombre,
+    draft.apellido,
+    draft.ci,
+  ].some((value) => value.trim() !== "");
 
   const validateDraft = () => {
     const errors: Record<string, string> = {};
@@ -1012,14 +1008,14 @@ export function AsignacionRecintoEditorView({
           </h3>
           {draft.entidadBeneficiariaTipo === "INTERNO" ? (
             <div className="space-y-3">
-              {isEditing && !draft.personalCi && hasResponsableData ? (
+              {isEditing && !draft.personalCi && hasResponsableData && (
                 <div className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700">
                   <span className="font-semibold">Responsable histórico registrado:</span>{" "}
                   {responsableResumen}
                   {draft.ci ? ` (CI: ${draft.ci})` : ""}. Puedes conservarlo o seleccionar otro
                   personal debajo.
                 </div>
-              ) : null}
+              )}
               <div>
                 <label
                   htmlFor="asignacion-personal-responsable"
