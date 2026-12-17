@@ -1008,14 +1008,14 @@ export function AsignacionRecintoEditorView({
           </h3>
           {draft.entidadBeneficiariaTipo === "INTERNO" ? (
             <div className="space-y-3">
-              {isEditing && !draft.personalCi && hasResponsableData ? (
+              {isEditing && !draft.personalCi && hasResponsableData && (
                 <div className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700">
                   <span className="font-semibold">Responsable histórico registrado:</span>{" "}
                   {responsableResumen}
                   {draft.ci ? ` (CI: ${draft.ci})` : ""}. Puedes conservarlo o seleccionar otro
                   personal debajo.
                 </div>
-              ) : null}
+              )}
               <div>
                 <label
                   htmlFor="asignacion-personal-responsable"

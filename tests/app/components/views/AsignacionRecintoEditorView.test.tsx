@@ -350,7 +350,8 @@ it("vincula al responsable cuando llega el catálogo y conserva los cambios del 
     onSuccess: vi.fn(),
   };
   const { rerender } = render(<AsignacionRecintoEditorView {...props} personal={[]} />);
-  expect(await screen.findByText(/Responsable histórico registrado:/)).toBeTruthy();
+  const historical = await screen.findByText(/Responsable histórico registrado:/);
+  expect(historical.parentElement?.textContent).toContain("(CI: 51234567)");
 
   const comments = screen.getByLabelText<HTMLInputElement>("Comentarios generales (opcional)");
   fireEvent.change(comments, { target: { value: "Comentario editado" } });
