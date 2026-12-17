@@ -52,6 +52,30 @@ export function buildPersonalSearchIndex(personalOrdenado: Personal[]) {
   return { allEntries, byBatteryFilter };
 }
 
+export function normalizePersonalSearchFilters(
+  searchCedula: string,
+  searchNombres: string,
+  searchApellidos: string,
+  bateriaFilter: string
+) {
+  return {
+    searchCedulaDigits: normalizeCi(searchCedula.trim()),
+    searchNombresText: normalizeSearchTerm(searchNombres),
+    searchApellidosText: normalizeSearchTerm(searchApellidos),
+    hasPersonalFilters:
+      searchCedula.trim() !== "" ||
+      searchNombres.trim() !== "" ||
+      searchApellidos.trim() !== "" ||
+      bateriaFilter !== "ALL",
+  };
+}
+
+export function paginatePersonalSearch(personas: Personal[], page: number, pageSize: number) {
+  const totalPages = Math.max(1, Math.ceil(personas.length / pageSize));
+  const start = (Math.min(page, totalPages) - 1) * pageSize;
+  return { totalPages, rows: personas.slice(start, start + pageSize) };
+}
+
 export function filterPersonalSearch(
   personalSearchIndex: ReturnType<typeof buildPersonalSearchIndex>,
   bateriaFilter: string,

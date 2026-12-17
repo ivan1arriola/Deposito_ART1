@@ -11,7 +11,9 @@ import {
   buildPersonalSearchIndex,
   buildTallaOptions,
   filterPersonalSearch,
+  normalizePersonalSearchFilters,
   orderPersonal,
+  paginatePersonalSearch,
 } from "@/app/hooks/home/personnelSelectors";
 import {
   buildEquipmentSummaryFromHoja,
@@ -155,6 +157,41 @@ describe("Selectores de personal", () => {
     expect(
       buildPersonalSearchIndex([persona, { ...persona, ci: "11223344" }]).allEntries
     ).toHaveLength(2);
+  });
+
+  it("normaliza la búsqueda sin confundir el texto ingresado con la ausencia de filtros", () => {
+    const index = buildPersonalSearchIndex([persona]);
+    const query = normalizePersonalSearchFilters(" 123- ", " JOSÉ ", "PÉREZ", "2");
+    expect(query).toEqual({
+      searchCedulaDigits: "123",
+      searchNombresText: "jose",
+      searchApellidosText: "perez",
+      hasPersonalFilters: true,
+    });
+    expect(
+      filterPersonalSearch(
+        index,
+        "2",
+        query.searchCedulaDigits,
+        query.searchNombresText,
+        query.searchApellidosText
+      )
+    ).toEqual([persona]);
+    expect(normalizePersonalSearchFilters("  ", "", "\t", "ALL").hasPersonalFilters).toBe(false);
+    expect(normalizePersonalSearchFilters("-", "", "", "ALL")).toMatchObject({
+      searchCedulaDigits: "",
+      hasPersonalFilters: true,
+    });
+    expect(normalizePersonalSearchFilters("", "", "", "NONE").hasPersonalFilters).toBe(true);
+  });
+
+  it("pagina los resultados en el orden recibido y limita páginas obsoletas", () => {
+    const other = { ...persona, ci: "87654321" };
+    const results = [persona, other];
+    expect(paginatePersonalSearch(results, 1, 1)).toEqual({ totalPages: 2, rows: [persona] });
+    expect(paginatePersonalSearch(results, 5, 1)).toEqual({ totalPages: 2, rows: [other] });
+    expect(paginatePersonalSearch([], 3, 10)).toEqual({ totalPages: 1, rows: [] });
+    expect(results).toEqual([persona, other]);
   });
 
   it("conserva las opciones válidas de tallas y excluye valores inválidos", () => {

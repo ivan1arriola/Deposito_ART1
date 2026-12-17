@@ -52,7 +52,9 @@ import {
   buildPersonalSearchIndex,
   buildTallaOptions,
   filterPersonalSearch,
+  normalizePersonalSearchFilters,
   orderPersonal,
+  paginatePersonalSearch,
 } from "./hooks/home/personnelSelectors";
 import {
   buildEquipmentSummaryFromHoja,
@@ -812,14 +814,8 @@ export default function Home() {
     () => buildPersonalSearchIndex(personalOrdenado),
     [personalOrdenado]
   );
-  const searchCedulaDigits = normalizeCi(searchCedula.trim());
-  const searchNombresText = normalizeSearchTerm(searchNombres);
-  const searchApellidosText = normalizeSearchTerm(searchApellidos);
-  const hasPersonalFilters =
-    searchCedula.trim() !== "" ||
-    searchNombres.trim() !== "" ||
-    searchApellidos.trim() !== "" ||
-    bateriaFilter !== "ALL";
+  const { searchCedulaDigits, searchNombresText, searchApellidosText, hasPersonalFilters } =
+    normalizePersonalSearchFilters(searchCedula, searchNombres, searchApellidos, bateriaFilter);
   const personalFiltrado = useMemo(
     () =>
       filterPersonalSearch(
@@ -831,12 +827,10 @@ export default function Home() {
       ),
     [personalSearchIndex, bateriaFilter, searchCedulaDigits, searchNombresText, searchApellidosText]
   );
-  const personalTotalPages = Math.max(1, Math.ceil(personalFiltrado.length / personalPageSize));
-  const personalPageSafe = Math.min(personalPage, personalTotalPages);
-  const personalFiltradoPaginado = useMemo(() => {
-    const start = (personalPageSafe - 1) * personalPageSize;
-    return personalFiltrado.slice(start, start + personalPageSize);
-  }, [personalFiltrado, personalPageSafe, personalPageSize]);
+  const { totalPages: personalTotalPages, rows: personalFiltradoPaginado } = useMemo(
+    () => paginatePersonalSearch(personalFiltrado, personalPage, personalPageSize),
+    [personalFiltrado, personalPage, personalPageSize]
+  );
   const isConfigView =
     inCatalogView ||
     inReminderConfigView ||
