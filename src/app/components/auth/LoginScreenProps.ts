@@ -27,8 +27,6 @@ export type LoginScreenProps = {
   initMessage: InitMessage;
   showInitCredentials: boolean;
   initCredentials: InitCredentials;
-  isLoginGlobalBusy: boolean;
-  loginBusyLabel: string;
   onSelectPersonalLogin: () => void;
   onSelectSystemLogin: () => void;
   onHideInitCredentials: () => void;

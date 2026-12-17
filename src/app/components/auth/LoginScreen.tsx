@@ -10,6 +10,11 @@ import type { LoginScreenProps } from "./LoginScreenProps";
 
 export function LoginScreen(props: LoginScreenProps) {
   const isPersonal = props.loginMode === "PERSONAL";
+  const status = props.status.toLowerCase();
+  const checkingSession = status.startsWith("verificando") || status.startsWith("iniciando");
+  const busyLabel = props.loginLoading
+    ? "Validando credenciales y preparando tu sesión..."
+    : "Verificando sesión activa...";
   return (
     <main className="flex min-h-dvh items-start justify-center bg-military-canvas p-4 sm:p-6 lg:items-center lg:p-8">
       <section
@@ -61,7 +66,7 @@ export function LoginScreen(props: LoginScreenProps) {
           <LoginRecovery {...props} />
         </div>
       </section>
-      <LoadingOverlay visible={props.isLoginGlobalBusy} label={props.loginBusyLabel} />
+      <LoadingOverlay visible={checkingSession || props.loginLoading} label={busyLabel} />
     </main>
   );
 }
