@@ -54,12 +54,7 @@ function getTodayKey() {
   ).padStart(2, "0")}`;
 }
 
-export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
-  const [tasks, setTasks] = useState<RecordatorioTarea[]>([]);
-  const [config, setConfig] = useState<RecordatorioConfig>({ mostrarMuneco: true });
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function useSoldadoWidgetVariant() {
   const [soldadoWidgetVariant, setSoldadoWidgetVariant] = useState<SoldadoWidgetVariant>(() => {
     if (typeof window === "undefined") return "CLASICO";
 
@@ -67,6 +62,38 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
 
     return isSoldadoWidgetVariant(stored) ? stored : "CLASICO";
   });
+
+  const toggleSoldadoWidgetVariant = useCallback(() => {
+    setSoldadoWidgetVariant((current) => (current === "CLASICO" ? "TACTICO" : "CLASICO"));
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    window.localStorage.setItem(SOLDADO_WIDGET_VARIANT_STORAGE_KEY, soldadoWidgetVariant);
+  }, [soldadoWidgetVariant]);
+
+  return { soldadoWidgetVariant, toggleSoldadoWidgetVariant };
+}
+
+export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
+  const hasSession = Boolean(currentUser);
+  const [hadSession, setHadSession] = useState(hasSession);
+  const [tasks, setTasks] = useState<RecordatorioTarea[]>([]);
+  const [config, setConfig] = useState<RecordatorioConfig>({ mostrarMuneco: true });
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { soldadoWidgetVariant, toggleSoldadoWidgetVariant } = useSoldadoWidgetVariant();
+
+  if (hadSession !== hasSession) {
+    setHadSession(hasSession);
+    if (!hasSession) {
+      setTasks([]);
+      setConfig({ mostrarMuneco: true });
+      setError(null);
+    }
+  }
 
   const toastShownRef = useRef<string | null>(null);
   const requestRef = useRef<{ id: number; controller: AbortController | null }>({
@@ -104,13 +131,13 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
         api<RecordatorioConfig>("/api/tareas/config", { signal: controller.signal }),
       ]);
 
-      if (requestRef.current.id !== requestId) return;
+      if (controller.signal.aborted || requestRef.current.id !== requestId) return;
 
       setTasks(tasksData);
       setConfig(configData);
     } catch (unknownError) {
       if (isAbortError(unknownError)) return;
-      if (requestRef.current.id !== requestId) return;
+      if (controller.signal.aborted || requestRef.current.id !== requestId) return;
 
       const message =
         unknownError instanceof Error
@@ -225,10 +252,6 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
     }
   }, []);
 
-  const toggleSoldadoWidgetVariant = useCallback(() => {
-    setSoldadoWidgetVariant((current) => (current === "CLASICO" ? "TACTICO" : "CLASICO"));
-  }, []);
-
   const pendingTasks = useMemo(() => tasks.filter((task) => !task.completada), [tasks]);
 
   const urgentPendingCount = useMemo(() => {
@@ -240,20 +263,16 @@ export function useRecordatorios(currentUser: CurrentUser | null | undefined) {
   }, [pendingTasks]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    window.localStorage.setItem(SOLDADO_WIDGET_VARIANT_STORAGE_KEY, soldadoWidgetVariant);
-  }, [soldadoWidgetVariant]);
-
-  useEffect(() => {
+    requestRef.current.controller?.abort();
     if (!currentUser) {
-      reset();
+      requestRef.current.controller = null;
       toastShownRef.current = null;
       return;
     }
 
-    void load();
-  }, [currentUser, load, reset]);
+    const timeout = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timeout);
+  }, [currentUser, load]);
 
   useEffect(() => {
     return () => {
