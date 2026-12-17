@@ -305,3 +305,68 @@ describe("AsignacionRecintoEditorView (#15, #17, #18, #25, #34)", () => {
     expect(putPayload.articulos).toEqual([{ articuloId: 10, cantidad: 4 }]);
   });
 });
+
+it("vincula al responsable cuando llega el catálogo y conserva los cambios del borrador", async () => {
+  const putPayloads: Array<Record<string, unknown>> = [];
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+    const url = String(input);
+    if (url.includes("/api/entidades-beneficiarias")) {
+      return jsonResponse({ entidades: [{ clase: "INTERNO", nombre: "Oficina", activo: true }] });
+    }
+    if (url === "/api/registros/123" && init?.method === "PUT") {
+      putPayloads.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+      return jsonResponse({ ok: true, registroId: "123" });
+    }
+    if (url === "/api/registros/123") {
+      return jsonResponse({
+        registroId: "123",
+        fecha: "20/11/2026",
+        tipo: "ASIGNACION",
+        anulado: false,
+        comentarios: "Observación original",
+        destinatarioTipo: "EXTERNO",
+        recintoClase: null,
+        recintoNombre: null,
+        recintoResponsableInfo: null,
+        destinatarioExternoInfo: {
+          grado: "Cbo. 1ro.",
+          nombre: "Juan",
+          apellido: "Pérez",
+          ci: "51234567",
+          unidadDestino: "Interno a la Unidad - Oficina",
+        },
+        equipos: [],
+        articulos: [{ articuloId: 10, nombre: "Resma A4", tipo: "OFICINA", cantidad: 4 }],
+      });
+    }
+    return jsonResponse({});
+  });
+  const props = {
+    registroId: "123",
+    equiposOrdenados: [],
+    articulosCatalogo: SAMPLE_ARTICULOS,
+    maxFechaIngreso: "2026-11-27",
+    onBack: vi.fn(),
+    onSuccess: vi.fn(),
+  };
+  const { rerender } = render(<AsignacionRecintoEditorView {...props} personal={[]} />);
+  expect(await screen.findByText(/Responsable histórico registrado:/)).toBeTruthy();
+
+  const comments = screen.getByLabelText<HTMLInputElement>("Comentarios generales (opcional)");
+  fireEvent.change(comments, { target: { value: "Comentario editado" } });
+  rerender(<AsignacionRecintoEditorView {...props} personal={SAMPLE_PERSONAL} />);
+  expect(screen.queryByText(/Responsable histórico registrado:/)).toBeNull();
+
+  rerender(<AsignacionRecintoEditorView {...props} personal={[]} />);
+  expect(screen.queryByText(/Responsable histórico registrado:/)).toBeNull();
+  expect(comments.value).toBe("Comentario editado");
+  expect(fetchMock.mock.calls.filter(([url]) => url === "/api/registros/123")).toHaveLength(1);
+
+  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  await waitFor(() => expect(props.onSuccess).toHaveBeenCalledTimes(1));
+  expect(putPayloads).toHaveLength(1);
+  expect(putPayloads[0]).toMatchObject({
+    comentarios: "Comentario editado",
+    destinatarioExterno: { ci: "51234567", nombre: "Juan", apellido: "Pérez" },
+  });
+});
