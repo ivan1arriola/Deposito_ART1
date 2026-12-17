@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
+import type { PersonalObservacion } from "@/types/entities";
 
 type MockRole = "ADMIN" | "DESARROLLADOR" | "READ_ONLY";
 
@@ -389,6 +390,64 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(moreBtn).toBeFocused();
   });
 
+  test("Observaciones de personal: error de lectura, borrador y cancelación sin escritura", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const methods: string[] = [];
+    const record: PersonalObservacion = {
+      observacionId: "observacion-e2e",
+      ci: "41000001",
+      fecha: "2026-11-26",
+      texto: "Observación sintética",
+      createdAt: "2026-11-26T12:00:00.000Z",
+    };
+    await page.route(/\/api\/personal\/41000001\/observaciones(?:\/[^/]+)?$/, async (route) => {
+      const method = route.request().method();
+      methods.push(method);
+      if (method !== "GET") {
+        return route.fulfill({ status: 405, json: { error: "Escritura inesperada." } });
+      }
+      if (methods.length === 1) {
+        return route.fulfill({ status: 500, json: { error: "Lectura de prueba no disponible." } });
+      }
+      return route.fulfill({ json: [record] });
+    });
+
+    await page.goto("/#personal");
+    const more = page.getByRole("button", { name: "Más acciones para Álvarez Pérez, José María" });
+    const open = async () => {
+      await more.click();
+      await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+    };
+
+    await open();
+    const createDialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    await expect(createDialog.getByText("Lectura de prueba no disponible.")).toBeVisible();
+    await createDialog.getByRole("button", { name: "Cerrar", exact: true }).last().click();
+    await expect(createDialog).toBeHidden();
+
+    await open();
+    await expect(createDialog.getByText(record.texto)).toBeVisible();
+    await createDialog.getByRole("button", { name: "Editar", exact: true }).click();
+    const editDialog = page.getByRole("dialog", { name: "Editar Observación" });
+    await expect(editDialog.getByRole("textbox", { name: "Observación", exact: true })).toHaveValue(
+      record.texto
+    );
+    await editDialog.getByRole("button", { name: "Cancelar edición" }).click();
+    await expect(
+      createDialog.getByRole("textbox", { name: "Observación", exact: true })
+    ).toHaveValue("");
+    await createDialog.getByRole("button", { name: "Borrar", exact: true }).click();
+    const confirmation = page.getByRole("alertdialog", { name: "Eliminar observación" });
+    await expect(confirmation).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(confirmation).toBeHidden();
+    await expect(createDialog.getByText(record.texto)).toBeVisible();
+    expect(methods).toEqual(["GET", "GET"]);
+  });
+
   test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
@@ -421,6 +480,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const menu = page.getByRole("menu");
     await expect(menu.getByRole("menuitem", { name: "Ver movimientos" })).toBeVisible();
     await expect(menu.getByRole("menuitem", { name: "Borrar" })).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Observación", exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
   });
 
