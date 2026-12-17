@@ -49,6 +49,16 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
+function useScopedLoading(activeView: MainView, inScope: boolean) {
+  const [previousView, setPreviousView] = useState(activeView);
+  const [loading, setLoading] = useState(false);
+  if (previousView !== activeView) {
+    setPreviousView(activeView);
+    if (!inScope) setLoading(false);
+  }
+  return [loading, setLoading] as const;
+}
+
 export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) {
   const [loading, setLoading] = useState(true);
   const [initMessage, setInitMessage] = useState<{ type: "info" | "success"; text: string } | null>(
@@ -78,15 +88,24 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     oficialRango: "",
     oficialNombre: "",
   });
-  const [firmaConfigLoading, setFirmaConfigLoading] = useState(false);
+  const [firmaConfigLoading, setFirmaConfigLoading] = useScopedLoading(
+    activeView,
+    ADMIN_VIEWS.has(activeView)
+  );
   const [firmaConfigSaving, setFirmaConfigSaving] = useState(false);
   const [firmaConfigError, setFirmaConfigError] = useState<string | null>(null);
   const [movimientosTotal, setMovimientosTotal] = useState(0);
   const [hojaMatrixData, setHojaMatrixData] = useState<HojaMatrixData | null>(null);
-  const [hojaMatrixLoading, setHojaMatrixLoading] = useState(false);
+  const [hojaMatrixLoading, setHojaMatrixLoading] = useScopedLoading(
+    activeView,
+    activeView === "hoja_matrix"
+  );
   const [hojaMatrixError, setHojaMatrixError] = useState<string | null>(null);
   const [equipoResumenData, setEquipoResumenData] = useState<EquipoResumenData | null>(null);
-  const [equipoResumenLoading, setEquipoResumenLoading] = useState(false);
+  const [equipoResumenLoading, setEquipoResumenLoading] = useScopedLoading(
+    activeView,
+    activeView === "equipo_resumen"
+  );
   const [equipoResumenError, setEquipoResumenError] = useState<string | null>(null);
   const [coreDataLoaded, setCoreDataLoaded] = useState(false);
   const [coreDataError, setCoreDataError] = useState<string | null>(null);
@@ -115,13 +134,12 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     return requestIdsRef.current[key] === requestId;
   }, []);
 
-  const abortAllRequests = useCallback(() => {
-    for (const key of REQUEST_KEYS) {
-      requestControllersRef.current[key]?.abort();
-      requestControllersRef.current[key] = undefined;
-      requestIdsRef.current[key] += 1;
-    }
+  const abortRequest = useCallback((key: RequestKey) => {
+    requestControllersRef.current[key]?.abort();
+    requestControllersRef.current[key] = undefined;
+    requestIdsRef.current[key] += 1;
   }, []);
+  const abortAllRequests = useCallback(() => REQUEST_KEYS.forEach(abortRequest), [abortRequest]);
 
   const resetAdminData = useCallback(() => {
     setUsuarios([]);
@@ -136,7 +154,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setFirmaConfigLoading(false);
     setFirmaConfigSaving(false);
     setFirmaConfigError(null);
-  }, []);
+  }, [setFirmaConfigLoading]);
 
   const clearLoadedData = useCallback(() => {
     abortAllRequests();
@@ -161,7 +179,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setEquipoResumenData(null);
     setEquipoResumenLoading(false);
     setEquipoResumenError(null);
-  }, [abortAllRequests, resetAdminData]);
+  }, [abortAllRequests, resetAdminData, setEquipoResumenLoading, setHojaMatrixLoading]);
 
   const loadData = useCallback(
     async (showSpinner = false, includeCoreData = true) => {
@@ -318,7 +336,14 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setFirmaConfigLoading(false);
       }
     }
-  }, [beginRequest, currentUser?.accountType, currentUser?.rol, isCurrentRequest, resetAdminData]);
+  }, [
+    beginRequest,
+    currentUser?.accountType,
+    currentUser?.rol,
+    isCurrentRequest,
+    resetAdminData,
+    setFirmaConfigLoading,
+  ]);
 
   const loadHojaMatrix = useCallback(async () => {
     setHojaMatrixLoading(true);
@@ -341,7 +366,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setHojaMatrixLoading(false);
       }
     }
-  }, [beginRequest, isCurrentRequest]);
+  }, [beginRequest, isCurrentRequest, setHojaMatrixLoading]);
 
   const loadEquipoResumen = useCallback(async () => {
     setEquipoResumenLoading(true);
@@ -364,7 +389,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         setEquipoResumenLoading(false);
       }
     }
-  }, [beginRequest, isCurrentRequest]);
+  }, [beginRequest, isCurrentRequest, setEquipoResumenLoading]);
 
   useEffect(() => {
     const initDb = async () => {
@@ -410,27 +435,10 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   }, [loadData]);
 
   useEffect(() => {
-    if (activeView !== "hoja_matrix") {
-      requestControllersRef.current.hojaMatrix?.abort();
-      requestControllersRef.current.hojaMatrix = undefined;
-      requestIdsRef.current.hojaMatrix += 1;
-      setHojaMatrixLoading(false);
-    }
-
-    if (activeView !== "equipo_resumen") {
-      requestControllersRef.current.equipoResumen?.abort();
-      requestControllersRef.current.equipoResumen = undefined;
-      requestIdsRef.current.equipoResumen += 1;
-      setEquipoResumenLoading(false);
-    }
-
-    if (!ADMIN_VIEWS.has(activeView)) {
-      requestControllersRef.current.admin?.abort();
-      requestControllersRef.current.admin = undefined;
-      requestIdsRef.current.admin += 1;
-      setFirmaConfigLoading(false);
-    }
-  }, [activeView]);
+    if (activeView !== "hoja_matrix") abortRequest("hojaMatrix");
+    if (activeView !== "equipo_resumen") abortRequest("equipoResumen");
+    if (!ADMIN_VIEWS.has(activeView)) abortRequest("admin");
+  }, [abortRequest, activeView]);
 
   useEffect(() => {
     return () => {
