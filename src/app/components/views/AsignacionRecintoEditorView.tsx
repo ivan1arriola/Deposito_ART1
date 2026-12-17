@@ -138,7 +138,10 @@ export function AsignacionRecintoEditorView({
 }: AsignacionRecintoEditorViewProps) {
   const isEditing = Boolean(registroId);
   const [saving, setSaving] = useState(false);
-  const [loadingRegistro, setLoadingRegistro] = useState(false);
+  const [{ previousRegistroId, loadingRegistro }, setRegistroLoad] = useState({
+    previousRegistroId: registroId,
+    loadingRegistro: isEditing,
+  });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -151,6 +154,7 @@ export function AsignacionRecintoEditorView({
   const [loadedAnulado, setLoadedAnulado] = useState(false);
   const [pendingPrintRegistroId, setPendingPrintRegistroId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(createEmptyDraft);
+  const editorLocked = saving || loadingRegistro || loadedAnulado;
   const inFlightRef = useRef(false);
 
   const articulosDisponibles = useMemo(() => {
@@ -246,24 +250,22 @@ export function AsignacionRecintoEditorView({
   const recipientOptionsRef = useRef(recipientOptions);
   recipientOptionsRef.current = recipientOptions;
 
-  useEffect(() => {
-    if (!registroId) {
+  if (previousRegistroId !== registroId) {
+    setRegistroLoad({ previousRegistroId: registroId, loadingRegistro: isEditing });
+    setLoadError(null);
+    setFieldErrors({});
+    setError(null);
+    setPendingPrintRegistroId(null);
+    if (!isEditing) {
       setDraft(createEmptyDraft());
       setOriginalDestinatarioTipo("EXTERNO");
       setLoadedAnulado(false);
-      setLoadError(null);
-      setFieldErrors({});
-      setError(null);
-      setPendingPrintRegistroId(null);
-      return;
     }
+  }
 
+  useEffect(() => {
+    if (!registroId) return;
     let cancelled = false;
-    setLoadingRegistro(true);
-    setLoadError(null);
-    setError(null);
-    setFieldErrors({});
-    setPendingPrintRegistroId(null);
 
     api<RegistroDetailApiResponse>(`/api/registros/${encodeURIComponent(registroId)}`)
       .then((detail) => {
@@ -343,7 +345,7 @@ export function AsignacionRecintoEditorView({
       })
       .finally(() => {
         if (!cancelled) {
-          setLoadingRegistro(false);
+          setRegistroLoad({ previousRegistroId: registroId, loadingRegistro: false });
         }
       });
 
@@ -637,7 +639,7 @@ export function AsignacionRecintoEditorView({
   };
 
   const handleSubmit = async (mode: "save" | "save_and_print") => {
-    if (inFlightRef.current || saving || loadingRegistro || loadedAnulado) return;
+    if (inFlightRef.current || editorLocked) return;
 
     const { errors, validEquipos, validArticulos } = validateDraft();
     if (Object.keys(errors).length > 0) {
@@ -765,6 +767,8 @@ export function AsignacionRecintoEditorView({
       ? `${draft.grado} ${draft.nombre} ${draft.apellido}`.replace(/\s+/g, " ").trim()
       : "Sin responsable especificado";
 
+  const submitDisabled = editorLocked || Boolean(pendingPrintRegistroId);
+
   return (
     <section className="mt-6 space-y-4">
       <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-6">
@@ -860,7 +864,7 @@ export function AsignacionRecintoEditorView({
                 clearFieldError("asignacion-fecha");
                 updateDraft("fecha", val);
               }}
-              disabled={saving || loadingRegistro || loadedAnulado}
+              disabled={editorLocked}
               ariaLabel={`Fecha de asignación. Máximo ${maxFechaIngreso}`}
               className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
@@ -895,7 +899,7 @@ export function AsignacionRecintoEditorView({
                   updateDraft("entidadBeneficiariaTipo", nextClase);
                   updateDraft("entidadBeneficiariaDetalle", "");
                 }}
-                disabled={saving || loadingRegistro || loadedAnulado}
+                disabled={editorLocked}
                 className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="INTERNO">Interno a la Unidad</option>
@@ -917,7 +921,7 @@ export function AsignacionRecintoEditorView({
                     type="search"
                     value={entidadSearch}
                     onChange={(e) => setEntidadSearch(e.target.value)}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     placeholder="Filtrar batería, despacho, sección o recinto"
                     className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
                   />
@@ -936,7 +940,7 @@ export function AsignacionRecintoEditorView({
                       clearFieldError("entidad-beneficiaria-select");
                       updateDraft("entidadBeneficiariaDetalle", e.target.value);
                     }}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     aria-invalid={Boolean(fieldErrors["entidad-beneficiaria-select"])}
                     aria-describedby={
                       fieldErrors["entidad-beneficiaria-select"]
@@ -952,14 +956,14 @@ export function AsignacionRecintoEditorView({
                       </option>
                     ))}
                   </select>
-                  {fieldErrors["entidad-beneficiaria-select"] ? (
+                  {fieldErrors["entidad-beneficiaria-select"] && (
                     <p
                       id="entidad-beneficiaria-select-error"
                       className="mt-1 text-xs font-medium text-rose-700"
                     >
                       {fieldErrors["entidad-beneficiaria-select"]}
                     </p>
-                  ) : null}
+                  )}
                 </div>
               </div>
             ) : (
@@ -978,7 +982,7 @@ export function AsignacionRecintoEditorView({
                     clearFieldError("entidad-beneficiaria-input");
                     updateDraft("entidadBeneficiariaDetalle", e.target.value);
                   }}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   aria-invalid={Boolean(fieldErrors["entidad-beneficiaria-input"])}
                   aria-describedby={
                     fieldErrors["entidad-beneficiaria-input"]
@@ -993,14 +997,14 @@ export function AsignacionRecintoEditorView({
                     <option key={entidad} value={entidad} />
                   ))}
                 </datalist>
-                {fieldErrors["entidad-beneficiaria-input"] ? (
+                {fieldErrors["entidad-beneficiaria-input"] && (
                   <p
                     id="entidad-beneficiaria-input-error"
                     className="mt-1 text-xs font-medium text-rose-700"
                   >
                     {fieldErrors["entidad-beneficiaria-input"]}
                   </p>
-                ) : null}
+                )}
               </div>
             )}
           </div>
@@ -1031,19 +1035,19 @@ export function AsignacionRecintoEditorView({
                   <DestinatarioSearchSelect
                     options={recipientOptions}
                     value={draft.personalCi}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     placeholder="Buscar destinatario por grado, apellido, nombre o CI"
                     onChange={onPersonalCiChange}
                   />
                 </div>
-                {fieldErrors["asignacion-personal-responsable"] ? (
+                {fieldErrors["asignacion-personal-responsable"] && (
                   <p
                     id="asignacion-personal-responsable-error"
                     className="mt-1 text-xs font-medium text-rose-700"
                   >
                     {fieldErrors["asignacion-personal-responsable"]}
                   </p>
-                ) : null}
+                )}
               </div>
             </div>
           ) : (
@@ -1059,7 +1063,7 @@ export function AsignacionRecintoEditorView({
                     clearFieldError("externo-grado");
                     updateDraft("grado", e.target.value);
                   }}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   aria-invalid={Boolean(fieldErrors["externo-grado"])}
                   aria-describedby={
                     fieldErrors["externo-grado"] ? "externo-grado-error" : undefined
@@ -1076,11 +1080,11 @@ export function AsignacionRecintoEditorView({
                     </option>
                   ))}
                 </select>
-                {fieldErrors["externo-grado"] ? (
+                {fieldErrors["externo-grado"] && (
                   <p id="externo-grado-error" className="mt-1 text-xs font-medium text-rose-700">
                     {fieldErrors["externo-grado"]}
                   </p>
-                ) : null}
+                )}
               </div>
 
               <div>
@@ -1094,7 +1098,7 @@ export function AsignacionRecintoEditorView({
                     clearFieldError("externo-ci");
                     updateDraft("ci", e.target.value);
                   }}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   aria-invalid={Boolean(fieldErrors["externo-ci"])}
                   aria-describedby={fieldErrors["externo-ci"] ? "externo-ci-error" : undefined}
                   placeholder="Ej.: 5.123.456-7"
@@ -1121,7 +1125,7 @@ export function AsignacionRecintoEditorView({
                     clearFieldError("externo-nombre");
                     updateDraft("nombre", e.target.value);
                   }}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   aria-invalid={Boolean(fieldErrors["externo-nombre"])}
                   aria-describedby={
                     fieldErrors["externo-nombre"] ? "externo-nombre-error" : undefined
@@ -1150,7 +1154,7 @@ export function AsignacionRecintoEditorView({
                     clearFieldError("externo-apellido");
                     updateDraft("apellido", e.target.value);
                   }}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   aria-invalid={Boolean(fieldErrors["externo-apellido"])}
                   aria-describedby={
                     fieldErrors["externo-apellido"] ? "externo-apellido-error" : undefined
@@ -1199,7 +1203,7 @@ export function AsignacionRecintoEditorView({
                     id={`equipo-select-${index}`}
                     value={equipo.equipoId}
                     onChange={(e) => onEquipoChange(index, "equipoId", e.target.value)}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     aria-invalid={Boolean(fieldErrors[`equipo-select-${index}`])}
                     aria-describedby={
                       fieldErrors[`equipo-select-${index}`]
@@ -1253,7 +1257,7 @@ export function AsignacionRecintoEditorView({
                     min={1}
                     value={equipo.cantidad}
                     onChange={(e) => onEquipoChange(index, "cantidad", Number(e.target.value))}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     aria-invalid={Boolean(fieldErrors[`equipo-cantidad-${index}`])}
                     aria-describedby={
                       fieldErrors[`equipo-cantidad-${index}`]
@@ -1276,10 +1280,7 @@ export function AsignacionRecintoEditorView({
                   type="button"
                   onClick={() => onRemoveEquipo(index)}
                   disabled={
-                    saving ||
-                    loadingRegistro ||
-                    loadedAnulado ||
-                    (draft.equipos.length <= 1 && draft.articulos.length === 0)
+                    editorLocked || (draft.equipos.length <= 1 && draft.articulos.length === 0)
                   }
                   className="min-h-[44px] w-full rounded-lg bg-rose-100 px-4 py-2 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-200 disabled:opacity-50 sm:w-auto"
                 >
@@ -1299,7 +1300,7 @@ export function AsignacionRecintoEditorView({
                   type="text"
                   value={equipo.comentario}
                   onChange={(e) => onEquipoChange(index, "comentario", e.target.value)}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   placeholder="Comentario sobre el equipo (opcional)"
                   className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
                 />
@@ -1310,7 +1311,7 @@ export function AsignacionRecintoEditorView({
           <button
             type="button"
             onClick={onAddEquipo}
-            disabled={saving || loadingRegistro || loadedAnulado}
+            disabled={editorLocked}
             className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-dashed border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition-colors hover:border-stone-400 hover:bg-stone-50"
           >
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-stone-200 text-stone-700">
@@ -1348,7 +1349,7 @@ export function AsignacionRecintoEditorView({
                     id={`articulo-select-${index}`}
                     value={articulo.articuloId}
                     onChange={(e) => onArticuloChange(index, "articuloId", e.target.value)}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     aria-invalid={Boolean(fieldErrors[`articulo-select-${index}`])}
                     aria-describedby={
                       fieldErrors[`articulo-select-${index}`]
@@ -1404,7 +1405,7 @@ export function AsignacionRecintoEditorView({
                     min={1}
                     value={articulo.cantidad}
                     onChange={(e) => onArticuloChange(index, "cantidad", Number(e.target.value))}
-                    disabled={saving || loadingRegistro || loadedAnulado}
+                    disabled={editorLocked}
                     aria-invalid={Boolean(fieldErrors[`articulo-cantidad-${index}`])}
                     aria-describedby={
                       fieldErrors[`articulo-cantidad-${index}`]
@@ -1427,10 +1428,7 @@ export function AsignacionRecintoEditorView({
                   type="button"
                   onClick={() => onRemoveArticulo(index)}
                   disabled={
-                    saving ||
-                    loadingRegistro ||
-                    loadedAnulado ||
-                    (draft.articulos.length <= 1 && draft.equipos.length === 0)
+                    editorLocked || (draft.articulos.length <= 1 && draft.equipos.length === 0)
                   }
                   className="min-h-[44px] w-full rounded-lg bg-rose-100 px-4 py-2 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-200 disabled:opacity-50 sm:w-auto"
                 >
@@ -1450,7 +1448,7 @@ export function AsignacionRecintoEditorView({
                   type="text"
                   value={articulo.comentario}
                   onChange={(e) => onArticuloChange(index, "comentario", e.target.value)}
-                  disabled={saving || loadingRegistro || loadedAnulado}
+                  disabled={editorLocked}
                   placeholder="Comentario sobre el artículo (opcional)"
                   className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
                 />
@@ -1461,7 +1459,7 @@ export function AsignacionRecintoEditorView({
           <button
             type="button"
             onClick={onAddArticulo}
-            disabled={saving || loadingRegistro || loadedAnulado}
+            disabled={editorLocked}
             className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-dashed border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition-colors hover:border-stone-400 hover:bg-stone-50"
           >
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-stone-200 text-stone-700">
@@ -1482,7 +1480,7 @@ export function AsignacionRecintoEditorView({
             id="asignacion-comentarios"
             value={draft.comentarios}
             onChange={(e) => updateDraft("comentarios", e.target.value)}
-            disabled={saving || loadingRegistro || loadedAnulado}
+            disabled={editorLocked}
             placeholder="Detalle breve del recibo"
             className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
           />
@@ -1533,7 +1531,7 @@ export function AsignacionRecintoEditorView({
           <button
             type="button"
             onClick={() => void handleSubmit("save")}
-            disabled={saving || loadingRegistro || loadedAnulado || Boolean(pendingPrintRegistroId)}
+            disabled={submitDisabled}
             className="min-h-[44px] rounded-xl border border-violet-700 bg-white px-6 py-2.5 text-sm font-bold text-violet-800 shadow-sm transition-colors hover:bg-violet-50 disabled:opacity-50"
           >
             {saving ? "Guardando..." : "Guardar"}
@@ -1541,7 +1539,7 @@ export function AsignacionRecintoEditorView({
           <button
             type="button"
             onClick={() => void handleSubmit("save_and_print")}
-            disabled={saving || loadingRegistro || loadedAnulado || Boolean(pendingPrintRegistroId)}
+            disabled={submitDisabled}
             className="min-h-[44px] rounded-xl bg-violet-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-violet-800 disabled:opacity-50"
           >
             {saving ? "Guardando..." : "Guardar e imprimir"}
