@@ -3,7 +3,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/Tooltip";
-import type { MainView } from "@/types/views";
 import { NavigationButton } from "./navigation/NavigationButton";
 import { NavigationTree } from "./navigation/NavigationTree";
 import { visibleNavigation } from "./navigation/navigation.tree";
@@ -16,7 +15,6 @@ export function MainNavigation({
   canWrite,
   isAdmin,
   onSelectView,
-  onSetConfigViews,
   onOpenSearch,
   collapsed = false,
   onToggleCollapsed,
@@ -27,15 +25,6 @@ export function MainNavigation({
   const permissions = { canWrite, isAdmin };
   const visibleNodes = visibleNavigation(navigationTree, permissions);
   const highlightedNodes = visibleNavigation([highlightedNavigation], permissions);
-
-  function closeAllMenus() {
-    onSetConfigViews(false);
-  }
-
-  function handleSelectView(view: MainView) {
-    closeAllMenus();
-    onSelectView(view);
-  }
 
   return (
     <TooltipProvider delayDuration={400}>
@@ -90,7 +79,7 @@ export function MainNavigation({
             nodes={visibleNodes}
             activeView={activeView}
             collapsed={effectiveCollapsed}
-            onSelectView={handleSelectView}
+            onSelectView={onSelectView}
           />
         </div>
         {highlightedNodes.length > 0 ? (
@@ -99,7 +88,7 @@ export function MainNavigation({
               nodes={highlightedNodes}
               activeView={activeView}
               collapsed={effectiveCollapsed}
-              onSelectView={handleSelectView}
+              onSelectView={onSelectView}
             />
           </div>
         ) : null}

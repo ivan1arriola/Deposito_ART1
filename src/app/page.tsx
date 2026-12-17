@@ -476,12 +476,10 @@ export default function Home() {
   const [personaProfileReturnView, setPersonaProfileReturnView] =
     useState<PersonaProfileReturnView>("personal");
   const [fichaViewingCi, setFichaViewingCi] = useState<string | null>(null);
-  const [showConfigViews, setShowConfigViews] = useState(false);
   const personaProfileRequestRef = useRef<{ id: number; controller: AbortController | null }>({
     id: 0,
     controller: null,
   });
-  const configMenuRef = useRef<HTMLDivElement | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
   const [confirmDialogBusy, setConfirmDialogBusy] = useState(false);
   const [creatingPersonal, setCreatingPersonal] = useState(false);
@@ -837,13 +835,6 @@ export default function Home() {
     const start = (personalPageSafe - 1) * personalPageSize;
     return personalFiltrado.slice(start, start + personalPageSize);
   }, [personalFiltrado, personalPageSafe, personalPageSize]);
-  const isConfigView =
-    inCatalogView ||
-    inReminderConfigView ||
-    inAdminConfigView ||
-    activeView === "usuario_nuevo" ||
-    activeView === "articulo_nuevo" ||
-    activeView === "articulo_stock_ingreso";
   const personaRegistro = useMemo(() => {
     if (!registroDraft) return null;
     return personal.find((persona) => persona.ci === registroDraft.ci) ?? null;
@@ -1006,30 +997,6 @@ export default function Home() {
     if (draftIsValid) return;
     setEquipoOrderDraftIds(null);
   }, [equipoOrderDraftIds, equiposActivos]);
-
-  useEffect(() => {
-    if (!showConfigViews) return;
-
-    function handleOutsideClick(event: MouseEvent) {
-      if (!(event.target instanceof Node)) return;
-      if (configMenuRef.current?.contains(event.target)) return;
-      const configDropdown = document.getElementById("menu-configuracion");
-      if (configDropdown?.contains(event.target)) return;
-      setShowConfigViews(false);
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setShowConfigViews(false);
-    }
-
-    window.addEventListener("mousedown", handleOutsideClick);
-    window.addEventListener("keydown", handleEscape);
-    return () => {
-      window.removeEventListener("mousedown", handleOutsideClick);
-      window.removeEventListener("keydown", handleEscape);
-    };
-  }, [showConfigViews]);
 
   useEffect(() => {
     if (!confirmDialog) return;
@@ -5088,16 +5055,12 @@ export default function Home() {
         activeView={activeView}
         canWrite={canWrite}
         isAdmin={isAdmin}
-        showConfigViews={showConfigViews}
-        isConfigView={isConfigView}
-        configMenuRef={configMenuRef}
         currentUser={currentUser}
         roleLabel={currentUser ? roleLabel(currentUser.rol) : "---"}
         onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onSelectView={handleSelectMainView}
         onOpenSearch={openGlobalSearch}
-        onSetConfigViews={setShowConfigViews}
         onReload={() => reloadCurrentViewData(true)}
         onLogout={() => void logout()}
       />

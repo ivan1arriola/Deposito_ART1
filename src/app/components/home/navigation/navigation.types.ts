@@ -1,4 +1,4 @@
-import type { JSX, RefObject } from "react";
+import type { JSX } from "react";
 import type { MainView } from "@/types/views";
 
 export type ConfigView = Extract<
@@ -61,11 +61,7 @@ export type MainNavigationProps = {
   activeView: MainView;
   canWrite: boolean;
   isAdmin: boolean;
-  showConfigViews: boolean;
-  isConfigView: boolean;
-  configMenuRef: RefObject<HTMLDivElement | null>;
   onSelectView: (view: MainView) => void;
-  onSetConfigViews: (open: boolean) => void;
   embedded?: boolean;
   expandSubmenus?: boolean;
   hideContainerChrome?: boolean;

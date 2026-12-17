@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, LogOut, RefreshCw, UserCircle, X } from "lucide-react";
-import type { RefObject } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/Dialog";
 import type { MainView } from "@/types/views";
 import { MainNavigation } from "./MainNavigation";
@@ -15,16 +14,12 @@ type AppShellSidebarProps = {
   activeView: MainView;
   canWrite: boolean;
   isAdmin: boolean;
-  showConfigViews: boolean;
-  isConfigView: boolean;
-  configMenuRef: RefObject<HTMLDivElement | null>;
   currentUser: { username: string; rol: string } | null;
   roleLabel: string;
   onToggleCollapsed: () => void;
   onCloseMobileMenu: () => void;
   onSelectView: (view: MainView) => void;
   onOpenSearch: () => void;
-  onSetConfigViews: (open: boolean) => void;
   onReload: () => void;
   onLogout: () => void;
 };
@@ -36,16 +31,12 @@ export function AppShellSidebar({
   activeView,
   canWrite,
   isAdmin,
-  showConfigViews,
-  isConfigView,
-  configMenuRef,
   currentUser,
   roleLabel,
   onToggleCollapsed,
   onCloseMobileMenu,
   onSelectView,
   onOpenSearch,
-  onSetConfigViews,
   onReload,
   onLogout,
 }: AppShellSidebarProps) {
@@ -86,9 +77,6 @@ export function AppShellSidebar({
             activeView={activeView}
             canWrite={canWrite}
             isAdmin={isAdmin}
-            showConfigViews={showConfigViews}
-            isConfigView={isConfigView}
-            configMenuRef={configMenuRef}
             collapsed={isCollapsedSidebar}
             onSelectView={(view) => {
               onSelectView(view);
@@ -98,7 +86,6 @@ export function AppShellSidebar({
               onOpenSearch();
               onCloseMobileMenu();
             }}
-            onSetConfigViews={onSetConfigViews}
             embedded
           />
         </div>
