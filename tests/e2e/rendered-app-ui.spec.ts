@@ -523,6 +523,102 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     }
   });
 
+  test("Observaciones de personal: conserva el borrador ante un error y recarga tras guardar o eliminar", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const collection = "/api/personal/41000001/observaciones";
+    const item = `${collection}/observacion-e2e`;
+    const calls: Array<{ method: string; path: string; payload?: unknown }> = [];
+    let records: PersonalObservacion[] = [];
+    let rejectFirstSave = true;
+    await page.route(/\/api\/personal\/41000001\/observaciones(?:\/[^/]+)?$/, async (route) => {
+      const request = route.request();
+      const method = request.method();
+      const path = new URL(request.url()).pathname;
+      calls.push({
+        method,
+        path,
+        ...(request.postData() ? { payload: request.postDataJSON() } : {}),
+      });
+      if (method === "GET" && path === collection) return route.fulfill({ json: records });
+      if (method === "POST" && path === collection && rejectFirstSave) {
+        rejectFirstSave = false;
+        return route.fulfill({ status: 500, json: { error: "Error de guardado sintético." } });
+      }
+      if ((method === "POST" && path === collection) || (method === "PUT" && path === item)) {
+        const payload = request.postDataJSON() as { texto: string };
+        records = [
+          {
+            ci: "41000001",
+            observacionId: "observacion-e2e",
+            fecha: "2026-11-27",
+            texto: payload.texto,
+            createdAt: "2026-11-27T12:00:00.000Z",
+          },
+        ];
+        return route.fulfill({ json: records[0] });
+      }
+      if (method === "DELETE" && path === item) {
+        records = [];
+        return route.fulfill({ json: { ok: true } });
+      }
+      return route.fulfill({ status: 405, json: { error: "Ruta sintética inesperada." } });
+    });
+
+    await page.goto("/#personal");
+    await page.getByRole("button", { name: /Más acciones para Álvarez Pérez/ }).click();
+    await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    const draft = dialog.getByRole("textbox", { name: "Observación", exact: true });
+    const save = dialog.getByRole("button", { name: "Guardar observación" });
+    await expect(dialog.getByText("Sin observaciones registradas.")).toBeVisible();
+    await draft.fill("  Texto sintético  ");
+    const failedSave = page.waitForResponse(
+      (response) => response.status() === 500 && new URL(response.url()).pathname === collection
+    );
+    await save.click();
+    await failedSave;
+    await expect(save).toBeEnabled();
+    await expect(draft).toHaveValue("  Texto sintético  ");
+
+    await save.click();
+    await expect(dialog.getByText("Texto sintético", { exact: true })).toBeVisible();
+    await expect(draft).toHaveValue("");
+
+    await dialog.getByRole("button", { name: "Editar", exact: true }).click();
+    const edit = page.getByRole("dialog", { name: "Editar Observación" });
+    await edit.getByRole("textbox", { name: "Observación", exact: true }).fill("Texto actualizado");
+    await edit.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(dialog.getByText("Texto actualizado", { exact: true })).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Borrar", exact: true }).click();
+    const confirmation = page.getByRole("alertdialog", { name: "Eliminar observación" });
+    await confirmation.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await expect(confirmation).toBeHidden();
+    await expect(dialog.getByText("Sin observaciones registradas.")).toBeVisible();
+
+    expect(calls).toEqual([
+      { method: "GET", path: collection },
+      {
+        method: "POST",
+        path: collection,
+        payload: { fecha: "27/11/2026", texto: "Texto sintético" },
+      },
+      {
+        method: "POST",
+        path: collection,
+        payload: { fecha: "27/11/2026", texto: "Texto sintético" },
+      },
+      { method: "GET", path: collection },
+      { method: "PUT", path: item, payload: { fecha: "27/11/2026", texto: "Texto actualizado" } },
+      { method: "GET", path: collection },
+      { method: "DELETE", path: item },
+      { method: "GET", path: collection },
+    ]);
+  });
+
   test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
