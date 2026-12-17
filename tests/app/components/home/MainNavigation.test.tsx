@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MainNavigation } from "@/app/components/home/MainNavigation";
@@ -35,11 +34,7 @@ describe("MainNavigation (#13, #21, #22)", () => {
         activeView="stock_total"
         canWrite={true}
         isAdmin={true}
-        showConfigViews={false}
-        isConfigView={false}
-        configMenuRef={createRef<HTMLDivElement>()}
         onSelectView={onSelectView}
-        onSetConfigViews={vi.fn()}
         onOpenSearch={vi.fn()}
         collapsed={true}
         onToggleCollapsed={vi.fn()}
@@ -82,11 +77,7 @@ describe("MainNavigation (#13, #21, #22)", () => {
         activeView="dashboard"
         canWrite={true}
         isAdmin={false}
-        showConfigViews={false}
-        isConfigView={false}
-        configMenuRef={createRef<HTMLDivElement>()}
         onSelectView={vi.fn()}
-        onSetConfigViews={vi.fn()}
         collapsed={true}
         onToggleCollapsed={onToggleCollapsed}
       />
@@ -114,11 +105,7 @@ describe("Alta de personal destacada", () => {
         activeView="personal"
         canWrite={canWrite}
         isAdmin={false}
-        showConfigViews={false}
-        isConfigView={false}
-        configMenuRef={createRef<HTMLDivElement>()}
         onSelectView={onSelectView}
-        onSetConfigViews={vi.fn()}
       />
     );
     expect(
@@ -142,5 +129,41 @@ describe("Alta de personal destacada", () => {
     } else {
       expect(alta).toBeNull();
     }
+  });
+});
+
+describe("Configuración en la navegación principal", () => {
+  it.each([true, false])("conserva apertura, teclado y opciones por rol (%s)", async (isAdmin) => {
+    setViewportMatch(false);
+    const onSelectView = vi.fn();
+    render(
+      <MainNavigation
+        activeView="grados"
+        canWrite={isAdmin}
+        isAdmin={isAdmin}
+        onSelectView={onSelectView}
+        collapsed={true}
+      />
+    );
+
+    const trigger = screen.getByRole("button", { name: "Configuración" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      screen.getByRole("button", { name: "Grados registrados" }).getAttribute("aria-current")
+    ).toBe("page");
+    expect(Boolean(screen.queryByRole("button", { name: "Usuarios registrados" }))).toBe(isAdmin);
+
+    fireEvent.keyDown(screen.getByRole("region", { name: "Configuración" }), { key: "Escape" });
+    await waitFor(() => {
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Recordatorios" }));
+    expect(onSelectView).toHaveBeenCalledExactlyOnceWith("recordatorios");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 });
