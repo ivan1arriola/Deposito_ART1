@@ -4858,17 +4858,6 @@ export default function Home() {
     );
   }
 
-  const normalizedStatus = status.toLowerCase();
-  const isPageBootLoading =
-    !currentUser &&
-    !loginLoading &&
-    (normalizedStatus.startsWith("verificando") || normalizedStatus.startsWith("iniciando"));
-  const isLoginGlobalBusy = !currentUser && (isPageBootLoading || loginLoading);
-  const loginBusyLabel = loginLoading
-    ? "Validando credenciales y preparando tu sesión..."
-    : isPageBootLoading
-      ? "Verificando sesión activa..."
-      : "Cargando pantalla de acceso...";
   const personaProfileLoading = personaProfile?.loading ?? false;
   const primaryLoadSteps = useMemo(
     () => [
@@ -5021,8 +5010,6 @@ export default function Home() {
         initMessage={initMessage}
         showInitCredentials={showInitCredentials}
         initCredentials={initCredentials}
-        isLoginGlobalBusy={isLoginGlobalBusy}
-        loginBusyLabel={loginBusyLabel}
         onSelectPersonalLogin={handleSelectPersonalLogin}
         onSelectSystemLogin={handleSelectSystemLogin}
         onHideInitCredentials={() => setShowInitCredentials(false)}

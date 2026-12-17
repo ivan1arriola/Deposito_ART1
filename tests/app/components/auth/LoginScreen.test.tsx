@@ -23,8 +23,6 @@ function makeProps(): LoginScreenProps {
     initMessage: null,
     showInitCredentials: false,
     initCredentials: null,
-    isLoginGlobalBusy: false,
-    loginBusyLabel: "Ingresando",
     onSelectPersonalLogin: vi.fn(),
     onSelectSystemLogin: vi.fn(),
     onHideInitCredentials: vi.fn(),
@@ -41,6 +39,20 @@ function makeProps(): LoginScreenProps {
 }
 
 describe("Acceso institucional", () => {
+  it("distingue la sesión inicial, la validación y el regreso al formulario", () => {
+    const props = makeProps();
+    const { rerender } = render(<LoginScreen {...props} status="INICIANDO sesión..." />);
+    expect(screen.getByRole("dialog", { name: "Verificando sesión activa..." })).toBeTruthy();
+
+    rerender(<LoginScreen {...props} status="Verificando sesión..." loginLoading />);
+    expect(
+      screen.getByRole("dialog", { name: "Validando credenciales y preparando tu sesión..." })
+    ).toBeTruthy();
+
+    rerender(<LoginScreen {...props} status="No se pudo iniciar sesión." />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("preserva ingreso personal, atributos del navegador y controles de contraseña", () => {
     const props = makeProps();
     const { rerender } = render(<LoginScreen {...props} />);
