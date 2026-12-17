@@ -155,7 +155,7 @@ export function MovimientosPorEquipoView({
     }
   };
 
-  const loadRows = async (equipoId: string) => {
+  const loadRows = async (equipoId: string, requestTime: number) => {
     setRowsLoading(true);
     setRowsError(null);
 
@@ -165,7 +165,7 @@ export function MovimientosPorEquipoView({
         sortBy: sortField,
         sortDirection,
         tipos: serializeMovimientosEquipoTipoFilters(DEFAULT_MOVIMIENTOS_EQUIPO_TIPO_FILTERS),
-        ts: String(Date.now()),
+        ts: String(requestTime),
       });
       const response = await fetch(`/api/equipos/movimientos?${params.toString()}`, {
         cache: "no-store",
@@ -255,13 +255,13 @@ export function MovimientosPorEquipoView({
     );
   }
 
-  async function openPersonaProfile(ci: string) {
+  async function openCi(ci: string, requestTime: number) {
     const ciValue = ci.trim();
     if (!ciValue) return;
 
     if (!onOpenPersonaProfileByCi) {
       window.open(
-        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1&ts=${Date.now()}`,
+        `/api/hoja-de-entrega/${encodeURIComponent(ciValue)}/pdf?inline=1&ts=${requestTime}`,
         "_blank",
         "noopener,noreferrer"
       );
@@ -419,7 +419,7 @@ export function MovimientosPorEquipoView({
                       type="button"
                       onClick={() => {
                         setSelectedItemId(equipo.equipoId);
-                        void loadRows(equipo.equipoId);
+                        void loadRows(equipo.equipoId, Date.now());
                       }}
                       disabled={catalogLoading || rowsLoading}
                       className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
@@ -479,7 +479,7 @@ export function MovimientosPorEquipoView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void loadRows(activeItem.equipoId)}
+                  onClick={() => void loadRows(activeItem.equipoId, Date.now())}
                   disabled={rowsLoading}
                   className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60"
                 >
@@ -667,7 +667,7 @@ export function MovimientosPorEquipoView({
                           {row.perfilCi ? (
                             <button
                               type="button"
-                              onClick={() => void openPersonaProfile(row.perfilCi!)}
+                              onClick={() => void openCi(row.perfilCi!, Date.now())}
                               className="font-mono text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
                               title="Ver ficha completa"
                             >
@@ -750,7 +750,7 @@ export function MovimientosPorEquipoView({
                         {originDialog.prestamo.perfilCi ? (
                           <button
                             type="button"
-                            onClick={() => void openPersonaProfile(originDialog.prestamo.perfilCi!)}
+                            onClick={() => void openCi(originDialog.prestamo.perfilCi!, Date.now())}
                             className="font-mono text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
                           >
                             {originDialog.prestamo.destinatarioCi ?? "-"}
@@ -859,7 +859,7 @@ export function MovimientosPorEquipoView({
                             <button
                               type="button"
                               onClick={() =>
-                                void openPersonaProfile(originDialog.registro.perfilCi!)
+                                void openCi(originDialog.registro.perfilCi!, Date.now())
                               }
                               className="font-mono text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
                             >
