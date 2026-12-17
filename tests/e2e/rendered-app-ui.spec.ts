@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { PDFDocument } from "pdf-lib";
 import { expect, test, type Page, type Route } from "@playwright/test";
+import type { PersonalObservacion } from "@/types/entities";
 
 type MockRole = "ADMIN" | "DESARROLLADOR" | "READ_ONLY";
 
@@ -389,6 +390,235 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(moreBtn).toBeFocused();
   });
 
+  test("Observaciones de personal: error de lectura, borrador y cancelación sin escritura", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const methods: string[] = [];
+    const record: PersonalObservacion = {
+      observacionId: "observacion-e2e",
+      ci: "41000001",
+      fecha: "2026-11-26",
+      texto: "Observación sintética",
+      createdAt: "2026-11-26T12:00:00.000Z",
+    };
+    await page.route(/\/api\/personal\/41000001\/observaciones(?:\/[^/]+)?$/, async (route) => {
+      const method = route.request().method();
+      methods.push(method);
+      if (method !== "GET") {
+        return route.fulfill({ status: 405, json: { error: "Escritura inesperada." } });
+      }
+      if (methods.length === 1) {
+        return route.fulfill({ status: 500, json: { error: "Lectura de prueba no disponible." } });
+      }
+      return route.fulfill({ json: [record] });
+    });
+
+    await page.goto("/#personal");
+    const more = page.getByRole("button", { name: "Más acciones para Álvarez Pérez, José María" });
+    const open = async () => {
+      await more.click();
+      await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+    };
+
+    await open();
+    const createDialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    await expect(createDialog.getByText("Lectura de prueba no disponible.")).toBeVisible();
+    await createDialog.getByRole("button", { name: "Cerrar", exact: true }).last().click();
+    await expect(createDialog).toBeHidden();
+
+    await open();
+    await expect(createDialog.getByText(record.texto)).toBeVisible();
+    await createDialog.getByRole("button", { name: "Editar", exact: true }).click();
+    const editDialog = page.getByRole("dialog", { name: "Editar Observación" });
+    await expect(editDialog.getByRole("textbox", { name: "Observación", exact: true })).toHaveValue(
+      record.texto
+    );
+    await editDialog.getByRole("button", { name: "Cancelar edición" }).click();
+    await expect(
+      createDialog.getByRole("textbox", { name: "Observación", exact: true })
+    ).toHaveValue("");
+    await createDialog.getByRole("button", { name: "Borrar", exact: true }).click();
+    const confirmation = page.getByRole("alertdialog", { name: "Eliminar observación" });
+    await expect(confirmation).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(confirmation).toBeHidden();
+    await expect(createDialog.getByText(record.texto)).toBeVisible();
+    expect(methods).toEqual(["GET", "GET"]);
+  });
+
+  test("Observaciones de personal: ignora la lectura tardía al cambiar de fila", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const first = "/api/personal/41000001/observaciones";
+    const second = "/api/personal/41000002/observaciones";
+    const pendingFirst = Promise.withResolvers<void>();
+    const pendingSecond = Promise.withResolvers<void>();
+    const a: PersonalObservacion = {
+      observacionId: "observacion-e2e-primera",
+      ci: "41000001",
+      fecha: "2026-11-25",
+      texto: "Primera lectura sintética",
+      createdAt: "2026-11-25T12:00:00.000Z",
+    };
+    const b: PersonalObservacion = {
+      ...a,
+      observacionId: "observacion-e2e-segunda",
+      ci: "41000002",
+      texto: "Segunda lectura sintética",
+    };
+    await page.route(`**${first}`, async (route) => {
+      await pendingFirst.promise;
+      await route.fulfill({ json: [a] });
+    });
+    await page.route(`**${second}`, async (route) => {
+      await pendingSecond.promise;
+      await route.fulfill({ json: [b] });
+    });
+    const open = async (name: RegExp, pathname: string) => {
+      const requested = page.waitForRequest(
+        (request) => request.method() === "GET" && new URL(request.url()).pathname === pathname
+      );
+      await page.getByRole("button", { name }).click();
+      await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+      await requested;
+    };
+    await page.goto("/#personal");
+    const dialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    try {
+      await open(/Más acciones para Álvarez Pérez/, first);
+      await expect(dialog.getByText("Cargando observaciones...")).toBeVisible();
+      await dialog.getByRole("button", { name: "Cerrar", exact: true }).last().click();
+      await expect(dialog).toBeHidden();
+
+      await open(/Más acciones para Apellido02 Silva/, second);
+      await expect(dialog.getByText(/Subalterno: Apellido02 Silva/)).toBeVisible();
+      const draft = dialog.getByRole("textbox", { name: "Observación", exact: true });
+      await draft.fill("Borrador de la segunda fila");
+
+      const firstResponse = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === first
+      );
+      pendingFirst.resolve();
+      expect(await (await firstResponse).finished()).toBeNull();
+      // Procesar la respuesta y el próximo render antes de comprobar el diálogo.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+          )
+      );
+      await expect(dialog.getByText("Cargando observaciones...")).toBeVisible();
+      await expect(dialog.getByText(a.texto)).toHaveCount(0);
+
+      pendingSecond.resolve();
+      await expect(dialog.getByText(b.texto)).toBeVisible();
+      await expect(draft).toHaveValue("Borrador de la segunda fila");
+    } finally {
+      pendingFirst.resolve();
+      pendingSecond.resolve();
+    }
+  });
+
+  test("Observaciones de personal: conserva el borrador ante un error y recarga tras guardar o eliminar", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const collection = "/api/personal/41000001/observaciones";
+    const item = `${collection}/observacion-e2e`;
+    const calls: Array<{ method: string; path: string; payload?: unknown }> = [];
+    let records: PersonalObservacion[] = [];
+    let rejectFirstSave = true;
+    await page.route(/\/api\/personal\/41000001\/observaciones(?:\/[^/]+)?$/, async (route) => {
+      const request = route.request();
+      const method = request.method();
+      const path = new URL(request.url()).pathname;
+      calls.push({
+        method,
+        path,
+        ...(request.postData() ? { payload: request.postDataJSON() } : {}),
+      });
+      if (method === "GET" && path === collection) return route.fulfill({ json: records });
+      if (method === "POST" && path === collection && rejectFirstSave) {
+        rejectFirstSave = false;
+        return route.fulfill({ status: 500, json: { error: "Error de guardado sintético." } });
+      }
+      if ((method === "POST" && path === collection) || (method === "PUT" && path === item)) {
+        const payload = request.postDataJSON() as { texto: string };
+        records = [
+          {
+            ci: "41000001",
+            observacionId: "observacion-e2e",
+            fecha: "2026-11-27",
+            texto: payload.texto,
+            createdAt: "2026-11-27T12:00:00.000Z",
+          },
+        ];
+        return route.fulfill({ json: records[0] });
+      }
+      if (method === "DELETE" && path === item) {
+        records = [];
+        return route.fulfill({ json: { ok: true } });
+      }
+      return route.fulfill({ status: 405, json: { error: "Ruta sintética inesperada." } });
+    });
+
+    await page.goto("/#personal");
+    await page.getByRole("button", { name: /Más acciones para Álvarez Pérez/ }).click();
+    await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    const draft = dialog.getByRole("textbox", { name: "Observación", exact: true });
+    const save = dialog.getByRole("button", { name: "Guardar observación" });
+    await expect(dialog.getByText("Sin observaciones registradas.")).toBeVisible();
+    await draft.fill("  Texto sintético  ");
+    const failedSave = page.waitForResponse(
+      (response) => response.status() === 500 && new URL(response.url()).pathname === collection
+    );
+    await save.click();
+    await failedSave;
+    await expect(save).toBeEnabled();
+    await expect(draft).toHaveValue("  Texto sintético  ");
+
+    await save.click();
+    await expect(dialog.getByText("Texto sintético", { exact: true })).toBeVisible();
+    await expect(draft).toHaveValue("");
+
+    await dialog.getByRole("button", { name: "Editar", exact: true }).click();
+    const edit = page.getByRole("dialog", { name: "Editar Observación" });
+    await edit.getByRole("textbox", { name: "Observación", exact: true }).fill("Texto actualizado");
+    await edit.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(dialog.getByText("Texto actualizado", { exact: true })).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Borrar", exact: true }).click();
+    const confirmation = page.getByRole("alertdialog", { name: "Eliminar observación" });
+    await confirmation.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await expect(confirmation).toBeHidden();
+    await expect(dialog.getByText("Sin observaciones registradas.")).toBeVisible();
+
+    expect(calls).toEqual([
+      { method: "GET", path: collection },
+      {
+        method: "POST",
+        path: collection,
+        payload: { fecha: "27/11/2026", texto: "Texto sintético" },
+      },
+      {
+        method: "POST",
+        path: collection,
+        payload: { fecha: "27/11/2026", texto: "Texto sintético" },
+      },
+      { method: "GET", path: collection },
+      { method: "PUT", path: item, payload: { fecha: "27/11/2026", texto: "Texto actualizado" } },
+      { method: "GET", path: collection },
+      { method: "DELETE", path: item },
+      { method: "GET", path: collection },
+    ]);
+  });
+
   test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
@@ -421,6 +651,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     const menu = page.getByRole("menu");
     await expect(menu.getByRole("menuitem", { name: "Ver movimientos" })).toBeVisible();
     await expect(menu.getByRole("menuitem", { name: "Borrar" })).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Observación", exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
   });
 
