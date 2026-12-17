@@ -448,6 +448,81 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     expect(methods).toEqual(["GET", "GET"]);
   });
 
+  test("Observaciones de personal: ignora la lectura tardía al cambiar de fila", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const first = "/api/personal/41000001/observaciones";
+    const second = "/api/personal/41000002/observaciones";
+    const pendingFirst = Promise.withResolvers<void>();
+    const pendingSecond = Promise.withResolvers<void>();
+    const a: PersonalObservacion = {
+      observacionId: "observacion-e2e-primera",
+      ci: "41000001",
+      fecha: "2026-11-25",
+      texto: "Primera lectura sintética",
+      createdAt: "2026-11-25T12:00:00.000Z",
+    };
+    const b: PersonalObservacion = {
+      ...a,
+      observacionId: "observacion-e2e-segunda",
+      ci: "41000002",
+      texto: "Segunda lectura sintética",
+    };
+    await page.route(`**${first}`, async (route) => {
+      await pendingFirst.promise;
+      await route.fulfill({ json: [a] });
+    });
+    await page.route(`**${second}`, async (route) => {
+      await pendingSecond.promise;
+      await route.fulfill({ json: [b] });
+    });
+    const open = async (name: RegExp, pathname: string) => {
+      const requested = page.waitForRequest(
+        (request) => request.method() === "GET" && new URL(request.url()).pathname === pathname
+      );
+      await page.getByRole("button", { name }).click();
+      await page.getByRole("menuitem", { name: "Observación", exact: true }).click();
+      await requested;
+    };
+    await page.goto("/#personal");
+    const dialog = page.getByRole("dialog", { name: "Registrar Observación" });
+    try {
+      await open(/Más acciones para Álvarez Pérez/, first);
+      await expect(dialog.getByText("Cargando observaciones...")).toBeVisible();
+      await dialog.getByRole("button", { name: "Cerrar", exact: true }).last().click();
+      await expect(dialog).toBeHidden();
+
+      await open(/Más acciones para Apellido02 Silva/, second);
+      await expect(dialog.getByText(/Subalterno: Apellido02 Silva/)).toBeVisible();
+      const draft = dialog.getByRole("textbox", { name: "Observación", exact: true });
+      await draft.fill("Borrador de la segunda fila");
+
+      const firstResponse = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === first
+      );
+      pendingFirst.resolve();
+      expect(await (await firstResponse).finished()).toBeNull();
+      // Procesar la respuesta y el próximo render antes de comprobar el diálogo.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+          )
+      );
+      await expect(dialog.getByText("Cargando observaciones...")).toBeVisible();
+      await expect(dialog.getByText(a.texto)).toHaveCount(0);
+
+      pendingSecond.resolve();
+      await expect(dialog.getByText(b.texto)).toBeVisible();
+      await expect(draft).toHaveValue("Borrador de la segunda fila");
+    } finally {
+      pendingFirst.resolve();
+      pendingSecond.resolve();
+    }
+  });
+
   test("Personal READ_ONLY: respeta permisos de solo lectura y oculta acciones de escritura", async ({
     page,
   }) => {
