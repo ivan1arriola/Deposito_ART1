@@ -124,12 +124,10 @@ export function useEtiquetado({
   }, []);
 
   useEffect(() => {
-    if (!activeSection) return;
-    if (loading) return;
-    if (data) return;
-    if (error) return;
+    if (!activeSection || loading || data || error) return;
 
-    void load();
+    const timeout = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timeout);
   }, [activeSection, data, error, loading, load]);
 
   useEffect(() => {
