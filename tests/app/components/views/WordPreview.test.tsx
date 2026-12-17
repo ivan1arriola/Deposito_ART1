@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it } from "vitest";
 import { WordPreview } from "@/app/components/views/catalogo-sie/WordPreview";
@@ -49,4 +50,19 @@ it("actualiza la vista previa aislada cuando cambian el contenido o los metadato
   );
   expect(frame.srcdoc).toContain("<title>nuevo.docx</title>");
   expect(frame.getAttribute("sandbox")).toBe("");
+});
+
+it("sincroniza el documento cuando se conecta el marco, antes de los efectos de diseño", () => {
+  let mountedDocument = "";
+  function Parent() {
+    useLayoutEffect(() => {
+      mountedDocument = screen.getByTitle<HTMLIFrameElement>(
+        "Vista previa del documento Word"
+      ).srcdoc;
+    }, []);
+    return <WordPreview html="<p>Contenido inicial</p>" metadata={metadata} />;
+  }
+
+  render(<Parent />);
+  expect(mountedDocument).toContain("<p>Contenido inicial</p>");
 });
