@@ -4,6 +4,9 @@ import { useMemo, type FormEvent } from "react";
 import { systemUserLabel } from "@/lib/formatters";
 import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import { ROLE_OPTIONS, type Role, type UsuarioAdmin } from "@/types/entities";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { SmallActionButton } from "../../shared";
 
@@ -103,26 +106,18 @@ function SelectorRolUsuario(
       {ROLE_OPTIONS.map((role) => {
         const selected = props.newRole === role;
         return (
-          <button
+          <Button
             key={role}
             type="button"
             onClick={() => props.onNewRoleChange(role)}
-            className={`rounded-2xl border px-4 py-3 text-left transition ${
-              selected
-                ? "border-stone-900 bg-stone-900 text-white shadow-lg"
-                : "border-stone-300 bg-white text-stone-800 hover:border-stone-500 hover:bg-stone-50"
-            }`}
+            variant={selected ? "primary" : "secondary"}
+            aria-pressed={selected}
+            className="flex-col items-start text-left"
           >
-            <p className="text-sm font-semibold">{props.roleLabel(role)}</p>
-            <p className={`mt-1 text-xs ${selected ? "text-stone-200" : "text-stone-500"}`}>
-              {props.roleDescription(role)}
-            </p>
-            <p
-              className={`mt-2 text-xs font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
-            >
-              {props.roleScope(role)}
-            </p>
-          </button>
+            <span className="text-ui-base font-semibold">{props.roleLabel(role)}</span>
+            <span className="text-ui-aux">{props.roleDescription(role)}</span>
+            <span className="text-ui-aux uppercase tracking-wide">{props.roleScope(role)}</span>
+          </Button>
         );
       })}
     </div>
@@ -159,10 +154,9 @@ function AltaUsuarioLegada(
   return (
     <form onSubmit={props.onCreateUsuario} className="hidden mt-3 space-y-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <select
+        <Select
           value={props.newUserRangoId}
           onChange={(event) => props.onNewUserRangoIdChange(event.target.value)}
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
         >
           <option value="">Grado</option>
           {props.userRangoOptions.map((rango) => (
@@ -170,58 +164,50 @@ function AltaUsuarioLegada(
               {`${rango.abreviacion} - ${rango.nombreCompleto}`}
             </option>
           ))}
-        </select>
-        <input
+        </Select>
+        <Input
           value={props.newNombre}
           onChange={(event) => props.onNewNombreChange(event.target.value)}
           placeholder="Nombre"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
-        <input
+        <Input
           value={props.newApellido}
           onChange={(event) => props.onNewApellidoChange(event.target.value)}
           placeholder="Apellido"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
-        <input
+        <Input
           value={props.newUsername}
           onChange={(event) => props.onNewUsernameChange(event.target.value)}
           placeholder="Usuario"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
         />
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <input
+        <Input
           value={props.newPassword}
           onChange={(event) => props.onNewPasswordChange(event.target.value)}
           placeholder="Contraseña (mín. 8)"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+
           type="password"
           autoComplete="new-password"
         />
-        <input
+        <Input
           value={props.newPasswordConfirm}
           onChange={(event) => props.onNewPasswordConfirmChange(event.target.value)}
           placeholder="Repetir contraseña"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+
           type="password"
           autoComplete="new-password"
         />
       </div>
-      <input
+      <Input
         value={props.newMailReferencia}
         onChange={(event) => props.onNewMailReferenciaChange(event.target.value)}
         placeholder="Mail de referencia (opcional)"
-        className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
       />
       <SelectorRolUsuario {...props} />
-      <button
-        type="submit"
-        disabled={!props.isAdmin}
-        className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
-      >
+      <Button type="submit" disabled={!props.isAdmin}>
         Crear usuario
-      </button>
+      </Button>
     </form>
   );
 }
@@ -244,24 +230,28 @@ function UsuarioConfigCard({
 }) {
   const isPersonalAccount = usuario.accountType === "PERSONAL";
   return (
-    <div className="rounded-lg bg-stone-100/80 p-2">
+    <div className="rounded-[var(--radius-sm)] bg-military-subtle p-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-stone-900">{systemUserLabel(usuario)}</p>
-          <p className="mt-1 text-xs text-stone-600">
+          <p className="text-ui-base font-semibold text-military-deep">
+            {systemUserLabel(usuario)}
+          </p>
+          <p className="mt-1 text-ui-aux text-military-muted">
             {`Usuario: ${usuario.username}${isPersonalAccount ? " (acceso por cédula)" : ""}`}
           </p>
-          <p className="text-xs text-stone-600">
+          <p className="text-ui-aux text-military-muted">
             {usuario.mailReferencia
               ? `Mail de referencia: ${usuario.mailReferencia} (${usuario.mailVerificadaAt ? "verificado" : "no verificado"})`
               : "Mail de referencia: sin dato"}
           </p>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-ui-aux text-military-muted">
             {isPersonalAccount
               ? "Cuenta de personal: acceso de solo consulta a su ficha."
               : props.roleDescription(usuario.rol)}
           </p>
-          <p className="text-xs text-stone-600">{usuario.activo ? "Activo" : "Inactivo"}</p>
+          <p className="text-ui-aux text-military-muted">
+            {usuario.activo ? "Activo" : "Inactivo"}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {!isPersonalAccount ? (
@@ -319,9 +309,9 @@ export function UsuariosConfigView(props: Props) {
     useUsuariosProjection(props);
   return (
     <section className="mt-6 grid grid-cols-1 gap-4">
-      <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-        <h2 className="text-base font-semibold text-stone-900">Usuarios registrados</h2>
-        <p className="mt-1 text-xs text-stone-600">
+      <article className="min-w-0 rounded-[var(--radius-md)] border border-military-border bg-military-surface p-4">
+        <h2 className="text-ui-base font-semibold text-military-deep">Usuarios registrados</h2>
+        <p className="mt-1 text-ui-aux text-military-muted">
           Desde esta vista puedes editar, activar, desactivar o eliminar usuarios existentes. Las
           altas nuevas se hacen desde el menú `Configuración`.
         </p>
@@ -333,39 +323,30 @@ export function UsuariosConfigView(props: Props) {
               tab.value === "SISTEMA" ? usuariosSistema.length : usuariosPersonal.length;
 
             return (
-              <button
+              <Button
                 key={tab.value}
                 type="button"
                 onClick={() => setActiveUserAccountTypeTab(tab.value)}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  isActive
-                    ? "border-stone-900 bg-stone-900 text-white"
-                    : "border-stone-300 bg-white text-stone-700 hover:border-stone-500 hover:bg-stone-50"
-                }`}
+                variant={isActive ? "primary" : "secondary"}
+                aria-pressed={isActive}
               >
                 <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs ${
-                    isActive ? "bg-white/20 text-white" : "bg-stone-200 text-stone-700"
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
+                <span className="rounded-full px-1.5 py-0.5 text-ui-aux">{count}</span>
+              </Button>
             );
           })}
         </div>
         {activeUserAccountTypeTab === "PERSONAL" ? (
           <label className="mt-3 block">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
+            <span className="text-ui-aux font-semibold uppercase tracking-wide text-military-deep">
               Buscar personal
             </span>
-            <input
+            <Input
               type="search"
               value={personalUsersSearch}
               onChange={(event) => setPersonalUsersSearch(event.target.value)}
               placeholder="Buscar por cédula, nombre, apellido, usuario o mail"
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              className="mt-1 w-full"
             />
           </label>
         ) : null}
@@ -374,7 +355,7 @@ export function UsuariosConfigView(props: Props) {
             <UsuarioConfigCard key={usuario.usuarioId} usuario={usuario} opciones={props} />
           ))}
           {usuariosFiltradosPorTipo.length === 0 ? (
-            <p className="rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-600">
+            <p className="rounded-[var(--radius-sm)] border border-military-border bg-military-subtle px-3 py-2 text-ui-base text-military-muted">
               {activeUserAccountTypeTab === "SISTEMA"
                 ? "No hay usuarios de sistema para mostrar."
                 : personalUsersSearchTerm
