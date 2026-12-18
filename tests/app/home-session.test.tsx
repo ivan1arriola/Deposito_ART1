@@ -6,11 +6,18 @@ import { signIn, signOut } from "next-auth/react";
 import Home from "@/app/page";
 import { api } from "@/lib/api";
 import type { CurrentUser } from "@/types/entities";
+import type { ComponentProps } from "react";
+import type { PersonalPortalView } from "@/app/components/home/PersonalPortalView";
 import type { LoginScreenProps } from "@/app/components/auth/LoginScreenProps";
 import type { PersonaProfileState } from "@/app/components/views/PersonaProfileView";
 
+type SaveContact = ComponentProps<typeof PersonalPortalView>["onSaveContact"];
+
 const { portalStatus } = vi.hoisted(() => ({
-  portalStatus: { callback: null as ((message: string) => void) | null },
+  portalStatus: {
+    callback: null as ((message: string) => void) | null,
+    saveContact: null as SaveContact | null,
+  },
 }));
 
 vi.mock("next-auth/react", () => ({
@@ -50,18 +57,22 @@ vi.mock("@/app/components/home/PersonalPortalView", () => ({
     currentUser,
     personalSelfProfile,
     onStatusChange,
+    onSaveContact,
     onLogout,
   }: {
     currentUser: Pick<CurrentUser, "nombre">;
     personalSelfProfile: PersonaProfileState | null;
     onStatusChange: (message: string) => void;
+    onSaveContact: SaveContact;
     onLogout: () => Promise<void>;
   }) => {
     portalStatus.callback = onStatusChange;
+    portalStatus.saveContact = onSaveContact;
     return (
       <>
         <h1>Portal de {currentUser.nombre}</h1>
         <p>{personalSelfProfile?.identity.nombre}</p>
+        <p>{personalSelfProfile?.identity.mailReferencia}</p>
         <button type="button" onClick={() => void onLogout()}>
           Cerrar sesión
         </button>
@@ -75,6 +86,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetAllMocks();
   portalStatus.callback = null;
+  portalStatus.saveContact = null;
   window.history.replaceState(null, "", "/");
 });
 
@@ -240,3 +252,112 @@ it("no muestra la ficha tardía de una cuenta anterior al entrar con otra cuenta
     expect(init?.method ?? (input instanceof Request ? input.method : "GET")).toBe("GET");
   }
 });
+
+it.each([false, true])(
+  "limita la respuesta de contacto a la sesión que guardó (cambio de cuenta: %s)",
+  async (changesAccount) => {
+    const first: CurrentUser = {
+      accountType: "PERSONAL",
+      usuarioId: "contacto-primero-sintetico",
+      rangoId: null,
+      grado: "Grado de prueba",
+      nombre: "Primera cuenta de contacto",
+      apellido: "Sintética",
+      username: "12345678",
+      personalCi: "12345678",
+      mailReferencia: null,
+      rol: "READ_ONLY",
+    };
+    const second: CurrentUser = {
+      ...first,
+      usuarioId: "contacto-segundo-sintetico",
+      nombre: "Segunda cuenta de contacto",
+      username: "12345672",
+      personalCi: "12345672",
+    };
+    const input = { telefonoContacto: null, mailReferencia: "entrada@example.invalid" };
+    const response = { telefonoContacto: null, mailReferencia: "guardado@example.invalid" };
+    let activeUser = first;
+    let finishSave!: (result: typeof response) => void;
+    const pendingSave = new Promise<typeof response>((resolve) => {
+      finishSave = resolve;
+    });
+    let finishReload!: (result: ReturnType<typeof fixtureProfile>) => void;
+    const pendingReload = new Promise<ReturnType<typeof fixtureProfile>>((resolve) => {
+      finishReload = resolve;
+    });
+    let reads = 0;
+    const apiMock = vi.mocked(api);
+    apiMock.mockImplementation(async (path) => {
+      if (path === "/api/db-init") return { needsInit: false, userCount: 2 };
+      if (path === "/api/auth/me") return { user: activeUser };
+      if (path === "/api/personal/self/profile") {
+        reads += 1;
+        return reads > 1 && activeUser === first
+          ? pendingReload
+          : fixtureProfile(activeUser, activeUser.nombre);
+      }
+      if (path === "/api/personal/self/contact") return pendingSave;
+      throw new Error("Ruta no configurada en la prueba.");
+    });
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("Red aislada.")));
+    vi.mocked(signOut).mockResolvedValue({ url: "/" });
+    vi.mocked(signIn).mockImplementation(async () => {
+      activeUser = second;
+      return { ok: true, status: 200, error: null, url: "/" };
+    });
+
+    render(<Home />);
+    await screen.findByText(first.nombre);
+    const saveContact = portalStatus.saveContact;
+    expect(saveContact).not.toBeNull();
+    if (!saveContact) throw new Error("No se expuso el guardado del portal.");
+    let completion!: Promise<void>;
+    act(() => {
+      completion = saveContact(input);
+    });
+    expect(apiMock).toHaveBeenCalledWith("/api/personal/self/contact", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    expect(reads).toBe(1);
+
+    if (changesAccount) {
+      fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+      await waitFor(() =>
+        expect(screen.getByRole("status").textContent).toContain("Sesión cerrada")
+      );
+      fireEvent.change(screen.getByLabelText("Identificación sintética"), {
+        target: { value: second.username },
+      });
+      fireEvent.change(screen.getByLabelText("Contraseña sintética"), {
+        target: { value: "fixture" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Ingresar" }));
+      await screen.findByText(second.nombre);
+
+      await act(async () => {
+        finishSave(response);
+        await completion;
+      });
+      expect(screen.queryByText(response.mailReferencia)).toBeNull();
+      expect(screen.getByText(second.nombre)).toBeTruthy();
+      expect(reads).toBe(2);
+    } else {
+      await act(async () => {
+        finishSave(response);
+        await pendingSave;
+      });
+      expect(screen.getByText(response.mailReferencia)).toBeTruthy();
+      expect(reads).toBe(2);
+      await act(async () => {
+        const profile = fixtureProfile(first, first.nombre);
+        finishReload({ ...profile, identity: { ...profile.identity, ...response } });
+        await completion;
+      });
+      expect(screen.getByText(response.mailReferencia)).toBeTruthy();
+    }
+    expect(apiMock.mock.calls.filter(([, init]) => init?.method === "PUT")).toHaveLength(1);
+  }
+);
