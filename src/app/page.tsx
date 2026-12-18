@@ -27,6 +27,7 @@ import { RecordatoriosConfigView } from "./components/views/RecordatoriosConfigV
 import { EquiposUnificarView } from "./components/views/EquiposUnificarView";
 import { OperationalDashboardView } from "./components/views/OperationalDashboardView";
 import { ActionMenu, toast } from "./components/shared";
+import { createPersonalObservacionDraftController } from "./components/personal/observaciones/personalObservacionDraftController";
 import { useHomeData } from "./hooks/useHomeData";
 import { useLoginState } from "./hooks/useLoginState";
 import { useReferenceCatalogs } from "./hooks/home/useReferenceCatalogs";
@@ -78,16 +79,6 @@ import type {
   TipoEquipo,
 } from "@/types/entities";
 import type {
-  PersonalForm,
-  OficialSuboficialForm,
-  PersonalAltaMovimientoForm,
-  EquipoForm,
-  PrestamoDraft,
-  RegistroDraftEquipo,
-  RegistroDraft,
-  StockOperacionDraft,
-} from "@/types/forms";
-import type {
   MainView,
   RegistroTipo,
   RegistroView,
@@ -97,6 +88,14 @@ import type {
   PrestamoStockEntry,
 } from "@/types/views";
 import {
+  type PersonalForm,
+  type OficialSuboficialForm,
+  type PersonalAltaMovimientoForm,
+  type EquipoForm,
+  type PrestamoDraft,
+  type RegistroDraftEquipo,
+  type RegistroDraft,
+  type StockOperacionDraft,
   EMPTY_PERSONAL_FORM,
   EMPTY_OFICIAL_SUBOFICIAL_FORM,
   EMPTY_EQUIPO_FORM,
@@ -3120,85 +3119,18 @@ export default function Home() {
     });
   }
 
-  async function refreshPersonalObservaciones(ci: string) {
-    const observaciones = await loadPersonalObservacionesHandler(ci, {
-      onError: (message) => setStatus(message),
-    });
-    return observaciones as PersonalObservacion[];
-  }
-
-  async function openPersonalObservacion(persona: Personal) {
-    if (!canWrite) {
-      setStatus("No tienes permisos para registrar observaciones.");
-      return;
-    }
-
-    const nombre = `${apellidosLabel(persona)}, ${nombresLabel(persona)}`;
-    setPersonalObservacionDraft({
-      ci: persona.ci,
-      nombre,
-      observacionId: null,
-      fecha: getTodayDateInput(),
-      texto: "",
-      observaciones: [],
-      loading: true,
-      error: null,
-    });
-
-    try {
-      const observaciones = await refreshPersonalObservaciones(persona.ci);
-      setPersonalObservacionDraft((prev) =>
-        prev && prev.ci === persona.ci
-          ? {
-              ...prev,
-              observaciones,
-              loading: false,
-              error: null,
-            }
-          : prev
-      );
-    } catch (error: unknown) {
-      setPersonalObservacionDraft((prev) =>
-        prev && prev.ci === persona.ci
-          ? {
-              ...prev,
-              observaciones: [],
-              loading: false,
-              error:
-                error instanceof Error ? error.message : "No se pudieron cargar las observaciones.",
-            }
-          : prev
-      );
-    }
-  }
-
-  function resetPersonalObservacionForm() {
-    setPersonalObservacionDraft((prev) =>
-      prev
-        ? {
-            ...prev,
-            observacionId: null,
-            fecha: getTodayDateInput(),
-            texto: "",
-            error: null,
-          }
-        : prev
-    );
-  }
-
-  function editPersonalObservacion(observacion: PersonalObservacion) {
-    setPersonalObservacionDraft((prev) =>
-      prev
-        ? {
-            ...prev,
-            observacionId: observacion.observacionId,
-            fecha: formatDateOnlyForDisplay(observacion.fecha),
-            texto: observacion.texto,
-            error: null,
-          }
-        : prev
-    );
-  }
+  const {
+    validatePersonalObservacionForm,
+    refreshPersonalObservaciones,
+    openPersonalObservacion,
+    resetPersonalObservacionForm,
+    editPersonalObservacion,
+  } = createPersonalObservacionDraftController({
+    loadObservaciones: loadPersonalObservacionesHandler,
+    canWrite,
+    setPersonalObservacionDraft,
+    setStatus,
+  });
 
   function rectifyRegistro(registro: RegistroView) {
     if (!canWrite) {
@@ -3882,20 +3814,9 @@ export default function Home() {
     if (!personalObservacionDraft || personalObservacionSaving) return;
     const isEditing = personalObservacionDraft.observacionId !== null;
 
-    if (!personalObservacionDraft.fecha) {
-      setStatus("Selecciona la fecha de la observación.");
-      return;
-    }
-    if (!parseDateInput(personalObservacionDraft.fecha).valid) {
-      setStatus("La fecha de la observación debe estar en formato DD/MM/AAAA.");
-      return;
-    }
-    if (isDateInputAfterToday(personalObservacionDraft.fecha)) {
-      setStatus("La fecha de la observación no puede ser futura.");
-      return;
-    }
-    if (!personalObservacionDraft.texto.trim()) {
-      setStatus("Ingresa el texto de la observación.");
+    const validationError = validatePersonalObservacionForm(personalObservacionDraft);
+    if (validationError !== null) {
+      setStatus(validationError);
       return;
     }
 
