@@ -3120,6 +3120,7 @@ export default function Home() {
   }
 
   const {
+    validatePersonalObservacionForm,
     refreshPersonalObservaciones,
     openPersonalObservacion,
     resetPersonalObservacionForm,
@@ -3813,20 +3814,9 @@ export default function Home() {
     if (!personalObservacionDraft || personalObservacionSaving) return;
     const isEditing = personalObservacionDraft.observacionId !== null;
 
-    if (!personalObservacionDraft.fecha) {
-      setStatus("Selecciona la fecha de la observación.");
-      return;
-    }
-    if (!parseDateInput(personalObservacionDraft.fecha).valid) {
-      setStatus("La fecha de la observación debe estar en formato DD/MM/AAAA.");
-      return;
-    }
-    if (isDateInputAfterToday(personalObservacionDraft.fecha)) {
-      setStatus("La fecha de la observación no puede ser futura.");
-      return;
-    }
-    if (!personalObservacionDraft.texto.trim()) {
-      setStatus("Ingresa el texto de la observación.");
+    const validationError = validatePersonalObservacionForm(personalObservacionDraft);
+    if (validationError !== null) {
+      setStatus(validationError);
       return;
     }
 

@@ -1,9 +1,25 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { PersonalObservacionDraft } from "@/app/types/home";
-import { formatDateOnlyForDisplay } from "@/lib/date-helpers";
+import {
+  formatDateOnlyForDisplay,
+  isDateInputAfterToday,
+  parseDateInput,
+} from "@/lib/date-helpers";
 import { getTodayDateInput } from "@/lib/form-mappers";
 import { apellidosLabel, nombresLabel } from "@/lib/formatters";
 import type { Personal, PersonalObservacion } from "@/types/entities";
+
+function validatePersonalObservacionForm({
+  fecha,
+  texto,
+}: Pick<PersonalObservacionDraft, "fecha" | "texto">) {
+  if (!fecha) return "Selecciona la fecha de la observación.";
+  if (!parseDateInput(fecha).valid)
+    return "La fecha de la observación debe estar en formato DD/MM/AAAA.";
+  if (isDateInputAfterToday(fecha)) return "La fecha de la observación no puede ser futura.";
+  if (!texto.trim()) return "Ingresa el texto de la observación.";
+  return null;
+}
 
 type Options = {
   loadObservaciones: (
@@ -102,6 +118,7 @@ export function createPersonalObservacionDraftController({
   }
 
   return {
+    validatePersonalObservacionForm,
     refreshPersonalObservaciones,
     openPersonalObservacion,
     resetPersonalObservacionForm,
