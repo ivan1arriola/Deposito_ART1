@@ -35,6 +35,7 @@ import { useHomeNavigation } from "./hooks/home/useHomeNavigation";
 import { useOperationalDashboardData } from "./hooks/home/useOperationalDashboardData";
 import { useStockProfileData } from "./hooks/home/useStockProfileData";
 import { getEtiquetadoSection, useEtiquetado } from "./hooks/home/useEtiquetado";
+import { usePersonalContactSave } from "./hooks/home/usePersonalContactSave";
 import { useHomePermissions } from "./hooks/home/useHomePermissions";
 import { usePapelera } from "./hooks/home/usePapelera";
 import { useRecordatorios } from "./hooks/home/useRecordatorios";
@@ -78,16 +79,6 @@ import type {
   TipoEquipo,
 } from "@/types/entities";
 import type {
-  PersonalForm,
-  OficialSuboficialForm,
-  PersonalAltaMovimientoForm,
-  EquipoForm,
-  PrestamoDraft,
-  RegistroDraftEquipo,
-  RegistroDraft,
-  StockOperacionDraft,
-} from "@/types/forms";
-import type {
   MainView,
   RegistroTipo,
   RegistroView,
@@ -97,6 +88,14 @@ import type {
   PrestamoStockEntry,
 } from "@/types/views";
 import {
+  type PersonalForm,
+  type OficialSuboficialForm,
+  type PersonalAltaMovimientoForm,
+  type EquipoForm,
+  type PrestamoDraft,
+  type RegistroDraftEquipo,
+  type RegistroDraft,
+  type StockOperacionDraft,
   EMPTY_PERSONAL_FORM,
   EMPTY_OFICIAL_SUBOFICIAL_FORM,
   EMPTY_EQUIPO_FORM,
@@ -192,12 +191,6 @@ type DeleteTipoEquipoResult = {
 };
 
 type PersonalSelfProfileResponse = Omit<PersonaProfileState, "loading" | "error">;
-type PersonalSelfContactResponse = {
-  ci: string;
-  telefonoContacto: string | null;
-  mailReferencia: string | null;
-};
-
 const STATUS_VERIFYING_SESSION = "Verificando sesión...";
 const STATUS_STARTING_SESSION = "Iniciando sesión...";
 const STATUS_ENTER_CREDENTIALS = "Ingresa tus credenciales.";
@@ -4109,37 +4102,13 @@ export default function Home() {
     [currentUser, canManageOwnAccount]
   );
 
-  const savePersonalContact = useCallback(
-    async (input: { telefonoContacto: string | null; mailReferencia: string | null }) => {
-      if (!currentUser || currentUser.accountType !== "PERSONAL") throw new Error("No autorizado.");
-      const version = personalSessionVersion.current;
-      try {
-        const updated = await api<PersonalSelfContactResponse>("/api/personal/self/contact", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
-        });
-        if (version !== personalSessionVersion.current) return;
-        setPersonalSelfProfile((previous) =>
-          previous
-            ? {
-                ...previous,
-                identity: {
-                  ...previous.identity,
-                  telefonoContacto: updated.telefonoContacto,
-                  mailReferencia: updated.mailReferencia,
-                },
-              }
-            : previous
-        );
-        setStatus("Datos de contacto actualizados.");
-        await loadPersonalSelfProfile();
-      } catch (error: unknown) {
-        throw error;
-      }
-    },
-    [currentUser, loadPersonalSelfProfile]
-  );
+  const savePersonalContact = usePersonalContactSave({
+    currentUser,
+    sessionVersion: personalSessionVersion,
+    setProfile: setPersonalSelfProfile,
+    setStatus,
+    reloadProfile: loadPersonalSelfProfile,
+  });
 
   const openOwnDeliverySheetPdf = useCallback(() => {
     if (!currentUser || currentUser.accountType !== "PERSONAL") return;
