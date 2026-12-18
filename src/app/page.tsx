@@ -171,12 +171,7 @@ import {
   deleteUsuarioHandler,
   saveFirmaConfigHandler,
 } from "@/lib/handlers-usuarios";
-import {
-  loginHandler,
-  logoutHandler,
-  requestPasswordResetHandler,
-  changePasswordHandler,
-} from "@/lib/handlers-auth";
+import { loginHandler, logoutHandler, changePasswordHandler } from "@/lib/handlers-auth";
 
 // Importar utilidades de helpers
 import {
@@ -332,16 +327,15 @@ export default function Home() {
     resetUsername,
     setResetUsername,
     resetRequestLoading,
-    setResetRequestLoading,
     resetRequestMessage,
-    setResetRequestMessage,
     handleLoginUsernameChange,
     handleLoginUsernamePaste,
     handleLoginUsernameKeyDown,
     handleSelectPersonalLogin,
     handleSelectSystemLogin,
     handleToggleResetRequest,
-  } = useLoginState();
+    requestPasswordReset,
+  } = useLoginState(setStatus);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [pendingMassRegistro, setPendingMassRegistro] = useState<RegistroTipo | null>(null);
   const openMassRegistroRef = useRef<((tipo: RegistroTipo) => void) | null>(null);
@@ -4055,43 +4049,6 @@ export default function Home() {
       setLoginPassword,
       setShowLoginPassword,
     ]
-  );
-
-  const requestPasswordReset = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      if (resetRequestLoading) return;
-      if (loginMode === "PERSONAL") {
-        setResetRequestMessage(
-          "Las cuentas de personal no usan enlace por mail. Solicita cambio al administrador."
-        );
-        return;
-      }
-
-      const username = resetUsername.trim();
-      if (username === "") {
-        setResetRequestMessage("Ingresa tu usuario para recibir el enlace.");
-        return;
-      }
-
-      setResetRequestLoading(true);
-      setResetRequestMessage("");
-      try {
-        const result = await requestPasswordResetHandler(username, {
-          onError: (message) => {
-            setResetRequestMessage(message);
-            setStatus(message);
-          },
-        });
-        setResetRequestMessage(result.message);
-        setStatus(result.message);
-      } catch {
-        // Error manejado por callbacks.
-      } finally {
-        setResetRequestLoading(false);
-      }
-    },
-    [loginMode, resetRequestLoading, resetUsername, setResetRequestLoading, setResetRequestMessage]
   );
 
   const savePersonalPassword = useCallback(
