@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { type ComponentProps, FormEvent, ReactNode, useMemo, useState } from "react";
 import {
   formatAuditEntityId,
   resolveAuditEntityName,
@@ -8,26 +8,23 @@ import {
 } from "@/lib/audit-helpers";
 import { formatUruguayanCi, normalizeCi } from "@/lib/ci";
 import { formatDateTimeForDisplay, formatDateTimeExact } from "@/lib/date-helpers";
-import { systemUserLabel } from "@/lib/formatters";
-import { buildSearchIndex, filterSearchIndex } from "@/lib/search-index";
 import type { MainView } from "@/types/views";
 import {
-  ROLE_OPTIONS,
   type Articulo,
   type AuditoriaRecord,
   type Equipo,
   type EquipoTipo,
   type FirmaConfig,
-  type Role,
   type TipoArticulo,
   type TipoEquipo,
   type UsuarioAdmin,
 } from "@/types/entities";
 import type { PapeleraRecord } from "@/app/types/home";
-import { LoadingInline, PaginationControls, SmallActionButton } from "../shared";
+import { LoadingInline, PaginationControls } from "../shared";
 import { ModalFrame } from "../modals/ModalFrame";
 import { AuditUndoConfirmDialog } from "./config/AuditUndoConfirmDialog";
 import { useAuditUndo } from "./config/useAuditUndo";
+import { UsuariosConfigView } from "./config/UsuariosConfigView";
 import { FirmaConfigView } from "./config/FirmaConfigView";
 import type { RangoConfig } from "@/types/entities/RangoConfig";
 import { GradosConfigView } from "./config/GradosConfigView";
@@ -76,7 +73,15 @@ type TrashDetails = {
   emptyEntregas?: unknown[];
 };
 
-interface ConfigViewsProps {
+type UsuariosConfigInputs = Omit<
+  ComponentProps<typeof UsuariosConfigView>,
+  | "activeUserAccountTypeTab"
+  | "setActiveUserAccountTypeTab"
+  | "personalUsersSearch"
+  | "setPersonalUsersSearch"
+>;
+
+interface ConfigViewsProps extends UsuariosConfigInputs {
   activeView:
     | "grados"
     | "baterias"
@@ -129,17 +134,6 @@ interface ConfigViewsProps {
   hasEquipoInactivoOrderDraftChanges: boolean;
   mergeEquipoOrigenId: string;
   mergeEquipoDestinoId: string;
-  // Usuarios state
-  usuarios: UsuarioAdmin[];
-  newUserRangoId: string;
-  userRangoOptions: RangoConfig[];
-  newNombre: string;
-  newApellido: string;
-  newUsername: string;
-  newPassword: string;
-  newPasswordConfirm: string;
-  newMailReferencia: string;
-  newRole: Role;
   // Firma config state
   firmaConfig: FirmaConfig | null;
   firmaConfigDraft: Omit<FirmaConfig, "updatedAt">;
@@ -222,22 +216,6 @@ interface ConfigViewsProps {
       orderGroupType?: TipoEquipo;
     }
   ) => ReactNode;
-  // Usuarios callbacks
-  onNewUserRangoIdChange: (value: string) => void;
-  onNewNombreChange: (value: string) => void;
-  onNewApellidoChange: (value: string) => void;
-  onNewUsernameChange: (value: string) => void;
-  onNewPasswordChange: (value: string) => void;
-  onNewPasswordConfirmChange: (value: string) => void;
-  onNewMailReferenciaChange: (value: string) => void;
-  onNewRoleChange: (role: Role) => void;
-  onCreateUsuario: (event: FormEvent<HTMLFormElement>) => void;
-  onEditUsuario: (usuario: UsuarioAdmin) => void;
-  onChangeUserRole: (usuario: UsuarioAdmin) => void;
-  onChangeUserPassword: (usuario: UsuarioAdmin) => void;
-  onConfirmUserEmail: (usuario: UsuarioAdmin) => void;
-  onToggleUserActive: (usuario: UsuarioAdmin) => void;
-  onDeleteUsuario: (usuario: UsuarioAdmin) => void;
   // Firma config callbacks
   onFirmaConfigDraftChange: (key: keyof Omit<FirmaConfig, "updatedAt">, value: string) => void;
   onSaveFirmaConfig: (event: FormEvent<HTMLFormElement>) => void;
@@ -248,9 +226,6 @@ interface ConfigViewsProps {
   onAuditPageSizeChange: (size: number) => void;
   onNavigateView: (view: MainView) => void;
   // Utility functions
-  roleLabel: (role: Role | null | undefined) => string;
-  roleDescription: (role: Role | null | undefined) => string;
-  roleScope: (role: Role | null | undefined) => string;
   rangoLabel: (rango: RangoConfig) => string;
   auditActionLabel: (accion: string) => string;
   auditEntityLabel: (entidad: string) => string;
@@ -264,10 +239,6 @@ interface ConfigViewsProps {
   reloadCurrentViewData?: (showSpinner?: boolean) => Promise<void>;
 }
 
-const USER_ACCOUNT_TYPE_TABS: Array<{ value: UserAccountType; label: string }> = [
-  { value: "SISTEMA", label: "Usuarios de sistema" },
-  { value: "PERSONAL", label: "Usuarios de personal" },
-];
 export function ConfigViews(props: ConfigViewsProps) {
   const [activeUserAccountTypeTab, setActiveUserAccountTypeTab] =
     useState<UserAccountType>("SISTEMA");
@@ -352,43 +323,6 @@ export function ConfigViews(props: ConfigViewsProps) {
     setTrashModalAction(null);
     setTrashDetails(null);
   };
-  const usuariosSistema = useMemo(
-    () => props.usuarios.filter((usuario) => usuario.accountType === "SISTEMA"),
-    [props.usuarios]
-  );
-  const usuariosPersonal = useMemo(
-    () => props.usuarios.filter((usuario) => usuario.accountType === "PERSONAL"),
-    [props.usuarios]
-  );
-  const usuariosPersonalSearchIndex = useMemo(
-    () =>
-      buildSearchIndex(usuariosPersonal, {
-        text: (usuario) => {
-          const fullName = `${usuario.nombre} ${usuario.apellido}`;
-          const invertedFullName = `${usuario.apellido}, ${usuario.nombre}`;
-          return [
-            usuario.personalCi ?? "",
-            usuario.username,
-            usuario.nombre,
-            usuario.apellido,
-            fullName,
-            invertedFullName,
-            usuario.grado,
-            usuario.mailReferencia ?? "",
-          ].join(" ");
-        },
-      }),
-    [usuariosPersonal]
-  );
-  const personalUsersSearchTerm = personalUsersSearch.trim();
-  const usuariosPersonalFiltrados = useMemo(() => {
-    if (personalUsersSearchTerm === "") {
-      return usuariosPersonal;
-    }
-    return filterSearchIndex(usuariosPersonalSearchIndex, personalUsersSearch);
-  }, [usuariosPersonal, usuariosPersonalSearchIndex, personalUsersSearch, personalUsersSearchTerm]);
-  const usuariosFiltradosPorTipo =
-    activeUserAccountTypeTab === "SISTEMA" ? usuariosSistema : usuariosPersonalFiltrados;
   if (props.activeView === "grados") {
     return (
       <GradosConfigView
@@ -513,232 +447,41 @@ export function ConfigViews(props: ConfigViewsProps) {
 
   if (props.activeView === "usuarios" && props.isAdmin) {
     return (
-      <section className="mt-6 grid grid-cols-1 gap-4">
-        <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-stone-900">Usuarios registrados</h2>
-          <p className="mt-1 text-xs text-stone-600">
-            Desde esta vista puedes editar, activar, desactivar o eliminar usuarios existentes. Las
-            altas nuevas se hacen desde el menú `Configuración`.
-          </p>
-          <form onSubmit={props.onCreateUsuario} className="hidden mt-3 space-y-3">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <select
-                value={props.newUserRangoId}
-                onChange={(event) => props.onNewUserRangoIdChange(event.target.value)}
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              >
-                <option value="">Grado</option>
-                {props.userRangoOptions.map((rango) => (
-                  <option key={`config-user-rango-${rango.rangoId}`} value={String(rango.rangoId)}>
-                    {`${rango.abreviacion} - ${rango.nombreCompleto}`}
-                  </option>
-                ))}
-              </select>
-              <input
-                value={props.newNombre}
-                onChange={(event) => props.onNewNombreChange(event.target.value)}
-                placeholder="Nombre"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-              <input
-                value={props.newApellido}
-                onChange={(event) => props.onNewApellidoChange(event.target.value)}
-                placeholder="Apellido"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-              <input
-                value={props.newUsername}
-                onChange={(event) => props.onNewUsernameChange(event.target.value)}
-                placeholder="Usuario"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                value={props.newPassword}
-                onChange={(event) => props.onNewPasswordChange(event.target.value)}
-                placeholder="Contraseña (mín. 8)"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                type="password"
-                autoComplete="new-password"
-              />
-              <input
-                value={props.newPasswordConfirm}
-                onChange={(event) => props.onNewPasswordConfirmChange(event.target.value)}
-                placeholder="Repetir contraseña"
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                type="password"
-                autoComplete="new-password"
-              />
-            </div>
-            <input
-              value={props.newMailReferencia}
-              onChange={(event) => props.onNewMailReferenciaChange(event.target.value)}
-              placeholder="Mail de referencia (opcional)"
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {ROLE_OPTIONS.map((role) => {
-                const selected = props.newRole === role;
-                return (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => props.onNewRoleChange(role)}
-                    className={`rounded-2xl border px-4 py-3 text-left transition ${
-                      selected
-                        ? "border-stone-900 bg-stone-900 text-white shadow-lg"
-                        : "border-stone-300 bg-white text-stone-800 hover:border-stone-500 hover:bg-stone-50"
-                    }`}
-                  >
-                    <p className="text-sm font-semibold">{props.roleLabel(role)}</p>
-                    <p className={`mt-1 text-xs ${selected ? "text-stone-200" : "text-stone-500"}`}>
-                      {props.roleDescription(role)}
-                    </p>
-                    <p
-                      className={`mt-2 text-xs font-medium uppercase tracking-wide ${selected ? "text-stone-300" : "text-stone-400"}`}
-                    >
-                      {props.roleScope(role)}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="submit"
-              disabled={!props.isAdmin}
-              className="min-h-[38px] rounded-md border border-transparent bg-[var(--color-ejercito-blue)] font-semibold text-[var(--color-text-inverse)] transition-colors duration-150 enabled:hover:bg-[#002f70] disabled:cursor-not-allowed disabled:opacity-60 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
-            >
-              Crear usuario
-            </button>
-          </form>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {USER_ACCOUNT_TYPE_TABS.map((tab) => {
-              const isActive = activeUserAccountTypeTab === tab.value;
-              const count =
-                tab.value === "SISTEMA" ? usuariosSistema.length : usuariosPersonal.length;
-
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  onClick={() => setActiveUserAccountTypeTab(tab.value)}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "border-stone-900 bg-stone-900 text-white"
-                      : "border-stone-300 bg-white text-stone-700 hover:border-stone-500 hover:bg-stone-50"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-xs ${
-                      isActive ? "bg-white/20 text-white" : "bg-stone-200 text-stone-700"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {activeUserAccountTypeTab === "PERSONAL" ? (
-            <label className="mt-3 block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-stone-700">
-                Buscar personal
-              </span>
-              <input
-                type="search"
-                value={personalUsersSearch}
-                onChange={(event) => setPersonalUsersSearch(event.target.value)}
-                placeholder="Buscar por cédula, nombre, apellido, usuario o mail"
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            </label>
-          ) : null}
-          <div className="mt-3 space-y-2">
-            {usuariosFiltradosPorTipo.map((usuario) => {
-              const isPersonalAccount = usuario.accountType === "PERSONAL";
-
-              return (
-                <div key={usuario.usuarioId} className="rounded-lg bg-stone-100/80 p-2">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-stone-900">
-                        {systemUserLabel(usuario)}
-                      </p>
-                      <p className="mt-1 text-xs text-stone-600">
-                        {`Usuario: ${usuario.username}${isPersonalAccount ? " (acceso por cédula)" : ""}`}
-                      </p>
-                      <p className="text-xs text-stone-600">
-                        {usuario.mailReferencia
-                          ? `Mail de referencia: ${usuario.mailReferencia} (${usuario.mailVerificadaAt ? "verificado" : "no verificado"})`
-                          : "Mail de referencia: sin dato"}
-                      </p>
-                      <p className="mt-1 text-xs text-stone-500">
-                        {isPersonalAccount
-                          ? "Cuenta de personal: acceso de solo consulta a su ficha."
-                          : props.roleDescription(usuario.rol)}
-                      </p>
-                      <p className="text-xs text-stone-600">
-                        {usuario.activo ? "Activo" : "Inactivo"}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {!isPersonalAccount ? (
-                        <SmallActionButton
-                          text="Datos"
-                          tone="edit"
-                          onClick={() => props.onEditUsuario(usuario)}
-                        />
-                      ) : null}
-                      {!isPersonalAccount ? (
-                        <SmallActionButton
-                          text="Editar rol"
-                          tone="edit"
-                          onClick={() => props.onChangeUserRole(usuario)}
-                        />
-                      ) : null}
-                      <SmallActionButton
-                        text="Contraseña"
-                        tone="edit"
-                        onClick={() => props.onChangeUserPassword(usuario)}
-                      />
-                      {!isPersonalAccount && usuario.mailReferencia && !usuario.mailVerificadaAt ? (
-                        <SmallActionButton
-                          text="Confirmar correo"
-                          tone="ok"
-                          onClick={() => props.onConfirmUserEmail(usuario)}
-                        />
-                      ) : null}
-                      <SmallActionButton
-                        text={usuario.activo ? "Desactivar" : "Activar"}
-                        tone="neutral"
-                        onClick={() => props.onToggleUserActive(usuario)}
-                      />
-                      {!isPersonalAccount ? (
-                        <SmallActionButton
-                          text="Borrar"
-                          tone="delete"
-                          onClick={() => props.onDeleteUsuario(usuario)}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-            {usuariosFiltradosPorTipo.length === 0 ? (
-              <p className="rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-600">
-                {activeUserAccountTypeTab === "SISTEMA"
-                  ? "No hay usuarios de sistema para mostrar."
-                  : personalUsersSearchTerm
-                    ? "No hay coincidencias para esa búsqueda en usuarios de personal."
-                    : "No hay usuarios de personal para mostrar."}
-              </p>
-            ) : null}
-          </div>
-        </article>
-      </section>
+      <UsuariosConfigView
+        usuarios={props.usuarios}
+        newUserRangoId={props.newUserRangoId}
+        userRangoOptions={props.userRangoOptions}
+        newNombre={props.newNombre}
+        newApellido={props.newApellido}
+        newUsername={props.newUsername}
+        newPassword={props.newPassword}
+        newPasswordConfirm={props.newPasswordConfirm}
+        newMailReferencia={props.newMailReferencia}
+        newRole={props.newRole}
+        onNewUserRangoIdChange={props.onNewUserRangoIdChange}
+        onNewNombreChange={props.onNewNombreChange}
+        onNewApellidoChange={props.onNewApellidoChange}
+        onNewUsernameChange={props.onNewUsernameChange}
+        onNewPasswordChange={props.onNewPasswordChange}
+        onNewPasswordConfirmChange={props.onNewPasswordConfirmChange}
+        onNewMailReferenciaChange={props.onNewMailReferenciaChange}
+        onNewRoleChange={props.onNewRoleChange}
+        onCreateUsuario={props.onCreateUsuario}
+        onEditUsuario={props.onEditUsuario}
+        onChangeUserRole={props.onChangeUserRole}
+        onChangeUserPassword={props.onChangeUserPassword}
+        onConfirmUserEmail={props.onConfirmUserEmail}
+        onToggleUserActive={props.onToggleUserActive}
+        onDeleteUsuario={props.onDeleteUsuario}
+        isAdmin={props.isAdmin}
+        roleLabel={props.roleLabel}
+        roleDescription={props.roleDescription}
+        roleScope={props.roleScope}
+        activeUserAccountTypeTab={activeUserAccountTypeTab}
+        setActiveUserAccountTypeTab={setActiveUserAccountTypeTab}
+        personalUsersSearch={personalUsersSearch}
+        setPersonalUsersSearch={setPersonalUsersSearch}
+      />
     );
   }
 

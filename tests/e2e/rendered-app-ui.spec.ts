@@ -902,4 +902,34 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
       { width: 842, height: 595 },
     ]);
   });
+
+  test("Usuarios registrados: controles canónicos y filtro por teclado", async ({ page }) => {
+    await installSyntheticAppMocks(page, { role: "ADMIN" });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/#personal");
+    const configuracion = page.getByRole("button", { name: "Configuración", exact: true });
+    await configuracion.click();
+    await page.getByRole("button", { name: "Usuarios registrados", exact: true }).click();
+    await expect(page).toHaveURL(/#usuarios$/);
+    const panel = page.getByRole("article").filter({
+      has: page.getByRole("heading", { name: "Usuarios registrados" }),
+    });
+    const sistema = panel.getByRole("button", { name: /Usuarios de sistema/ });
+    const personal = panel.getByRole("button", { name: /Usuarios de personal/ });
+    await expect(sistema).toHaveAttribute("aria-pressed", "true");
+    await expect(personal).toHaveAttribute("aria-pressed", "false");
+    expect((await personal.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await personal.focus();
+    await page.keyboard.press("Enter");
+    await expect(personal).toBeFocused();
+    await expect(personal).toHaveAttribute("aria-pressed", "true");
+    await expect(sistema).toHaveAttribute("aria-pressed", "false");
+    const filtro = panel.getByRole("searchbox", { name: "Buscar personal" });
+    await filtro.fill("Persona sintética");
+    await expect(filtro).toHaveValue("Persona sintética");
+    await expect(
+      panel.getByText("No hay coincidencias para esa búsqueda en usuarios de personal.")
+    ).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Editar rol" })).toHaveCount(0);
+  });
 });
