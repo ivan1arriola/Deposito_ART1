@@ -242,6 +242,7 @@ export default function Home() {
   const authSessionGenerationRef = useRef(0);
   const {
     loading,
+    primaryLoadingLabel,
     initMessage,
     showInitCredentials,
     setShowInitCredentials,
@@ -4870,31 +4871,6 @@ export default function Home() {
       ? "Verificando sesión activa..."
       : "Cargando pantalla de acceso...";
   const personaProfileLoading = personaProfile?.loading ?? false;
-  const primaryLoadSteps = useMemo(
-    () => [
-      "Consultando base de datos de personal, rangos y baterías...",
-      "Cargando tallas, catálogo de equipos y configuraciones base...",
-      "Consolidando movimientos, préstamos, devoluciones y stock...",
-      "Aplicando permisos de usuario y preparando la interfaz...",
-    ],
-    []
-  );
-  const [primaryLoadStepIndex, setPrimaryLoadStepIndex] = useState(0);
-
-  useEffect(() => {
-    if (!loading) {
-      setPrimaryLoadStepIndex(0);
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setPrimaryLoadStepIndex((prev) => (prev + 1) % primaryLoadSteps.length);
-    }, 1550);
-
-    return () => window.clearInterval(intervalId);
-  }, [loading, primaryLoadSteps]);
-
-  const primaryLoadingLabel = primaryLoadSteps[primaryLoadStepIndex] ?? primaryLoadSteps[0];
   const isAppGlobalBusy =
     !!currentUser &&
     (loading ||
