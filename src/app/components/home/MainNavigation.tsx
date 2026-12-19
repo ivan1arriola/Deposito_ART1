@@ -5,6 +5,7 @@ import { useMediaQuery } from "@/app/hooks/useMediaQuery";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/Tooltip";
 import type { MainView } from "@/types/views";
 import { NavigationButton } from "./navigation/NavigationButton";
+import { NavigationTooltip } from "./navigation/NavigationTooltip";
 import { NavigationTree } from "./navigation/NavigationTree";
 import { visibleNavigation } from "./navigation/navigation.tree";
 import { NavigationIconButton } from "./navigation/NavigationIconButton";
@@ -70,20 +71,17 @@ export function MainNavigation({
           )}
 
           {onOpenSearch && (
-            <Tooltip open={effectiveCollapsed ? undefined : false}>
-              <TooltipTrigger asChild>
-                <NavigationButton
-                  collapsed={effectiveCollapsed}
-                  aria-label="Buscar personal"
-                  onClick={onOpenSearch}
-                  className="border border-[var(--military-400)] bg-military-nav"
-                >
-                  {icons.search}
-                  {!effectiveCollapsed && <span>Buscar personal</span>}
-                </NavigationButton>
-              </TooltipTrigger>
-              <TooltipContent side="right">Buscar personal</TooltipContent>
-            </Tooltip>
+            <NavigationTooltip enabled={effectiveCollapsed} label="Buscar personal">
+              <NavigationButton
+                collapsed={effectiveCollapsed}
+                aria-label="Buscar personal"
+                onClick={onOpenSearch}
+                className="border border-[var(--military-400)] bg-military-nav"
+              >
+                {icons.search}
+                {!effectiveCollapsed && <span>Buscar personal</span>}
+              </NavigationButton>
+            </NavigationTooltip>
           )}
 
           <NavigationTree
