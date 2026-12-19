@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { usePrimaryLoading } from "./home/usePrimaryLoading";
 import { checkDbInitHandler, initializeDatabaseHandler } from "@/lib/handlers-auth";
 import { isAdminRole } from "@/lib/user-role";
 import type {
@@ -50,7 +51,7 @@ function isAbortError(error: unknown): boolean {
 }
 
 export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) {
-  const [loading, setLoading] = useState(true);
+  const { setLoading, ...primaryLoading } = usePrimaryLoading();
   const [initMessage, setInitMessage] = useState<{ type: "info" | "success"; text: string } | null>(
     null
   );
@@ -161,7 +162,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
     setEquipoResumenData(null);
     setEquipoResumenLoading(false);
     setEquipoResumenError(null);
-  }, [abortAllRequests, resetAdminData]);
+  }, [abortAllRequests, resetAdminData, setLoading]);
 
   const loadData = useCallback(
     async (showSpinner = false, includeCoreData = true) => {
@@ -267,7 +268,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
         }
       }
     },
-    [beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData]
+    [beginRequest, clearLoadedData, isCurrentRequest, onStatusChange, resetAdminData, setLoading]
   );
 
   const loadAdminData = useCallback(async () => {
@@ -439,7 +440,7 @@ export function useHomeData({ onStatusChange, activeView }: UseHomeDataOptions) 
   }, [abortAllRequests]);
 
   return {
-    loading,
+    ...primaryLoading,
     setLoading,
     initMessage,
     showInitCredentials,
