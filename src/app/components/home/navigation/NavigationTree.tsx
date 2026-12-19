@@ -1,8 +1,8 @@
 "use client";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
 import type { MainView } from "@/types/views";
 import { NavigationButton } from "./NavigationButton";
+import { NavigationTooltip } from "./NavigationTooltip";
 import { NavigationGroup } from "./NavigationGroup";
 import { containsActiveView } from "./navigation.tree";
 import type { NavigationNode } from "./navigation.types";
@@ -66,9 +66,8 @@ function NavigationEntry({
 
   if (nested) return button;
   return (
-    <Tooltip open={collapsed ? undefined : false}>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right">{node.label}</TooltipContent>
-    </Tooltip>
+    <NavigationTooltip enabled={collapsed} label={node.label}>
+      {button}
+    </NavigationTooltip>
   );
 }

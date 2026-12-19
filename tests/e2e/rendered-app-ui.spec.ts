@@ -452,6 +452,12 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
   test("Navegación: popover contraído con Escape, umbral 900 px y Hoja matriz", async ({
     page,
   }) => {
+    const tooltipWarnings: string[] = [];
+    page.on("console", (message) => {
+      if (/Tooltip is changing from (controlled|uncontrolled) to/.test(message.text())) {
+        tooltipWarnings.push(message.text());
+      }
+    });
     await installSyntheticAppMocks(page, { role: "ADMIN" });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#personal");
@@ -514,6 +520,7 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     expect(Math.round(box.x + box.width)).toBe(899);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { name: "Menú principal móvil" })).toBeHidden();
+    expect(tooltipWarnings).toEqual([]);
   });
 
   test("Recordatorios: avatar en escritorio y acceso integrado en móvil", async ({ page }) => {
