@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { TALLA_KEYS, TALLA_LABELS } from "@/lib/tallas";
+import { TALLA_LABELS } from "@/lib/tallas";
+import { ResumenTallesPorPrenda } from "./tallas-resumen/ResumenTallesPorPrenda";
+import { ResumenTallesPorGrupo } from "./tallas-resumen/ResumenTallesPorGrupo";
 import type {
   ResumenBateria,
   SectionId,
@@ -159,268 +161,6 @@ export function TallasResumenView({
 
   const hasMissingDataWarning = totalPersonalConTallesIncompletos > 0;
 
-  const renderResumenByPrenda = (resumen: ResumenBateria[]) => {
-    return TALLA_KEYS.map((tallaKey) => {
-      const showTotal = resumen.length > 1;
-      const hasAnyData = resumen.some((bateria) => {
-        const tallaData = bateria.tallas.find((t) => t.key === tallaKey);
-        return (tallaData?.values.length ?? 0) > 0;
-      });
-      const columnLabels = Array.from(
-        new Set(
-          resumen.flatMap((bateria) => {
-            const tallaData = bateria.tallas.find((t) => t.key === tallaKey);
-            return tallaData?.values.map((value) => value.talla) ?? [];
-          })
-        )
-      ).sort((a, b) => {
-        if (a === "Sin dato") return 1;
-        if (b === "Sin dato") return -1;
-        return a.localeCompare(b, "es", { sensitivity: "base", numeric: true });
-      });
-
-      return (
-        <article
-          key={`talla-section-${tallaKey}`}
-          className="rounded-xl border border-stone-200 bg-white p-3"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-stone-900">{TALLA_LABELS[tallaKey]}</h3>
-              <p className="mt-1 text-xs text-stone-600">Cantidades absolutas por talla</p>
-            </div>
-            {!hasAnyData ? (
-              <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-500">
-                Sin datos
-              </span>
-            ) : null}
-          </div>
-
-          {hasAnyData ? (
-            <>
-              <div className="space-y-3 md:hidden">
-                {resumen.map((bateria) => {
-                  const talla = bateria.tallas.find((t) => t.key === tallaKey);
-                  const tallaCounts = new Map(
-                    talla?.values.map((value) => [value.talla, value.cantidad])
-                  );
-
-                  return (
-                    <article
-                      key={`card-${bateria.key}-${tallaKey}`}
-                      className="rounded-xl border border-stone-200 bg-stone-50 p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-stone-900">{bateria.nombre}</h4>
-                        {showTotal ? (
-                          <span
-                            className={`inline-flex min-w-[2.5rem] justify-center rounded-full px-2 py-0.5 text-xs font-bold ${
-                              bateria.total > 0
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-stone-200 text-stone-600"
-                            }`}
-                          >
-                            {bateria.total}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-stone-700">
-                        {columnLabels.map((label) => {
-                          const value = tallaCounts.get(label) ?? 0;
-                          return (
-                            <div
-                              key={`mobile-${bateria.key}-${tallaKey}-${label}`}
-                              className="rounded-lg border border-stone-200 bg-white px-2 py-2"
-                            >
-                              <p className="text-xs font-semibold text-stone-500">{label}</p>
-                              <p className="text-sm font-bold text-stone-900">
-                                {value > 0 ? value : "-"}
-                              </p>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-              <div className="hidden overflow-auto rounded-lg border border-stone-200 md:block">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="bg-stone-100">
-                      <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                        {resumen.length === 1 ? "Unidad" : "Bateria"}
-                      </th>
-                      {showTotal ? (
-                        <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                          Total
-                        </th>
-                      ) : null}
-                      {columnLabels.map((label) => (
-                        <th
-                          key={`header-${tallaKey}-${label}`}
-                          className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600"
-                        >
-                          {label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {resumen.map((bateria, rowIndex) => {
-                      const talla = bateria.tallas.find((t) => t.key === tallaKey);
-                      const tallaCounts = new Map(
-                        talla?.values.map((value) => [value.talla, value.cantidad])
-                      );
-
-                      return (
-                        <tr
-                          key={`row-${bateria.key}-${tallaKey}`}
-                          className={rowIndex % 2 === 0 ? "bg-white" : "bg-stone-50/70"}
-                        >
-                          <td className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900">
-                            {bateria.nombre}
-                          </td>
-                          {showTotal ? (
-                            <td className="border-b border-stone-200 px-3 py-3">
-                              <span
-                                className={`inline-flex min-w-[2.5rem] justify-center rounded-full px-2 py-0.5 text-xs font-bold ${
-                                  bateria.total > 0
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : "bg-stone-200 text-stone-600"
-                                }`}
-                              >
-                                {bateria.total}
-                              </span>
-                            </td>
-                          ) : null}
-                          {columnLabels.map((label) => {
-                            const value = tallaCounts.get(label) ?? 0;
-                            return (
-                              <td
-                                key={`cell-${bateria.key}-${tallaKey}-${label}`}
-                                className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900"
-                              >
-                                {value > 0 ? value : "-"}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          ) : (
-            <div className="flex items-center justify-center rounded-lg border border-stone-200 bg-stone-50/50 px-3 py-6">
-              <p className="text-xs text-stone-500">No hay datos para esta prenda</p>
-            </div>
-          )}
-        </article>
-      );
-    });
-  };
-
-  const renderResumenPorBateria = (resumen: ResumenBateria[]) => {
-    return resumen.map((bateria) => (
-      <article
-        key={`bateria-${bateria.key}`}
-        className="rounded-xl border border-stone-200 bg-white p-3"
-      >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold text-stone-900">{bateria.nombre}</h3>
-            <p className="mt-1 text-xs text-stone-600">
-              Total de subalternos considerados en este grupo
-            </p>
-          </div>
-          <span
-            className={`inline-flex min-w-[2.5rem] justify-center rounded-full px-2 py-0.5 text-xs font-bold ${
-              bateria.total > 0 ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-600"
-            }`}
-          >
-            {bateria.total}
-          </span>
-        </div>
-
-        <div className="space-y-3">
-          {bateria.tallas.map((talla) => {
-            const hasAnyData = talla.values.length > 0;
-
-            return (
-              <article
-                key={`bateria-${bateria.key}-talla-${talla.key}`}
-                className="rounded-xl border border-stone-200 bg-stone-50 p-3"
-              >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-sm font-semibold text-stone-900">{talla.label}</h4>
-                    <p className="mt-1 text-xs text-stone-600">Cantidades absolutas por talla</p>
-                  </div>
-                  {!hasAnyData ? (
-                    <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-500">
-                      Sin datos
-                    </span>
-                  ) : null}
-                </div>
-
-                {hasAnyData ? (
-                  <>
-                    <div className="grid grid-cols-2 gap-2 md:hidden">
-                      {talla.values.map((value) => (
-                        <div
-                          key={`mobile-${bateria.key}-${talla.key}-${value.talla}`}
-                          className="rounded-lg border border-stone-200 bg-white px-2 py-2"
-                        >
-                          <p className="text-xs font-semibold text-stone-500">{value.talla}</p>
-                          <p className="text-sm font-bold text-stone-900">{value.cantidad}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="hidden overflow-auto rounded-lg border border-stone-200 md:block">
-                      <table className="w-full border-collapse text-left text-xs">
-                        <thead>
-                          <tr className="bg-stone-100">
-                            <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                              Talla
-                            </th>
-                            <th className="border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
-                              Cantidad
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {talla.values.map((value, index) => (
-                            <tr
-                              key={`row-${bateria.key}-${talla.key}-${value.talla}`}
-                              className={index % 2 === 0 ? "bg-white" : "bg-stone-50/70"}
-                            >
-                              <td className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900">
-                                {value.talla}
-                              </td>
-                              <td className="border-b border-stone-200 px-3 py-3 text-sm font-semibold text-stone-900">
-                                {value.cantidad}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex items-center justify-center rounded-lg border border-stone-200 bg-stone-50/50 px-3 py-6">
-                    <p className="text-xs text-stone-500">No hay datos para esta prenda</p>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      </article>
-    ));
-  };
-
   return (
     <section className="mt-6 space-y-4">
       <article className="border border-[var(--color-border-subtle)] bg-linear-to-b from-[rgb(248_246_238/96%)] to-[rgb(232_228_214/98%)] shadow-[var(--shadow-xs)] rounded-2xl p-4">
@@ -538,7 +278,7 @@ export function TallasResumenView({
           onToggle={() => toggleSection("subalternos_unidad")}
           badge={String(resumenUnidad.total)}
         >
-          {renderResumenPorBateria([resumenUnidad])}
+          <ResumenTallesPorGrupo resumen={[resumenUnidad]} />
         </AccordionCard>
       ) : null}
 
@@ -550,7 +290,7 @@ export function TallasResumenView({
           onToggle={() => toggleSection("subalternos_bateria")}
           badge={String(resumenTallasPorBateria.length)}
         >
-          {renderResumenByPrenda(resumenTallasPorBateria)}
+          <ResumenTallesPorPrenda resumen={resumenTallasPorBateria} />
         </AccordionCard>
       ) : null}
 
