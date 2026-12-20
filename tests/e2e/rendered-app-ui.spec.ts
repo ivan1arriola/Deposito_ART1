@@ -449,6 +449,40 @@ test.describe("Aplicación renderizada sin MUI ni Emotion", () => {
     await expect(searchBtn).toBeFocused();
   });
 
+  test("Talles: conserva cantidades en móvil y escritorio y permite cerrar el acordeón", async ({
+    page,
+  }) => {
+    await installSyntheticAppMocks(page, { role: "READ_ONLY" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/#tallas_resumen_subalternos_bateria");
+    const accordion = page.getByRole("button", {
+      name: /Resumen de talles de subalternos por bateria/,
+    });
+    await expect(accordion).toHaveAttribute("aria-expanded", "true");
+
+    const parka = page
+      .locator("article")
+      .filter({ has: page.getByRole("heading", { name: "Parka", exact: true }) })
+      .filter({ has: page.locator("table") })
+      .last();
+    const table = parka.getByRole("table");
+    await expect(table).toBeVisible();
+    await expect(table.getByRole("row", { name: /Batería A/ })).toContainText("14");
+
+    await page.setViewportSize({ width: 320, height: 780 });
+    await expect(table).toBeHidden();
+    const mobileGroup = parka.getByRole("heading", { name: "Batería A", exact: true });
+    await expect(mobileGroup).toBeVisible();
+    await expect(mobileGroup.locator("..")).toContainText("14");
+    const printLinks = page.getByRole("link", { name: /Imprimir/ });
+    await expect(printLinks.first()).toBeVisible();
+    await expect(printLinks.first()).toHaveAttribute("href", /autoprint=1/);
+
+    await accordion.click();
+    await expect(accordion).toHaveAttribute("aria-expanded", "false");
+    await expect(mobileGroup).toBeHidden();
+  });
+
   test("Navegación: popover contraído con Escape, umbral 900 px y Hoja matriz", async ({
     page,
   }) => {
